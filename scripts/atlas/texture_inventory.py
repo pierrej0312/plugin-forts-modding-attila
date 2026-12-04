@@ -36,7 +36,7 @@ def main(work, dirs):
                 sets.setdefault(m.group(1), {}).setdefault(kind, []).append(os.path.join(root, f))
     out = os.path.join(work, 'textures_to_work'); os.makedirs(out, exist_ok=True); report = {}
     for name, have in sorted(sets.items()):
-        if set(have) <= set(SHARED): continue                        # a dirt map or a mask alone is not a material set
+        if set(have) <= set(SHARED) or re.search(r'(dirtmap|dirtmask|mask)$', name, re.I): continue   # a dirt map or a mask is not a material set
         missing = [m for m in MAPS if m not in have]
         report[name] = dict(present=sorted(have), missing=missing)
         if not missing: continue
