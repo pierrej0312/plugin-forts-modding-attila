@@ -18,7 +18,7 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 5. **Arrow emitters sit on modelled slits**: one emitter per firing slit, recess of 0.2 to 0.8 m in front of each, normal pointing outward. Moving a slit moves its emitter.
 6. **Hard outline and no-go zone** follow the real footprint, talus included; redo them when a tower grows at the rear or a stair is widened.
 7. **EF lines**: generated from the platform rings; none within 30 cm of timber, none inside a stair well. A walkway edge without a lip has no low-wall line.
-8. **Collision** covers the visible mass, roofs included; say when it is an approximation.
+8. **Collision** covers the visible mass, roofs included; say when it is an approximation. When a stair or landing changes size, move the collision with it: collision faces only hold indices and edges, so moving its vertices is safe.
 9. **Walls only**: intact, damaged and destroyed states each have their own platforms, lines and collision; recompute them when the breach changes. The destroyed state calls the two bridging-column buildings.
 10. **Platforms go around holes** (stair wells): nobody walks above a void.
 11. **Joints**: modules connect exactly; platform edges of neighbours coincide.

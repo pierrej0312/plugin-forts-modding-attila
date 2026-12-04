@@ -17,6 +17,10 @@
 - The vault of a gate passage starts behind the door leaves, leaving a solid tympanum above them; otherwise daylight shows over the doors.
 - A wall role tiled every 15.2 m stretches above 15.2 m: use the tower stone role for faces that go higher.
 
+- **Never identify an object by a long name.** Blender truncates names at 63 characters. A LOD 0 found by "lod0 in name" failed on `jerusalem_fort_straight_stairs_door_toit_...`: all five LODs were taken, five walls were exported on top of each other and the facade rendered black. Select by a property (camera distance, LOD level).
+- A mirror in a frame change (game to Blender) flips normals: fix the orientation of each generated block separately, not with one global recalculation.
+- After a destruction cut, dissolve degenerate faces and remove detached islands smaller than 0.45 m (cornice stubs).
+
 ## Thresholds (measured with the scripts)
 
 | Check | Threshold |

@@ -5,6 +5,7 @@ ALL = {'straight': dict(key='jerusalem_fort_straight', old='jerusalem_wall_strai
        'straight_toit': dict(key='jerusalem_fort_straight_toit', old='jerusalem_wall_straight_toit', toit=True),
        'straight_hourds': dict(key='jerusalem_fort_straight_hourds', old='jerusalem_wall_straight_hourds', hourds=True),
        'straight_stairs_door': dict(key='jerusalem_fort_straight_stairs_door', old='jerusalem_wall_straight_stairs_door', porte=True),
+       'straight_stairs_door_toit': dict(key='jerusalem_fort_straight_stairs_door_toit', old='jerusalem_wall_straight_stairs_door_toit', porte=True, toit=True),
        'straight_stairs_stone': dict(key='jerusalem_fort_straight_stairs_stone', old='jerusalem_wall_straight_stairs_stone', esc='pierre'),
        'straight_stairs_wood': dict(key='jerusalem_fort_straight_stairs_wood', old='jerusalem_wall_straight_stairs_wood', esc='bois'),
        'tower_end_left': dict(key='jerusalem_fort_tower_end_left', old=None, tour='fin_g'),

@@ -179,7 +179,9 @@ def load_vanilla_props():
 def import_intact(path):
     root, _ = import_rmv2.import_file(bpy.context, path, {'import_lods': 'ALL', 'build_materials': False, 'texture_root': '',
                                       'create_attach_empties': False, 'global_scale': 1.0})
-    lod0 = [c for c in root.children if c.name.endswith('lod0') or 'lod0' in c.name.lower()]
+    # LOD 0 = la collection la plus proche (camera_distance). L'ancien test sur le nom ('lod0') echouait quand le nom depasse 63 caracteres
+    # (jerusalem_fort_straight_stairs_door_toit_...) : Blender le tronque, tous les LOD etaient alors pris -> 5 murs superposes, facade noire.
+    lod0 = sorted([c for c in root.children if hasattr(c, 'rmv2')], key=lambda c: c.rmv2.camera_distance)[:1]
     objs = [o for o in (lod0[0].objects if lod0 else root.all_objects) if o.type == 'MESH']
     return root, objs
 

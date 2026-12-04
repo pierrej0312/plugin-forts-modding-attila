@@ -11,7 +11,10 @@ L, E = 10.0, 8.0; OZ, CI, PI_, LIP, WY = 0.1, -9.3, -0.6, -9.0, 15.0
 SILL, MTOP, CAPH, CAPO = 16.0, 16.8, 0.14, 0.04
 NARROW, HOURDS, PORTE = CF.CFG['narrow'], CF.CFG['hourds'], CF.CFG['porte']; ESC = CF.CFG['esc']
 ST = dict(xA0=-7.2, xMid=6.5, landing_x1=9.7, xB1=-6.2, xTop0=-9.5, zB1=12.3, zA1=15.3, y_mid=7.5, y_top=15.0, riser=0.25, rail_h=1.0, rail_t=0.3)     # STAIR du generateur (x, z du jeu)
+if CF.CFG['porte']: ST.update(zB1=13.3, xMid=3.6)                 # mur a portes : escalier et palier de 4,0 m de passage libre (z 9,3 .. 13,3), regle des 4 m
 if CF.CFG['esc']: ST.update(zB1=13.67, zA1=17.67)      # escaliers cote ville : 4,0 m de passage libre par volee (plus petit escalier vanilla : 4,0 m) au lieu de 3 m
+DOORS = (4.9, 7.6); XCT = 6.25   # axe commun des deux portes et des deux tremies (relecture du 04/12 : tremies desaxees de 2,2 m)
+#                                # v3 : DEUX portes de 2 m sur le palier (3 passages chacune, comme le vanilla et les tours) ; palier allonge (x 4,2 .. 9,7)
 DOOR = dict(xc=8.1, w=2.0, hs=2.0, prof=1.6)       # porte du palier (x du jeu), couloir creuse de 1,6 m dans le mur
 if NARROW: CI = -3.15            # mur etroit : courtine de 3,25 m (face cote ville a z jeu 3,15), rebord de 3,0 a 3,15
 bpy.ops.wm.open_mainfile(filepath=BASE); sc = bpy.context.scene
@@ -95,33 +98,48 @@ def b01(tmp, ADD, CUT):
         prism(ADD, 'garde_corps', 'Y', rail, -ST['zB1'] - ST['rail_t'], -ST['zB1'] + 0.02, 'courtine', cap='courtine')
         box(ADD, 'mur_palier', -ST['landing_x1'] - 0.25, -ST['landing_x1'] + 0.02, -ST['zB1'], CI + 0.1, -2.0, ST['y_mid'] + rh, 'courtine')
         # ---- porte du palier : baie en arc brise et couloir creuse dans le mur, fond noirci (les unites y entrent puis sont teleportees)
-        a, b = -DOOR['xc'] - DOOR['w'] / 2, -DOOR['xc'] + DOOR['w'] / 2; y0 = ST['y_mid']
-        ap = G.arch_points(a, b, y0 + DOOR['hs'], 8)
-        dc = G.arch_cut(CUT, 'couloir', a, b, y0 + DOOR['hs'], y0, CI - 0.3, CI + DOOR['prof'], ap, 'courtine', 'noir')
-        for p in dc.data.polygons:
-            if abs(p.normal.z) > 0.9: p.material_index = G.RI['walk']
+        y0 = ST['y_mid']
+        for xcd in DOORS:
+          a, b = -xcd - DOOR['w'] / 2, -xcd + DOOR['w'] / 2
+          ap = G.drop_arch(a, b, y0 + DOOR['hs'], 12, 0.6)          # meme arc que les portes des tours (l'arc en tiers-point a 4 segments par cote etait facette)
+          # v3 : plus de couloir a fond noirci (on voyait ou il s'arrete). Meme dessin que les portes des tours : mur de 1,0 m, palier de 1 m,
+          # puis une volee droite qui monte dans le massif, plafond rampant ; le haut de la volee se perd dans le noir.
+          YD = CI + 1.0
+          dc = G.arch_cut(CUT, 'couloir', a, b, y0 + DOOR['hs'], y0, CI - 0.3, YD, ap, 'courtine', 'x')
+          for p in dc.data.polygons:
+              if abs(p.normal.z) > 0.9 and p.center.z < y0 + 0.5: p.material_index = G.RI['walk']
+          Pv = [(YD - 0.05, y0), (YD + 1.0, y0)]; Rv = ['walk']
+          for k in range(10):
+              yy = YD + 1.0 + 0.3 * k; Pv += [(yy, y0 + 0.2 * (k + 1)), (yy + 0.3, y0 + 0.2 * (k + 1))]; Rv += ['courtine', 'walk' if k < 6 else 'noir']
+          Pv += [(YD + 4.0, y0 + 5.2), (YD - 0.05, y0 + 4.0)]; Rv += ['noir', 'noir', 'noir']
+          prism(CUT, 'volee_porte', 'X', Pv, a, b, Rv, cap='courtine')
         # ---- sorties sur le chemin de ronde : 2 tremies d'escalier en pierre comme eastern_fort_straight_with_doors_a.
         # Disposition du vanilla : volees PARALLELES au bord du rempart, DOS A DOS (elles descendent l'une vers l'autre), entree a
         # l'extremite exterieure de chacune. Les marches continuent SOUS le sol du chemin de ronde (pont de dalle de 1,1 m entre les
         # deux ouvertures, 0,35 m d'epaisseur) : on entrevoit l'escalier qui s'enfonce, le noir n'est qu'au fond sous la dalle.
-        XC, Y0, Y1 = 4.75, -8.5, -7.2                      # axe de symetrie (x jeu), largeur de la volee 1,3 m (z jeu 7,2 .. 8,5)
+        LIPG = 9.02; XC, Y0, Y1 = XCT, -8.55, -7.25                    # axe de symetrie (x jeu), volee de 1,3 m (z jeu 7,25 .. 8,55) : avec les margelles le trou va de z 7,0 a 8,8 -> 4,0 m de chemin de ronde libre meme a l'etat endommage (z 3 .. 7)
         def profil(sg):                                    # (X Blender, Z) ; sg = +1 : volee qui descend vers les x jeu croissants
             gx = lambda x: -(XC + sg * (x - XC))           # x jeu de la volee A -> X Blender (B = miroir autour de XC)
-            P = [(1.9, 15.4), (1.9, 14.8)]; R = ['courtine']
+            o = XC - 4.75; P = [(1.9, 15.4), (1.9, 14.8)]; R = ['courtine']
             for k in range(9):
                 x = 1.9 + 0.3 * (k + 1); P += [(x, 14.8 - 0.2 * k), (x, 14.8 - 0.2 * (k + 1))]; R += ['walk' if x <= 4.25 else 'noir', 'courtine']
             P += [(XC + 0.01, 13.0), (XC + 0.01, 14.65), (4.2, 14.65), (4.2, 15.4)]; R += ['noir', 'noir', 'dessus', 'courtine', 'x']
-            return [(gx(x), z) for x, z in P], R
+            return [(gx(x + o), z) for x, z in P], R
         for sg in (1, -1):
             P, R = profil(sg); prism(CUT, 'tremie', 'Y', P, Y0, Y1, R, cap='courtine')
-            gx = lambda x: -(XC + sg * (x - XC)); xa, xb = sorted((gx(1.9), gx(4.2)))
-            for ya, yb in ((Y0 - 0.25, Y0), (Y1, Y1 + 0.25)): box(ADD, 'margelle', xa, xb, ya, yb, WY - 0.05, 15.2, 'parapet')        # margelles des deux longs cotes
-            xe = gx(4.2); xf = gx(4.45); box(ADD, 'margelle', min(xe, xf), max(xe, xf), Y0 - 0.25, Y1 + 0.25, WY - 0.05, 15.2, 'parapet')  # margelle du fond, sur le pont
+            o = XC - 4.75; gx = lambda x: -(XC + sg * (x + o - XC)); xa, xb = sorted((gx(1.9), gx(4.2)))
+            for ya, yb in ((-LIPG, Y0), (Y1, Y1 + 0.25)): box(ADD, 'margelle', xa, xb, ya, yb, WY - 0.05, 15.2, 'parapet')        # margelles des deux longs cotes
+            xe = gx(4.2); xf = gx(4.45); box(ADD, 'margelle', min(xe, xf), max(xe, xf), -LIPG, Y1 + 0.25, WY - 0.05, 15.2, 'parapet')  # margelle du fond, sur le pont
     def decor(bm):
         if PORTE:
-            a, b = -DOOR['xc'] - DOOR['w'] / 2, -DOOR['xc'] + DOOR['w'] / 2; y0 = ST['y_mid']; fw = 0.3
-            inn = [(a, y0)] + G.arch_points(a, b, y0 + DOOR['hs'], 8) + [(b, y0)]; out = [(a - fw, y0)] + G.arch_points(a - fw, b + fw, y0 + DOOR['hs'], 8) + [(b + fw, y0)]
-            DP = [('archivolte_porte', K.anneau(bm, inn, out, lambda p, d: (p[0], d, p[1]), CI, CI - 0.15))]
+            y0 = ST['y_mid']; fw = 0.3; DP = []
+            for xcd in DOORS:
+                a, b = -xcd - DOOR['w'] / 2, -xcd + DOOR['w'] / 2
+                inn = [(a, y0)] + G.drop_arch(a, b, y0 + DOOR['hs'], 12, 0.6) + [(b, y0)]; out = [(a - fw, y0)] + G.drop_arch(a - fw, b + fw, y0 + DOOR['hs'], 12, 0.6) + [(b + fw, y0)]
+                DP.append(('archivolte_porte', K.anneau(bm, inn, out, lambda p, d: (p[0], d, p[1]), CI, CI - 0.15)))
+            zi = y0 + DOOR['hs']; xs = [ST['xMid']] + [v for xcd in DOORS for v in (xcd - DOOR['w'] / 2 - fw, xcd + DOOR['w'] / 2 + fw)] + [ST['landing_x1']]
+            for x0, x1 in zip(xs[0::2], xs[1::2]):
+                if x1 - x0 > 0.05: DP.append(('cordon', open_box(bm, -x1, -x0, CI - 0.1, CI, zi - 0.12, zi + 0.12, 'cordon', back='y1', ends=False)))      # imposte reliant les deux arcs
         else: DP = []
         return DP + decor0(bm)
     def decor0(bm):

@@ -248,7 +248,7 @@ Nothing in this plugin has been tested in game yet. Everything was judged on Ble
 |---|---|
 | Straight wall, roofed wall, hoarding wall, narrow wall | rebuilt, damaged state v3 (walls only) |
 | Walls with city-side stairs (stone, wood) | rebuilt, 4.0 m flights, test tech |
-| Wall with teleport doors (`stairs_door`) | geometry done, tech not adapted yet |
+| Walls with teleport doors (`stairs_door`, `stairs_door_toit`) | v3 rebuilt through the plugin gates: 4.0 m stair, two doors, wells, test tech for intact and damaged states, damaged and destroyed models, bridging columns |
 | Current tower, end towers left/right | rebuilt, tunnel + doors + stairs, test tech |
 | Corner tower with extension | v5: guardhouse extension, tunnel only, test tech |
 | Gatehouse (demo model) | rebuilt, door leaves with UV, dirt v5 |
@@ -376,6 +376,10 @@ The ram needs flat, straight ground up to the leaves. The model's threshold is a
 - A break surface never passes within 0.5 m of a void (it leaves a floating slab). Check: under each break face, no stone underside closer than 0.6 m.
 - The vault of a gate passage starts behind the door leaves, leaving a solid tympanum above them; otherwise daylight shows over the doors.
 - A wall role tiled every 15.2 m stretches above 15.2 m: use the tower stone role for faces that go higher.
+
+- **Never identify an object by a long name.** Blender truncates names at 63 characters. A LOD 0 found by "lod0 in name" failed on `jerusalem_fort_straight_stairs_door_toit_...`: all five LODs were taken, five walls were exported on top of each other and the facade rendered black. Select by a property (camera distance, LOD level).
+- A mirror in a frame change (game to Blender) flips normals: fix the orientation of each generated block separately, not with one global recalculation.
+- After a destruction cut, dissolve degenerate faces and remove detached islands smaller than 0.45 m (cornice stubs).
 
 ##### Thresholds (measured with the scripts)
 
@@ -542,6 +546,16 @@ Vanilla reference `eastern_fort_straight_with_doors_a`: six type-30 pipes in two
 
 Our rules: no wooden trapdoor (judged unrealistic), stone wells cut in the wall body; flights parallel to the rampart edge, back to back; three pipes per well; little black (steps continue under the walkway slab).
 
+Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through this plugin's gates:
+
+- Stair and landing 4.0 m wide; **two doors with three pipes each** on the landing (one door carried all six before); behind each door a landing and a flight rising into the wall, top lost in the dark, never a dead-end corridor.
+- **Doors and wells on the same axis.** Wells 2.2 m off the door axis read as a mistake.
+- **Place the wells so that 4.0 m of walkway remains in the damaged state too**, not only when intact.
+- The city-side kerb of a well merges into the walkway lip; a 20 cm slot between them looks like an accident.
+- Pipe exits copied from vanilla: two at the entry end of each well, one over the long side towards the front strip; first point 0.46 m inside the hole, second 0.04 m outside.
+- EF lines are cut 0.75 m back from the hole, including a line that only runs along it; every line's parent platform is recomputed. An exit never lands within 0.7 m of a line.
+- In the damaged state keep well kerbs and the lip whole: cutting them a few centimetres under their top leaves stumps and zero-area triangles. No walkway rubble over a well.
+
 ##### Destruction (walls only)
 
 - Vanilla cutting: `piece01` is the whole wall with three states and two animations; the two joint ends are children of `piece01`, each with its own intact state, animation and broken state.
@@ -589,7 +603,7 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 5. **Arrow emitters sit on modelled slits**: one emitter per firing slit, recess of 0.2 to 0.8 m in front of each, normal pointing outward. Moving a slit moves its emitter.
 6. **Hard outline and no-go zone** follow the real footprint, talus included; redo them when a tower grows at the rear or a stair is widened.
 7. **EF lines**: generated from the platform rings; none within 30 cm of timber, none inside a stair well. A walkway edge without a lip has no low-wall line.
-8. **Collision** covers the visible mass, roofs included; say when it is an approximation.
+8. **Collision** covers the visible mass, roofs included; say when it is an approximation. When a stair or landing changes size, move the collision with it: collision faces only hold indices and edges, so moving its vertices is safe.
 9. **Walls only**: intact, damaged and destroyed states each have their own platforms, lines and collision; recompute them when the breach changes. The destroyed state calls the two bridging-column buildings.
 10. **Platforms go around holes** (stair wells): nobody walks above a void.
 11. **Joints**: modules connect exactly; platform edges of neighbours coincide.
@@ -716,7 +730,9 @@ A model is shown only if every blocking item passes. Give the measured number fo
 - `gameplay-tester` : widths, paths, siege engine access, interest.
 - `art-director` : detail, coherence, fidelity to the reference, organisation of openings.
 
-An agent that reports a blocking item sends the work back to the modelling step. Re-run the scripted checks after every fix.
+An agent that reports a blocking item sends the work back to the modelling step. Re-run the scripted checks after every fix, then send the same agent back to re-check: on the first real run, half of the defects were found by the agents and not by the scripts (EF lines crossing the wells, stale collision, rubble floating over a well, a five-fold duplicated export).
+
+For walls, run `geometry-qa` on the **damaged and destroyed exports** too, not only on the intact model.
 
 #### 3. By eye, on the render sheet
 

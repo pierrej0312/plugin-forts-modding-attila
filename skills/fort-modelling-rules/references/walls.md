@@ -19,6 +19,16 @@ Vanilla reference `eastern_fort_straight_with_doors_a`: six type-30 pipes in two
 
 Our rules: no wooden trapdoor (judged unrealistic), stone wells cut in the wall body; flights parallel to the rampart edge, back to back; three pipes per well; little black (steps continue under the walkway slab).
 
+Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through this plugin's gates:
+
+- Stair and landing 4.0 m wide; **two doors with three pipes each** on the landing (one door carried all six before); behind each door a landing and a flight rising into the wall, top lost in the dark, never a dead-end corridor.
+- **Doors and wells on the same axis.** Wells 2.2 m off the door axis read as a mistake.
+- **Place the wells so that 4.0 m of walkway remains in the damaged state too**, not only when intact.
+- The city-side kerb of a well merges into the walkway lip; a 20 cm slot between them looks like an accident.
+- Pipe exits copied from vanilla: two at the entry end of each well, one over the long side towards the front strip; first point 0.46 m inside the hole, second 0.04 m outside.
+- EF lines are cut 0.75 m back from the hole, including a line that only runs along it; every line's parent platform is recomputed. An exit never lands within 0.7 m of a line.
+- In the damaged state keep well kerbs and the lip whole: cutting them a few centimetres under their top leaves stumps and zero-area triangles. No walkway rubble over a well.
+
 ## Destruction (walls only)
 
 - Vanilla cutting: `piece01` is the whole wall with three states and two animations; the two joint ends are children of `piece01`, each with its own intact state, animation and broken state.

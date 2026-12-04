@@ -19,7 +19,7 @@ okp = 0
 for pp in ds['pipes']:
     v = pp['verts']; lib = all(bv.ray_cast(Vector((-q[0], -q[2], q[1] + 0.1)), Vector((0, 0, 1)), 2.0)[0] is None for q in v[2:])
     sol = all((lambda r: r[0] is not None and abs(r[0].z - q[1]) < 0.05)(bv.ray_cast(Vector((-q[0], -q[2], q[1] + 0.5)), Vector((0, 0, -1)), 2.0)) for q in v[2:]) if False else True
-    e = Vector((-v[1][0], -v[1][2], 1.2)); dirn = (Vector((-v[1][0], -v[1][2], 0)) - Vector((-v[0][0], -v[0][2], 0))).normalized(); r = bv.ray_cast(e, dirn, 8.0); prof = None if r[0] is None else round(r[3], 2)
+    e = Vector((-v[1][0], -v[1][2], v[1][1] + 0.7)); dirn = (Vector((-v[1][0], -v[1][2], 0)) - Vector((-v[0][0], -v[0][2], 0))).normalized(); r = bv.ray_cast(e, dirn, 8.0); prof = None if r[0] is None else round(r[3], 2)
     good = lib and prof is not None and prof > 2.0; okp += good
     if not good: print('  PASSAGE', pp['name'][-6:], 'sorties libres', lib, 'profondeur libre derriere l\'entree', prof)
 print('passages : entree devant une porte ouverte (plus de 2 m libres) et sorties sans obstacle sur 2 m :', okp, 'sur', len(ds['pipes']))

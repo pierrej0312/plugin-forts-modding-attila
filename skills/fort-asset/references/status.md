@@ -8,7 +8,7 @@ Nothing in this plugin has been tested in game yet. Everything was judged on Ble
 |---|---|
 | Straight wall, roofed wall, hoarding wall, narrow wall | rebuilt, damaged state v3 (walls only) |
 | Walls with city-side stairs (stone, wood) | rebuilt, 4.0 m flights, test tech |
-| Wall with teleport doors (`stairs_door`) | geometry done, tech not adapted yet |
+| Walls with teleport doors (`stairs_door`, `stairs_door_toit`) | v3 rebuilt through the plugin gates: 4.0 m stair, two doors, wells, test tech for intact and damaged states, damaged and destroyed models, bridging columns |
 | Current tower, end towers left/right | rebuilt, tunnel + doors + stairs, test tech |
 | Corner tower with extension | v5: guardhouse extension, tunnel only, test tech |
 | Gatehouse (demo model) | rebuilt, door leaves with UV, dirt v5 |

@@ -33,7 +33,9 @@ A model is shown only if every blocking item passes. Give the measured number fo
 - `gameplay-tester` : widths, paths, siege engine access, interest.
 - `art-director` : detail, coherence, fidelity to the reference, organisation of openings.
 
-An agent that reports a blocking item sends the work back to the modelling step. Re-run the scripted checks after every fix.
+An agent that reports a blocking item sends the work back to the modelling step. Re-run the scripted checks after every fix, then send the same agent back to re-check: on the first real run, half of the defects were found by the agents and not by the scripts (EF lines crossing the wells, stale collision, rubble floating over a well, a five-fold duplicated export).
+
+For walls, run `geometry-qa` on the **damaged and destroyed exports** too, not only on the intact model.
 
 ## 3. By eye, on the render sheet
 

@@ -18,6 +18,7 @@ sys.path.insert(0, '/root/w/geo/kit2'); import kit2_cfg as CF
 NEW = {k: v + 'piece01_destruct01.rigid_model_v2' for k, v in CF.NEW.items()}
 CELL, CELLZ, COURSE = 0.9, 0.45, 0.4
 BC, BE, XI, XO, BOUT = 9.0, 11.9, 2.5, 7.4, 11.0
+TROU = [None]
 def height_damaged(B):
     n1 = KD.noise2(B['seed'], 2.5); n2 = KD.noise2(B['seed'] + 7, 0.9); n3 = KD.noise2(B['seed'] + 13, 0.35); wa1, wa2 = B.get('wall_amp', (0.35, 0.15))
     def h(x, z):
@@ -32,6 +33,7 @@ def height_damaged(B):
                 if abs(x) >= XO: v = max(v, BOUT + 0.4)                                 # jamais sous la base des bouts
                 v += max(0.0, abs(x) - 8.0) * 1.6                                         # dans les bouts : la cassure remonte vers le mur voisin (moignon accroche au voisin)
                 return min(v, top)
+        if TROU[0] and z >= 6.5: return 15.25      # murs a portes : margelles des tremies et rebord cote ville gardes entiers (dessus a 15,2) ; coupes a 15,12 il en restait des moignons de 10 a 15 cm et des triangles d'aire nulle
         return B['wall_cut'] + wa1 * n1(x, z) + wa2 * n2(x, z)
     return h
 def cutter(name, H, hfun, top=90.0, step=0.7, zmin=-9.0):
@@ -78,7 +80,11 @@ def blocks_obj(name, box, count, seed, yfun, size=(0.5, 1.4)):
             gx, gy = gx * math.cos(tilt) - gy * math.sin(tilt), gx * math.sin(tilt) + gy * math.cos(tilt)
             rx, rz = gx * math.cos(ang) - gz * math.sin(ang), gx * math.sin(ang) + gz * math.cos(ang)
             v.co = Vector(KD.g2b((x + rx, y + gy + b / 2, z + rz)))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        fs = [f for f in bm.faces if f.tag is False]; bm.normal_update()
+        cen = sum((f.calc_center_median() for f in fs), Vector()) / len(fs)
+        for f in fs:                                                            # relecture du 04/12 : chaque bloc a ses normales vers l'exterieur
+            if f.normal.dot(f.calc_center_median() - cen) < 0: f.normal_flip()
+            f.tag = True
     bm.loops.layers.uv.new('UVMap'); bm.loops.layers.uv.new('UVMap_1')
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return reuv(o, 20.48, 10.24)
 _split = KD.split_damage
@@ -110,8 +116,48 @@ def boolean(o, cut, op):
     bm.normal_update()
     for e in bm.edges: e.smooth = not (len(e.link_faces) == 2 and e.link_faces[0].normal.angle(e.link_faces[1].normal, 0.0) > math.radians(30))
     for f in bm.faces: f.smooth = True
-    bm.to_mesh(c.data); bm.free(); return c
+    nettoie(bm); bm.to_mesh(c.data); bm.free(); return c
+def nettoie(bm):
+    """relecture geometrie du 04/12 : apres la coupe il restait des triangles d'aire nulle et des bouts de decor de 18 a 25 cm
+    (corniche) detaches du corps. On dissout les faces degenerees et on retire les ilots dont la plus grande dimension est < 0,45 m."""
+    bmesh.ops.dissolve_degenerate(bm, dist=1e-4, edges=bm.edges); seen = set(); iles = []
+    for f0 in list(bm.faces):
+        if f0 in seen: continue
+        isl = {f0}; pile = [f0]
+        while pile:
+            f = pile.pop()
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g not in isl: isl.add(g); pile.append(g)
+        seen |= isl; iles.append(isl)
+    if len(iles) < 2: return
+    iles.sort(key=len, reverse=True); corps = iles[0]; kill = []
+    from mathutils.bvhtree import BVHTree
+    vi = {}; V = []; T = []
+    for f in corps:
+        ids = []
+        for v in f.verts:
+            if v not in vi: vi[v] = len(V); V.append(v.co.copy())
+            ids.append(vi[v])
+        T += [(ids[0], ids[k], ids[k + 1]) for k in range(1, len(ids) - 1)]
+    bv = BVHTree.FromPolygons(V, T)
+    for isl in iles[1:]:
+        vs = {v for f in isl for v in f.verts}
+        d = max(max(v.co[i] for v in vs) - min(v.co[i] for v in vs) for i in range(3))
+        loin = min((bv.find_nearest(v.co)[3] or 9.9) for v in vs) > 0.3         # decor reste seul : le mur derriere lui est tombe (bout de corniche de 0,6 a 0,95 m)
+        if d < 0.45 or loin: kill += list(isl)
+    if kill: bmesh.ops.delete(bm, geom=kill, context='FACES')
 KD.boolean = boolean
+_walkr = KD.walk_rubble_obj
+def walk_rubble_obj(name, box, seed, y0=15.0):
+    """murs a portes : pas de nappe de gravats au-dessus des tremies (relecture du 04/12 : elle flottait sur 0,4 a 1,6 m de vide)"""
+    o = _walkr(name, box, seed, y0)
+    if TROU[0]:
+        x0, x1, z0, z1 = TROU[0]; bm = bmesh.new(); bm.from_mesh(o.data)
+        kill = [f for f in bm.faces if any(x0 - 0.3 < KD.b2g(tuple(v.co))[0] < x1 + 0.3 and z0 - 0.3 < KD.b2g(tuple(v.co))[2] < z1 + 0.3 for v in f.verts)]
+        bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(o.data); bm.free()
+    return o
+KD.walk_rubble_obj = walk_rubble_obj
 KD.height_damaged = height_damaged; KD.cutter = cutter; KD.blocks_obj = blocks_obj
 if keys:
     rep = {}
@@ -120,6 +166,7 @@ if keys:
         B = KD.BUILD[key]; B.pop('crust', None)
         if key in NEW: B['src'] = NEW[key]
         CLOSE[0] = key in NEW
+        TROU[0] = (3.4, 9.1, 7.0, 9.0) if 'stairs_door' in key else None       # trou des deux tremies (x, z du jeu), voir tech_portes.py
         rep[key] = dict(source=B['src'], **KD.run(key))
     json.dump(rep, open(f'{OUT}/rapport_{"_".join(k.replace("jerusalem_","") for k in keys)[:60]}.json', 'w'), indent=1)
     sys.stdout.flush(); os._exit(0)
