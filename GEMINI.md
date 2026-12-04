@@ -26,4 +26,4 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 ## Status
 
-Version 0.3. Nothing has been tested in game. See `skills/fort-asset/references/status.md` for what the pipeline does not do yet (LODs, rmv2 export, door animations, docking lines, final pack folder).
+Version 0.6. Nothing has been tested in game. See `skills/fort-asset/references/status.md` for what the pipeline does not do yet (LODs, rmv2 export, door animations, docking lines, final pack folder).
