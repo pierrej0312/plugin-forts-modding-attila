@@ -55,6 +55,16 @@ Known debt: these scripts still contain absolute paths of the workstation they w
 - A pack tool to read the vanilla packs. Vanilla files are read only; the plugin never writes to game files or to WCE.
 - The kit's atlases (diffuse at least) to render with textures.
 
+## Install
+
+In Claude Code:
+
+```
+/plugin install forts-modding-attila --marketplace pierrej0312/plugin-forts-modding-attila
+```
+
+In the Claude app, add the packaged `forts-modding-attila.plugin` file.
+
 ## How to use
 
 Ask for an asset and attach references:

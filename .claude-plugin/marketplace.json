@@ -1,0 +1,13 @@
+{
+  "name": "plugin-forts-modding-attila",
+  "owner": {
+    "name": "pierrej0312"
+  },
+  "plugins": [
+    {
+      "name": "forts-modding-attila",
+      "source": "./",
+      "description": "Build complete, placeable fortification assets for Total War: Attila mods: modelling rules, tech-file logic, reverse engineering of vanilla, review agents and the Blender pipeline scripts of the MK1212 Jerusalem kit."
+    }
+  ]
+}
