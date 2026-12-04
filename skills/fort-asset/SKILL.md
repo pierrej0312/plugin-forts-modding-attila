@@ -13,9 +13,13 @@ Never invent. Anything not measured in files or tested in game is labelled as su
 
 Run the steps in order. Do not skip a gate.
 
-1. **Brief gate.** Launch the `brief-intake` agent with the user's request and attachments. If it returns missing items, ask the user for them (one batch of questions) before any modelling. Target: the right result in one or two prompts.
+1. **Brief gate.** A brief can arrive in two ways; accept both and combine them:
+   - **Conversation**: the user's request, answers to questions, and reference images if any.
+   - **Research dossier**: research already done, as a markdown file handed over, or as a project folder or project knowledge base holding the research of a city (for example `mk1212/docs` for Jerusalem and Damascus). Search and read it before asking anything; never ask the user for what the dossier already answers. See `references/research-dossier.md`.
+
+   Launch the `brief-intake` agent with the request, the attachments and the dossier location. If it returns missing items, ask the user for them (one batch of questions) before any modelling. Target: the right result in one or two prompts.
 2. **History and gameplay opinions**, in parallel, before modelling:
-   - `historian` agent: what existed at the mod's date, with sources.
+   - `historian` agent: what existed at the mod's date, with sources. Give it the research dossier: it starts from it and searches the web only for the gaps and for claims without a source.
    - `gameplay-tester` agent: is the proposed layout playable, and what would make it interesting.
    Present both to the user with a recommendation. History, playability and stylisation are three separate opinions; the author decides.
 3. **Reverse engineering.** Load the `fort-reverse-engineering` skill. Find the closest vanilla building, extract and measure it (pieces, joints, platforms, pipes, emitters, triangle count per LOD). Reuse vanilla conventions unless the author decided otherwise.
