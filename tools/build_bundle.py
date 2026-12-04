@@ -77,6 +77,6 @@ for a in sorted((ROOT / 'agents').glob('*.md')):
     d, b = body(a); sd = pk / 'skills' / f'review-{a.stem}'; sd.mkdir(parents=True)
     note = ('\n\nThis is a review role. Run it as a separate pass: re-read the files it lists and do not rely on what you remember '
             'from building. If sub-agents are available, hand this whole text to one.\n\n')
-    (sd / 'SKILL.md').write_text(f'---\nname: review-{a.stem}\ndescription: {short(d)}\n---\n\n# Review role: {a.stem}{note}{b}\n', encoding='utf-8')
+    (sd / 'SKILL.md').write_text(f'---\nname: review-{a.stem}\ndescription: {json.dumps(short(d))}\n---\n\n# Review role: {a.stem}{note}{b}\n', encoding='utf-8')
 shutil.make_archive(str(ROOT / 'dist' / 'openai' / 'forts-modding-attila'), 'zip', pk.parent, pk.name)
 print('codex agents', len(list(cx.glob('*.toml'))), '| openai package skills', len(list((pk / 'skills').iterdir())))
