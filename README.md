@@ -14,6 +14,7 @@ The goal is that another dev of the mod gets the same level of quality on anothe
 
 | Skill | Use |
 |---|---|
+| `fort-setup` | First use: game folder and Assembly Kit, work folder, atlases, tools check |
 | `fort-asset` | The workflow from brief to pack working folder; start here |
 | `fort-modelling-rules` | Geometry, UV per atlas zone, openings, corner chains, wood, doors, dirt, towers, gates, walls |
 | `fort-tech-file` | Platforms, pipes, EF lines, arrow emitters, hard outline, collision, destruction states |

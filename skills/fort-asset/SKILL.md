@@ -13,6 +13,8 @@ Never invent. Anything not measured in files or tested in game is labelled as su
 
 Run the steps in order. Do not skip a gate.
 
+0. **Workspace.** Find and read `forts-workspace.json`. If it is missing or a path no longer exists, load the `fort-setup` skill first. Everything produced goes into the work folder; the game folder and the Assembly Kit are read only.
+
 1. **Brief gate.** A brief can arrive in two ways; accept both and combine them:
    - **Conversation**: the user's request, answers to questions, and reference images if any.
    - **Research dossier**: research already done, as a markdown file handed over, or as a project folder or project knowledge base holding the research of a city (for example `mk1212/docs` for Jerusalem and Damascus). Search and read it before asking anything; never ask the user for what the dossier already answers. See `references/research-dossier.md`.
