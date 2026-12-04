@@ -66,6 +66,22 @@ In Claude Code:
 
 In the Claude app, add the packaged `forts-modding-attila.plugin` file.
 
+## Other assistants (ChatGPT, Codex, Gemini)
+
+The same `skills/` folder is used everywhere; only the manifest differs. None of these routes has been tested yet.
+
+| Assistant | Files in this repository | How |
+|---|---|---|
+| Codex and the ChatGPT desktop app | `plugin.json`, `.agents/plugins/marketplace.json`, `AGENTS.md` | `codex plugin marketplace add pierrej0312/plugin-forts-modding-attila`, then install the plugin from the app. `AGENTS.md` is read when the agent works inside a clone of the repository |
+| Gemini CLI | `gemini-extension.json`, `GEMINI.md` | `gemini extensions install https://github.com/pierrej0312/plugin-forts-modding-attila` |
+| A custom GPT, a ChatGPT project or a Gemini Gem (chat only) | `dist/custom-instructions.md`, `dist/knowledge.md` | paste the first into the assistant's instructions and attach the second as its knowledge file |
+
+Notes:
+
+- The review roles in `agents/` are loaded as sub-agents only where the assistant supports that folder; elsewhere the assistant plays each role in turn, as `AGENTS.md` says.
+- The chat-only route cannot reach the game folder or run Blender: it covers briefs, research, design decisions and reviews of renders, not building.
+- After editing a skill, run `python tools/build_bundle.py` to regenerate `dist/` and `GEMINI.md`.
+
 ## How to use
 
 Ask for an asset and attach references:

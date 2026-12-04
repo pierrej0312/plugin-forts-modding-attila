@@ -1,0 +1,11 @@
+{
+  "name": "plugin-forts-modding-attila",
+  "plugins": [
+    {
+      "name": "forts-modding-attila",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}
