@@ -17,6 +17,7 @@ The goal is that another dev of the mod gets the same level of quality on anothe
 | `fort-setup` | First use: game folder and Assembly Kit, work folder, atlases, tools check |
 | `fort-asset` | The workflow from brief to pack working folder; start here |
 | `fort-modelling-rules` | Geometry, UV per atlas zone, openings, corner chains, wood, doors, dirt, towers, gates, walls |
+| `fort-textures` | Complete map sets per atlas, `textures_to_work` briefs, when a new atlas is needed |
 | `fort-tech-file` | Platforms, pipes, EF lines, arrow emitters, hard outline, collision, destruction states |
 | `fort-reverse-engineering` | How to extract and measure vanilla buildings before designing |
 | `fort-qa` | The quality gate: scripted checks, review agents, delivery report |
@@ -32,6 +33,7 @@ The goal is that another dev of the mod gets the same level of quality on anothe
 | `uv-texture-qa` | Stretched textures, wrong atlas zone, corner chains, slits, dirt |
 | `tech-qa` | Tech file against the model and against a vanilla sibling |
 | `art-director` | Fidelity to the reference, organisation of openings, coherence, finish |
+| `animator-3d` | Destruction and door animations: few pieces, weight, timing, no pop; cost against vanilla |
 
 ### Scripts (`scripts/`)
 

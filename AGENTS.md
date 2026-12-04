@@ -6,7 +6,7 @@ This repository is a skill pack for building fortification assets (walls, towers
 
 - The knowledge lives in `skills/<name>/SKILL.md`, each with a `references/` folder. Read a skill's `SKILL.md` when its description matches the task, then only the reference files it points to.
 - Start any asset request with `skills/fort-asset/SKILL.md`. On first use, or when `forts-workspace.json` is missing from the work folder, start with `skills/fort-setup/SKILL.md`.
-- `agents/*.md` are review roles: `brief-intake`, `historian`, `gameplay-tester`, `geometry-qa`, `uv-texture-qa`, `tech-qa`, `art-director`. If your environment can launch sub-agents, launch one per file with the file body as its instructions and only the inputs listed there. If it cannot, perform each review yourself, one role at a time, as a separate pass that re-reads the files and does not rely on what you remember from building.
+- `agents/*.md` are review roles: `brief-intake`, `historian`, `gameplay-tester`, `geometry-qa`, `uv-texture-qa`, `tech-qa`, `art-director`, `animator-3d`. If your environment can launch sub-agents, launch one per file with the file body as its instructions and only the inputs listed there. If it cannot, perform each review yourself, one role at a time, as a separate pass that re-reads the files and does not rely on what you remember from building.
 - `scripts/` is the reference Blender pipeline of the MK1212 Jerusalem kit. It still contains absolute paths of the machine it was written on; read it to see how a rule is implemented before running anything.
 
 ## Rules that always apply

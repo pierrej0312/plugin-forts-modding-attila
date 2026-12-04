@@ -1,6 +1,6 @@
 {
   "name": "forts-modding-attila",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Build complete, placeable fortification assets (walls, towers, gates, citadel parts) for Total War: Attila mods.",
   "contextFileName": "GEMINI.md"
 }

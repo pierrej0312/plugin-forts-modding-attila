@@ -26,8 +26,9 @@ Run the steps in order. Do not skip a gate.
    Present both to the user with a recommendation. History, playability and stylisation are three separate opinions; the author decides.
 3. **Reverse engineering.** Load the `fort-reverse-engineering` skill. Find the closest vanilla building, extract and measure it (pieces, joints, platforms, pipes, emitters, triangle count per LOD). Reuse vanilla conventions unless the author decided otherwise.
 4. **Model.** Load `fort-modelling-rules`. Build by closed volumes and exact booleans, then openings, UV by atlas zone, corner chains, doors, dirt mask.
+4 bis. **Textures.** Load `fort-textures`: check that every atlas the asset uses has its whole set of maps, decide whether the asset needs a new zone or atlas, and put what is missing in `textures_to_work/` with a brief. A provisional texture is allowed on render sheets if labelled.
 5. **Tech file.** Load `fort-tech-file`. Generate the tech file together with the model, never afterwards: platforms, pipes, EF lines, emitters, hard outline, collision, and for walls the destruction states.
-6. **QA gate.** Load `fort-qa` and run the scripted checks, then launch `geometry-qa`, `uv-texture-qa`, `tech-qa` and `art-director` in parallel on the result. Fix and re-run until every blocking item passes.
+6. **QA gate.** Load `fort-qa` and run the scripted checks, then launch `geometry-qa`, `uv-texture-qa`, `tech-qa` and `art-director` in parallel on the result. For anything animated (wall collapses, joint ends, door leaves) also launch `animator-3d`: animations must be cheap (no more animated pieces than the vanilla clip) and good to watch (weight, staggered starts, no pop). Fix and re-run until every blocking item passes.
 7. **Deliver.** Render sheet (atlas + dirt, compared with the reference face by face), `.blend` (Blender 4.3), test tech file, and the pack folder described in `references/pack-folder.md`. State what was not tested in game and list remaining gaps with the reference.
 8. **Write the rule.** Every correction the author or another dev asks for becomes a rule in the project docs the same day.
 

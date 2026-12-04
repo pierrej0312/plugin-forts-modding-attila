@@ -52,6 +52,7 @@ Say where the scripts will run: on the user's computer, or in the session's own 
   references/<city>/<asset>/  reference images, with their date and what they show
   vanilla/<topic>/            read-only copies of extracted vanilla files
   atlas/<kit>/                atlases, texture sets, atlas layout json
+  textures_to_work/<name>/    maps still to paint: brief, layout, UV template, diffuse to start from
   kits/<kit>/<asset>/         .blend versions, render sheets, check reports, test tech files
   pack/<mod>/                 output: files and folders to put in the .pack
   docs/                       rules and decisions of the mod

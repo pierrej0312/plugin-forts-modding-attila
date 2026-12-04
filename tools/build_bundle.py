@@ -5,7 +5,7 @@ Also refreshes GEMINI.md from AGENTS.md.          usage: python tools/build_bund
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ORDER = ['fort-setup', 'fort-asset', 'fort-modelling-rules', 'fort-tech-file', 'fort-reverse-engineering', 'fort-qa']
+ORDER = ['fort-setup', 'fort-asset', 'fort-modelling-rules', 'fort-textures', 'fort-tech-file', 'fort-reverse-engineering', 'fort-qa']
 
 
 def body(p):

@@ -32,6 +32,9 @@ A model is shown only if every blocking item passes. Give the measured number fo
 - `tech-qa` : platforms, pipes, EF lines, emitters, outline, collision against the model.
 - `gameplay-tester` : widths, paths, siege engine access, interest.
 - `art-director` : detail, coherence, fidelity to the reference, organisation of openings.
+- `animator-3d` : every animated clip, for cost against vanilla and for look.
+
+Also run the texture inventory (`fort-textures`): an asset whose atlases lack normal, specular or gloss maps is not ready for a pack, and the missing maps must be listed in `textures_to_work/`.
 
 An agent that reports a blocking item sends the work back to the modelling step. Re-run the scripted checks after every fix, then send the same agent back to re-check: on the first real run, half of the defects were found by the agents and not by the scripts (EF lines crossing the wells, stale collision, rubble floating over a well, a five-fold duplicated export).
 

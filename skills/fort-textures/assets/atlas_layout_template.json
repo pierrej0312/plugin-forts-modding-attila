@@ -1,0 +1,31 @@
+{
+  "_how_to_use": "Copy this file to textures_to_work/<atlas_name>/atlas_layout_<kit>.json and fill it in. One entry per zone. Coordinates are pixels from the top-left corner. See scripts/atlas/atlas_layout_mk1212.json for a complete real example.",
+  "atlas": "<kit>_<material>_atlas",
+  "size_px": [2048, 4096],
+  "px_per_metre": 100,
+  "maps_to_deliver": ["diffuse", "normal", "specular", "gloss_map"],
+  "zones": [
+    {
+      "id": "P1",
+      "name": "parapet",
+      "use": "vertical faces of parapets and merlons",
+      "box_px": [0, 0, 2048, 256],
+      "size_m": [20.48, 2.56],
+      "tiles": "horizontally",
+      "v_rule": "v = 0 at the walkway floor",
+      "notes": "courses level; top edge is a coping"
+    },
+    {
+      "id": "P9",
+      "name": "overlay band",
+      "use": "corner chains only, with alpha",
+      "box_px": [0, 3840, 2048, 4096],
+      "size_m": [20.48, 2.56],
+      "tiles": "vertically along the chain",
+      "v_rule": "one slice per tower stone slice",
+      "notes": "transparent pixels must stay black under the alpha; must contrast with the tower stone zone"
+    }
+  ],
+  "references": ["<photo or drawing per zone, with its date>"],
+  "provisional": true
+}
