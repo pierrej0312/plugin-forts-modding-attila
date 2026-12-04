@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "forts-modding-attila",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Build complete, placeable fortification assets (walls, towers, gates, citadel parts) for Total War: Attila mods: modelling rules, tech-file logic, reverse engineering of vanilla, review roles and the Blender pipeline scripts of the MK1212 Jerusalem kit."
 }

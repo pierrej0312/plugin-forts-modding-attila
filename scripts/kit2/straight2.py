@@ -12,7 +12,8 @@ SILL, MTOP, CAPH, CAPO = 16.0, 16.8, 0.14, 0.04
 NARROW, HOURDS, PORTE = CF.CFG['narrow'], CF.CFG['hourds'], CF.CFG['porte']; ESC = CF.CFG['esc']
 ST = dict(xA0=-7.2, xMid=6.5, landing_x1=9.7, xB1=-6.2, xTop0=-9.5, zB1=12.3, zA1=15.3, y_mid=7.5, y_top=15.0, riser=0.25, rail_h=1.0, rail_t=0.3)     # STAIR du generateur (x, z du jeu)
 if CF.CFG['porte']: ST.update(zB1=13.3, xMid=3.6)                 # mur a portes : escalier et palier de 4,0 m de passage libre (z 9,3 .. 13,3), regle des 4 m
-if CF.CFG['esc']: ST.update(zB1=13.67, zA1=17.67)      # escaliers cote ville : 4,0 m de passage libre par volee (plus petit escalier vanilla : 4,0 m) au lieu de 3 m
+if CF.CFG['esc']: ST.update(zB1=13.67, zA1=17.67, xMid=5.7, xB1=-5.5)      # audit du 04/12 : paliers de 4,0 m (x 5,7 .. 9,7 et -9,5 .. -5,5) au lieu de 3,2 et 3,3 m, regle des 4 m ; volees a 30 et 34 degres
+#      # escaliers cote ville : 4,0 m de passage libre par volee (plus petit escalier vanilla : 4,0 m) au lieu de 3 m
 DOORS = (4.9, 7.6); XCT = 6.25   # axe commun des deux portes et des deux tremies (relecture du 04/12 : tremies desaxees de 2,2 m)
 #                                # v3 : DEUX portes de 2 m sur le palier (3 passages chacune, comme le vanilla et les tours) ; palier allonge (x 4,2 .. 9,7)
 DOOR = dict(xc=8.1, w=2.0, hs=2.0, prof=1.6)       # porte du palier (x du jeu), couloir creuse de 1,6 m dans le mur

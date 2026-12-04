@@ -99,6 +99,7 @@ def boolean(o, cut, op):
     Un booleen exact sur une peau ouverte laisse des trous : on soude, on bouche les ouvertures par des faces provisoires
     (materiau 'bouche'), on coupe, puis on retire ce qui reste des faces provisoires."""
     if not CLOSE[0] or len(o.data.polygons) < 20: return _bool(o, cut, op)      # le sol du chemin de ronde (un plan) reste tel quel
+    if len(o.data.polygons) > 300 and not any('stonewall' in (t.path or '') for t in o.rmv2.textures): return par_pieces(o, cut, op)
     t = o.copy(); t.data = o.data.copy(); bpy.context.scene.collection.objects.link(t)
     if len(t.data.materials) == 0: t.data.materials.append(bpy.data.materials.get('pierre') or bpy.data.materials.new('pierre'))
     mb = bpy.data.materials.get('bouche') or bpy.data.materials.new('bouche')
@@ -118,6 +119,34 @@ def boolean(o, cut, op):
     for f in bm.faces: f.smooth = True
     pierre = any('stonewall' in (t.path or '') for t in o.rmv2.textures)       # le tri des ilots ne vaut que pour la pierre : dans le chemin de ronde chaque marche est un ilot a part (4e relecture : toutes les marches avaient disparu)
     nettoie(bm, pierre and op == 'DIFFERENCE'); bm.to_mesh(c.data); bm.free(); return c     # audit du 04/12 : le tri des ilots ne vaut que pour ce qui reste debout ; sur les debris (INTERSECT) il supprimait les blocs detaches du corps, qui disparaissaient au debut de la chute
+def par_pieces(o, cut, op):
+    """charpente en bois (audit du 04/12) : le booleen exact sur 1 153 faces de bois donnait 20 787 triangles a l'etat endommage (2 306 intact),
+    25 841 dans la premiere animation. Une piece de bois n'est plus coupee : elle reste entiere ou part entiere, selon que son centre est
+    hors ou dans le volume de coupe. Aucune face ajoutee, le compte de triangles ne peut que baisser."""
+    from mathutils.bvhtree import BVHTree
+    cm = bmesh.new(); cm.from_mesh(cut.data); cm.transform(cut.matrix_world); bmesh.ops.triangulate(cm, faces=cm.faces); bv = BVHTree.FromBMesh(cm)
+    def dedans(p):
+        n = 0; q = p.copy(); d = Vector((0.137, 0.211, 0.968)).normalized()
+        while True:
+            h = bv.ray_cast(q, d)
+            if h[0] is None: break
+            n += 1; q = h[0] + d * 1e-4
+        return n % 2 == 1
+    c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c)
+    bm = bmesh.new(); bm.from_mesh(c.data); seen = set(); kill = []
+    for f0 in list(bm.faces):
+        if f0 in seen: continue
+        isl = {f0}; pile = [f0]
+        while pile:
+            f = pile.pop()
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g not in isl: isl.add(g); pile.append(g)
+        seen |= isl; vs = {v for f in isl for v in f.verts}; cen = sum((v.co for v in vs), Vector()) / len(vs)
+        ins = dedans(c.matrix_world @ cen)
+        if ins == (op == 'DIFFERENCE'): kill += list(isl)
+    if kill: bmesh.ops.delete(bm, geom=kill, context='FACES')
+    bm.to_mesh(c.data); bm.free(); cm.free(); return c
 def nettoie(bm, ilots=True):
     """relecture geometrie du 04/12 : apres la coupe il restait des triangles d'aire nulle et des bouts de decor de 18 a 25 cm
     (corniche) detaches du corps. On dissout les faces degenerees et on retire les ilots dont la plus grande dimension est < 0,45 m."""

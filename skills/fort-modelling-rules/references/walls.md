@@ -45,4 +45,5 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 - Set each piece's rest height so that its lowest point sits at -0.4 m (the most common vanilla value). No piece ends half buried.
 - Island cleanup after a boolean cut applies only to what stays standing. Applied to debris it deletes detached blocks, which then vanish at the first frame.
 - Check every clip with `scripts/kit2/anim_frames.py` against the vanilla clip (role `animator-3d`).
-
+- **Wood is never cut by the damage boolean.** A timber stays whole or leaves whole, depending on whether its centre is inside the cut volume. An exact boolean on the timber stair of `stairs_wood` (1 153 faces) produced 20 787 wood triangles in the damaged state for 2 306 intact.
+- **Stair landings are walkable places too: at least 4.0 m.** The two landings of the city-side stairs were 3.2 m and 3.3 m while the flights were 4.0 m; found only by measuring every platform polygon of the tech file, not by looking at the flights.

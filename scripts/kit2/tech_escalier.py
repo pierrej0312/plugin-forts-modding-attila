@@ -26,6 +26,19 @@ for k in ('stairs_stone', 'stairs_wood'):
                 for v in ln['verts']:
                     if eq(v[2], 15.6): v[2] = 17.97; n['lignes'] += 1
                     elif eq(v[2], 12.3): v[2] = 13.67; n['lignes'] += 1
+            # audit du 04/12 : paliers de 4,0 m. Palier intermediaire x 6,5 -> 5,7 ; palier haut x -6,2 -> -5,5 (plateformes de l'escalier et collision, z > 9)
+            for p in ds['platforms']['polys']:
+                if max(v[2] for v in p['verts']) < 8.9: continue      # le chemin de ronde partage le bord du palier haut (sommet x -6,2, z 9)
+                for v in p['verts']:
+                    if eq(v[0], 6.5): v[0] = 5.7; n['paliers'] = n.get('paliers', 0) + 1
+                    elif eq(v[0], -6.2): v[0] = -5.5; n['paliers'] = n.get('paliers', 0) + 1
+            col = ds['collision']
+            for v in (col.get('verts', []) if isinstance(col, dict) else []):
+                if v[2] > 9.2 and eq(v[0], 6.5): v[0] = 5.7; n['collision'] = n.get('collision', 0) + 1
+                elif v[2] > 9.2 and eq(v[0], -6.2): v[0] = -5.5; n['collision'] = n.get('collision', 0) + 1
+            for e in ds['eflines']:
+                for q in (e['start'], e['end']):
+                    if q[2] > 8.5 and (eq(q[0], 6.5) or eq(q[0], -6.2)): n['ef_a_voir'] = n.get('ef_a_voir', 0) + 1
             if eq(ds['bbox'][5], 15.6) or eq(ds['bbox'][5], 15.3): ds['bbox'][5] += 2.37; n['bbox'] += 1
             for e in ds['eflines']:
                 if max(e['start'][2], e['end'][2]) > 9.6: n['autres_z_escalier'] += 1
