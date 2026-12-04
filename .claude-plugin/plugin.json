@@ -1,6 +1,6 @@
 {
   "name": "forts-modding-attila",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Build complete, placeable fortification assets (walls, towers, gates, citadel parts) for Total War: Attila mods: modelling rules, tech-file logic, reverse engineering of vanilla, review agents (brief, history, gameplay, geometry, UV, tech, art direction) and the Blender pipeline scripts of the MK1212 Jerusalem kit.",
   "author": {
     "name": "pierrej0312"

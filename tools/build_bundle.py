@@ -52,3 +52,31 @@ research, design decisions, tech-file plans and reviews. Building and checking n
 (ROOT / 'dist' / 'custom-instructions.md').write_text(INSTR, encoding='utf-8')
 (ROOT / 'GEMINI.md').write_text((ROOT / 'AGENTS.md').read_text(encoding='utf-8'), encoding='utf-8')
 print('knowledge.md', len('\n'.join(out)), 'characters')
+
+# ---- Codex custom agents: .codex/agents/<name>.toml (required: name, description, developer_instructions)
+import shutil, json
+
+
+def short(d): return re.split(r'\s*<example>', d)[0].strip()
+
+
+def toml_str(s): return '"""\n' + s.replace('\\', '\\\\').replace('"""', '\\"\\"\\"') + '\n"""'
+
+
+cx = ROOT / '.codex' / 'agents'; cx.mkdir(parents=True, exist_ok=True)
+for a in sorted((ROOT / 'agents').glob('*.md')):
+    d, b = body(a)
+    (cx / f'{a.stem}.toml').write_text(f'name = "{a.stem.replace("-", "_")}"\ndescription = {json.dumps(short(d))}\ndeveloper_instructions = {toml_str(b)}\n', encoding='utf-8')
+
+# ---- OpenAI plugin package (not committed): agents become skills, as the OpenAI guide for Claude plugins asks
+pk = ROOT / 'dist' / 'openai' / 'forts-modding-attila'
+if pk.exists(): shutil.rmtree(pk)
+shutil.copytree(ROOT / 'skills', pk / 'skills'); shutil.copytree(ROOT / 'scripts', pk / 'scripts')
+for f in ('plugin.json', 'README.md', 'AGENTS.md'): shutil.copy(ROOT / f, pk / f)
+for a in sorted((ROOT / 'agents').glob('*.md')):
+    d, b = body(a); sd = pk / 'skills' / f'review-{a.stem}'; sd.mkdir(parents=True)
+    note = ('\n\nThis is a review role. Run it as a separate pass: re-read the files it lists and do not rely on what you remember '
+            'from building. If sub-agents are available, hand this whole text to one.\n\n')
+    (sd / 'SKILL.md').write_text(f'---\nname: review-{a.stem}\ndescription: {short(d)}\n---\n\n# Review role: {a.stem}{note}{b}\n', encoding='utf-8')
+shutil.make_archive(str(ROOT / 'dist' / 'openai' / 'forts-modding-attila'), 'zip', pk.parent, pk.name)
+print('codex agents', len(list(cx.glob('*.toml'))), '| openai package skills', len(list((pk / 'skills').iterdir())))
