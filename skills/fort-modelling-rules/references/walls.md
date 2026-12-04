@@ -38,3 +38,11 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 - Destroyed state: the main piece is only a rubble mound; the tech file calls two separate **bridging column** buildings at the ends. Each wall family has its own columns with our atlases. Column state 1 = what remains of the damaged wall under the destroyed break surface, so nothing "grows back".
 - Break and rubble textures at their mandatory scale (one break image covers 20.48 x 10.24 m, one rubble image 20.48 x 20.48 m). A sheet of a damaged or destroyed state always shows these textures, never a flat colour.
 - After changing a breach, the collision and lines of the damaged state in the tech file must be recomputed before any game test.
+
+### Collapse clips must land on the next state (measured 4 December)
+
+- Measured on `eastern_fort_straight`, intact to damaged: all 31 falling pieces end exactly on the geometry of the damaged static model (every vertex at 0.00 m). The vanilla damaged model contains the fallen pieces in their final pose. Do the same: add the pieces of the first collapse, in their last-frame pose, to the damaged static model, and let them sink with the base in the second collapse.
+- Set each piece's rest height so that its lowest point sits at -0.4 m (the most common vanilla value). No piece ends half buried.
+- Island cleanup after a boolean cut applies only to what stays standing. Applied to debris it deletes detached blocks, which then vanish at the first frame.
+- Check every clip with `scripts/kit2/anim_frames.py` against the vanilla clip (role `animator-3d`).
+

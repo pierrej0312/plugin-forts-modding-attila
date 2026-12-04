@@ -117,7 +117,7 @@ def boolean(o, cut, op):
     for e in bm.edges: e.smooth = not (len(e.link_faces) == 2 and e.link_faces[0].normal.angle(e.link_faces[1].normal, 0.0) > math.radians(30))
     for f in bm.faces: f.smooth = True
     pierre = any('stonewall' in (t.path or '') for t in o.rmv2.textures)       # le tri des ilots ne vaut que pour la pierre : dans le chemin de ronde chaque marche est un ilot a part (4e relecture : toutes les marches avaient disparu)
-    nettoie(bm, pierre); bm.to_mesh(c.data); bm.free(); return c
+    nettoie(bm, pierre and op == 'DIFFERENCE'); bm.to_mesh(c.data); bm.free(); return c     # audit du 04/12 : le tri des ilots ne vaut que pour ce qui reste debout ; sur les debris (INTERSECT) il supprimait les blocs detaches du corps, qui disparaissaient au debut de la chute
 def nettoie(bm, ilots=True):
     """relecture geometrie du 04/12 : apres la coupe il restait des triangles d'aire nulle et des bouts de decor de 18 a 25 cm
     (corniche) detaches du corps. On dissout les faces degenerees et on retire les ilots dont la plus grande dimension est < 0,45 m."""

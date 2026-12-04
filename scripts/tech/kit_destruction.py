@@ -41,7 +41,7 @@ BUILD = {
                  crust=(-10.0, 10.0, -0.1, zb - 0.1), heap=dict(box=(-9.5, 9.5, -10.5, -2.2), peak=2.0), heap_blocks=14,
                  walk_rubble=(-9.5, 9.5, wr0, 8.9 if wr0 > 2 else 2.9),
                  mound=dict(x=(-12.0, 12.0), zc=zc, half=hz, peak=3.4, pow=1.2, taper=3.0), mound_blocks=30,
-                 sink1=False, push1=(2.4, 4.0), vx1=1.2, topple1=3.0, outward1=True, back_rest=(3.0, 15.02),
+                 sink1=False, push1=(2.4, 4.0), vx1=1.2, topple1=3.0, outward1=True, back_rest=(3.0, 15.02), settle1=-0.4,
                  chunk1=4.5, chunk2=4.5, topple2=2.5, dest_cut=(1.6, 0.8, 0.3))
        for i, (old, new, za, zb, zc, hz, wr0) in enumerate([
            ('jerusalem_wall_straight', 'jerusalem_fort_straight', 1.2, 2.6, 4.25, 17.0, 3.1),
@@ -231,7 +231,7 @@ def chunks_of(objs, H, size=3.0):
                     if d: out.append((d, None, 'cassure'))
     return out
 
-def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5, 2.5), vx_max=0.8, topple=0.0, outward=False, back_rest=None):
+def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5, 2.5), vx_max=0.8, topple=0.0, outward=False, back_rest=None, grounds=None):
     """trajectoires des blocs, reglees sur eastern_fort_straight (lu, 20 im/s) :
     - les blocs se mettent en mouvement tout de suite (vanilla : 0,05..0,95 s), basculent un moment (0..topple s) puis tombent ;
       les impacts s'etalent ainsi jusqu'a ~5,8 s comme le vanilla ; un rebond, puis repos ;
@@ -240,8 +240,8 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
     - collapse=True (destruction) : sur place (|dz| ~1,9 m, moyenne nulle) ; ~45 % poses, ~33 % s'enfoncent en partie (y -1..-9),
       ~22 % traversent le sol (y -100 et plus bas a 10 s).
     Retourne les impacts (temps, x, y, z) pour caler les sons (simulate.hits)."""
-    rnd = random.Random(seed); n = int(DUR * FPS) + 1; tr = []; hits = []
-    for c in centres:
+    rnd = random.Random(seed); n = int(DUR * FPS) + 1; tr = []; hits = []; used = []; back = []
+    for ic, c in enumerate(centres):
         x, y, z = c; vx = rnd.uniform(-vx_max, vx_max); vy = rnd.uniform(0, 1.0)
         if outward: vz = -rnd.uniform(*push) if z < 3.0 else rnd.uniform(-0.3, 0.3)
         else: vz = (-1 if z < 4.5 else 1) * rnd.uniform(*push)
@@ -253,7 +253,10 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
         t0 = rnd.uniform(0.05, 0.95); tp = rnd.uniform(0.0, topple)
         ax = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))).normalized(); w = rnd.uniform(0.6, 2.2)
         ground = rnd.uniform(0.2, 2.3)
-        if back_rest and z >= back_rest[0] and y > back_rest[1]: ground = back_rest[1]; vz = rnd.uniform(-0.3, 0.3)   # reste sur le chemin de ronde
+        isb = bool(back_rest and z >= back_rest[0] and y > back_rest[1])
+        if isb: ground = back_rest[1]; vz = rnd.uniform(-0.3, 0.3)   # reste sur le chemin de ronde
+        if grounds is not None and grounds[ic] is not None: ground = grounds[ic]      # hauteur de repos imposee (raccord avec l'etat suivant)
+        used.append(ground); back.append(isb)
         sz = -1.0 if vz < 0 else 1.0
         x1, y1, z1 = x + 0.15 * vx, y - 0.4, z + 0.25 * sz          # fin du basculement
         frames = []; state = 'fall'; t_land = None; land = None; tb = None; bounce_v = 0.0; ang_rest = 0.0
@@ -285,10 +288,10 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
                 py = max(ground - max(0.0, tt - t_land - 1.0) * 8.0, sink_to); frames.append(((land[0], py, land[1]), ang_rest)); continue
             frames.append(((land[0], ground, land[1]), locals().get('ang_rest2', ang_rest)))
         tr.append((frames, ax))
-    simulate.hits = sorted(hits)
+    simulate.hits = sorted(hits); simulate.grounds = used; simulate.back = back
     return tr
 
-def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts, seed, specials=(), sink=True, collapse=False, push=(0.5, 2.5), vx_max=0.8, **kw):
+def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts, seed, specials=(), sink=True, collapse=False, push=(0.5, 2.5), vx_max=0.8, settle=None, **kw):
     """modele anime (1 LOD, squelette building) + .anim : un os par bloc qui tombe, un os fixe pour ce qui reste debout"""
     arm_data = bpy.data.armatures.new('building'); arm = bpy.data.objects.new(os.path.basename(path_anim)[:-5], arm_data)
     bpy.context.scene.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm
@@ -323,7 +326,29 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
             con.inverse_matrix = (arm.matrix_world @ arm.pose.bones[nm].matrix).inverted()
     # animation des os
     moving = [(nm, cg) for nm, cg, _ in groups if cg is not None]
-    tr = simulate([cg for _, cg in moving], seed, sink=sink, collapse=collapse, push=push, vx_max=vx_max, **kw); export_anim_model.hits = simulate.hits
+    tr = simulate([cg for _, cg in moving], seed, sink=sink, collapse=collapse, push=push, vx_max=vx_max, **kw)
+    gm = [g for g in groups if g[1] is not None]
+    def pose_finale(k):                      # matrice Blender de la derniere image du bloc k (meme transformation que l'os)
+        frames, ax = tr[k]; p, ang = frames[-1]; cb = Vector(g2b(gm[k][1])); d = Vector(g2b(p)) - cb
+        return Matrix.Translation(cb + d) @ Quaternion(Vector(g2b(tuple(ax))).normalized(), ang).to_matrix().to_4x4() @ Matrix.Translation(-cb)
+    export_anim_model.fallen = []
+    if settle is not None and not sink and not collapse:
+        # Mesure sur eastern_fort_straight (4/12) : chaque bloc de la chute finit EXACTEMENT sur la geometrie de l'etat endommage (31 blocs sur 31, ecart 0,00 m)
+        # et son point le plus bas est le plus souvent a -0,4 m. On regle donc la hauteur de repos de chaque bloc pour que son point bas soit a `settle`,
+        # puis on rend les blocs dans leur pose finale pour les mettre dans le modele statique de l'etat suivant.
+        for _ in range(4):
+            gr = list(simulate.grounds)
+            for k in range(len(gm)):
+                if simulate.back[k]: gr[k] = None; continue
+                M = pose_finale(k); low = min((M @ v.co).z for o, _ in gm[k][2] for v in o.data.vertices)
+                gr[k] = gr[k] + (settle - low)
+            tr = simulate([cg for _, cg in moving], seed, sink=sink, collapse=collapse, push=push, vx_max=vx_max, grounds=gr, **kw)
+        for k in range(len(gm)):
+            M = pose_finale(k)
+            for o, tm in gm[k][2]:
+                me = o.data.copy(); me.transform(M); c = bpy.data.objects.new(o.name + '_tombe', me); bpy.context.scene.collection.objects.link(c)
+                export_anim_model.fallen.append((c, tm))
+    export_anim_model.hits = simulate.hits
     act = bpy.data.actions.new(arm.name); arm.animation_data_create(); arm.animation_data.action = act
     n = int(DUR * FPS) + 1; bpy.context.scene.render.fps = int(FPS); bpy.context.scene.frame_start = 0; bpy.context.scene.frame_end = n - 1
     for (nm, cg), (frames, ax) in zip(moving, tr):
@@ -527,13 +552,13 @@ def run(key):
     if B.get('walk_rubble'):
         walkr = walk_rubble_obj('gravats_chemin', B['walk_rubble'], B['seed'])
     extra = ([(heap, rub_tm)] if heap else []) + ([(hblk, dmg_tm)] if hblk else []) + ([(walkr, rub_tm)] if walkr else [])
-    export_static(f'{O}/{key}_piece01_destruct02.rigid_model_v2', dmg_parts + extra, troot, 'piece01_destruct02')
     ch1 = chunks_of(deb1, H, size=B.get('chunk1', 3.0))
     print('debris', [(e.name, len(e.data.polygons)) for e, _ in deb1], 'blocs', len(ch1))
     n1, _, _ = export_anim_model(f'{O}/{key}_piece01_destruct01_anim.rigid_model_v2', f'{O}/{key}_piece01_destruct01_anim.anim', ch1, troot, dmg_tm,
                                  [(p, t) for p, t in dmg_parts] + ([(walkr, rub_tm)] if walkr else []), B['seed'], sink=B.get('sink1', True), push=B.get('push1', (0.5, 2.5)), vx_max=B.get('vx1', 0.8),
-                                 topple=B.get('topple1', 0.0), outward=B.get('outward1', False), back_rest=B.get('back_rest'))
-    hits1 = export_anim_model.hits
+                                 topple=B.get('topple1', 0.0), outward=B.get('outward1', False), back_rest=B.get('back_rest'), settle=B.get('settle1'))
+    hits1 = export_anim_model.hits; fallen = list(export_anim_model.fallen)
+    export_static(f'{O}/{key}_piece01_destruct02.rigid_model_v2', dmg_parts + extra + fallen, troot, 'piece01_destruct02')      # blocs tombes dans leur pose finale : pas de saut au changement d'etat
     rep['endommage'] = {'blocs_qui_tombent': n1, 'tas_au_pied': bool(heap)}
     if B['levels'] == 3:
         cx = cutter('coupe_detruit', H, height_destroyed(B), zmin=B.get('zmin_cut', -9.0))
@@ -561,7 +586,7 @@ def run(key):
             # comme piece01_destruct02_anim vanilla (lu) : butte qui monte du sol a vitesse constante (y -4,5 -> -1, images 0 -> 74) ;
             # base (restes bas + gravats du pied) qui s'enfonce de 9,17 m entre les images 39 et 60 ; blocs du haut : sort vanilla
             sp2 = [([(rb_low, rub_tm)] + ([(blk_low, dmg_tm)] if blk_low else []), ease(n_img, 0, 74, 0.0, 3.5, out=None)),
-                   (des_parts + ([(heap, rub_tm)] if heap else []) + ([(hblk, dmg_tm)] if hblk else []) + ([(walkr, rub_tm)] if walkr else []),
+                   (des_parts + ([(heap, rub_tm)] if heap else []) + ([(hblk, dmg_tm)] if hblk else []) + ([(walkr, rub_tm)] if walkr else []) + fallen,
                     ease(n_img, 38, 55, 0.0, -9.17, out=True))]          # vanilla : -0,2 a l'image 39, -7,1 a 50, -9,17 a 60
             stat2 = []
         else:
