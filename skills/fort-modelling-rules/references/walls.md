@@ -1,0 +1,30 @@
+# Walls
+
+## Modules
+
+- Same parapet, crenel and joint-end dimensions on all modules so merlons line up across joints (Jerusalem kit: crenels of 1 m every 4 m, centred on x = 2 + 4k; modules of 20 m).
+- Walls and gates are placed by hand and must connect exactly: no break of the walkway from one module to the next. The visible floor must match the playable floor.
+- Walls of the city enclosure and of the citadel have different geometry.
+
+## Stairs on the city side
+
+- **4.0 m of free width per flight, never less.** Survey of all sloped platforms in 786 vanilla tech files: the narrowest real stair is 4.0 m. Our first flights were 3.0 m.
+- No vanilla fort wall has an outside stair from ground to walkway: vanilla goes up through teleport doors and towers. Our stair walls have no vanilla precedent.
+- The top of each step lies on the slope of the tech platform within half a riser.
+- The walkway lip stops in front of the upper landing, otherwise a 20 cm step blocks the arrival.
+
+## Teleport walls (doors up to the walkway)
+
+Vanilla reference `eastern_fort_straight_with_doors_a`: six type-30 pipes in two groups of three; two ground doors on the city side; two stone stair wells of about 3.2 x 3 m on the walkway; pipe exits at the edge of the well on the side where one enters the flight; platforms go around the wells.
+
+Our rules: no wooden trapdoor (judged unrealistic), stone wells cut in the wall body; flights parallel to the rampart edge, back to back; three pipes per well; little black (steps continue under the walkway slab).
+
+## Destruction (walls only)
+
+- Vanilla cutting: `piece01` is the whole wall with three states and two animations; the two joint ends are children of `piece01`, each with its own intact state, animation and broken state.
+- **A destroyed wall stays passable**: the rubble mound carries a walkable floor that goes up then down towards the inside.
+- **Damaged state: nothing floats.** The breach is a bowl, deep in the centre and rising towards both ends up to their base. Mandatory check: void under each joint end = 0 m, rendered with ends intact and ends broken.
+- Break surface: irregular facets (no steps, no regular blocks), concave breach floor; joint ends cut with the same surface as the main piece.
+- Destroyed state: the main piece is only a rubble mound; the tech file calls two separate **bridging column** buildings at the ends. Each wall family has its own columns with our atlases. Column state 1 = what remains of the damaged wall under the destroyed break surface, so nothing "grows back".
+- Break and rubble textures at their mandatory scale (one break image covers 20.48 x 10.24 m, one rubble image 20.48 x 20.48 m). A sheet of a damaged or destroyed state always shows these textures, never a flat colour.
+- After changing a breach, the collision and lines of the damaged state in the tech file must be recomputed before any game test.

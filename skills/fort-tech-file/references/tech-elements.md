@@ -1,0 +1,32 @@
+# Elements of a building asset
+
+Definitions as given by the mod author. The third column is the state of this plugin's tooling on 2026-12-04.
+
+| Element | What it is | Our tooling |
+|---|---|---|
+| Geometry | 3D models made of several LOD levels | LOD 0 rebuilt by script; **LOD 1 to 4 not done** |
+| Collision | 3D models not shown in game, the physical representation of the asset | coarse boxes and extruded polygons generated; fine door collision not done |
+| Animation | several 3D models, each with its own animation clip | **not done by this pipeline** (door states are still the vanilla files) |
+| Geometry reference | a primitive that refers to an existing asset to include in this one | used by the destroyed wall to call the two bridging-column buildings |
+| Hard | a closed series of lines defining the asset's shape | generated (outline with talus) |
+| Ground_ad | a two-vertex line, a ground-level AI hint | measured absent on vanilla end towers; **not verified** whether and how our generator should emit it |
+| Platform | a plane defining where units stand | generated from platform rings; checked against the visible floor |
+| Platform ground | a ground-level plane defining how units pass through the destroyed asset | **not generated yet** for rebuilt walls |
+| EF line | a line defining unit behaviour at a spot of the platform according to the geometry | generated from platform rings; only the low-wall action is identified by name in our notes, the other action codes are copied from the vanilla pattern |
+| Docking line | a line locating the siege engine used to pass the asset | **not generated**; the six `eastern_fort_*` files compared with our gatehouse have none |
+| Region zone | a closed series of lines with a logical purpose | **not handled** |
+| Pipes | an open series of lines defining how a unit climbs the asset (a teleport) | generated, type 30, groups of three, checked against modelled doors |
+| Arrow emitter | a primitive giving the vector a tower arrow is shot from | generated on modelled slits, recess checked |
+| Flag | a UI position (to confirm) | **not handled** |
+
+## Measured facts worth keeping
+
+- Vanilla tower: six type-30 pipes in two groups of three; destroyed vanilla tower keeps its 15 m platforms and loses its six pipes.
+- Vanilla end towers: L-shaped platforms at 15 m, no pipe, no ground_ad line.
+- Vanilla corner tower with extension: joints at x = 0 and z = 20; six pipes entering along the cut-off face, exiting by two tower doors.
+- Vanilla straight wall: joint ends are children of the main piece in the tech file.
+- Narrowest vanilla stair with a real climb: 4.0 m.
+
+## Before generating an element we have never generated
+
+Dump two or three vanilla buildings that have it, measure positions and counts, write the convention here, then generate. Do not guess a format or a meaning.

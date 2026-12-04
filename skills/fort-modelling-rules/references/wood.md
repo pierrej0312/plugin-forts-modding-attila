@@ -1,0 +1,15 @@
+# Wood (roofs, hoardings, stairs, shutters)
+
+Wood atlas: 1024 x 1024 at 200 px per metre. B1 planks, B2 beams (four rows of 0.30 m), B4 end grain. Library: `kit2_bois.py` (`membre`, `membre_y`, `couverture`, `panneau`).
+
+- **One timber = one separate volume** (select-linked picks one post, one brace).
+- **Grain follows the length of the piece, even tilted**; sections show end grain; planks of a covering run along the slope.
+- A face wider than 0.30 m must not use a beam row (it overflows into other atlas zones): use the plank covering function.
+- **Touching pieces**: no gap between purlins, beams and covering. A post head under a tilted piece enters it, otherwise daylight shows.
+- **Load-bearing logic, never lone posts.** A first wooden stair on bare vertical posts "looked fragile" and was refused. Use trestles under each flight, braces, horizontal rails, one diagonal per bay and per storey in both directions, beams sealed into the wall.
+- Stair treads housed between two stringers placed outside the free width.
+- Railings: a post at the start, the end, every corner and at most every 1.5 m; handrail at 1 m, mid-rail at 0.5 m.
+- Wood creates no dirt streaks in the mask: what is under a roof is sheltered.
+- Build timber in the local frame of an oblique wall, then move it, like oblique stone.
+- Checks: no EF line within 30 cm of a timber; nothing within 2 m above a platform.
+- Budget: wood is a second material. The first corner-tower walkway cost 1 194 triangles; the guardhouse roof that replaced it costs 368.

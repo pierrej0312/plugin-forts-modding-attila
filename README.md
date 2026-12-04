@@ -1,0 +1,81 @@
+# forts-modding-attila
+
+A Claude plugin for building **complete, placeable fortification assets for Total War: Attila mods**: walls, towers, gates, gatehouses, citadel parts and custom pieces, in the style of a given city and period.
+
+It packages what was learned while building the MK1212 Jerusalem wall kit: the modelling rules, the logic-file rules, the habit of measuring vanilla before guessing, a set of review agents, and the Blender pipeline scripts.
+
+The goal is that another dev of the mod gets the same level of quality on another city (Damascus, Aleppo, Cairo, Krak des Chevaliers) in one or two prompts. Textures and atlases are still painted by hand; the modelling and logic rules live here.
+
+> **Status: v0.1, nothing tested in game yet.** The plugin reliably produces rule-compliant LOD 0 models with UVs, dirt masks and test tech files, judged on Blender renders and scripted checks. LODs, rmv2 export of the rebuilt models, door animations, docking lines and the final pack folder are not done. See `skills/fort-asset/references/status.md`.
+
+## What is inside
+
+### Skills
+
+| Skill | Use |
+|---|---|
+| `fort-asset` | The workflow from brief to pack working folder; start here |
+| `fort-modelling-rules` | Geometry, UV per atlas zone, openings, corner chains, wood, doors, dirt, towers, gates, walls |
+| `fort-tech-file` | Platforms, pipes, EF lines, arrow emitters, hard outline, collision, destruction states |
+| `fort-reverse-engineering` | How to extract and measure vanilla buildings before designing |
+| `fort-qa` | The quality gate: scripted checks, review agents, delivery report |
+
+### Agents
+
+| Agent | Role |
+|---|---|
+| `brief-intake` | Is there enough information and reference imagery? Returns the questions to ask |
+| `historian` | What existed at the mod's date, with web sources; documented / plausible / stylisation |
+| `gameplay-tester` | Playability and interest: widths, paths, siege engines, firing positions |
+| `geometry-qa` | Floating or broken geometry, flipped faces, doubles, blades, triangle budget |
+| `uv-texture-qa` | Stretched textures, wrong atlas zone, corner chains, slits, dirt |
+| `tech-qa` | Tech file against the model and against a vanilla sibling |
+| `art-director` | Fidelity to the reference, organisation of openings, coherence, finish |
+
+### Scripts (`scripts/`)
+
+The reference implementation used for the Jerusalem kit (Blender 4.3 Python).
+
+| Folder | Content |
+|---|---|
+| `gh2/` | Primitives with roles, exact booleans, gatehouse build, door leaves, first dirt recipe |
+| `kit2/` | Common finishing library, wood library, walls, towers, gates, dirt bake, renders, checks, test tech generators, wall destruction states, bridging columns |
+| `tech/` | `.cs2.parsed` reader and writer, tech generator, destruction logic |
+| `clean/` | Cleaning of imported models, visibility proofs, rmv2 round trip |
+| `van/` | Measuring and rendering vanilla buildings |
+| `atlas/` | Layout of the MK1212 stone atlas (zones P1 to P9) |
+| `kit2/archive/` | Earlier versions kept for comparison |
+
+Known debt: these scripts still contain absolute paths of the workstation they were written on and the Jerusalem kit keys. They show how each rule is implemented; they are not yet a parametrised tool. Comments are in French.
+
+## Requirements
+
+- Blender 4.3 with its Python, Cycles on CPU is enough.
+- The community rmv2 import/export add-on for Blender (not bundled; install it yourself and respect its licence).
+- A pack tool to read the vanilla packs. Vanilla files are read only; the plugin never writes to game files or to WCE.
+- The kit's atlases (diffuse at least) to render with textures.
+
+## How to use
+
+Ask for an asset and attach references:
+
+> Build the corner tower of the Aleppo citadel for the mod (13th century). Photos attached: front, flank, city side. It connects to our 20 m wall modules.
+
+The `fort-asset` skill then runs the brief gate, the history and gameplay opinions, the vanilla measurements, the build, the tech file, the QA gate and the delivery.
+
+## Core rules in one page
+
+1. Never invent: measured, sourced or labelled "not verified".
+2. Closed volumes and exact booleans; clean geometry; no floating piece.
+3. Openings in registers, aligned, symmetric; one emitter per firing slit.
+4. Every walkable place at least 4.0 m wide, otherwise change the circulation.
+5. Units go up and down through every tower: tunnel, doors, stairs.
+6. Corner chains on the main outer corners; dirt on every piece; sheets with atlas and dirt.
+7. Towers and gates are indestructible; walls have damaged and destroyed states and stay passable.
+8. LOD 0 triangles of the same order as vanilla; LODs before any performance claim.
+9. History, playability and stylisation are three opinions; the author decides.
+10. Every correction becomes a written rule the same day.
+
+## Contributing
+
+When a model is corrected after feedback, add the rule to the relevant reference file with the date and the example, and update `status.md`. Keep old script versions in `archive/`.

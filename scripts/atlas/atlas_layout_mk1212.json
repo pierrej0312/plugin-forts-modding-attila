@@ -1,0 +1,376 @@
+[
+ {
+  "nom": "jerusalem_citadel_pierre_atlas",
+  "w": 2048,
+  "h": 4096,
+  "ppm": 100,
+  "marge": 8,
+  "float_params": [
+   2.0,
+   4.0
+  ],
+  "zones": [
+   {
+    "id": "P1",
+    "cle": "parapet",
+    "y": 0,
+    "h": 256,
+    "type": "bord",
+    "titre": "PARAPET ET MERLONS",
+    "usage": "faces verticales des parapets, merlons, chaperons (cotes), rebords de cour",
+    "ancre": "v = 0 au niveau du sol du chemin de ronde ou de la cour (bas de la zone utile)",
+    "conseil": "assises regulieres ; ne pas dessiner la forme des merlons (la geometrie la fait) ; reperes : bahut des murs 1,00 m / merlons des murs jusqu'a 1,80 m / tours : bahut 0,90 m, merlons jusqu'a 2,00 m",
+    "reperes_m": [
+     1.0,
+     1.8,
+     0.9,
+     2.0
+    ],
+    "utile_px": [
+     8,
+     248
+    ],
+    "utile_m": 2.4,
+    "largeur_m": 20.48
+   },
+   {
+    "id": "P2",
+    "cle": "corniche",
+    "y": 256,
+    "h": 128,
+    "type": "bord",
+    "titre": "CORNICHE, GARGOUILLES, CONSOLES",
+    "usage": "corniche sous le chemin de ronde, gargouilles, consoles des breteches et machicoulis",
+    "ancre": "v = 0 au bas de l'element",
+    "conseil": "moulure en pierre de taille, joints verticaux tous les 0,6 a 1 m",
+    "utile_px": [
+     264,
+     376
+    ],
+    "utile_m": 1.12,
+    "largeur_m": 20.48
+   },
+   {
+    "id": "P3",
+    "cle": "cordon",
+    "y": 384,
+    "h": 64,
+    "type": "bord",
+    "titre": "CORDON",
+    "usage": "cordon au sommet du talus (face avant 0,30 m + chanfreins)",
+    "ancre": "v = 0 au bas du cordon",
+    "conseil": "pierre de taille lisse",
+    "utile_px": [
+     392,
+     440
+    ],
+    "utile_m": 0.48,
+    "largeur_m": 20.48
+   },
+   {
+    "id": "P4",
+    "cle": "claveaux",
+    "y": 448,
+    "h": 64,
+    "type": "bord",
+    "titre": "CLAVEAUX D'ARC",
+    "usage": "anneau des arcs (largeur 0,35 m) ; U = longueur le long de la courbe",
+    "ancre": "v = 0 a l'intrados de l'anneau",
+    "conseil": "joints perpendiculaires a la bande tous les 0,35 a 0,45 m : ils deviennent rayonnants sur l'arc",
+    "utile_px": [
+     456,
+     504
+    ],
+    "utile_m": 0.48,
+    "largeur_m": 20.48
+   },
+   {
+    "id": "P5",
+    "cle": "dessus",
+    "y": 512,
+    "h": 256,
+    "type": "champ",
+    "titre": "DESSUS ET DESSOUS DE PIERRE",
+    "usage": "dessus des murs, merlons, appuis, ressauts ; intrados des voutes, dessous des encorbellements",
+    "ancre": "projection vue de dessus (ou de dessous)",
+    "conseil": "dalles ou lits de pierre vus a plat, sans sens marque",
+    "utile_px": [
+     520,
+     760
+    ],
+    "utile_m": 2.4,
+    "largeur_m": 20.48
+   },
+   {
+    "id": "P6",
+    "cle": "bossage",
+    "y": 768,
+    "h": 1024,
+    "type": "champ",
+    "titre": "BOSSAGE / PIERRE DE TAILLE",
+    "usage": "tours, angles, piles et trumeaux, blocs des portes, corps des breteches",
+    "ancre": "tranches de 10,08 m depuis y = 0 du modele",
+    "conseil": "blocs a bossage et ciselure (Boas 2001 pour les tours) ; raccord sur les 4 bords",
+    "utile_px": [
+     776,
+     1784
+    ],
+    "utile_m": 10.08,
+    "largeur_m": 20.48
+   },
+   {
+    "id": "P7",
+    "cle": "courtine",
+    "y": 1792,
+    "h": 1536,
+    "type": "champ",
+    "titre": "COURTINE / MOELLONS",
+    "usage": "faces des courtines (exterieur et cote ville), murs des cours",
+    "ancre": "tranches de 15,20 m depuis y = 0 du modele",
+    "conseil": "moellons grossierement equarris (Boas 2001) ; raccord sur les 4 bords ; salissures : dans le masque, pas ici",
+    "utile_px": [
+     1800,
+     3320
+    ],
+    "utile_m": 15.2,
+    "largeur_m": 20.48
+   },
+   {
+    "id": "P8",
+    "cle": "fond",
+    "y": 3328,
+    "h": 512,
+    "type": "champ",
+    "titre": "FONDATIONS / TALUS / REMPLOIS",
+    "usage": "talus, glacis, fondations, parois du fosse",
+    "ancre": "tranches de 4,96 m depuis y = 0 ; sur le talus, v suit la pente",
+    "conseil": "gros blocs de remploi",
+    "utile_px": [
+     3336,
+     3832
+    ],
+    "utile_m": 4.96,
+    "largeur_m": 20.48
+   },
+   {
+    "id": "P9",
+    "cle": "chaine",
+    "y": 3840,
+    "h": 256,
+    "type": "chaine",
+    "alpha": true,
+    "titre": "CHAINE D'ANGLE (calque transparent)",
+    "usage": "pierres d'angle en harpe posees en calque sur les aretes saillantes des tours, du bastion, du massif et des blocs de porte",
+    "ancre": "couchee : x = hauteur le long de l'arete (gauche = bas, tranche de 10,08 m comme P6) ; y : arete au milieu, face gauche au-dessus, face droite en dessous",
+    "conseil": "peindre debout (bas de la tour en bas, face gauche a gauche) puis rotation 90 degres horaire ; fond TRANSPARENT ; les assises suivent exactement celles de P6 (traits) ; long / court en alternance",
+    "variantes": [
+     [
+      0,
+      1024
+     ],
+     [
+      1024,
+      2048
+     ]
+    ],
+    "marge_u": 8,
+    "arete_y": 3968,
+    "face_a": [
+     3848,
+     3968
+    ],
+    "face_b": [
+     3968,
+     4088
+    ],
+    "long_m": 0.9,
+    "court_m": 0.45,
+    "utile_px": [
+     3848,
+     4088
+    ],
+    "utile_m": 2.4,
+    "largeur_m": 20.48
+   }
+  ],
+  "assises_p6_px": [
+   54,
+   58,
+   52,
+   60,
+   56,
+   50,
+   62,
+   54,
+   58,
+   56,
+   52,
+   60,
+   54,
+   58,
+   56,
+   50,
+   62,
+   56
+  ]
+ },
+ {
+  "nom": "jerusalem_citadel_chemin_atlas",
+  "w": 2048,
+  "h": 1024,
+  "ppm": 100,
+  "marge": 0,
+  "float_params": [
+   2.0,
+   1.0
+  ],
+  "zones": [
+   {
+    "id": "C1",
+    "cle": "dalles",
+    "y": 0,
+    "h": 1024,
+    "type": "champ",
+    "titre": "SOLS : DALLES",
+    "usage": "chemins de ronde, sols des cours (T2, T3, T4), passages, paliers, marches",
+    "ancre": "projection vue de dessus, toute l'image se repete (20,48 x 10,24 m)",
+    "conseil": "dallage use ; raccord sur les 4 bords ; pas de bordure dessinee",
+    "utile_px": [
+     0,
+     1024
+    ],
+    "utile_m": 10.24,
+    "largeur_m": 20.48
+   }
+  ]
+ },
+ {
+  "nom": "jerusalem_citadel_bois_atlas",
+  "w": 1024,
+  "h": 1024,
+  "ppm": 200,
+  "marge": 8,
+  "float_params": [
+   1.0,
+   1.0
+  ],
+  "zones": [
+   {
+    "id": "B1",
+    "cle": "planches",
+    "y": 0,
+    "h": 512,
+    "type": "champ",
+    "titre": "PLANCHES",
+    "usage": "bardage et plancher des hourds, couvertures en planches, vantaux simples, escaliers en bois",
+    "ancre": "fil du bois selon U",
+    "conseil": "planches de 0,20 a 0,30 m, fil horizontal ; raccord sur les 4 bords",
+    "utile_px": [
+     8,
+     504
+    ],
+    "utile_m": 2.48,
+    "largeur_m": 5.12
+   },
+   {
+    "id": "B2",
+    "cle": "poutres",
+    "y": 512,
+    "h": 256,
+    "type": "bord",
+    "titre": "POUTRES ET POTEAUX",
+    "usage": "faces des poutres, poteaux, contrefiches, pannes (U = longueur de la piece)",
+    "ancre": "4 rangees de 0,30 m (variantes)",
+    "conseil": "fil du bois selon U",
+    "utile_px": [
+     520,
+     760
+    ],
+    "utile_m": 1.2,
+    "largeur_m": 5.12
+   },
+   {
+    "id": "B3",
+    "cle": "vantail",
+    "y": 768,
+    "h": 256,
+    "x": 0,
+    "w": 512,
+    "type": "unique",
+    "titre": "VANTAIL FERRE",
+    "usage": "porte de l'escalier (etiree sur l'encadrement)",
+    "ancre": "image entiere = porte entiere",
+    "conseil": "planches verticales + pentures",
+    "utile_px": [
+     768,
+     1024
+    ],
+    "utile_m": 1.28,
+    "largeur_m": 2.56
+   },
+   {
+    "id": "B4",
+    "cle": "bout",
+    "y": 768,
+    "h": 256,
+    "x": 512,
+    "w": 256,
+    "type": "unique",
+    "titre": "BOIS DE BOUT",
+    "usage": "sections des poutres",
+    "ancre": "",
+    "conseil": "cernes",
+    "utile_px": [
+     768,
+     1024
+    ],
+    "utile_m": 1.28,
+    "largeur_m": 1.28
+   },
+   {
+    "id": "B5",
+    "cle": "ferrures",
+    "y": 768,
+    "h": 256,
+    "x": 768,
+    "w": 256,
+    "type": "unique",
+    "titre": "FERRURES",
+    "usage": "reserve ferrures (clous, pentures)",
+    "ancre": "",
+    "conseil": "",
+    "utile_px": [
+     768,
+     1024
+    ],
+    "utile_m": 1.28,
+    "largeur_m": 1.28
+   }
+  ]
+ },
+ {
+  "nom": "jerusalem_citadel_dirtmap",
+  "w": 1024,
+  "h": 1024,
+  "ppm": null,
+  "marge": 0,
+  "float_params": null,
+  "zones": [
+   {
+    "id": "D1",
+    "cle": "salete",
+    "y": 0,
+    "h": 1024,
+    "type": "champ",
+    "titre": "SALETE REPETEE",
+    "usage": "couche de salete du materiau (slot 7 Tiling_dirt_uv2), dosee par le masque",
+    "ancre": "toute l'image se repete",
+    "conseil": "poussiere ocre, lichens ; sans motif directionnel",
+    "utile_px": [
+     0,
+     1024
+    ]
+   }
+  ]
+ }
+]

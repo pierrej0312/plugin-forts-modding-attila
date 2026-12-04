@@ -1,0 +1,34 @@
+---
+name: fort-asset
+description: Orchestrates the creation of a complete fortification asset for a Total War Attila mod (wall, tower, gate, citadel part, custom piece) from a brief to a pack working folder. Use when the user asks to "create a tower", "build a rampart", "make a gate", "new siege asset", "fort kit for Damascus / Aleppo / Krak", or wants an existing asset rebuilt, restyled or fixed.
+---
+
+# Fort asset: from brief to pack folder
+
+The deliverable is always a **pack working folder**: every file that goes into the mod `.pack`, usable in TEd and WCE and playable in game. A `.blend` and a render sheet are intermediate deliverables, never the end.
+
+Never invent. Anything not measured in files or tested in game is labelled as such in every report. Never modify WCE or the user's game files; produce test copies and install only on approval.
+
+## Workflow
+
+Run the steps in order. Do not skip a gate.
+
+1. **Brief gate.** Launch the `brief-intake` agent with the user's request and attachments. If it returns missing items, ask the user for them (one batch of questions) before any modelling. Target: the right result in one or two prompts.
+2. **History and gameplay opinions**, in parallel, before modelling:
+   - `historian` agent: what existed at the mod's date, with sources.
+   - `gameplay-tester` agent: is the proposed layout playable, and what would make it interesting.
+   Present both to the user with a recommendation. History, playability and stylisation are three separate opinions; the author decides.
+3. **Reverse engineering.** Load the `fort-reverse-engineering` skill. Find the closest vanilla building, extract and measure it (pieces, joints, platforms, pipes, emitters, triangle count per LOD). Reuse vanilla conventions unless the author decided otherwise.
+4. **Model.** Load `fort-modelling-rules`. Build by closed volumes and exact booleans, then openings, UV by atlas zone, corner chains, doors, dirt mask.
+5. **Tech file.** Load `fort-tech-file`. Generate the tech file together with the model, never afterwards: platforms, pipes, EF lines, emitters, hard outline, collision, and for walls the destruction states.
+6. **QA gate.** Load `fort-qa` and run the scripted checks, then launch `geometry-qa`, `uv-texture-qa`, `tech-qa` and `art-director` in parallel on the result. Fix and re-run until every blocking item passes.
+7. **Deliver.** Render sheet (atlas + dirt, compared with the reference face by face), `.blend` (Blender 4.3), test tech file, and the pack folder described in `references/pack-folder.md`. State what was not tested in game and list remaining gaps with the reference.
+8. **Write the rule.** Every correction the author or another dev asks for becomes a rule in the project docs the same day.
+
+## Reporting
+
+Lead with the result. Give numbers (triangles vs vanilla, platform points on floor, emitters with recess, passage widths). List what differs from the reference instead of letting the user discover it. Keep old versions; deliver new files with a version suffix.
+
+## Current limits of the pipeline (v0.1)
+
+Read `references/status.md` before promising anything: LODs, rmv2 export, door animations, docking lines and in-game tests are not done yet, and the scripts still contain paths of the machine they were written on.

@@ -1,0 +1,170 @@
+# -*- coding: utf-8 -*-
+"""Etat DETRUIT des murs + colonnes de raccord, comme eastern_fort_straight (retro-ingenierie du 04/12, doc 21 7.6) :
+- piece01_destruct03 du mur = butte de gravats + pans couches + gravats du pied ; plus AUCUN reste de mur (ni cubes, ni moignons droits) ;
+- les deux bords casses du mur sont des batiments a part, appeles par le fichier tech a l'etat detruit (file_refs a x = +-10) :
+  jerusalem_fort_bridgingcolumn_right (x jeu -10) et _left (x jeu +10, demi-tour), 2 etats :
+    etat 1 = ce qui reste du mur ENDOMMAGE (piece01 + bouts) sous la surface de cassure de l'etat detruit, memes facettes ;
+    etat 2 = tas bas de gravats (deux murs voisins detruits -> un seul grand trou) ;
+- animation de piece01 (endommage -> detruit) : les moignons restent en place (ils seront remplaces a l'identique par les colonnes).
+usage : python colonnes2.py <cle>      -> /root/w/geo/kit2/colonnes/"""
+import sys, os, math, json, shutil
+sys.path.insert(0, '/root/w/geo/kit2'); keys = sys.argv[1:]; sys.argv = sys.argv[:1]
+import destr2 as D2
+KD = D2.KD
+import bpy, bmesh
+from mathutils import Matrix
+OUT = '/root/w/geo/kit2/colonnes'; KD.OUT = OUT; os.makedirs(OUT, exist_ok=True)
+VBC = '/root/w/vanilla_bc/eastern_fort_bridgingcolumn_'
+X0, X1 = 5.8, 9.1            # pied de la cassure au sol / abscisse ou elle atteint le haut du mur
+ST = {}
+def height_destroyed(B):
+    n1 = KD.noise2(B['seed'] + 3, 1.6); n2 = KD.noise2(B['seed'] + 9, 0.7); n3 = KD.noise2(B['seed'] + 15, 0.35); nz = KD.noise2(B['seed'] + 17, 3.0)
+    def h(x, z):
+        ax = abs(x); x0 = X0 + 1.0 * nz(50.0 if x > 0 else -50.0, z); t = (ax - x0) / (X1 - X0)
+        if t <= 0: return -4.0
+        v = -1.0 + 17.5 * t ** 1.5 + (3.0 * n1(x, z) + 1.5 * n2(x, z) + 0.5 * n3(x, z)) * min(1.0, 2.5 * t)
+        return max(v, 17.5) if ax >= 9.55 else v
+    return h
+KD.height_destroyed = height_destroyed
+_cut = KD.cutter
+def cutter_cote(name, B, zmin):
+    """surface de cassure de l'etat detruit : presque verticale, donc decrite par x = +-g(y, z) (et non par une hauteur y = h(x, z),
+    qui donnait de grands pans lisses). Grille (y, z) de 0,7 m deplacee au hasard, triangles de diagonale aleatoire.
+    Tout ce qui est entre les deux surfaces (|x| < g) est enleve ; g <= 9,55 : la face de raccord au mur voisin reste entiere."""
+    import random
+    rnd = random.Random(777); n1 = KD.noise2(B['seed'] + 3, 1.5); n2 = KD.noise2(B['seed'] + 9, 0.6); st = 0.7
+    ys = [-4.0 + st * i for i in range(int(23.5 / st) + 1)]; zs = [zmin - 1.0 + st * j for j in range(int((19.0 - zmin) / st) + 1)]
+    P = [[(y + (rnd.uniform(-0.25, 0.25) if 0 < i < len(ys) - 1 else 0.0), z + (rnd.uniform(-0.25, 0.25) if 0 < j < len(zs) - 1 else 0.0)) for j, z in enumerate(zs)] for i, y in enumerate(ys)]
+    def g(sg, y, z):
+        u = min(1.0, max(0.0, y / 15.5)); v = X0 + (X1 - X0) * u ** 0.75 + 0.6 * n1(y + 40 * sg, z) + 0.32 * n2(y + 40 * sg, z)
+        return min(v, 9.55)
+    bm = bmesh.new(); ni, nj = len(ys), len(zs)            # UN seul volume ferme, entre la surface de gauche et celle de droite
+    out = [[bm.verts.new(KD.g2b((g(1.0, y, z), y, z))) for y, z in row] for row in P]; inn = [[bm.verts.new(KD.g2b((-g(-1.0, y, z), y, z))) for y, z in row] for row in P]
+    for grid in (out, inn):
+        for i in range(ni - 1):
+            for j in range(nj - 1):
+                a_, b_, c_, d_ = grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]
+                if rnd.random() < 0.5: bm.faces.new([a_, b_, c_]); bm.faces.new([a_, c_, d_])
+                else: bm.faces.new([a_, b_, d_]); bm.faces.new([b_, c_, d_])
+    for i in range(ni - 1):
+        bm.faces.new([out[i][0], out[i + 1][0], inn[i + 1][0], inn[i][0]]); bm.faces.new([out[i + 1][-1], out[i][-1], inn[i][-1], inn[i + 1][-1]])
+    for j in range(nj - 1):
+        bm.faces.new([out[0][j + 1], out[0][j], inn[0][j], inn[0][j + 1]]); bm.faces.new([out[-1][j], out[-1][j + 1], inn[-1][j + 1], inn[-1][j]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
+def cutter(name, H, hfun, **k):
+    o = cutter_cote(name, ST['B'], k.get('zmin', -9.0)) if name == 'coupe_detruit' else _cut(name, H, hfun, **k)
+    ST[name] = o; return o
+KD.cutter = cutter
+_imp = KD.import_intact
+def import_intact(p): r = _imp(p); ST.setdefault('intact', r); return r
+KD.import_intact = import_intact
+_lvp = KD.load_vanilla_props
+def load_vanilla_props(): r = _lvp(); ST['dmg'], ST['rub'] = r[1], r[2]; return r
+KD.load_vanilla_props = load_vanilla_props
+_heap = KD.heap_obj
+def heap_obj(name, *a, **k): o = _heap(name, *a, **k); ST[name] = o; return o
+KD.heap_obj = heap_obj
+_wr = KD.walk_rubble_obj
+def walk_rubble_obj(name, *a, **k): o = _wr(name, *a, **k); ST[name] = o; return o
+KD.walk_rubble_obj = walk_rubble_obj
+def blocks_obj(name, box, count, seed, yfun, size=(0.5, 1.4)):          # partout des pans couches, plus de cubes
+    o = D2.blocks_obj('blocs_pied', box, count, seed, yfun, size); o.name = name; ST[name] = o; return o
+KD.blocks_obj = blocks_obj
+def dup(o):
+    c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); return c
+def restes(objs):
+    """ce qui reste d'objets intacts sous les DEUX surfaces (endommage puis detruit) : [(objet separe pierre, reglages)], cassure a part,
+    et les memes en volumes non separes (pour les decouper en blocs qui tombent)"""
+    cd, cx = ST['coupe_endommage'], ST['coupe_detruit']; D2.CLOSE[0] = True; P, U = [], []
+    for o in objs:
+        r1 = KD.boolean(o, cd, 'DIFFERENCE'); r2 = KD.boolean(r1, cx, 'DIFFERENCE'); bpy.data.objects.remove(r1)
+        if not len(r2.data.polygons): continue
+        U.append((dup(r2), o)); d = KD.split_damage(r2)
+        if len(r2.data.polygons): P.append((r2, o))
+        if d: P.append((d, ST['dmg']))
+    return P, U
+_exa = KD.export_anim_model
+def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts, seed, specials=(), **kw):
+    if 'piece01_destruct02_anim' in path_model and 'col' not in ST:
+        ST['col'], ST['colU'] = restes(ST['intact'][1])
+        if ST.get('gravats_chemin'):
+            w = D2._bool(ST['gravats_chemin'], ST['coupe_detruit'], 'DIFFERENCE')
+            if len(w.data.polygons): ST['col'].append((w, ST['rub']))
+        n = int(KD.DUR * KD.FPS) + 1; pied = [p for p in specials[1][0] if p[0].name in ('tas_pied', 'blocs_pied')]
+        specials = [specials[0], (ST['col'] + pied, [0.0] * n)]
+    return _exa(path_model, path_anim, parts, troot, dmg_tm, static_parts, seed, specials=specials, **kw)
+export_anim_model.hits = []
+KD.export_anim_model = export_anim_model
+_exs = KD.export_static
+def export_static(path, parts, troot, stem, lods=True):
+    if stem == 'piece01_destruct03':
+        parts = [p for p in parts if p[0].name in ('butte', 'blocs_butte')] + [(ST['tas_pied'], ST['rub']), (ST['blocs_pied'], ST['dmg'])]
+    return _exs(path, parts, troot, stem, lods)
+KD.export_static = export_static
+_exa_hits = lambda: getattr(_exa, 'hits', [])
+def cote(parts, sg):
+    """moitie Blender X > 0 (sg = +1 : colonne right, x jeu < 0) ou X < 0 (left), ramenee dans le repere local de la colonne"""
+    M = Matrix.Translation((-10.0, 0, 0)) if sg > 0 else Matrix.Translation((-10.0, 0, 0)) @ Matrix.Rotation(math.pi, 4, 'Z'); out = []
+    for o, tm in parts:
+        c = dup(o); bm = bmesh.new(); bm.from_mesh(c.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if sg * v.co.x < 0.5], context='VERTS'); n = len(bm.faces); bm.to_mesh(c.data); bm.free()
+        if not n: bpy.data.objects.remove(c); continue
+        c.data.transform(M); c.data.update(); out.append((c, tm))
+    return out
+def colonne(key, B, sg, nom):
+    O = f'{OUT}/{nom}'; os.makedirs(O, exist_ok=True); troot = ST['intact'][0]; rub, dmg = ST['rub'], ST['dmg']; md = B['mound']; zc = md['zc']; seed = B['seed'] + (200 if sg > 0 else 300)
+    s = -1.0 if sg > 0 else 1.0                    # signe du x jeu de ce cote
+    n1 = KD.noise2(seed, 2.0); n2 = KD.noise2(seed + 1, 0.7)
+    def fz(z, hw): return math.cos(min(1.0, abs(z - zc) / hw) * math.pi / 2) ** 1.2
+    def talus(x, z):                               # gravats au pied du moignon, qui descendent vers le centre de la breche
+        ax = abs(x); return 5.2 * fz(z, 8.5) * min(1.0, max(0.0, (ax - 2.0) / 5.0)) * (0.85 + 0.15 * n1(x, z)) + 0.3 * n2(x, z) - 1.2
+    def tas(x, z, lower=0.0):                      # etat 2 : tas bas, plein contre le mur voisin, qui s'efface vers le centre
+        ax = abs(x); return (3.4 + 2.5) * fz(z, 12.0) * min(1.0, max(0.0, (ax - 3.5) / 4.5)) * (0.85 + 0.15 * n1(x, z)) + 0.35 * n2(x, z) - 2.5 - lower
+    xa, xb = (-10.0, -1.6) if s < 0 else (1.6, 10.0)
+    t1 = KD.field_obj('talus', xa, xb, zc - 8.5, zc + 8.5, talus, step=0.7)
+    b1 = blocks_obj('pans_talus', (min(s * 3.0, s * 7.0), max(s * 3.0, s * 7.0), zc - 5.0, zc + 5.0), 9, seed + 5, talus)
+    xa, xb = (-10.0, -3.0) if s < 0 else (3.0, 10.0)
+    t2 = KD.field_obj('tas', xa, xb, zc - 12.0, zc + 12.0, tas, step=0.8)
+    t2l = KD.field_obj('tas_bas', xa, xb, zc - 12.0, zc + 12.0, lambda x, z: tas(x, z, 2.5), step=0.8)
+    bx = (min(s * 5.0, s * 9.5), max(s * 5.0, s * 9.5), zc - 6.0, zc + 6.0)
+    b2 = blocks_obj('pans_tas', bx, 12, seed + 6, tas); b2l = blocks_obj('pans_tas_bas', bx, 12, seed + 6, lambda x, z: tas(x, z, 2.5))
+    e1 = cote(ST['col'] + ST['bouts'] + [(t1, rub), (b1, dmg)], sg)
+    r = {}
+    r['etat1'] = str(_exs(f'{O}/{nom}_piece01_destruct01.rigid_model_v2', e1, troot, 'piece01_destruct01'))[:200]
+    e2 = cote([(t2, rub), (b2, dmg)], sg)
+    r['etat2'] = str(_exs(f'{O}/{nom}_piece01_destruct02.rigid_model_v2', e2, troot, 'piece01_destruct02'))[:200]
+    vol = cote(ST['colU'] + ST['boutsU'], sg); D2.CLOSE[0] = True
+    ch = KD.chunks_of(vol, 10.0, size=4.0); n = int(KD.DUR * KD.FPS) + 1
+    sp = [(cote([(t2l, rub), (b2l, dmg)], sg), KD.ease(n, 0, 74, 0.0, 2.5, out=None)), (cote([(t1, rub), (b1, dmg)], sg), KD.ease(n, 38, 55, 0.0, -9.17, out=True))]
+    nb, _, _ = _exa(f'{O}/{nom}_piece01_destruct01_anim.rigid_model_v2', f'{O}/{nom}_piece01_destruct01_anim.anim', ch, troot, dmg, [], seed, specials=sp, collapse=True, topple=2.5)
+    r['blocs_qui_tombent'] = nb
+    side = 'right' if sg > 0 else 'left'
+    shutil.copy(VBC + side + '_tech.cs2.parsed', f'{O}/{nom}_tech.cs2.parsed')          # logique du vanilla, inchangee (copie de test)
+    for m in ('piece01_destruct01.meta', 'piece01_destruct01_anim.meta'):
+        if os.path.exists(VBC + side + '_' + m): shutil.copy(VBC + side + '_' + m, f'{O}/{nom}_{m}')
+    return r
+if keys:
+    import cs2rw
+    rep = {}
+    for key in keys:
+        assert 'straight' in key; ST.clear()
+        B = KD.BUILD[key]; B.pop('crust', None); B['src'] = D2.NEW[key]; D2.CLOSE[0] = True; ST['B'] = B
+        rep[key] = dict(mur=KD.run(key))
+        src = D2.NEW[key].replace('piece01', '%s'); ST['bouts'], ST['boutsU'] = [], []
+        for pc in ('piece02', 'piece03'):
+            _, objs = _imp(src % pc); p, u = restes(objs); ST['bouts'] += p; ST['boutsU'] += u
+        fam = 'jerusalem_citadel_fort' if 'citadel' in key else 'jerusalem_fort'
+        suf = key.replace(fam + '_straight', '')                       # '' pour le mur droit ; variantes : colonnes propres a chacune
+        noms = {+1: f'{fam}_bridgingcolumn{suf}_right', -1: f'{fam}_bridgingcolumn{suf}_left'}
+        for sg in (+1, -1): rep[key][noms[sg]] = colonne(key, B, sg, noms[sg])
+        # copie de TEST du tech du mur : les deux appels pointent vers nos colonnes (le tech du kit en place n'est pas touche)
+        tp = f'/root/w/kit_final/{key}/{key}_tech.cs2.parsed'; d = cs2rw.read(open(tp, 'rb').read()); ch_ = []
+        for pc in d['pieces']:
+            for ds in pc['destructs']:
+                for fr in ds.get('file_refs', []):
+                    side = 'right' if fr['file'].endswith('right') else 'left'; new = noms[+1 if side == 'right' else -1]
+                    ch_.append((fr['file'], new)); fr['key'] = fr['key'].replace(fr['file'], new); fr['file'] = new
+        open(f'{OUT}/{key}/{key}_tech.cs2.parsed', 'wb').write(cs2rw.write(d)); rep[key]['tech_test'] = ch_
+    json.dump(rep, open(f'{OUT}/rapport_colonnes.json', 'w'), indent=1)
+    print(json.dumps(rep, indent=1)[:3000]); sys.stdout.flush(); os._exit(0)
