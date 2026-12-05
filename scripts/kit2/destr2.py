@@ -34,6 +34,8 @@ def height_damaged(B):
                 v += max(0.0, abs(x) - 8.0) * 1.6                                         # dans les bouts : la cassure remonte vers le mur voisin (moignon accroche au voisin)
                 return min(v, top)
         if TROU[0] and z >= 6.5: return 15.25      # murs a portes : margelles des tremies et rebord cote ville gardes entiers (dessus a 15,2) ; coupes a 15,12 il en restait des moignons de 10 a 15 cm et des triangles d'aire nulle
+        wr = B.get('walk_rubble')
+        if wr and z >= wr[3] - 0.75: return 15.35      # (bande large : la surface de coupe est une grille de 0,7 m, une bande de 15 cm n'y existe pas)
         return B['wall_cut'] + wa1 * n1(x, z) + wa2 * n2(x, z)
     return h
 def cutter(name, H, hfun, top=90.0, step=0.7, zmin=-9.0):
@@ -74,12 +76,18 @@ def blocks_obj(name, box, count, seed, yfun, size=(0.5, 1.4)):
     rnd = random.Random(seed); bm = bmesh.new(); x0, x1, z0, z1 = box
     for _ in range(max(8, count * 2 // 3)):
         x, z = rnd.uniform(x0, x1), rnd.uniform(z0, z1); a = rnd.uniform(1.2, 2.6); b = rnd.uniform(0.35, 0.6); c = rnd.uniform(0.9, 1.8)
-        ang = rnd.uniform(0, math.pi); tilt = rnd.uniform(-0.45, 0.45); y = yfun(x, z) + 0.15
-        for v in bmesh.ops.create_cube(bm, size=1.0)['verts']:
-            gx, gy, gz = v.co.x * a, v.co.z * b, v.co.y * c
+        ang = rnd.uniform(0, math.pi); tilt = rnd.uniform(-0.45, 0.45)
+        def coin(cx, cy, cz):
+            gx, gy, gz = cx * a, cz * b, cy * c
             gx, gy = gx * math.cos(tilt) - gy * math.sin(tilt), gx * math.sin(tilt) + gy * math.cos(tilt)
-            rx, rz = gx * math.cos(ang) - gz * math.sin(ang), gx * math.sin(ang) + gz * math.cos(ang)
-            v.co = Vector(KD.g2b((x + rx, y + gy + b / 2, z + rz)))
+            return gx * math.cos(ang) - gz * math.sin(ang), gy + b / 2, gx * math.sin(ang) + gz * math.cos(ang)
+        # 05/12 (relecture geometrie v6b) : le pan etait pose 0,15 m au-dessus du sol en son centre ; incline sur une pente, un bout flottait
+        # (jusqu'a 1,9 m de vide a l'etat detruit). Il est maintenant descendu jusqu'a ce que ses 4 coins du dessous soient dans le sol.
+        bas = [coin(sx, sy, -0.5) for sx in (-0.5, 0.5) for sy in (-0.5, 0.5)]
+        y = min(yfun(x + rx, z + rz) - gy for rx, gy, rz in bas) - 0.35      # 0,35 : la butte est un maillage au pas de 1 m, elle s'ecarte de la formule de 0,3 m par endroits
+        for v in bmesh.ops.create_cube(bm, size=1.0)['verts']:
+            rx, gy, rz = coin(v.co.x, v.co.y, v.co.z)
+            v.co = Vector(KD.g2b((x + rx, y + gy, z + rz)))
         fs = [f for f in bm.faces if f.tag is False]; bm.normal_update()
         cen = sum((f.calc_center_median() for f in fs), Vector()) / len(fs)
         for f in fs:                                                            # relecture du 04/12 : chaque bloc a ses normales vers l'exterieur
@@ -91,7 +99,20 @@ _split = KD.split_damage
 def split_damage(o):
     """comme KD.split_damage, puis UV de la cassure refaits en projection boite avec les VRAIES normales (1 repetition / 2 m) :
     l'ancienne version prenait une normale nulle, d'ou les bandes etirees sur les faces tournees vers l'exterieur"""
-    return reuv(_split(o), 20.48, 10.24)
+    d = reuv(_split(o), 20.48, 10.24)
+    if d is not None and TROU[0]:
+        # 05/12 (relecture geometrie v6b) : sur les murs a portes la cassure traverse le vide de la cage d'escalier ; par l'encadrement de la porte
+        # on voyait son dos (2,5 m2 sur la colonne gauche). Dans le volume de la cage, les faces de cassure sont doublees a l'envers.
+        x0, x1, z0, z1 = TROU[0]; bm = bmesh.new(); bm.from_mesh(d.data); uv = bm.loops.layers.uv.verify(); n = 0
+        for f in list(bm.faces):
+            c = f.calc_center_median(); gx, gy, gz = -c.x, c.z, -c.y
+            if x0 - 0.3 <= gx <= x1 + 0.3 and z0 - 0.2 <= gz <= 10.0 and 6.5 <= gy <= 14.6:
+                nn = f.normal.copy()
+                g = bm.faces.new([bm.verts.new(v.co - nn * 0.002) for v in reversed(f.verts)]); g.material_index = f.material_index; n += 1     # 2 mm derriere l'original : pas de faces confondues
+                for lg, lf in zip(g.loops, reversed(list(f.loops))): lg[uv].uv = lf[uv].uv
+        if n: bm.to_mesh(d.data); d.data.update(); print('cassure doublee dans la cage :', n, 'faces')
+        bm.free()
+    return d
 KD.split_damage = split_damage
 _bool = KD.boolean; CLOSE = [False]
 def boolean(o, cut, op):
@@ -177,6 +198,15 @@ def par_pieces(o, cut, op):
     for isl in grp.values():
         vs = {v for f in isl for v in f.verts}; cen = sum((v.co for v in vs), Vector()) / len(vs)
         ins = dedans(c.matrix_world @ cen)
+        # 05/12 (relecture geometrie v6b) : une piece longue (lisse, main courante) dont le centre est hors de la coupe restait entiere alors que
+        # tous ses poteaux partaient (8,2 m et 4 m sans appui sur le palier de stairs_wood). On sonde 9 points le long de la piece :
+        # si un tiers ou plus est dans la coupe, elle part avec ses appuis.
+        co = [v.co for v in vs]; k = max(range(3), key=lambda i: max(q[i] for q in co) - min(q[i] for q in co))
+        lo, hi = min(q[k] for q in co), max(q[k] for q in co)
+        if hi - lo > 3.0 and not ins:
+            e0 = [q for q in co if q[k] < lo + 0.05 * (hi - lo)]; e1 = [q for q in co if q[k] > hi - 0.05 * (hi - lo)]
+            p0 = sum(e0, Vector()) / len(e0); p1 = sum(e1, Vector()) / len(e1)
+            if sum(1 for i in range(9) if dedans(c.matrix_world @ p0.lerp(p1, (i + 0.5) / 9.0))) >= 3: ins = True
         if ins == (op == 'DIFFERENCE'): kill += isl
     if kill: bmesh.ops.delete(bm, geom=kill, context='FACES')
     bm.to_mesh(c.data); bm.free(); cm.free(); return c

@@ -84,7 +84,7 @@ for key in keys:
     for side in ('left','right'):
         c=f'jerusalem_fort_bridgingcolumn{suf}_{side}'; objs,V,T,N,S,tris=load(f'{L}/colonnes/{c}/{c}_piece01_destruct01.rigid_model_v2')
         ys=[V[i].z for t,s in zip(T,S) if s for i in t]
-        R['colonne_'+side]=dict(pierre_de=round(min(ys),2) if ys else None, pierre_a=round(max(ys),2) if ys else None, triangles_par_lod=tris, faces_vues_de_dos_pct=backfaces([v+Vector((10,0,0)) for v in V],T,N))
+        R['colonne_'+side]=dict(pierre_de=round(min(ys),2) if ys else None, pierre_a=round(max(ys),2) if ys else None, triangles_par_lod=tris, faces_vues_de_dos_pct=(backfaces([v+Vector((10,0,0)) for v in V],T,N) if side=='right' else backfaces([Vector((-v.x-10,-v.y,v.z)) for v in V],T,[Vector((-n.x,-n.y,n.z)) for n in N])))      # 05/12 : la colonne left est posee avec un demi-tour (fichier tech) ; sans lui, exterieur et ville etaient inverses
     rep[key]=R; print('LOT',key,json.dumps(R)[:1500])
 json.dump(rep,open('/tmp/audit/controle_lot.json','w'),indent=1)
 os._exit(0)

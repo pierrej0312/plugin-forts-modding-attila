@@ -278,7 +278,7 @@ def chunks_of(objs, H, size=3.0):
         for cell in grille(o, rnd): coupe(o, tm, cell, 'piece')
     return out
 
-def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5, 2.5), vx_max=0.8, topple=0.0, outward=False, back_rest=None, grounds=None):
+def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5, 2.5), vx_max=0.8, topple=0.0, outward=False, back_rest=None, grounds=None, sizes=None):
     """trajectoires des blocs, reglees sur eastern_fort_straight (lu, 20 im/s) :
     - les blocs se mettent en mouvement tout de suite (vanilla : 0,05..0,95 s), basculent un moment (0..topple s) puis tombent ;
       les impacts s'etalent ainsi jusqu'a ~5,8 s comme le vanilla ; un rebond, puis repos ;
@@ -298,12 +298,15 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
             r = rnd.random(); fate = 'rest' if r < 0.45 else 'part' if r < 0.78 else 'deep'     # vanilla : 23 / 17 / 11 sur 51
         depth = rnd.uniform(-9.0, -1.0)
         t0 = rnd.uniform(0.05, 0.95); tp = rnd.uniform(0.0, topple)
+        if collapse: tp *= max(0.3, 1.0 - y / 20.0)       # 05/12 (relecture animation v6b) : un bloc haut ne part pas apres ceux qui le portent (bloc de l'escalier de stairs_stone seul en l'air jusqu'a l'image 60)
         if tp < 2.0 / FPS: tp = 0.0          # 05/12 : un basculement plus court qu'une image faisait sauter le bloc de 0,47 m a sa premiere image (saut d'une image mesure dans la seconde chute)
         ax = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))).normalized(); w = rnd.uniform(0.6, 2.2)
+        if sizes: w *= min(1.0, 2.5 / sizes[ic])
         ground = rnd.uniform(0.2, 2.3)
         isb = bool(back_rest and z >= back_rest[0] and y > back_rest[1])
         if isb: ground = back_rest[1]; vz = rnd.uniform(-0.3, 0.3)   # reste sur le chemin de ronde
-        rot = 0.0 if isb else 1.0     # 05/12 : un morceau qui reste sur le chemin de ronde ne tourne pas, il se pose a plat (tourne, son point bas descendait sous le sol du chemin de ronde et il fallait le remonter d'un coup)
+        gros = min(1.0, 2.5 / sizes[ic]) if sizes else 1.0     # 05/12 : un gros bloc (escalier, 5 a 10 m) tourne moins : tourne comme un petit, son bout montait de 1,2 a 2,2 m (vanilla : 1,13 m au plus)
+        rot = 0.0 if isb else gros     # 05/12 : un morceau qui reste sur le chemin de ronde ne tourne pas, il se pose a plat (tourne, son point bas descendait sous le sol du chemin de ronde et il fallait le remonter d'un coup)
         if isb and z > 8.3: vz = -rnd.uniform(0.6, 1.2)              # 05/12 : pas au bord cote ville (un bloc de 2,3 m3 finissait sur le palier haut de l'escalier) : il glisse vers le milieu du chemin de ronde
         if grounds is not None and grounds[ic] is not None: ground = grounds[ic]      # hauteur de repos imposee (raccord avec l'etat suivant)
         if not isb and (grounds is None or grounds[ic] is None): ground = min(ground, y - 0.45)     # 05/12 : un bloc deja plus bas que sa hauteur de repos y REMONTAIT d'un coup a l'impact (saut d'une image)
@@ -328,8 +331,8 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
                 frames.append(((px, py, pz), ang)); continue
             if state in ('part_', 'deep_'):
                 px, py, pz = sx + vx * tt, sy + vy * tt - 4.905 * tt * tt, sz_ + vz * tt
-                if state == 'part_' and py <= depth: state = 'rest'; land = (px, pz); ground = depth; ang_rest = 0.15 + w * tt
-                py = max(py, sink_to * 5); frames.append(((px, py, pz), 0.15 + w * tt)); continue
+                if state == 'part_' and py <= depth: state = 'rest'; land = (px, pz); ground = depth; ang_rest = rot * (0.15 + w * tt)
+                py = max(py, sink_to * 5); frames.append(((px, py, pz), rot * (0.15 + w * tt))); continue
             if state == 'bounce':
                 tb_ = tt - t_land; hb = bounce_v * tb_ - 4.905 * tb_ * tb_
                 bx, bz = land[0] + 0.4 * vx * tb_, land[1] + 0.4 * vz * tb_
@@ -387,6 +390,10 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
             con.inverse_matrix = (arm.matrix_world @ arm.pose.bones[nm].matrix).inverted()
     # animation des os
     moving = [(nm, cg) for nm, cg, _ in groups if cg is not None]
+    def _taille(objs):
+        co = [v.co for o, _ in objs for v in o.data.vertices]
+        return max(max(q[i] for q in co) - min(q[i] for q in co) for i in range(3)) if co else 1.0
+    kw['sizes'] = [_taille(objs) for nm, cg, objs in groups if cg is not None]
     tr = simulate([cg for _, cg in moving], seed, sink=sink, collapse=collapse, push=push, vx_max=vx_max, **kw)
     gm = [g for g in groups if g[1] is not None]
     def pose_finale(k):                      # matrice Blender de la derniere image du bloc k (meme transformation que l'os)
