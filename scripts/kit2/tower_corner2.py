@@ -199,9 +199,9 @@ def b01(tmp, ADD, CUT):
         Dc.append(('archivolte_sortie', K.anneau(bm, inn, out, lambda p, d: (d, p[0], p[1]), PX0, PX0 + 0.12)))
         # archivoltes des deux bouches du tunnel
         ra = drop_arch(PZ0 - 0.45, PZ1 + 0.45, SPRING, SEG, 0.6); rb = drop_arch(PX0 - 0.45, PX1 + 0.45, SPRING, SEG, 0.6)
-        inn = [(-PZ0, WY + 0.2)] + [(-z, y) for z, y in va] + [(-PZ1, WY + 0.2)]; out = [(-PZ0 + 0.45, WY + 0.2)] + [(-z, y) for z, y in ra] + [(-PZ1 - 0.45, WY + 0.2)]
+        inn = [(-PZ0, WY)] + [(-z, y) for z, y in va] + [(-PZ1, WY)]; out = [(-PZ0 + 0.45, WY)] + [(-z, y) for z, y in ra] + [(-PZ1 - 0.45, WY)]
         Dc.append(('archivolte_ronde', K.anneau(bm, inn, out, lambda p, d: (d, p[0], p[1]), TA0, TA0 - 0.18)))
-        inn = [(PX0, WY + 0.2)] + list(vb) + [(PX1, WY + 0.2)]; out = [(PX0 - 0.45, WY + 0.2)] + list(rb) + [(PX1 + 0.45, WY + 0.2)]
+        inn = [(PX0, WY)] + list(vb) + [(PX1, WY)]; out = [(PX0 - 0.45, WY)] + list(rb) + [(PX1 + 0.45, WY)]
         Dc.append(('archivolte_ronde', K.anneau(bm, inn, out, lambda p, d: (p[0], d, p[1]), TB0, TB0 - 0.18)))
         # cordons (2,5..2,8) et corniches (14,75..15,0)
         Dc.append(('cordon', open_box(bm, 0.0, TA0, OZ, OZ + 0.12, 2.5, 2.8, 'cordon', back='y0', ends=False)))
@@ -217,7 +217,7 @@ def b01(tmp, ADD, CUT):
             for f in fs:
                 f.normal_update()
                 if f.normal.dot(f.calc_center_median() - C) < 0: f.normal_flip()
-        fs = open_box(bm, 0.0, LD, -0.12, 0.0, 9.4, 9.7, 'corniche', back='y1', ends=False)                                  # v5 : corniche sous l'egout du toit
+        fs = open_box(bm, 0.0, LD, -0.12, 0.0, 9.4, 9.7, 'corniche', back='y1')                                  # v5 : corniche sous l'egout du toit
         for v in {v for f in fs for v in f.verts}: v.co = W3(v.co.x, v.co.y, v.co.z)
         _dehors(fs); Dc.append(('corniche', fs))
         # 5 Dec (author): stone flashing (solin) where the lean-to roof meets the walls: a sloped fillet 14 cm out on the roof, 16 cm up the wall
@@ -240,7 +240,7 @@ def b01(tmp, ADD, CUT):
             fs.append(f)
         if fs: Dc.append(('fixe_solin', fs))
         for a0, a1 in ((0.0, PORTES[0][0] - 0.35), (PORTES[0][1] + 0.35, PORTES[1][0] - 0.35), (PORTES[1][1] + 0.35, LD)):        # cordon du pan coupe, interrompu aux portes
-            fs = open_box(bm, a0, a1, -0.12, 0.0, 2.5, 2.8, 'cordon', back='y1', ends=False)
+            fs = open_box(bm, a0, a1, -0.12, 0.0, 2.5, 2.8, 'cordon', back='y1')
             for v in {v for f in fs for v in f.verts}: v.co = W3(v.co.x, v.co.y, v.co.z)
             _dehors(fs); Dc.append(('cordon', fs))
         return Dc

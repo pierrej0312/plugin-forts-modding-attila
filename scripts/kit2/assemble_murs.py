@@ -20,6 +20,7 @@ for key in sys.argv[1:]:
         shutil.copy(f, O); n['mur'] += 1
     for pc in ('piece02', 'piece03'):
         f = f'{W}/destr2/{key}/{key}_{pc}_destruct02.rigid_model_v2'; shutil.copy(f, O); n['bouts'] += 1
+        for g in glob.glob(f'{W}/destr2/{key}/{key}_{pc}_destruct01_anim.*') + glob.glob(f'{W}/destr2/{key}/{key}_{pc}_destruct01.meta'): shutil.copy(g, O); n['bouts'] += 1      # joint clips (review v9)
     tp = f'{it}/{key}_tech.cs2.parsed'
     if not os.path.exists(tp): tp = f'/root/w/kit_final/{key}/{key}_tech.cs2.parsed'
     d = cs2rw.read(open(tp, 'rb').read()); suf = key.replace('jerusalem_fort_straight', ''); ch = []

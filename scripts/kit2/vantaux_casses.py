@@ -37,6 +37,7 @@ def ouvre(objs, f0):
     (x0, x1), (y0, y1), (z0, z1) = bornes(objs); xh = x0 if abs(x0) > abs(x1) else x1; P = Vector((xh, 0.0, z1)); sg = 1.0 if xh > 0 else -1.0; out = []
     for f in range(N):
         t = max(0.0, (f - f0) / FPS)
+        t = t * min(1.0, t / 0.15)                                                              # 5 Dec (animation review v9): three frames of ease-in (the leaf went from 0 to 17 m/s in one frame)
         a = 78.0 * (1.0 - math.exp(-5.0 * t) * math.cos(7.0 * t)) if t > 0 else 0.0            # damped swing around 78 degrees, peak under 90 (the passage wall is at the hinge)
         R = Ry(math.radians(sg * a)) @ BA.Rz(math.radians(sg * 3.0 * min(1.0, t / 0.8)))     # sags on its lower hinge
         R_, t_ = BA.autour(R, P); out.append(BA.vers_blender(R_, t_))
@@ -48,7 +49,8 @@ def arrache(objs, f0):
         t = max(0.0, (f - f0) / FPS); u = min(1.0, t / T)
         a = 90.0 * u * u * (1.0 + 0.0) if u < 1.0 else 90.0 - 4.0 * math.exp(-6.0 * (t - T)) * abs(math.sin(10.0 * (t - T)))      # accelerates, lands, small rebound
         gl = 0.9 * (1.0 - math.exp(-3.0 * max(0.0, t - 0.15)))                                 # slides 0.9 m inward
-        R_, t_ = BA.autour(Rx(math.radians(a)), P); out.append(BA.vers_blender(R_, t_ + Vector((0.0, 0.02 * u, gl))))
+        enf = 0.58 * min(1.0, max(0.0, (t - T - 0.5) / 1.2)) ** 2 * (3 - 2 * min(1.0, max(0.0, (t - T - 0.5) / 1.2)))      # 5 Dec (animation review v9): the flat leaf was a 0.8 m slab over half the passage; it settles until 0.22 m shows
+        R_, t_ = BA.autour(Rx(math.radians(a)), P); out.append(BA.vers_blender(R_, t_ + Vector((0.0, 0.02 * u - enf, gl))))
     return out
 cust = [(G, ouvre(G, 6)), (D, arrache(D, 4)), (B, BA.tournoie(B, 3, (0.3, 0.0, 1.6), math.radians(35.0), 0.6, sol=0.05))]
 # rotation test: the opened leaf must end on the city side (z greater than at rest), the torn one must lie flat

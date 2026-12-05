@@ -241,7 +241,7 @@ def b01(tmp, ADD, CUT):
         rv = drop_arch(-PX - 0.45, PX + 0.45, PH, SEG, 0.6)
         Dc.append(('archivolte_portail', K.anneau(bm, [(-PX, PH - 0.3)] + V + [(PX, PH - 0.3)], [(-PX - 0.45, PH - 0.3)] + rv + [(PX + 0.45, PH - 0.3)], lambda p, d: (p[0], d, p[1]), JY, JY - 0.15)))
         rvt = drop_arch(PZ0 - 0.45, PZ1 + 0.45, SPRING, SEG, 0.6)
-        inn_t = [(-PZ0, WY + 0.2)] + [(-z, y) for z, y in VA] + [(-PZ1, WY + 0.2)]; out_t = [(-PZ0 + 0.45, WY + 0.2)] + [(-z, y) for z, y in rvt] + [(-PZ1 - 0.45, WY + 0.2)]
+        inn_t = [(-PZ0, WY)] + [(-z, y) for z, y in VA] + [(-PZ1, WY)]; out_t = [(-PZ0 + 0.45, WY)] + [(-z, y) for z, y in rvt] + [(-PZ1 - 0.45, WY)]
         for s in (1, -1):
             C, u, n, LF = flanc(s); xc = s * XC
             Dc.append(('archivolte_ronde', K.anneau(bm, inn_t, out_t, lambda p, d: (d, p[0], p[1]), s * TW, s * (TW + 0.18))))          # bouche du tunnel cote rempart
@@ -286,7 +286,7 @@ MB = MC.copy(); MB.name = 'bois'; _ti = next(n for n in MB.node_tree.nodes if n.
 _ti.image = bpy.data.images.load('/root/w/atlas/user_v1/jerusalem_citadel_bois_atlas_diffuse.png'); _ti.image.pack()
 Bv = KB.Bois()
 for _a, _b, _y, _h in [(min(s_ * XC + sg * DG[0], s_ * XC + sg * DG[1]), max(s_ * XC + sg * DG[0], s_ * XC + sg * DG[1]), YBT, DG[2]) for s_ in (1, -1) for sg in (1, -1)]:
-    for xa, xb in ((_a + 0.01, _a + 0.08), (_b - 0.08, _b - 0.01)):
+    for xa, xb in ((_a + 0.02, _a + 0.09), (_b - 0.09, _b - 0.02)):      # review v9: at 1 cm two leaves lay in the plane of their reveal (x +-23.09)
         Bv.membre('vantail', [(_y + 0.10, 0.04), (_y + 1.60, 0.04), (_y + 1.60, _h - 0.05), (_y + 0.10, _h - 0.05)], xa, xb, (0, 0, 1), 0)
 _ov = K.to_object(Bv.finir(), 'piece01_bois_portes', bpy.data.collections['piece01'], [MB]); print('door leaves', K.cg.stats(_ov.data))
 # ---- chaines d'angle (calque P9) sur les angles exterieurs des deux tours : avant-exterieur, avant-flanc, arriere-exterieur, arriere-interieur

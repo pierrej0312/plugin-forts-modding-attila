@@ -167,6 +167,14 @@ def colonne(key, B, sg, nom):
     shutil.copy(VBC + side + '_tech.cs2.parsed', f'{O}/{nom}_tech.cs2.parsed')          # logique du vanilla, inchangee (copie de test)
     for m in ('piece01_destruct01.meta', 'piece01_destruct01_anim.meta'):
         if os.path.exists(VBC + side + '_' + m): shutil.copy(VBC + side + '_' + m, f'{O}/{nom}_{m}')
+        elif os.path.exists(VBC + 'right_' + m):
+            # 5 Dec (animation review v9): the vanilla LEFT column is a placeholder without metas, so our left columns had no sound or dust.
+            # The right one is used, mirrored in x (dust zone centre and sound positions).
+            import importlib.util
+            sp_ = importlib.util.spec_from_file_location('meta_dust', '/root/w/meta_dust.py'); mdm = importlib.util.module_from_spec(sp_); sp_.loader.exec_module(mdm)
+            bb = open(VBC + 'right_' + m, 'rb').read(); vz = [e for e in mdm.parse(bb)[1] if e['kind'] == 'VOLUMETRIC_EFFECT']
+            c_ = (lambda q: (-q[0], q[1], q[2]))(vz[0]['fl'][7:10]) if vz else None
+            open(f'{O}/{nom}_{m}', 'wb').write(mdm.patch(bb, centre=c_, sx=-1.0))
     return r
 if keys:
     import cs2rw

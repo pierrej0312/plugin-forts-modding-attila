@@ -182,7 +182,7 @@ def b01(tmp, ADD, CUT):
             if not DETRUIT: Dc.append(('archivolte_sortie', K.anneau(bm, inn[::-1], out[::-1], lambda p, d: (p[0], d, p[1]), -PZ1, -PZ1 + 0.12)))
         for s in (-1, 1):
             ouvert = (s < 0) in MURS                                          # un mur s'accroche de ce cote
-            inn = [(-PZ0, WY + 0.2)] + [(-z, y) for z, y in va] + [(-PZ1, WY + 0.2)]; out = [(-PZ0 + 0.45, WY + 0.2)] + [(-z, y) for z, y in rv] + [(-PZ1 - 0.45, WY + 0.2)]
+            inn = [(-PZ0, WY)] + [(-z, y) for z, y in va] + [(-PZ1, WY)]; out = [(-PZ0 + 0.45, WY)] + [(-z, y) for z, y in rv] + [(-PZ1 - 0.45, WY)]
             xw, xf = s * TX, s * (TX + 0.18); n = len(inn)
             VI0 = [bm.verts.new((xw, y, z)) for y, z in inn]; VI1 = [bm.verts.new((xf, y, z)) for y, z in inn]; VO0 = [bm.verts.new((xw, y, z)) for y, z in out]; VO1 = [bm.verts.new((xf, y, z)) for y, z in out]
             fs = []

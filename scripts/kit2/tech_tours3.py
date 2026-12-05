@@ -75,6 +75,7 @@ def cap_boxes(pc, de):
 def courante():
     key = 'jerusalem_fort_tower'; B = dict(KL.TOWER)
     B['coll'] = list(KL.TOWER['coll']) + TOPB(-6, 6, -4.5, 13.8) + [(-1.3, 1.3, -5.6, -4.5, 19.6, 22.0)]
+    B['zmax'] = 14.75      # v9 review N6: the crown reaches z 14.75
     B['emitters'] = SLITS; B['pipes'] = [huit(p) for p in PIPES_M]; B['efl_keep'] = lambda a, s_, t_, d_: not (a == 3 and (abs((s_[0] + t_[0]) / 2) < 6.0 or abs(s_[0] - t_[0]) > 5.0))
     KL.OUT = f'{W}/_tmp_logic'; d, E = KL.build(key, B); de = d['pieces'][0]['destructs'][0]
     de['lines'] = [l for l in de['lines'] if l['type'] == 5]; renum(de)
@@ -92,14 +93,14 @@ def fin(key, s):
     hard = m(ring((-6.6, -5.1), (6.6, -5.1), (6.6, -2.0), (10, -2.0), (10, 10.5), (6.6, 10.5), (6.6, 14.4), (-6.6, 14.4)))
     coll = [mb(b) for b in KL.walls_profile_boxes(6, 8) + [(8, 10, -2.0, 9.3, 0.0, 11.0), (8, 10, 3.0, 9.3, 11.0, WY), (-6.6, 6.6, -5.1, 14.4, 0.0, 2.5), (-6, 6, -4.5, 13.8, 2.5, WY),
             (-6, 6, -4.5, 2.0, WY, 24.0), (-6, 6, 7.0, 13.8, WY, 24.0), (-6, 6, 2.0, 7.0, 21.0, 24.0), (-6, -4.8, 2.0, 7.0, WY, 21.0)] + TOPB(-6, 6, -4.5, 13.8) + [(-1.3, 1.3, -5.6, -4.5, 19.6, 22.0)]]
-    B = dict(half=10.0, rings=rings, zmin=-5.72, zmax=14.4, ymax=26.5, hard=[('hard01', hard)], ground_ad=[(-10, 5.0), (10, 5.0)], coll=coll,
+    B = dict(half=10.0, rings=rings, zmin=-5.72, zmax=14.75, ymax=26.5, hard=[('hard01', hard)], ground_ad=[(-10, 5.0), (10, 5.0)], coll=coll,
              caps={'piece02': ((8, 10) if s > 0 else (-10, -8)) + ('piece03' if s > 0 else 'piece02',)},
              emitters=SLITS, pipes=[huit([p[0], p[1]] + sorted(p[2:], key=lambda v: -s * v[0])[::-1]) for p in PIPES],      # sorties orientees vers le mur, pas vers le cote ferme
              efl_keep=lambda a, s_, t_, d_: not (a == 3 and abs((s_[0] + t_[0]) / 2) < 6.0), flag=(0.0, 27.8, 4.65))
     KL.OUT = f'{W}/_tmp_logic'; d, E = KL.build(key, B)
     de = d['pieces'][0]['destructs'][0]
     de['lines'] = [l for l in de['lines'] if l['type'] == 5]                 # comme les tours de fin vanilla : pas de ligne ground_ad
-    x0, x1 = (-6.6, 10.0) if s > 0 else (-10.0, 6.6); de['bbox'][0], de['bbox'][3] = x0, x1; d['bbox'][0], d['bbox'][3] = x0, x1
+    x0, x1 = (-6.95, 10.0) if s > 0 else (-10.0, 6.95)      # v9 review N6: the crown reaches 6.95; de['bbox'][0], de['bbox'][3] = x0, x1; d['bbox'][0], d['bbox'][3] = x0, x1
     renum(de); dn = 'piece01_destruct01'
     smoke(de, [(0.0, 26.5, 4.65), (s * 3.4, 18.0, -4.6), (s * 10.0, 12.8, 3.9), (s * 6.1, 1.2, 5.5), (-s * 5.3, 24.8, -2.2)])
     de['file_refs'] = [torch(dn, 4.65, 0.69, 14.3, 0, 1, 300), torch(dn, 0.0, 0.69, 14.3, 0, 1, 301), torch(dn, -4.65, 0.69, 14.3, 0, 1, 302), torch(dn, s * 6.05, 14.85, 1.3, s, 0, 303)]
@@ -122,7 +123,8 @@ rings = [ring((-2, 3), (0, 3), (0, 9.0), (-2, 9.0)),            # v3 : bord au r
          ring((-17, 18), (-11.0, 18), (-11.0, 20), (-17, 20))]      # v4 : plus de plateforme sur l'extension (plus de plancher en bois)
 hard = ring((0, -2.0), (0, 11.3), (-8.7, 20), (-22, 20), (-22, 14.4), (-25.1, 14.4), (-25.1, -5.1), (-5.6, -5.1), (-5.6, -2.0))
 boxes = KL.walls_profile_boxes(-6.2, -2) + [(-2, 0, -2.0, 9.3, 0.0, 11.0), (-2, 0, 3.0, 9.3, 11.0, WY),
-        (-22, -20.1, 13.8, 18, 0.0, 2.5), (-20.1, -10.7, 13.8, 18, 0.0, WY), (-20.1, -19.4, 13.8, 18, WY, 16.8), (-22, -10.7, 18, 20, 0.0, 11.0), (-17, -10.7, 18, 20, 11.0, WY),
+        (-22, -20.1, 13.8, 18, 0.0, 2.5), (-20.1, -10.7, 13.8, 18, 0.0, WY), (-20.1, -19.4, 13.8, 18, WY, 16.8), (-22, -10.7, 18, 20, 0.0, 0.6), (-21.3, -10.7, 18, 20, 0.6, 1.5), (-20.6, -10.7, 18, 20, 1.5, 2.5), (-20.1, -10.7, 18, 20, 0.0, 11.0),      # v9 review N1: end of wall B follows the batter (was a plane at x -22 up to 11 m)
+         (-17, -10.7, 18, 20, 11.0, WY),
         ('poly', [(0, 9.3), (0, 11.3), (-8.7, 20), (-10.7, 20), (-10.7, 9.3)], 0.0, 11.5),
         (-25.1, -5.6, -5.1, 14.4, 0.0, 2.5), (-24.5, -6.2, -4.5, 13.8, 2.5, WY),
         (-24.5, -6.2, -4.5, 2.0, WY, 24.0), (-24.5, -18.1, 2.0, 13.8, WY, 24.0), (-13.1, -6.2, 7.0, 13.8, WY, 24.0), (-18.1, -6.2, 2.0, 7.0, 21.0, 24.0), (-18.1, -13.1, 7.0, 13.8, 21.0, 24.0)
@@ -136,7 +138,7 @@ for i, e in enumerate(E): e['name'] = f'EFline_{dn}_line{i + 1:02d}'
 pipes = []
 for (a0, a1), ex in zip(((1.6, 4.7), (7.6, 10.7)), ('A', 'B')):
     for k, a in enumerate((a0 + 0.5, (a0 + a1) / 2, a1 - 0.5)):
-        e0 = WD(a, -1.6); e1 = WD(a, 0.4)          # 1 m outside and 1 m inside the hard outline (0.6 m from the wall), like vanilla
+        e0 = WD(a, -1.0); e1 = WD(a, 1.0)          # 1 m outside and 1 m inside the hard outline, like vanilla (v9 review N7: was 1.6 / 0.4, WD measures from the outline itself)
         if ex == 'A': xx = (-12.05, -11.3, -10.55)[k]; out = [[xx, WY, 6.5], [xx + 0.5, WY, 6.5]]        # devant la baie de la branche A du tunnel
         else: zz = (7.9, 8.75, 9.6)[k]; out = [[-13.6, WY, zz], [-13.6, WY, zz + 0.5]]                  # devant la baie de la branche B
         pipes.append({'name': f'{dn}_pipe_wall_door{len(pipes) + 1:02d}', 'verts': huit([[e0[0], 0.0, e0[1]], [e1[0], 0.5, e1[1]]] + out), 'type': 30})

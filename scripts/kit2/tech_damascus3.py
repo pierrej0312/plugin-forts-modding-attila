@@ -78,12 +78,13 @@ for e in src:
     for s in (-1, 1):
         a, b = e['start'], e['end']; x0, x1 = sorted((s * TRX, s * 10.0))
         if not (x0 + 0.1 <= min(a[0], b[0]) and max(a[0], b[0]) <= x1 - 0.1): continue
-        q = copy.deepcopy(e); q['action'] = 3; q['start'] = [a[0], YT, a[2] - 2.5]; q['end'] = [b[0], YT, b[2] - 2.5]; q['parent'] = tops[s]; added += 1
+        q = copy.deepcopy(e); q['action'] = e['action'] if round(abs((a[0] + b[0]) / 2), 1) in (5.5, 6.5) else 3;      # v9 review N8: the four slots at |x| 5.5 and 6.5 face a real lip and keep their low-wall action
+        q['start'] = [a[0], YT, a[2] - 2.5]; q['end'] = [b[0], YT, b[2] - 2.5]; q['parent'] = tops[s]; added += 1
         q['name'] = 'EFline_piece01_destruct01_top%02d' % added; de['eflines'].append(q)
 # smoke anchors and torches like the towers (review v7: none on this gate); joint pieces: anchor moved from x +-10 to x +-30
-TC.smoke(de, [(-19, 23.3, -4.0), (19, 23.3, -4.0), (-19, 23.3, 6.0), (19, 23.3, 6.0), (0.0, 20.3, -1.0), (-19, 1.2, 12.0), (19, 1.2, 12.0), (0.0, 12.0, 9.0)])
+TC.smoke(de, [(-19, 23.3, -4.0), (19, 23.3, -4.0), (-19, 23.3, 6.0), (19, 23.3, 6.0), (0.0, 20.3, -1.0), (-19, 1.2, 12.0), (19, 1.2, 12.0), (0.0, 14.4, 5.0)])      # v9 review N10: last anchor was in the open air of the passage; now in the mass above the vault (crown 13.82)
 dn = 'piece01_destruct01'
-de['file_refs'] = [TC.torch(dn, s * 19.0, 3.3, 13.85, 0, 1, 310 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 9.95, 14.85, 1.3, -s, 0, 312 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 5.05, 3.3, 12.2, 0, 1, 314 + i) for i, s in enumerate((-1, 1))]
+de['file_refs'] = [TC.torch(dn, s * 19.0, 0.69, 13.85, 0, 1, 310 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 9.95, 14.85, 1.3, -s, 0, 312 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 5.05, 0.69, 12.2, 0, 1, 314 + i) for i, s in enumerate((-1, 1))]
 moved_anchors = TC.cap_vfx(d, 30.0); stitched = TC.stitch(d)
 b = cs2rw.write(d); assert cs2rw.write(cs2rw.read(b)) == b
 o = f'{W}/jeu_test_gate_damascus/{key}'; os.makedirs(o, exist_ok=True); open(f'{o}/{key}_tech.cs2.parsed', 'wb').write(b)

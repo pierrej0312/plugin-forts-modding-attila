@@ -6,7 +6,7 @@ Le bois du toit (`toit`, `stairs_door_toit`) et des hourds (`hourds`) sort de la
   une piece qui reste pendue, des pieces seules qui tombent en tournant et se posent a plat ; un os par groupe ;
 - chaque groupe finit dans sa pose de l'etat endommage (les copies `_tombe` vont dans le modele statique).
 Repere : jeu (x, y vers le haut, z profondeur) ; Blender X = -x, Y = -z, Z = y. Brancher : KD.BOIS = bois_anim.BOIS."""
-import math, bpy, bmesh
+import os, math, bpy, bmesh
 from mathutils import Matrix, Vector
 import kit_destruction as KD
 FPS = KD.FPS; N = int(KD.DUR * KD.FPS) + 1; G = 9.81
@@ -21,6 +21,23 @@ def vers_blender(R, t):
 def autour(R, P): return R, P - R @ P                                  # rotation R autour du point P
 def pts_jeu(objs): return [b2g(v.co) for o, _ in objs for v in o.data.vertices]
 def bas(R, t, pts): return min((R @ p + t).y for p in pts)
+
+def haut(R, t, pts): return max((R @ p + t).y for p in pts)
+def rebond(out, i, h1=0.24, n1=6, h2=0.07, n2=4):
+    """5 Dec (animation review v9): timber stopped dead (16 to 18 m/s to zero, no rebound). After the landing frame i the piece bounces once
+    (h1 over n1 frames) and a second time lower, then rests on the same pose as before (the next static state is unchanged)."""
+    fin = out[i]
+    for k in range(1, n1 + n2 + 1):
+        if i + k >= len(out): break
+        h = h1 * math.sin(math.pi * k / (n1 + 1)) if k <= n1 else h2 * math.sin(math.pi * (k - n1) / (n2 + 1))
+        M = fin.copy(); M.translation = fin.translation + Vector((0, 0, h)); out[i + k] = M
+    return out
+def _pose(sol, R, tt, pts):
+    """landing test. sol >= 0: lowest point on the ground. sol < 0 (the piece must disappear): review v9, tall pieces stopped with their lowest point
+    at `sol` and stood 1.4 to 4.1 m out of the ground for 6.5 s; they now fall until their HIGHEST point is 1 m under the ground."""
+    if sol >= 0:
+        b = bas(R, tt, pts); return (b <= sol), Vector((0, sol - b, 0))
+    return (haut(R, tt, pts) <= -1.0), Vector()
 
 def charniere(objs, P, axe, a1, f0, nrot, glisse=0.0, a_fin=None, sol=0.2, vz0=-1.0):
     """bascule autour de P (axe 'x' ou 'z') de 0 a a1 en accelerant, glisse le long de sa pente, puis vol libre jusqu'au sol"""
@@ -45,9 +62,10 @@ def charniere(objs, P, axe, a1, f0, nrot, glisse=0.0, a_fin=None, sol=0.2, vz0=-
         if etat['fin'] is not None: out.append(etat['fin']); continue
         tv = t - tr - t_gl; u = min(1.0, tv / etat['T']); Rv = Rf(a1 + (a_fin - a1) * u)
         c = etat['c'] + etat['v'] * tv + Vector((0, -0.5 * G * tv * tv, 0)); tt = c - Rv @ c0
-        b = bas(Rv, tt, pts)
-        if b <= sol: tt = tt + Vector((0, sol - b, 0)); etat['fin'] = vers_blender(Rv, tt)
+        ok, corr = _pose(sol, Rv, tt, pts)
+        if ok: tt = tt + corr; etat['fin'] = vers_blender(Rv, tt); etat['i'] = len(out)
         out.append(vers_blender(Rv, tt))
+    if etat and etat.get('i') is not None and sol >= 0: rebond(out, etat['i'])
     return out
 
 def tournoie(objs, f0, v0, ax_fin, lacet, sol=0.2, axe='x'):
@@ -59,9 +77,10 @@ def tournoie(objs, f0, v0, ax_fin, lacet, sol=0.2, axe='x'):
         if t <= 0: out.append(vers_blender(Matrix.Identity(3), Vector())); continue
         if fin is not None: out.append(fin); continue
         u = min(1.0, t / T); R = Ry(lacet * u) @ Rf(ax_fin * u * u * (3 - 2 * u))
-        c = c0 + Vector(v0) * min(t, T) + Vector((0, -0.5 * G * t * t, 0)); tt = c - R @ c0; b = bas(R, tt, pts)
-        if b <= sol: tt = tt + Vector((0, sol - b, 0)); fin = vers_blender(R, tt)
+        c = c0 + Vector(v0) * min(t, T) + Vector((0, -0.5 * G * t * t, 0)); tt = c - R @ c0; ok, corr = _pose(sol, R, tt, pts)
+        if ok: tt = tt + corr; fin = vers_blender(R, tt); i_fin = len(out)
         out.append(vers_blender(R, tt))
+    if fin is not None and sol >= 0: rebond(out, i_fin)
     return out
 
 def pend(objs, P, a_fin, f0, axe='z'):
@@ -102,15 +121,51 @@ def decoupe(o, coupes, mini=3.0, y_haut=None):
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.normal_update(); return bm
 
 def ferme_coupes(bm, coupes):
-    """closes the cut ends of the timbers (review v7: hoarding and roof ends cut at the breach were open, seen from behind)"""
+    """closes the cut ends of the timbers (review v7: hoarding and roof ends cut at the breach were open, seen from behind).
+    5 Dec (review v9): holes_fill made one polygon per cut; on a deck the outline carries many aligned vertices, its triangulation gave flat
+    triangles that the cleaning removed, and the deck ends stayed open. Each cut is now closed by a fan around a centre vertex."""
     ed = [e for e in bm.edges if len(e.link_faces) == 1 and any(abs(e.verts[0].co.x + xc) < 1e-3 and abs(e.verts[1].co.x + xc) < 1e-3 for xc in coupes)]
     if not ed: return 0
-    uvl = bm.loops.layers.uv.active; r = bmesh.ops.holes_fill(bm, edges=ed, sides=0)
-    for f in r.get('faces', []):
-        if uvl:
-            src = next((l for e in f.edges for g in e.link_faces if g is not f for l in g.loops), None)
-            for l in f.loops: l[uvl].uv = src[uvl].uv if src else (0.5, 0.5)
-    bm.normal_update(); return len(r.get('faces', []))
+    uvl = bm.loops.layers.uv.active; par = {}
+    def tr(k):
+        while par.setdefault(k, k) != k: par[k] = par[par[k]]; k = par[k]
+        return k
+    ky = lambda v: (round(v.co.x, 3), round(v.co.y, 3), round(v.co.z, 3))          # the imported meshes have their vertices split per face: everything is followed by POSITION
+    # one outline per SOLID: faces are grouped in solids by the edges they share (by position). Two timbers that only touch (plank wall standing on the deck)
+    # share points but no whole edge, and keep separate outlines (grouped by point they made one outline with 4 edges at a point, left open).
+    fp = {}
+    def trf(k):
+        while fp.setdefault(k, k) != k: fp[k] = fp[fp[k]]; k = fp[k]
+        return k
+    bm.faces.index_update(); own = {}
+    for f in bm.faces:
+        for e in f.edges:
+            k = frozenset((ky(e.verts[0]), ky(e.verts[1]))); o = own.setdefault(k, f.index)
+            if o != f.index: fp[trf(o)] = trf(f.index)
+    comp = {}
+    grp0 = {}
+    for e in ed: grp0.setdefault((trf(e.link_faces[0].index), round(e.verts[0].co.x, 3)), []).append(e)
+    for gk, ge in grp0.items():          # inside one solid and one cut plane, one outline per chain of edges (a solid cut twice, or a hollow section, has several)
+        par.clear()
+        for e in ge: par[tr(ky(e.verts[0]))] = tr(ky(e.verts[1]))
+        for e in ge: comp.setdefault((gk, tr(ky(e.verts[0]))), []).append(e)
+    n = 0
+    for es in comp.values():
+        uq = {}
+        for e in es: uq.setdefault(frozenset((ky(e.verts[0]), ky(e.verts[1]))), e)          # coincident edges (slice joints of a deck) count once
+        es = list(uq.values()); deg = {}
+        for e in es:
+            for v in e.verts: deg[ky(v)] = deg.get(ky(v), 0) + 1
+        xp = es[0].verts[0].co.x; sides = {1 if e.link_faces[0].calc_center_median().x > xp else -1 for e in es}
+        if os.environ.get('DBG_COUPES'): print('COUPE', len(es), sorted(deg.values())[-3:], sides)
+        if len(es) < 3 or any(d != 2 for d in deg.values()) or len(sides) != 1: continue          # not a closed outline, or the timber continues on both sides of the cut: left as it is
+        c = bm.verts.new(sum((Vector(k) for k in deg), Vector()) / len(deg))
+        for e in es:
+            g = e.link_faces[0]; l = next(q for q in g.loops if q.edge == e); a, b = l.vert, l.link_loop_next.vert
+            f = bm.faces.new((b, a, c)); f.material_index = g.material_index; f.smooth = g.smooth; n += 1
+            if uvl:
+                for q in f.loops: q[uvl].uv = l[uvl].uv if q.vert in (a, c) else l.link_loop_next[uvl].uv
+    bm.normal_update(); return n
 
 def classe_toit(c, d):
     cx, cy, cz = c; dx, dy, dz = d
@@ -126,14 +181,15 @@ def classe_toit(c, d):
 
 def classe_hourds(c, d):
     cx, cy, cz = c; dx, dy, dz = d
-    if cy > 16.9 and not (dx > 1.0 and dy > 1.5 and dz < 0.4): return 'toit_h'   # the whole roof frame falls (review v7: at the stubs its posts stood on merlons that are gone)
+    TH = lambda: 'toit_h0' if cx < -6.0 else 'toit_h1' if cx < 0.0 else 'toit_h2' if cx < 6.0 else 'toit_h3'      # 5 Dec (animation review v9): the roof frame fell as one flat 20 m plank; four segments now
+    if cy > 16.9 and not (dx > 1.0 and dy > 1.5 and dz < 0.4): return TH()   # the whole roof frame falls (review v7: at the stubs its posts stood on merlons that are gone)
     if abs(cx) > 5.5: return 'reste_G' if cx < 0 else 'reste_D'
     if dx > 1.0:
         if dy > 1.5 and dz < 0.4: return 'pan_G' if cx < 0 else 'pan_D'       # bardage de facade
-        if dy > 0.7: return 'toit_h'                                           # toit des hourds
+        if dy > 0.7: return TH()                                               # toit des hourds
         return 'plancher'
     # 5 Dec: no strut left hanging (the wall behind it is gone in the breach: it hung in the air, 1.86 m from anything)
-    if abs(abs(cx) - 5.0) < 0.5 and dy < 0.5: return 'solive_G' if cx < 0 else 'solive_D'
+    # (animation review v9: the two 10-triangle struts are no longer separate bones; one started alone at frame 120. They fall with the deck.)
     return 'plancher'
 
 class Bois:
@@ -157,8 +213,9 @@ def BOIS(key, objs, B):
                 for f in isl:
                     fx = -f.calc_center_median().x; k = max(0, min(len(bornes) - 2, sum(1 for q in bornes[1:-1] if fx > q)))
                     a_, b_ = max(bornes[k], -10.0), min(bornes[k + 1], 10.0); fc = b2g(f.calc_center_median())
+                    # 5 Dec (review v9): the top face of the plank wall (y 17.3) was classed with the roof and fell with it; bound now 17.32, z -1.7..-1.45
                     if hourds:        # bardage, toit et plancher se touchent (un seul ilot par position) : on les distingue face par face
-                        dd = (b_ - a_, 2.2, 0.1) if (fc.z < -1.45 and 14.99 < fc.y < 17.25) else (b_ - a_, 1.2, 2.6) if fc.y >= 17.25 else (b_ - a_, 0.3, 1.5)
+                        dd = (b_ - a_, 2.2, 0.1) if (-1.7 < fc.z < -1.45 and 14.99 < fc.y < 17.32) else (b_ - a_, 1.2, 2.6) if fc.y >= 17.25 else (b_ - a_, 0.3, 1.5)
                         tag[f.index] = cl(((a_ + b_) / 2, fc.y, fc.z), dd)
                     else: tag[f.index] = cl(((a_ + b_) / 2, c[1], c[2]), (b_ - a_, d[1], d[2]))
             else:
@@ -196,7 +253,8 @@ def BOIS(key, objs, B):
                 p = pts_jeu(grp(g)); ymin = min(q.y for q in p); xm = sum(q.x for q in p) / len(p); zm = sum(q.z for q in p) / len(p)
                 ajoute(g, charniere(grp(g), Vector((xm, ymin, zm)), 'x', math.radians(-80.0), f0, 20, glisse=0.0, a_fin=math.radians(-90.0), sol=0.2, vz0=-1.5))
         ajoute('plancher', tournoie(grp('plancher'), 14, (0.0, 0.0, -1.2), math.radians(-14.0), 0.05) if grp('plancher') else None)
-        ajoute('toit_h', tournoie(grp('toit_h'), 34, (0.0, 0.0, -2.0), math.radians(-25.0), -0.06) if grp('toit_h') else None)
+        for g, f0, vz, roll, lac in (('toit_h1', 34, -2.0, -22.0, -0.06), ('toit_h2', 39, -2.4, -14.0, 0.08), ('toit_h0', 44, -1.7, -25.0, 0.05), ('toit_h3', 50, -2.1, -11.0, -0.09)):      # from the breach outward
+            if grp(g): ajoute(g, tournoie(grp(g), f0, (0.0, 0.0, vz), math.radians(roll), lac))
         if grp('corbeau'):
             p = pts_jeu(grp('corbeau')); zmx = max(q.z for q in p); ymn = min(q.y for q in p); xm = sum(q.x for q in p) / len(p)
             ajoute('corbeau', pend(grp('corbeau'), Vector((xm, ymn, zmx)), math.radians(-75.0), 22, axe='x'))

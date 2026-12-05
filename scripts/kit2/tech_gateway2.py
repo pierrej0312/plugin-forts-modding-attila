@@ -37,12 +37,12 @@ rep['side_lines_added'] = added
 import struct, kit_fort_logic as KL
 WY = 15.0
 sys.path.insert(0, '/root/w/geo/kit2'); import tech_common as TC
-PASS = TC.drop_steps(4.5, 8.5)                      # passage vault and city portal: drop arch, half-width 4.5, springing 8.5
+PASS = TC.drop_steps(4.5, 8.5, n=6)                      # passage vault and city portal: drop arch, half-width 4.5, springing 8.5
 boxes = (TC.end_boxes(-10, -9.35) + TC.end_boxes(9.35, 10)                                                                               # wall ends outside the forward block, following the batter
          + [(-9.35, -4.5, -0.1, 9.3, 0.0, WY), (4.5, 9.35, -0.1, 9.3, 0.0, WY), (-4.5, 4.5, -0.1, 2.35, 8.5, WY)]                         # wall around the passage; lintel mass above the leaves
          + TC.arch_boxes(4.5, PASS, 2.35, 9.3, WY)                                                                                       # above the passage vault
          + [(-9.35, -5.27, -2.5, -0.1, 0.0, WY), (5.27, 9.35, -2.5, -0.1, 0.0, WY), (-9.35, -5.27, -3.1, -2.5, 0.0, 2.5), (5.27, 9.35, -3.1, -2.5, 0.0, 2.5)]   # forward block: two piers and their plinth
-         + TC.arch_boxes(5.27, TC.drop_steps(5.27, 6.5), -2.5, -0.1, WY)                                                                 # above the porch arch
+         + TC.arch_boxes(5.27, TC.drop_steps(5.27, 6.5, n=6), -2.5, -0.1, WY)                                                                 # above the porch arch
          + [(-5.6, -4.5, 9.3, 12.15, 0.0, 14.6), (4.5, 5.6, 9.3, 12.15, 0.0, 14.6)] + TC.arch_boxes(4.5, PASS, 9.3, 12.15, 14.6)           # city-side portal
          + [(-9.35, 9.35, -2.5, -1.9, WY, 16.8), (-9.35, -8.75, -1.9, 0.6, WY, 16.0), (8.75, 9.35, -1.9, 0.6, WY, 16.0)])                  # parapet of the block: front (up to the merlons) and both returns
 old = de['collision']; c = KL.coll(boxes, old['name']); c['node_index'] = old['node_index']; c['u2'] = old['u2']; de['collision'] = c
@@ -69,6 +69,12 @@ d['bbox'] = [-10.0, 0.0, -3.82, 10.0, 17.1, 12.3]
 SL = [(sg * 7.31, y, -2.5) for sg in (-1, 1) for y in (4.15, 8.15, 13.85)] + [(x, 15.45, -3.7) for x in (-0.75, 0.0, 0.75)]
 de['arrow_emitters'] = [KL.emitter('piece01_destruct01_arrow_emitter%02d' % (i + 1), x, y, z, 0, -1) for i, (x, y, z) in enumerate(SL)]
 rep['arrow_emitters'] = len(de['arrow_emitters'])
+# 5 Dec (tech review v9, N2): the four torches kept the vanilla positions, 0.14 to 0.19 m INSIDE our passage wall (face at |x| 4.5). Vanilla gateway_e has
+# them 0.31 to 0.36 m in front of its wall: same offset in front of ours.
+for de_ in (de,):
+    for fr in de_.get('file_refs', []):
+        if 'torch' in fr.get('file', '') and 4.0 < abs(fr['m'][12]) < 5.0: fr['m'][12] = (1 if fr['m'][12] > 0 else -1) * (4.5 - 0.33)
+rep['torches_x'] = [round(fr['m'][12], 2) for fr in de.get('file_refs', []) if 'torch' in fr.get('file', '')]
 rep['platform_vertices_added'] = TC.stitch(d); rep['partial_platform_links'] = TC.partial_links(d)
 b = cs2rw.write(d); assert cs2rw.write(cs2rw.read(b)) == b
 open(f'{OUT}/jerusalem_fort_gateway_tech.cs2.parsed', 'wb').write(b); rep['eflines'] = len(de['eflines'])

@@ -9,7 +9,7 @@ args = sys.argv[sys.argv.index('--') + 1:]; sys.argv = sys.argv[:1]
 import bpy, bmesh, io_scene_rmv2; io_scene_rmv2.register()
 from io_scene_rmv2 import import_rmv2, export_rmv2
 O = {'import_lods': 'ALL', 'build_materials': False, 'texture_root': '', 'create_attach_empties': False, 'global_scale': 1.0}
-DIST = [100.0, 200.0, 400.0, 500.0, 1000.0]; RATIO = [1.0, 0.85, 0.55, 0.25, 0.25]      # LOD 3 at 25 % (5 Dec): at 9 % the Damascus gate opened (13.8 m2), at 15 % the towers showed 0.7 % of faces from behind, at 25 % 0.02 %. Vanilla towers: 12 to 18 %. LOD 4 = LOD 3.
+DIST = [100.0, 200.0, 400.0, 500.0, 1000.0]; RATIO = [1.0, 0.85, 0.55, float(os.environ.get('RATIO3', '0.25')), float(os.environ.get('RATIO3', '0.25'))]      # LOD 3 at 25 % (5 Dec): at 9 % the Damascus gate opened (13.8 m2), at 15 % the towers showed 0.7 % of faces from behind, at 25 % 0.02 %. Vanilla towers: 12 to 18 %. LOD 4 = LOD 3.
 ANGLE3 = float(os.environ.get('ANGLE3', '12')); ANGLE4 = float(os.environ.get('ANGLE4', '30'))      # planar merge limits of LOD 3 and LOD 4 (degrees)
 def copy_pg(src, dst):
     for p in src.bl_rna.properties:

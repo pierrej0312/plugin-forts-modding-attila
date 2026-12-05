@@ -24,6 +24,7 @@ em = []
 for kind, xs, yo, z0, z1, my in json.load(open('/root/w/geo/gh2/gh2_info.json'))['slits']:
     Y = 2 * YC - yo if my else yo                                  # Blender Y of the face; game: x = -X, z = -Y
     em.append((-xs, (z0 + z1) / 2, -Y, 0, 1 if my else -1))
+em = [(x, y, (KL.GH_FZ + 0.6) if (o == -1 and y < 8.0 and z > KL.GH_FZ + 0.6) else z, 0, o) for x, y, z, _, o in em]      # v9 review N12: two niche emitters were 0.85 m behind the collision face (vanilla: 0 to 0.6)
 B['emitters'] = sorted(em, key=lambda e: (e[4], e[1], e[0]))
 B['efl_keep'] = lambda a, s_, t_, d_: abs((s_[0] + t_[0]) / 2) > 11.0
 sys.path.insert(0, W); import tech_common as TC
@@ -32,7 +33,7 @@ def tower(x0, x1, y_low): return [(x0, x1, FZ, 2.0, y_low, 23.0), (x0, x1, 2.0, 
 coll = (KL.walls_profile_boxes(-18, -11) + KL.walls_profile_boxes(11, 18) + TC.end_boxes(-20, -18) + TC.end_boxes(18, 20)
         + [(-11.6, -4.5, FZ - 0.6, BZ + 0.6, 0.0, 2.5), (4.5, 11.6, FZ - 0.6, BZ + 0.6, 0.0, 2.5)] + tower(-11.0, -4.5, 2.5) + tower(4.5, 11.0, 2.5)
         # above the gate (review v7: the arch was closed by collision from 8.5 m): outer pointed arches of both faces, lintel mass, passage vault; walkway tunnel left free
-        + [(-4.5, 4.5, FZ, 2.0, 17.4, 23.0), (-4.5, 4.5, 7.0, BZ, 17.4, 23.0), (-4.5, 4.5, 2.0, 7.0, 21.0, 23.0), (-4.5, 4.5, -0.1, 2.0, 8.5, WY), (-4.5, 4.5, 2.0, 2.35, 8.5, WY)]
+        + [(-4.5, 4.5, FZ, 2.0, 17.4, 23.0), (-4.5, 4.5, 7.0, BZ, 17.4, 23.0), (-4.5, 4.5, 2.0, 7.0, 21.0, 23.0), (-4.5, 4.5, -0.1, 0.2, 8.5, WY), (-4.5, 4.5, 9.0, 9.3, 8.5, WY)]      # v9 review N4: the model has two thin walls above the leaves (z -0.1..0.2 and 9.0..9.3); the front one was 2.15 m too deep and the rear one had no collision
         + TC.arch_boxes(4.5, P2, FZ + 1.15, -0.1, 17.4) + TC.arch_boxes(4.5, P2, 9.3, BZ - 1.15, 17.4) + TC.arch_boxes(5.4, P1, FZ, FZ + 1.15, 17.4) + TC.arch_boxes(5.4, P1, BZ - 1.15, BZ, 17.4)
         + TC.arch_boxes(4.5, PV, 2.35, 7.0, WY) + TC.arch_boxes(4.5, PV, 7.0, 9.3, 17.4) + [(-4.5, 4.5, -0.1, 2.0, WY, 17.4), (-4.5, 4.5, 7.0, 9.3, 14.9, 17.4)]
         # roof slab, crown parapet up to the merlons (y 24..25.4), six brattices (review v7: top stopped at 23 m, brattices uncovered)
@@ -45,9 +46,9 @@ names = [p['name'] for p in d['pieces']]
 d['pieces'] = [p for p in d['pieces'] if p['name'] != 'piece02'] + [copy.deepcopy(next(p for p in kit['pieces'] if p['name'] == 'piece02'))]
 if 'piece05' not in [p['name'] for p in kit['pieces']]: d['pieces'] = [p for p in d['pieces'] if p['name'] != 'piece05']       # same piece list as the kit tech
 de = d['pieces'][0]['destructs'][0]
-TC.smoke(de, [(0.0, 25.0, 4.6), (-7.0, 18.0, -6.0), (7.0, 18.0, -6.0), (-12.0, 12.8, 4.0), (12.0, 12.8, 4.0), (0.0, 1.2, 14.0), (0.0, 12.0, 4.6)])
+TC.smoke(de, [(0.0, 25.0, 4.6), (-7.0, 18.0, -6.0), (7.0, 18.0, -6.0), (-12.0, 12.8, 4.0), (12.0, 12.8, 4.0), (5.9, 1.2, BZ - 0.3), (0.0, 14.5, 4.6)])      # v9 review N10: two anchors were in the open air of the passage
 dn = 'piece01_destruct01'
-de['file_refs'] = [TC.torch(dn, s * 5.9, 3.3, BZ + 0.05, 0, 1, 320 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 11.05, 14.85, 1.3, s, 0, 322 + i) for i, s in enumerate((-1, 1))]
+de['file_refs'] = [TC.torch(dn, s * 5.9, 0.69, BZ + 0.05, 0, 1, 320 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 11.05, 14.85, 1.3, s, 0, 322 + i) for i, s in enumerate((-1, 1))]
 moved_anchors = TC.cap_vfx(d, 20.0); stitched = TC.stitch(d)
 b = cs2rw.write(d); assert cs2rw.write(cs2rw.read(b)) == b
 o = f'{W}/jeu_test_gatehouse/{key}'; os.makedirs(o, exist_ok=True); open(f'{o}/{key}_tech.cs2.parsed', 'wb').write(b)

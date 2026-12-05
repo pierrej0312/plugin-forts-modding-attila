@@ -38,10 +38,17 @@ for kit in sys.argv[1:]:
                     if eq(v[0], 6.5): v[0] = 3.6
                 n['escalier'] += 1
         zf = min(v[2] for i in walk for v in P[i]['verts'])                      # bord avant de la bande du fond : 3,0
-        t = P[walk[0]]; new = [quad(t, -10.0, 10.0, zf, HZ0), quad(t, -10.0, HX0, HZ0, 9.0), quad(t, HX1, 10.0, HZ0, 9.0)]
+        # 5 Dec (tech review v9, B2): the first cut (one strip z 3..7 over 20 m + two quads z 7..9) left the module edge x +-10 split at z 7 while every
+        # neighbour has one edge z 3..9. New cut, no vertex of a polygon inside the edge of another (as vanilla, which uses triangles for that):
+        def poly(t, pts, y=15.0):
+            p = copy.deepcopy(t); p['verts'] = [[float(x), y, float(z)] for x, z in pts][::-1]; return p
+        t = P[walk[0]]; X8 = 8.0
+        new = [poly(t, [(-10, zf), (-X8, zf), (HX0, HZ0), (HX0, 9.0), (-10, 9.0)]), poly(t, [(-X8, zf), (X8, zf), (HX1, HZ0), (HX0, HZ0)]),
+               poly(t, [(X8, zf), (10, zf), (HX1, HZ0)]), poly(t, [(10, zf), (10, 9.0), (HX1, 9.0), (HX1, HZ0)])]
         assert len(walk) == 3, (kit, si, walk)
-        for i, q in zip(walk, new): P[i] = q
-        n['chemin'] = 3; n['largeur_libre_devant_tremies_m'] = round(HZ0 - min(v[2] for p in P for v in p['verts'] if eq(v[1], 15.0)), 2)
+        for i, q in zip(walk, new[:3]): P[i] = q
+        P.append(new[3])
+        n['chemin'] = 4; n['largeur_libre_devant_tremies_m'] = round(HZ0 - min(v[2] for p in P for v in p['verts'] if eq(v[1], 15.0)), 2)
         for poly in ds['nogo']:
             for xy, tt in poly:
                 if eq(xy[1], 12.6): xy[1] = 13.6; n['contour'] += 1
