@@ -112,7 +112,25 @@ def cote(parts, sg):
     M = Matrix.Translation((-10.0, 0, 0)) if sg > 0 else Matrix.Translation((-10.0, 0, 0)) @ Matrix.Rotation(math.pi, 4, 'Z'); out = []
     for o, tm in parts:
         c = dup(o); bm = bmesh.new(); bm.from_mesh(c.data)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if sg * v.co.x < 0.5], context='VERTS'); n = len(bm.faces); bm.to_mesh(c.data); bm.free()
+        # 05/12 : on enlevait les SOMMETS de l'autre moitie, ce qui coupait les pieces de bois a cheval (20 fragments dans les colonnes de stairs_wood).
+        # On enleve maintenant les morceaux entiers dont le centre est de l'autre cote.
+        # les sommets sont dedoubles aux aretes vives : on regroupe les faces par position des sommets (sinon chaque face est un "morceau" et une piece a cheval perd des faces)
+        par = {}
+        def tr(k):
+            while par.setdefault(k, k) != k: par[k] = par[par[k]]; k = par[k]
+            return k
+        ky = lambda v: (round(v.co.x, 3), round(v.co.y, 3), round(v.co.z, 3))
+        for f in bm.faces:
+            ks = [tr(ky(v)) for v in f.verts]
+            for q in ks[1:]: par[tr(q)] = tr(ks[0])
+        grp = {}
+        for f in bm.faces: grp.setdefault(tr(ky(f.verts[0])), []).append(f)
+        kill = []
+        for isl in grp.values():
+            vs = {v for f in isl for v in f.verts}
+            if sg * sum(v.co.x for v in vs) / len(vs) < 0.5: kill += isl
+        if kill: bmesh.ops.delete(bm, geom=kill, context='FACES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); n = len(bm.faces); bm.to_mesh(c.data); bm.free()
         if not n: bpy.data.objects.remove(c); continue
         c.data.transform(M); c.data.update(); out.append((c, tm))
     return out

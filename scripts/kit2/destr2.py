@@ -98,8 +98,8 @@ def boolean(o, cut, op):
     """modeles reconstruits : la pierre est une peau ouverte (dessous enterre supprime, sol du chemin de ronde dans un autre objet).
     Un booleen exact sur une peau ouverte laisse des trous : on soude, on bouche les ouvertures par des faces provisoires
     (materiau 'bouche'), on coupe, puis on retire ce qui reste des faces provisoires."""
+    if CLOSE[0] and len(o.data.polygons) >= 4 and not any('stonewall' in (t.path or '') for t in o.rmv2.textures) and nb_ilots(o) >= 3: return par_pieces(o, cut, op)     # bois, marches : jamais coupes (le seuil de 300 faces laissait couper le bois des bouts et des colonnes)
     if not CLOSE[0] or len(o.data.polygons) < 20: return _bool(o, cut, op)      # le sol du chemin de ronde (un plan) reste tel quel
-    if len(o.data.polygons) > 300 and not any('stonewall' in (t.path or '') for t in o.rmv2.textures): return par_pieces(o, cut, op)
     t = o.copy(); t.data = o.data.copy(); bpy.context.scene.collection.objects.link(t)
     if len(t.data.materials) == 0: t.data.materials.append(bpy.data.materials.get('pierre') or bpy.data.materials.new('pierre'))
     mb = bpy.data.materials.get('bouche') or bpy.data.materials.new('bouche')
@@ -134,6 +134,21 @@ def boolean(o, cut, op):
     for f in bm.faces: f.smooth = True
     pierre = any('stonewall' in (t.path or '') for t in o.rmv2.textures)       # le tri des ilots ne vaut que pour la pierre : dans le chemin de ronde chaque marche est un ilot a part (4e relecture : toutes les marches avaient disparu)
     nettoie(bm, pierre and op == 'DIFFERENCE'); bm.to_mesh(c.data); bm.free(); return c     # audit du 04/12 : le tri des ilots ne vaut que pour ce qui reste debout ; sur les debris (INTERSECT) il supprimait les blocs detaches du corps, qui disparaissaient au debut de la chute
+def nb_ilots(o):
+    """nombre de morceaux EN VOLUME (plus petite dimension > 2 cm) d'un objet. Les plans (sol du chemin de ronde, dessus de marches) ne comptent pas :
+    eux doivent etre coupes par la breche (05/12 : pris pour du bois, le sol de stairs_stone et des murs a porte restait entier au-dessus de la breche)."""
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); seen = set(); n = 0
+    for f0 in bm.faces:
+        if f0 in seen: continue
+        isl = {f0}; pile = [f0]
+        while pile:
+            f = pile.pop()
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g not in isl: isl.add(g); pile.append(g)
+        seen |= isl; vs = [v.co for v in {v for f in isl for v in f.verts}]
+        if min(max(v[i] for v in vs) - min(v[i] for v in vs) for i in range(3)) > 0.02: n += 1
+    bm.free(); return n
 def par_pieces(o, cut, op):
     """charpente en bois (audit du 04/12) : le booleen exact sur 1 153 faces de bois donnait 20 787 triangles a l'etat endommage (2 306 intact),
     25 841 dans la premiere animation. Une piece de bois n'est plus coupee : elle reste entiere ou part entiere, selon que son centre est
@@ -148,18 +163,21 @@ def par_pieces(o, cut, op):
             n += 1; q = h[0] + d * 1e-4
         return n % 2 == 1
     c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c)
-    bm = bmesh.new(); bm.from_mesh(c.data); seen = set(); kill = []
-    for f0 in list(bm.faces):
-        if f0 in seen: continue
-        isl = {f0}; pile = [f0]
-        while pile:
-            f = pile.pop()
-            for e in f.edges:
-                for g in e.link_faces:
-                    if g not in isl: isl.add(g); pile.append(g)
-        seen |= isl; vs = {v for f in isl for v in f.verts}; cen = sum((v.co for v in vs), Vector()) / len(vs)
+    bm = bmesh.new(); bm.from_mesh(c.data); kill = []; par = {}
+    # 05/12 : morceaux regroupes par POSITION des sommets (les sommets sont dedoubles aux aretes vives : par aretes partagees, une piece pouvait compter pour plusieurs morceaux et perdre des faces)
+    def tr(k):
+        while par.setdefault(k, k) != k: par[k] = par[par[k]]; k = par[k]
+        return k
+    ky = lambda v: (round(v.co.x, 3), round(v.co.y, 3), round(v.co.z, 3))
+    for f in bm.faces:
+        ks = [tr(ky(v)) for v in f.verts]
+        for q in ks[1:]: par[tr(q)] = tr(ks[0])
+    grp = {}
+    for f in bm.faces: grp.setdefault(tr(ky(f.verts[0])), []).append(f)
+    for isl in grp.values():
+        vs = {v for f in isl for v in f.verts}; cen = sum((v.co for v in vs), Vector()) / len(vs)
         ins = dedans(c.matrix_world @ cen)
-        if ins == (op == 'DIFFERENCE'): kill += list(isl)
+        if ins == (op == 'DIFFERENCE'): kill += isl
     if kill: bmesh.ops.delete(bm, geom=kill, context='FACES')
     bm.to_mesh(c.data); bm.free(); cm.free(); return c
 def nettoie(bm, ilots=True):
@@ -203,6 +221,9 @@ _walkr = KD.walk_rubble_obj
 def walk_rubble_obj(name, box, seed, y0=15.0):
     """murs a portes : pas de nappe de gravats au-dessus des tremies (relecture du 04/12 : elle flottait sur 0,4 a 1,6 m de vide)"""
     o = _walkr(name, box, seed, y0)
+    bm = bmesh.new(); bm.from_mesh(o.data)        # 05/12 : pas de gravats sur l'emprise des bouts (|x| > 8, z < 3) : bouts casses, ils flottaient (narrow : 4 m de vide)
+    kill = [f for f in bm.faces if any(abs(KD.b2g(tuple(v.co))[0]) > 7.9 and KD.b2g(tuple(v.co))[2] < 3.05 for v in f.verts)]
+    bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(o.data); bm.free()
     if TROU[0]:
         x0, x1, z0, z1 = TROU[0]; bm = bmesh.new(); bm.from_mesh(o.data)
         kill = [f for f in bm.faces if any(x0 - 0.3 < KD.b2g(tuple(v.co))[0] < x1 + 0.3 and z0 - 0.3 < KD.b2g(tuple(v.co))[2] < z1 + 0.3 for v in f.verts)]

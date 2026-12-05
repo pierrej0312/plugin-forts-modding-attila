@@ -303,21 +303,23 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
         ground = rnd.uniform(0.2, 2.3)
         isb = bool(back_rest and z >= back_rest[0] and y > back_rest[1])
         if isb: ground = back_rest[1]; vz = rnd.uniform(-0.3, 0.3)   # reste sur le chemin de ronde
+        rot = 0.0 if isb else 1.0     # 05/12 : un morceau qui reste sur le chemin de ronde ne tourne pas, il se pose a plat (tourne, son point bas descendait sous le sol du chemin de ronde et il fallait le remonter d'un coup)
+        if isb and z > 8.3: vz = -rnd.uniform(0.6, 1.2)              # 05/12 : pas au bord cote ville (un bloc de 2,3 m3 finissait sur le palier haut de l'escalier) : il glisse vers le milieu du chemin de ronde
         if grounds is not None and grounds[ic] is not None: ground = grounds[ic]      # hauteur de repos imposee (raccord avec l'etat suivant)
         if not isb and (grounds is None or grounds[ic] is None): ground = min(ground, y - 0.45)     # 05/12 : un bloc deja plus bas que sa hauteur de repos y REMONTAIT d'un coup a l'impact (saut d'une image)
         used.append(ground); back.append(isb)
         sz = -1.0 if vz < 0 else 1.0
-        x1, y1, z1 = x + 0.15 * vx, y - 0.4, z + 0.25 * sz          # fin du basculement
+        x1, y1, z1 = x + 0.15 * vx, max(y - 0.4, min(y, ground)), z + 0.25 * sz          # fin du basculement (05/12 : jamais sous la hauteur de repos : un morceau du chemin de ronde qui n'a que 0,1 m a descendre plongeait de 0,4 m puis remontait d'un coup)
         frames = []; state = 'fall'; t_land = None; land = None; tb = None; bounce_v = 0.0; ang_rest = 0.0; ang_rest2 = None; t_rest = None
         t_sink = 5.5 + 3.0 * ((ic * 0.618) % 1.0)        # seconde chute : chaque bloc pose disparait sous le sol apres son repos, en decale (comme le vanilla : 51 de ses 98 morceaux finissent sous le sol)
         for f in range(n):
             t = f / FPS
             if t < t0: frames.append(((x, y, z), 0.0)); continue
             if t < t0 + tp:
-                u = (t - t0) / tp; frames.append(((x + (x1 - x) * u, y + (y1 - y) * u * u, z + (z1 - z) * u * u), 0.15 * u * u)); continue
+                u = (t - t0) / tp; frames.append(((x + (x1 - x) * u, y + (y1 - y) * u * u, z + (z1 - z) * u * u), rot * 0.15 * u * u)); continue
             tt = t - (t0 + tp); sx, sy, sz_ = (x1, y1, z1) if tp > 0 else (x, y, z)
             if state == 'fall':
-                px, py, pz = sx + vx * tt, sy + vy * tt - 4.905 * tt * tt, sz_ + vz * tt; ang = 0.15 + w * tt
+                px, py, pz = sx + vx * tt, sy + vy * tt - 4.905 * tt * tt, sz_ + vz * tt; ang = rot * (0.15 + w * tt)
                 if py <= ground:
                     hits.append((t, px, ground, pz)); vimp = abs(vy - 9.81 * tt)
                     if fate in ('part', 'deep'): state = fate + '_'; t_land = tt
@@ -333,7 +335,7 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
                 bx, bz = land[0] + 0.4 * vx * tb_, land[1] + 0.4 * vz * tb_
                 if hb <= 0 and tb_ > 0.05:
                     hits.append((t, bx, ground, bz)); state = 'rest'; land = (bx, bz); hb = 0.0
-                frames.append(((bx, ground + max(0.0, hb), bz), ang_rest + 0.5 * w * tb_)); ang_rest2 = ang_rest + 0.5 * w * tb_; continue
+                frames.append(((bx, ground + max(0.0, hb), bz), ang_rest + rot * 0.5 * w * tb_)); ang_rest2 = ang_rest + rot * 0.5 * w * tb_; continue
             if state == 'old':
                 py = max(ground - max(0.0, tt - t_land - 1.0) * 8.0, sink_to); frames.append(((land[0], py, land[1]), ang_rest)); continue
             # 05/12 : ang_rest2 etait lu dans locals() et restait celui du bloc PRECEDENT pour les blocs qui s'enfoncent en partie :
@@ -395,15 +397,28 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
         # Mesure sur eastern_fort_straight (4/12) : chaque bloc de la chute finit EXACTEMENT sur la geometrie de l'etat endommage (31 blocs sur 31, ecart 0,00 m)
         # et son point le plus bas est le plus souvent a -0,4 m. On regle donc la hauteur de repos de chaque bloc pour que son point bas soit a `settle`,
         # puis on rend les blocs dans leur pose finale pour les mettre dans le modele statique de l'etat suivant.
-        for _ in range(4):
+        bas0 = [min(v.co.z for o, _ in gm[k][2] for v in o.data.vertices) for k in range(len(gm))]
+        def cible(k):       # 05/12 : un morceau du chemin de ronde dont le dessous est deja plus bas que le sol du chemin de ronde (mur etroit) ne remonte pas : il reste a sa hauteur
+            return min(kw['back_rest'][1] - 0.02, bas0[k]) if simulate.back[k] else settle
+        for _ in range(10):
             gr = list(simulate.grounds)
             for k in range(len(gm)):
-                if simulate.back[k]: gr[k] = None; continue
                 M = pose_finale(k); low = min((M @ v.co).z for o, _ in gm[k][2] for v in o.data.vertices)
-                gr[k] = gr[k] + (settle - low)
+                gr[k] = gr[k] + (cible(k) - low)     # ceux du chemin de ronde : poses dessus, plus a moitie enfonces
             tr = simulate([cg for _, cg in moving], seed, sink=sink, collapse=collapse, push=push, vx_max=vx_max, grounds=gr, **kw)
+        # le reglage par iterations ne converge pas toujours (la hauteur de repos change la duree de chute, donc l'angle au repos) :
+        # l'ecart restant est repris sur la fin de la trajectoire, entre l'arrivee pres du sol et l'arret
         for k in range(len(gm)):
-            M = pose_finale(k)
+            M = pose_finale(k); low = min((M @ v.co).z for o, _ in gm[k][2] for v in o.data.vertices)
+            dlt = cible(k) - low
+            if abs(dlt) < 0.005: continue
+            fr, ax_ = tr[k]; yf = fr[-1][0][1]; i0 = next(i for i, q in enumerate(fr) if q[0][1] <= yf + 0.6)
+            i1 = max([i for i in range(1, len(fr)) if fr[i][0] != fr[i - 1][0]] or [i0]); i1 = max(i1, i0 + 1)
+            tr[k] = ([((q[0][0], q[0][1] + dlt * min(1.0, max(0.0, (i - i0) / float(i1 - i0))), q[0][2]), q[1]) for i, q in enumerate(fr)], ax_)
+        export_anim_model.mal_poses = 0
+        for k in range(len(gm)):
+            M = pose_finale(k); low = min((M @ v.co).z for o, _ in gm[k][2] for v in o.data.vertices)
+            if abs(low - cible(k)) > 0.08: export_anim_model.mal_poses += 1; print('mal pose', k, 'bas', round(low, 2), 'arriere', simulate.back[k], 'centre', [round(c, 1) for c in gm[k][1]], 'sol', round(simulate.grounds[k], 2), [o.name for o, _ in gm[k][2]][:2], 'sommets', sum(len(o.data.vertices) for o, _ in gm[k][2]))
             for o, tm in gm[k][2]:
                 me = o.data.copy(); me.transform(M); c = bpy.data.objects.new(o.name + '_tombe', me); bpy.context.scene.collection.objects.link(c)
                 export_anim_model.fallen.append((c, tm))
@@ -631,7 +646,7 @@ def run(key):
     n1, _, _ = export_anim_model(f'{O}/{key}_piece01_destruct01_anim.rigid_model_v2', f'{O}/{key}_piece01_destruct01_anim.anim', ch1, troot, dmg_tm,
                                  [(p, t) for p, t in dmg_parts] + ([(walkr, rub_tm)] if walkr else []), B['seed'], sink=B.get('sink1', True), push=B.get('push1', (0.5, 2.5)), vx_max=B.get('vx1', 0.8),
                                  topple=B.get('topple1', 0.0), outward=B.get('outward1', False), back_rest=B.get('back_rest'), settle=B.get('settle1'), specials=sp1)
-    hits1 = export_anim_model.hits; fallen = list(export_anim_model.fallen)
+    hits1 = export_anim_model.hits; fallen = list(export_anim_model.fallen); print('blocs mal poses', getattr(export_anim_model, 'mal_poses', None))
     export_static(f'{O}/{key}_piece01_destruct02.rigid_model_v2', dmg_parts + extra + fallen, troot, 'piece01_destruct02')      # blocs tombes dans leur pose finale : pas de saut au changement d'etat
     rep['endommage'] = {'blocs_qui_tombent': n1, 'tas_au_pied': bool(heap)}
     if B['levels'] == 3:

@@ -608,6 +608,13 @@ Wood atlas: 1024 x 1024 at 200 px per metre. B1 planks, B2 beams (four rows of 0
 - Checks: no EF line within 30 cm of a timber; nothing within 2 m above a platform.
 - Budget: wood is a second material. The first corner-tower walkway cost 1 194 triangles; the guardhouse roof that replaced it costs 368.
 
+##### Wood in broken states (measured on the Jerusalem walls, 5 Dec)
+
+- A timber is never cut by a break boolean: it stays whole or leaves whole, by its centre.
+- An object counts as timber when it has no stone material and at least 3 islands with volume (smallest bounding dimension over 2 cm), whatever its face count. Flat planes (walkway floor, step tops) are always cut by the breach.
+- Group faces into timbers by vertex position, not by shared edges: vertices are split at hard edges, so edge-connected islands split one timber into several and a timber astride a limit loses faces.
+- Checking for cut timbers: intact timbers have 8, 10 or 12 triangles (hidden faces removed), so "under 12 triangles" is not a test. Compare the triangle counts of islands with volume against the counts present in the intact model.
+
 ## Skill: fort-textures
 
 When to use: Checks that every texture and atlas used by a fortification asset has its complete set of maps (diffuse, normal, specular, gloss map, plus dirt map and masks), lists what is missing, and prepares a textures_to_work folder with a brief, the atlas layout and a UV template for the artist; also decides when a model needs a new atlas or texture. Use when asked "are the textures complete", "what is left to paint", "do we need a new atlas", "prepare the textures to work on", or before any export of an asset.
@@ -922,6 +929,12 @@ What the script does not see: interpenetration between moving pieces or with sta
 4. What only an in-game test can confirm.
 
 Be concrete and brief. If the animation files cannot be read, say so and review from the before and after states only; do not guess the motion.
+
+#### Known causes of one-frame pops (kit generator, 5 Dec)
+
+- A piece that stays on the walkway must not rotate: rotated, its lowest point goes below the floor and the rest-height correction lifts it in one frame.
+- The topple phase must never go below the rest height; a walkway piece whose underside is already below the floor keeps its height.
+- A rest angle read from the previous piece, a topple shorter than one frame, a piece starting below its rest height.
 
 ## Review role: art-director
 

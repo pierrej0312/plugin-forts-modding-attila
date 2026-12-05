@@ -53,4 +53,10 @@ What the script does not see: interpenetration between moving pieces or with sta
 4. What only an in-game test can confirm.
 
 Be concrete and brief. If the animation files cannot be read, say so and review from the before and after states only; do not guess the motion.
+
+## Known causes of one-frame pops (kit generator, 5 Dec)
+
+- A piece that stays on the walkway must not rotate: rotated, its lowest point goes below the floor and the rest-height correction lifts it in one frame.
+- The topple phase must never go below the rest height; a walkway piece whose underside is already below the floor keeps its height.
+- A rest angle read from the previous piece, a topple shorter than one frame, a piece starting below its rest height.
 """
