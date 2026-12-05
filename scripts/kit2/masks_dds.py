@@ -1,0 +1,17 @@
+# -*- coding: utf-8 -*-
+"""Per-building dirt masks -> .dds for the pack. Reads the mask packed in each <kit>2_sale.blend (image whose name contains 'dirtmask'),
+writes <out>/<key>_dirtmask.png, and prints the ImageMagick command lines that make <key>_dirtmask.dds in the format of the author's own
+mask (jerusalem_citadel_bastion_dirtmask.dds: DXT5, full mip chain, grey in RGB and the same grey in alpha).
+usage (Blender python): python masks_dds.py -- <out folder> <kit> [<kit> ...]"""
+import bpy, sys, os
+sys.path.insert(0, '/root/w/geo/kit2')
+A = sys.argv[sys.argv.index('--') + 1:]; OUT = A[0]; os.makedirs(OUT, exist_ok=True)
+import importlib, kit2_cfg as CF
+for kit in A[1:]:
+    os.environ['KIT'] = kit; importlib.reload(CF); bpy.ops.wm.open_mainfile(filepath=CF.SALE)
+    im = next((i for i in bpy.data.images if 'dirtmask' in i.name.lower() or 'dirtmask' in (i.filepath or '').lower()), None)
+    if im is None: print('MASK', kit, 'NO MASK IMAGE'); continue
+    p = f'{OUT}/{CF.KEY}_dirtmask.png'; w, h = im.size; n = bpy.data.images.new('tmp', w, h, alpha=True); px = list(im.pixels[:])
+    for i in range(0, len(px), 4): px[i + 3] = px[i]                      # alpha = grey, as in the author's mask
+    n.pixels[:] = px; n.filepath_raw = p; n.file_format = 'PNG'; n.save(); print('MASK', kit, CF.KEY, (w, h), p)
+os._exit(0)

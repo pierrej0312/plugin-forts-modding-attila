@@ -186,4 +186,8 @@ def anneau(bm, inn, out, to3d, wall, face, role='claveaux'):
         put((VI1[i], VO1[i], VO1[i + 1], VI1[i + 1]), {VI1[i]: (S[i], 504), VO1[i]: (S[i], 504 - wr * 100), VO1[i + 1]: (S[i + 1], 504 - wr * 100), VI1[i + 1]: (S[i + 1], 504)})
         put((VO1[i], VO0[i], VO0[i + 1], VO1[i + 1]), {VO1[i]: (S[i] + 7.3, 504), VO0[i]: (S[i] + 7.3, 504 - ep * 100), VO0[i + 1]: (S[i + 1] + 7.3, 504 - ep * 100), VO1[i + 1]: (S[i + 1] + 7.3, 504)})
         put((VI0[i], VI1[i], VI1[i + 1], VI0[i + 1]), {VI0[i]: (S[i] + 3.1, 504 - ep * 100), VI1[i]: (S[i] + 3.1, 504), VI1[i + 1]: (S[i + 1] + 3.1, 504), VI0[i + 1]: (S[i + 1] + 3.1, 504 - ep * 100)})
+    if (Vector(to3d(inn[0], wall)) - Vector(to3d(inn[-1], wall))).length > 1e-4:          # 5 Dec: both ends of an open ring are closed (they were open underneath, seen from below); a closed ring has no end
+        for i, rev in ((0, False), (n - 1, True)):
+            q = (VI0[i], VO0[i], VO1[i], VI1[i]); put(q[::-1] if rev else q, {VI0[i]: (S[i] + 5.2, 504 - ep * 100), VO0[i]: (S[i] + 5.2 + wr, 504 - ep * 100), VO1[i]: (S[i] + 5.2 + wr, 504), VI1[i]: (S[i] + 5.2, 504)})
+    for f in fs[-2:]: f.normal_update()
     return fs

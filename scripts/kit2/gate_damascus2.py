@@ -24,6 +24,7 @@ JX, JY, JTOP = 5.6, -12.15, 14.6
 XC = 19.0; PZ0, PZ1, SPRING, SEG = 2.0, 7.0, 18.0, 12                 # axe des tours ; tunnel z jeu 2..7
 DG = (1.0, 4.1, 2.4, 1.0); DH = (1.4, 4.2, 16.0); CG, CP = 5.45, 1.9  # portes en contrebas, sorties, cage : memes cotes que la tour courante
 ABLAQ = os.environ.get('ABLAQ', 'cordon')
+TRX = 2.3          # half-width of the turret over the gate: covers whole merlons (5 Dec, it cut three of them and shared their front plane)
 GX, GN, GT = 7.4, 21, 0.3                                              # firing steps (5 Dec): half-width, number of risers, tread; 2.6 m landings left free in front of the tunnel mouths
 MED = ((6.0, 8.4), (13.4, 8.4)); MEDR = 0.5                            # octagonal medallions (old model: radius 0.5, 0.15 deep, at y 6.0 and 11.5, |x| 8.1; moved onto the slit axis, between the slits)
 MY0, MY1, MPR = 16.4, 18.6, 1.6                                       # breteches d'angle
@@ -132,8 +133,8 @@ def b01(tmp, ADD, CUT):
     box(ADD, 'portail', -JX, JX, JY, CI + 0.05, -2.0, JTOP, 'bossage', top='dessus')
     box(ADD, 'rebord', -CX - 0.05, CX + 0.05, CI, LIP, WY - 0.05, 15.2, 'parapet')
     ottoman(ADD, Vector((-CX + 0.3, YFC + 0.2)), Vector((1, 0)), Vector((0, -1)), 2 * CX - 0.6, TOPC + DECK)
-    box(ADD, 'tourelle', -1.8, 1.8, YFC - 3.0, YFC + 0.2, TOPC + DECK - 0.05, TOPC + DECK + 2.4, 'bossage', top='dessus')        # tourelle au-dessus de la porte
-    ottoman(ADD, Vector((-1.7, YFC + 0.2)), Vector((1, 0)), Vector((0, -1)), 3.4, TOPC + DECK + 2.4, th=0.5, step=1.15)
+    box(ADD, 'tourelle', -TRX, TRX, YFC - 3.0, YFC + 0.26, TOPC + DECK - 0.05, TOPC + DECK + 2.4, 'bossage', top='dessus')        # tourelle au-dessus de la porte
+    ottoman(ADD, Vector((-TRX + 0.1, YFC + 0.26)), Vector((1, 0)), Vector((0, -1)), 2 * TRX - 0.2, TOPC + DECK + 2.4, th=0.5, step=1.15)
     # breteche du bloc central (meme dessin que les tours) et deux echauguettes octogonales
     w, z0, z1, proj = 2.0, MY0, MY1, 0.9; yo = YFC + proj
     box(ADD, 'breteche', -w / 2, w / 2, YFC - 0.1, yo, z0, z1, 'bossage')
@@ -194,10 +195,10 @@ def b01(tmp, ADD, CUT):
         xc = s * XC
         for sg in (1, -1):
             a, b = sorted((xc + sg * DG[0], xc + sg * DG[1])); ap = drop_arch(a, b, DG[2], 8, 0.6); Y0 = YBT + DG[3]
-            dc = G.arch_cut(CUT, 'porte_sol', a, b, DG[2], 0.0, YBT - 1.4, Y0, ap, 'bossage', 'x')
+            dc = G.arch_cut(CUT, 'porte_sol', a, b, DG[2], 0.03, YBT - 1.4, Y0, ap, 'bossage', 'x')
             for p in dc.data.polygons:
                 if abs(p.normal.z) > 0.9 and p.center.z < 0.5: p.material_index = RI['walk']
-            P = [(Y0 - 0.05, 0.0), (Y0 + 1.0, 0.0)]; R = ['walk']      # recouvrement de 5 cm avec la baie
+            P = [(Y0 - 0.05, 0.03), (Y0 + 1.0, 0.03)]; R = ['walk']      # recouvrement de 5 cm avec la baie
             for k in range(14):
                 y = Y0 + 1.0 + 0.3 * k; P += [(y, 0.2 * (k + 1)), (y + 0.3, 0.2 * (k + 1))]; R += ['bossage', 'walk' if k < 10 else 'noir']
             P += [(Y0 + 5.2, 6.1), (Y0 - 0.05, 4.4)]; R += ['noir', 'noir', 'noir']

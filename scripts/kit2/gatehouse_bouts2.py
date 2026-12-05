@@ -42,7 +42,7 @@ def bout(s):
     def b(tmp, ADD, CUT):
         x0, x1 = (E, L) if s > 0 else (-L, -E)
         body = box(tmp, 'bout', x0, x1, -3.0, OZ, 11.0, WY, 'courtine', top='walk'); merlons(ADD, CUT, x0, x1)
-        return body, (lambda bm: [])
+        return body, (lambda bm: [('corniche', G.open_box(bm, x0, x1, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False))])      # review v7: the band stopped at x 18 with an open end
     return b
 piece('piece04', bout(+1)); piece('piece03', bout(-1))
 bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); u2 = bm.loops.layers.uv.new('UVMap_1'); EPS = 0.012; WCH = 1.2

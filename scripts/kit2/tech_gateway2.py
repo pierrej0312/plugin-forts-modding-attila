@@ -36,23 +36,40 @@ rep['side_lines_added'] = added
 # Boxes (x0, x1, z0, z1, y0, y1) from the constants of gateway2.py; each collision face is re-attached to the nearest existing vfx anchor.
 import struct, kit_fort_logic as KL
 WY = 15.0
-boxes = [(-10, -8, -2.0, 9.3, 0.0, 11.0), (8, 10, -2.0, 9.3, 0.0, 11.0), (-10, -8, 3.0, 9.3, 11.0, WY), (8, 10, 3.0, 9.3, 11.0, WY),      # wall ends (their front top is piece03 / piece04)
-         (-8, -4.5, -0.1, 9.3, 0.0, WY), (4.5, 8, -0.1, 9.3, 0.0, WY), (-4.5, 4.5, -0.1, 9.3, 13.8, WY),                                   # wall around the passage
-         (-9.35, -5.27, -2.5, -0.1, 0.0, WY), (5.27, 9.35, -2.5, -0.1, 0.0, WY), (-5.27, 5.27, -2.5, -0.1, 12.8, WY),                      # forward block: two piers, mass above the porch
-         (-5.6, -4.5, 9.3, 12.15, 0.0, 14.6), (4.5, 5.6, 9.3, 12.15, 0.0, 14.6), (-4.5, 4.5, 9.3, 12.15, 13.8, 14.6),                      # city-side portal
-         (-9.35, 9.35, -2.5, -1.9, WY, 16.8), (-9.35, -8.75, -1.9, -0.1, WY, 16.0), (8.75, 9.35, -1.9, -0.1, WY, 16.0)]                    # parapet of the block: front (up to the merlons) and both returns
+sys.path.insert(0, '/root/w/geo/kit2'); import tech_common as TC
+PASS = TC.drop_steps(4.5, 8.5)                      # passage vault and city portal: drop arch, half-width 4.5, springing 8.5
+boxes = (TC.end_boxes(-10, -9.35) + TC.end_boxes(9.35, 10)                                                                               # wall ends outside the forward block, following the batter
+         + [(-9.35, -4.5, -0.1, 9.3, 0.0, WY), (4.5, 9.35, -0.1, 9.3, 0.0, WY), (-4.5, 4.5, -0.1, 2.35, 8.5, WY)]                         # wall around the passage; lintel mass above the leaves
+         + TC.arch_boxes(4.5, PASS, 2.35, 9.3, WY)                                                                                       # above the passage vault
+         + [(-9.35, -5.27, -2.5, -0.1, 0.0, WY), (5.27, 9.35, -2.5, -0.1, 0.0, WY), (-9.35, -5.27, -3.1, -2.5, 0.0, 2.5), (5.27, 9.35, -3.1, -2.5, 0.0, 2.5)]   # forward block: two piers and their plinth
+         + TC.arch_boxes(5.27, TC.drop_steps(5.27, 6.5), -2.5, -0.1, WY)                                                                 # above the porch arch
+         + [(-5.6, -4.5, 9.3, 12.15, 0.0, 14.6), (4.5, 5.6, 9.3, 12.15, 0.0, 14.6)] + TC.arch_boxes(4.5, PASS, 9.3, 12.15, 14.6)           # city-side portal
+         + [(-9.35, 9.35, -2.5, -1.9, WY, 16.8), (-9.35, -8.75, -1.9, 0.6, WY, 16.0), (8.75, 9.35, -1.9, 0.6, WY, 16.0)])                  # parapet of the block: front (up to the merlons) and both returns
 old = de['collision']; c = KL.coll(boxes, old['name']); c['node_index'] = old['node_index']; c['u2'] = old['u2']; de['collision'] = c
-anchors = [v['m'][12:15] for v in de['vfx']]; att = [[] for _ in anchors]
-for i, f in enumerate(c['faces']):
-    tri = struct.unpack('<3I', f[5:17]); g = [sum(c['verts'][v][k] for v in tri) / 3 for k in range(3)]
-    att[min(range(len(anchors)), key=lambda j: sum((g[k] - anchors[j][k]) ** 2 for k in range(3)))].append(i)
-de['vfx_att'] = att
+TC.attach(de); att = de['vfx_att']
 rep['collision_faces'] = len(c['faces']); rep['collision_heights'] = sorted({round(v[1], 1) for v in c['verts']}); rep['vfx_att_sizes'] = [len(a) for a in att]
+# hard outline and no-go zone rebuilt on the model footprint (tech review v7, blocking: they were the vanilla ones: city piers 0.75 m outside,
+# 11.5 m2 of empty ground enclosed on each side, plinth of the forward block 0.6 m outside). Wall strip kept to z 10.5 like the kit walls.
+R1 = [(4.5, -0.1), (5.27, -0.1), (5.27, -3.1), (9.35, -3.1), (9.35, -2.0), (10, -2.0), (10, 10.5), (5.6, 10.5), (5.6, 12.15), (4.5, 12.15)]
+rings = [R1, [(-x, z) for x, z in R1][::-1]]; k = 0
+for l in de['lines']:
+    if l['type'] == 5: l['verts'] = KL.hard_line(l['name'], rings[k])['verts']; k += 1
+de['nogo'] = [KL.nogo_of(r) for r in rings]; rep['outline_points'] = [len(r) for r in rings]
+# bounding boxes from the model (they were the vanilla ones)
+de['bbox'] = [-10.0, 0.0, -3.1, 10.0, 16.9, 12.3]
+# piece05: the vanilla oil box (collision, bbox, smoke) replaced by the brattice of the model (x +-1.62, y 13.4..17.1, z -3.82..-2.5)
+p5 = next(p for p in d['pieces'] if p['name'] == 'piece05')['destructs'][0]
+o5 = p5['collision']; c5 = KL.coll([(-1.5, 1.5, -3.7, -2.5, 14.4, 16.4), (-1.62, 1.62, -3.82, -2.5, 16.4, 17.1)], o5['name']); c5['node_index'] = o5['node_index']; c5['u2'] = o5['u2']; p5['collision'] = c5
+p5['bbox'] = [-1.62, 13.4, -3.82, 1.62, 17.1, -2.48]
+for v, q in zip(p5['vfx'], ((1.0, 17.1, -3.1), (-1.0, 14.4, -3.1))): v['m'][12:15] = [float(x) for x in q]
+TC.attach(p5); rep['piece05'] = dict(collision_faces=len(c5['faces']), vfx_att=[len(a) for a in p5['vfx_att']])
+d['bbox'] = [-10.0, 0.0, -3.82, 10.0, 17.1, 12.3]
 # one arrow emitter per modelled slit (author rule; the vanilla gateway and the kit tech have none): 2 niche slits, 4 slits of the advanced
 # towers (front face z -2.5, |x| 7.31), 3 slits of the brattice (front face z -3.7). Matrix convention measured on the kit tower tech.
 SL = [(sg * 7.31, y, -2.5) for sg in (-1, 1) for y in (4.15, 8.15, 13.85)] + [(x, 15.45, -3.7) for x in (-0.75, 0.0, 0.75)]
 de['arrow_emitters'] = [KL.emitter('piece01_destruct01_arrow_emitter%02d' % (i + 1), x, y, z, 0, -1) for i, (x, y, z) in enumerate(SL)]
 rep['arrow_emitters'] = len(de['arrow_emitters'])
+rep['platform_vertices_added'] = TC.stitch(d); rep['partial_platform_links'] = TC.partial_links(d)
 b = cs2rw.write(d); assert cs2rw.write(cs2rw.read(b)) == b
 open(f'{OUT}/jerusalem_fort_gateway_tech.cs2.parsed', 'wb').write(b); rep['eflines'] = len(de['eflines'])
 json.dump(rep, open(f'{OUT}/tech_report.json', 'w'), indent=1); print('TECH_GATEWAY', rep)

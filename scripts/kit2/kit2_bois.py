@@ -157,7 +157,7 @@ def hourds(L=10.0, OZ=0.1):
         x = -10.0 + 2 * k; a_, b_ = max(x - 0.05, -L), min(x + 0.05, L)
         if b_ - a_ < 0.04: continue
         B.membre('chevron', [(YF, und(YF) - 0.10), (YF, und(YF)), (-0.75, und(-0.75)), (-0.75, und(-0.75) - 0.10)], a_, b_, (0, -1, sl), 2)
-    pt = und(-0.18) - 0.10
+    pt = und(-0.32) - 0.10 + 0.004          # purlin top 4 mm into the rafters at its higher edge (review v7: 27 mm of air)
     B.membre('panne', [(-0.32, pt - 0.14), (-0.18, pt - 0.14), (-0.18, pt), (-0.32, pt)], -L, L, (1, 0, 0), 1)
     for x in (-8.0, -4.0, 0.0, 4.0, 8.0):
         if abs(x) + 0.07 > L: continue

@@ -9,7 +9,8 @@ args = sys.argv[sys.argv.index('--') + 1:]; sys.argv = sys.argv[:1]
 import bpy, bmesh, io_scene_rmv2; io_scene_rmv2.register()
 from io_scene_rmv2 import import_rmv2, export_rmv2
 O = {'import_lods': 'ALL', 'build_materials': False, 'texture_root': '', 'create_attach_empties': False, 'global_scale': 1.0}
-DIST = [100.0, 200.0, 400.0, 500.0, 1000.0]; RATIO = [1.0, 0.85, 0.55, 0.09, 0.012]
+DIST = [100.0, 200.0, 400.0, 500.0, 1000.0]; RATIO = [1.0, 0.85, 0.55, 0.25, 0.25]      # LOD 3 at 25 % (5 Dec): at 9 % the Damascus gate opened (13.8 m2), at 15 % the towers showed 0.7 % of faces from behind, at 25 % 0.02 %. Vanilla towers: 12 to 18 %. LOD 4 = LOD 3.
+ANGLE3 = float(os.environ.get('ANGLE3', '12')); ANGLE4 = float(os.environ.get('ANGLE4', '30'))      # planar merge limits of LOD 3 and LOD 4 (degrees)
 def copy_pg(src, dst):
     for p in src.bl_rna.properties:
         if p.identifier == 'rna_type' or p.is_readonly and p.type not in ('COLLECTION', 'POINTER'): continue
@@ -35,10 +36,16 @@ def nettoie(me):
     if dbl: bmesh.ops.delete(bm, geom=dbl, context='FACES')
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bm.to_mesh(me); bm.free(); return len(nul), len(dbl)
-def decime(o, ratio, petits=0.0):
-    c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c)
-    if petits > 0:          # LOD 3 et 4 : les petits morceaux detaches (merlons, consoles, decor) sont retires avant la reduction, sinon elle ne descend pas (tour : 759 triangles au LOD 4 pour 130 en vanilla)
-        bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); tot = sum(f.calc_area() for f in bm.faces) or 1.0; vus = set(); kill = []
+PLAN = {1: (0.0, 2.0, True), 2: (0.0002, 6.0, True), 3: (0.004, 12.0, True), 4: (0.03, 30.0, False)}      # LOD: (smallest island kept, share of the mesh area; planar angle; keep UV islands)
+def decime(o, li):
+    """5 Dec (geometry review, blocking): edge collapse crumpled the low LODs (holes up to 42 m2 at LOD 3 and 4, 1 m2 already at LOD 2).
+    Every LOD is now made without moving a vertex: vertices welded by position, small detached pieces dropped (merlons, consoles, decor),
+    faces of the same plane merged. No hole, no flipped face; the count stops where the shape stops being flat."""
+    import math as _m
+    petits, ang, uvk = PLAN[li]; c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c)
+    bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    if petits > 0:
+        tot = sum(f.calc_area() for f in bm.faces) or 1.0; vus = set(); kill = []
         for f0 in bm.faces:
             if f0 in vus: continue
             isl = {f0}; pile = [f0]
@@ -50,27 +57,68 @@ def decime(o, ratio, petits=0.0):
             vus |= isl
             if sum(f.calc_area() for f in isl) / tot < petits: kill += list(isl)
         if kill and len(kill) < len(bm.faces): bmesh.ops.delete(bm, geom=kill, context='FACES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
-        bm.to_mesh(c.data); bm.free()
-    w = c.modifiers.new('w', 'WELD'); w.merge_threshold = 1e-4          # les sommets sont dedoubles aux coutures : sans soudure la reduction ouvre le maillage
-    m = c.modifiers.new('d', 'DECIMATE'); m.decimate_type = 'COLLAPSE'; m.ratio = max(0.0, min(1.0, ratio)); m.use_collapse_triangulate = True
+    bm.to_mesh(c.data); bm.free()
+    m = c.modifiers.new('d', 'DECIMATE'); m.decimate_type = 'DISSOLVE'; m.angle_limit = _m.radians(ang); m.delimit = {'UV'} if uvk else {'MATERIAL'}
+    t = c.modifiers.new('t', 'TRIANGULATE'); t.quad_method = 'BEAUTY'; t.ngon_method = 'BEAUTY'
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(c.evaluated_get(dg)); bpy.data.objects.remove(c); return me
+def joint(objs, ratio, petits):
+    """5 Dec (geometry review, blocking): edge collapse mesh by mesh tore the open borders between meshes (stone / walkway / break faces)
+    and crumpled the low LODs. The opaque meshes of a model are now reduced TOGETHER: joined, welded by position (one closed skin), small
+    detached pieces dropped at the far LODs, collapsed once, then split back per source mesh. Shared borders move together: no gap."""
+    bm = bmesh.new(); n0 = 0
+    for k, o in enumerate(objs):
+        bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+        for f in bm.faces[n0:]: f.material_index = k
+        n0 = len(bm.faces)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    if petits > 0:
+        tot = sum(f.calc_area() for f in bm.faces) or 1.0; vus = set(); kill = []
+        for f0 in bm.faces:
+            if f0 in vus: continue
+            isl = {f0}; pile = [f0]
+            while pile:
+                f = pile.pop()
+                for e in f.edges:
+                    for g in e.link_faces:
+                        if g not in isl: isl.add(g); pile.append(g)
+            vus |= isl
+            if sum(f.calc_area() for f in isl) / tot < petits: kill += list(isl)
+        if kill and len(kill) < len(bm.faces): bmesh.ops.delete(bm, geom=kill, context='FACES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    left = sum(len(f.verts) - 2 for f in bm.faces) or 1
+    me = bpy.data.meshes.new('joint'); bm.to_mesh(me); bm.free()
+    for k in range(len(objs)): me.materials.append(bpy.data.materials.new('src%03d' % k))
+    c = bpy.data.objects.new('joint', me); bpy.context.scene.collection.objects.link(c)
+    m = c.modifiers.new('d', 'DECIMATE'); m.decimate_type = 'COLLAPSE'; m.ratio = max(0.0, min(1.0, ratio)); m.use_collapse_triangulate = True
+    dg = bpy.context.evaluated_depsgraph_get(); ev = bpy.data.meshes.new_from_object(c.evaluated_get(dg)); bpy.data.objects.remove(c); out = []
+    for k, o in enumerate(objs):
+        b = bmesh.new(); b.from_mesh(ev); bmesh.ops.delete(b, geom=[f for f in b.faces if f.material_index != k], context='FACES'); bmesh.ops.delete(b, geom=[v for v in b.verts if not v.link_faces], context='VERTS')
+        for f in b.faces: f.material_index = 0
+        if len(b.faces):
+            mk = bpy.data.meshes.new(o.data.name + '_lod'); b.to_mesh(mk)
+            for mt in o.data.materials: mk.materials.append(mt)
+            out.append((mk, o))
+        b.free()
+    return out, left
+PETITS = [0.0, 0.0, 0.0, 0.004, 0.03]; MINI = [0, 0, 0, 160, 110]      # floor of the triangle target per model at LOD 3 and 4 (vanilla straight wall: 201 and 60)
 def niveaux(objs):
     """[[(maillage, objet source)] par LOD]"""
-    t0 = sum(tris(o.data) for o in objs); a0 = sum(aire(o.data) for o in objs) or 1.0; out = [[(o.data.copy(), o) for o in objs]]
+    t0 = sum(tris(o.data) for o in objs); out = [[(o.data.copy(), o) for o in objs]]
+    alpha = [o for o in objs if getattr(o.rmv2, 'alpha_mode', 'OPAQUE') != 'OPAQUE']; opq = [o for o in objs if o not in alpha]; to = sum(tris(o.data) for o in opq) or 1
+    def bois(o): return any('BOIS' in (t.path or '') or 'bois' in (t.path or '') for t in o.rmv2.textures)
     for li in (1, 2, 3, 4):
-        cible = max(RATIO[li] * t0, 12 if li == 4 else 0); lv = []
-        if li <= 2: gard = [o for o in objs]
-        else:
-            seuil = 0.03 if li == 3 else 0.10; gard = [o for o in objs if aire(o.data) / a0 >= seuil] or [max(objs, key=lambda o: aire(o.data))]
-        tg = sum(tris(o.data) for o in gard) or 1
-        for o in gard:
-            t = tris(o.data)
-            if getattr(o.rmv2, 'alpha_mode', 'OPAQUE') != 'OPAQUE':        # calque a alpha (chaines d'angle) : jamais reduit (ses quads portent le dessin), garde aux LOD 0 a 2, retire ensuite
-                if li <= 2: lv.append((o.data.copy(), o))
-                continue
-            if li <= 2 and t < 30: lv.append((o.data.copy(), o)); continue
-            me = decime(o, cible / tg, petits=0.0 if li <= 2 else 0.004 if li == 3 else 0.03)
-            if len(me.polygons): lv.append((me, o))
+        if li == 4:          # 5 Dec: LOD 4 = LOD 3. Every lighter LOD 4 tried reopened holes (Damascus 7.9 m2 at 10 %, roofs seen from behind); a lighter one needs a model built for it
+            out.append([(m_.copy(), o_) for m_, o_ in out[3]]); continue
+        lv = []; wood = [o for o in opq if bois(o)] if li == 3 else []; rest = [o for o in opq if o not in wood]
+        if rest:
+            tr = sum(tris(o.data) for o in rest) or 1
+            cible = max(RATIO[li] * tr, min(tr, MINI[li])); lv, left = joint(rest, 1.0, PETITS[li]); lv, _ = joint(rest, min(1.0, cible / left), PETITS[li])
+        for o in wood:       # timber (open plank sheets, thin members) is never collapsed at LOD 3: it crumpled (roof seen from behind on 3 % of the rays). Same planes merged only.
+            c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c)
+            bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bm.to_mesh(c.data); bm.free()
+            m = c.modifiers.new('d', 'DECIMATE'); m.decimate_type = 'DISSOLVE'; m.angle_limit = 0.26; m.delimit = {'UV'}; t = c.modifiers.new('t', 'TRIANGULATE')
+            dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(c.evaluated_get(dg)); bpy.data.objects.remove(c); lv.append((me if tris(me) <= tris(o.data) else o.data.copy(), o))
+        if li <= 2: lv += [(o.data.copy(), o) for o in alpha]          # alpha overlays (corner chains) are never reduced; kept at LOD 0 to 2, dropped after
+        if sum(tris(m_) for m_, _ in lv) > sum(tris(m_) for m_, _ in out[-1]): lv = [(m_.copy(), o_) for m_, o_ in out[-1]]      # never heavier than the LOD before
         out.append(lv)
     return out
 from mathutils import Vector

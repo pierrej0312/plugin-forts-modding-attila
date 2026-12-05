@@ -101,6 +101,17 @@ def decoupe(o, coupes, mini=3.0, y_haut=None):
             bmesh.ops.bisect_plane(bm, geom=list(vs) + list({e for f in isl for e in f.edges}) + isl, plane_co=(0, 0, y_haut), plane_no=(0, 0, 1), clear_inner=False, clear_outer=False)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.normal_update(); return bm
 
+def ferme_coupes(bm, coupes):
+    """closes the cut ends of the timbers (review v7: hoarding and roof ends cut at the breach were open, seen from behind)"""
+    ed = [e for e in bm.edges if len(e.link_faces) == 1 and any(abs(e.verts[0].co.x + xc) < 1e-3 and abs(e.verts[1].co.x + xc) < 1e-3 for xc in coupes)]
+    if not ed: return 0
+    uvl = bm.loops.layers.uv.active; r = bmesh.ops.holes_fill(bm, edges=ed, sides=0)
+    for f in r.get('faces', []):
+        if uvl:
+            src = next((l for e in f.edges for g in e.link_faces if g is not f for l in g.loops), None)
+            for l in f.loops: l[uvl].uv = src[uvl].uv if src else (0.5, 0.5)
+    bm.normal_update(); return len(r.get('faces', []))
+
 def classe_toit(c, d):
     cx, cy, cz = c; dx, dy, dz = d
     if abs(cx) > 6.0: return 'reste_G' if cx < 0 else 'reste_D'
@@ -115,8 +126,8 @@ def classe_toit(c, d):
 
 def classe_hourds(c, d):
     cx, cy, cz = c; dx, dy, dz = d
+    if cy > 16.9 and not (dx > 1.0 and dy > 1.5 and dz < 0.4): return 'toit_h'   # the whole roof frame falls (review v7: at the stubs its posts stood on merlons that are gone)
     if abs(cx) > 5.5: return 'reste_G' if cx < 0 else 'reste_D'
-    if cy > 16.9 and not (dx > 1.0 and dy > 1.5 and dz < 0.4): return 'toit_h'   # roof, rafters, purlin and posts go together
     if dx > 1.0:
         if dy > 1.5 and dz < 0.4: return 'pan_G' if cx < 0 else 'pan_D'       # bardage de facade
         if dy > 0.7: return 'toit_h'                                           # toit des hourds
@@ -158,6 +169,7 @@ def BOIS(key, objs, B):
             c = bm.copy(); c.faces.ensure_lookup_table()
             bmesh.ops.delete(c, geom=[f for f in c.faces if tag.get(f.index) != g], context='FACES')
             bmesh.ops.delete(c, geom=[v for v in c.verts if not v.link_faces], context='VERTS')
+            ferme_coupes(c, cps)
             me = bpy.data.meshes.new('bois_' + g); c.to_mesh(me); c.free()
             n = bpy.data.objects.new('bois_' + g, me); bpy.context.scene.collection.objects.link(n); groupes.setdefault(g, []).append((n, o))
         bm.free()

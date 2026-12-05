@@ -178,11 +178,11 @@ def b01(tmp, ADD, CUT):
     cage(CUT, 'X', xb, -1, ya, yb, -1, pal=2.8)
     # ---- entrees au sol : 2 portes dans le pan coupe de l'extension, puis volee droite qui monte dans le massif (meme dessin que la tour courante)
     for a, b in PORTES:
-        ap = drop_arch(a, b, DG[0], 8, 0.6); dc = G.arch_cut(CUT, 'porte_sol', a, b, DG[0], 0.0, -1.4, DG[1], ap, 'bossage', 'x')
+        ap = drop_arch(a, b, DG[0], 8, 0.6); dc = G.arch_cut(CUT, 'porte_sol', a, b, DG[0], 0.03, -1.4, DG[1], ap, 'bossage', 'x')
         for p in dc.data.polygons:
             if abs(p.normal.z) > 0.9 and p.center.z < 0.5: p.material_index = RI['walk']
         diag(dc); Y0 = DG[1]
-        P = [(Y0 - 0.05, 0.0), (Y0 + 1.0, 0.0)]; R = ['walk']
+        P = [(Y0 - 0.05, 0.03), (Y0 + 1.0, 0.03)]; R = ['walk']
         for k in range(14):
             y = Y0 + 1.0 + 0.3 * k; P += [(y, 0.2 * (k + 1)), (y + 0.3, 0.2 * (k + 1))]; R += ['bossage', 'walk' if k < 10 else 'noir']
         P += [(Y0 + 5.2, 6.1), (Y0 - 0.05, 4.4)]; R += ['noir', 'noir', 'noir']

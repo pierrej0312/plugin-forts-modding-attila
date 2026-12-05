@@ -8,10 +8,12 @@ Fichiers tech de TEST des 4 tours (rien n'est installe, le kit n'est pas touche)
 Generateur : kit_fort_logic (celui de jerusalem_fort_tower). Les lignes de tir du mur B sont celles d'un mur droit, tournees d'un quart."""
 import sys, os, json, math, copy, collections
 sys.path.insert(0, '/root/w'); import cs2rw, kit_fort_logic as KL
+sys.path.insert(0, '/root/w/geo/kit2'); import tech_common as TC
+_coll0 = KL.coll; KL.coll = lambda boxes, name: _coll0(TC.batter(boxes), name)      # 5 Dec (tech review v7): wall ends follow the batter (the plain box stood 1.9 m in front of the wall)
 from kit_fort_logic import ring, WY, NONE, IDENT
 W = '/root/w/geo/kit2'; REP = {}
 ENT = (-3.6, -2.55, -1.5, 1.5, 2.55, 3.6); SOR = ((-4.05, -3.55), (-3.05, -2.55), (-2.05, -1.55), (1.55, 2.05), (2.55, 3.05), (3.55, 4.05))
-PIPES = [[[xe, 0.0, 14.9], [xe, 0.5, 14.4], [xa, WY, 6.5], [xb, WY, 6.5]] for xe, (xa, xb) in zip(ENT, SOR)]
+PIPES = [[[xe, 0.0, 15.4], [xe, 0.5, 13.4], [xa, WY, 6.5], [xb, WY, 6.5]] for xe, (xa, xb) in zip(ENT, SOR)]
 def huit(p):
     """05/12 (decision de l'auteur) : passage a 8 points comme le vanilla (lu sur eastern_fort_tower_c_straight_with_extension) :
     dehors au sol, seuil, fond du couloir au sol ; 3 points caches a l'etage (y + 0,28) ; 2 points de sortie. Nos passages n'en avaient que 4."""
@@ -65,7 +67,7 @@ TOPB = lambda x0, x1, z0, z1: [(x0 - 0.35, x1 + 0.35, z0 - 0.35, z1 + 0.35, 24.0
 SLITS = [(-3.5, 19.2, -4.5, 0, -1), (3.5, 19.2, -4.5, 0, -1), (-0.4333, 20.85, -5.6, 0, -1), (0.4333, 20.85, -5.6, 0, -1), (0.0, 7.75, -4.5, 0, -1),
          (-6, 19.2, -2.0, -1, 0), (6, 19.2, -2.0, 1, 0), (-6, 19.2, 10.5, -1, 0), (6, 19.2, 10.5, 1, 0),
          (-3.5, 19.2, 13.8, 0, 1), (0, 19.2, 13.8, 0, 1), (3.5, 19.2, 13.8, 0, 1), (0.0, 7.75, 13.8, 0, 1)]
-PIPES_M = [[[xe, 0.0, 14.9], [xe, 0.5, 14.4]] + ([[xb, WY, 6.5], [xa, WY, 6.5]] if xe < 0 else [[xa, WY, 6.5], [xb, WY, 6.5]]) for xe, (xa, xb) in zip(ENT, SOR)]   # groupes en miroir, comme le vanilla
+PIPES_M = [[[xe, 0.0, 15.4], [xe, 0.5, 13.4]] + ([[xb, WY, 6.5], [xa, WY, 6.5]] if xe < 0 else [[xa, WY, 6.5], [xb, WY, 6.5]]) for xe, (xa, xb) in zip(ENT, SOR)]   # groupes en miroir, comme le vanilla
 def cap_boxes(pc, de):
     b = de['bbox']; x0, x1 = b[0], b[3]
     return [(x0, x1, -0.1, 3.0, 11.0, WY), (x0, x1, -0.1, 0.6, WY, 16.8)]
@@ -134,7 +136,7 @@ for i, e in enumerate(E): e['name'] = f'EFline_{dn}_line{i + 1:02d}'
 pipes = []
 for (a0, a1), ex in zip(((1.6, 4.7), (7.6, 10.7)), ('A', 'B')):
     for k, a in enumerate((a0 + 0.5, (a0 + a1) / 2, a1 - 0.5)):
-        e0 = WD(a, -1.1); e1 = WD(a, -0.6)
+        e0 = WD(a, -1.6); e1 = WD(a, 0.4)          # 1 m outside and 1 m inside the hard outline (0.6 m from the wall), like vanilla
         if ex == 'A': xx = (-12.05, -11.3, -10.55)[k]; out = [[xx, WY, 6.5], [xx + 0.5, WY, 6.5]]        # devant la baie de la branche A du tunnel
         else: zz = (7.9, 8.75, 9.6)[k]; out = [[-13.6, WY, zz], [-13.6, WY, zz + 0.5]]                  # devant la baie de la branche B
         pipes.append({'name': f'{dn}_pipe_wall_door{len(pipes) + 1:02d}', 'verts': huit([[e0[0], 0.0, e0[1]], [e1[0], 0.5, e1[1]]] + out), 'type': 30})

@@ -54,3 +54,17 @@ Author's rules for tower tech: one arrow emitter per modelled slit (13 on a towe
 - **No EF line in tunnels or on landings that face a blank wall**: filter by zone when the lines are tiled.
 - **piece02 keeps both states** (closed, broken): the generator trims every piece to its intact state; take piece02 back from the kit tech file.
 - Scripts: `tech_gateway2.py`, `tech_damascus3.py`, `tech_gatehouse3.py` (test copies only).
+
+## After the tech review of lot v7 (5 Dec 2026)
+
+Shared helpers: `scripts/kit2/tech_common.py`.
+- **Hard outline, no-go zone and bounding boxes are rebuilt from the model footprint whenever the footprint changes.** The gateway kept the vanilla ones: piers 0.75 m outside, 11.5 m2 of empty ground enclosed, plinth outside.
+- **Every piece is checked, not only piece01**: the gateway brattice (piece05) kept the collision, bbox and smoke of the vanilla oil box.
+- **Platforms share whole edges** in vanilla (0 partial link on four files). `stitch(d)` inserts the missing vertices; `partial_links(d)` counts what is left. Whether the game needs it is not known.
+- **Collision above an arched opening**: stepped boxes from the arch (`drop_steps`, `pointed_steps`, `arch_boxes`), never a slab from the springing (closes the arch) nor nothing (through hole above the leaves).
+- **Wall ends follow the batter** (`end_boxes`, `batter`): the plain end box stood 1.9 m in front of the wall face.
+- **Smoke anchors and torches on every main piece**, every collision face attached to the nearest anchor (`smoke`, `attach`, `torch`); joint pieces copied from the 20 m wall need their anchor moved to the real joint (`cap_vfx`).
+- **Pipes**: first point 1 m outside the hard outline, second 1 m inside (vanilla); ours were 0.5 m outside and on the edge.
+- **Sloped platform of stairs**: flags (0, 1, 0) like the vanilla stairs. Vanilla stair slope 26.7 degrees; steepest vanilla walkable slope found 47.5 degrees (ground ramp).
+- **Standing lines (action 3) where there is no lip**: low-wall actions (18 to 21) in front of a crenel that goes down to the floor face nothing.
+- Still open, as questions for the author: roof of `stairs_door_toit` without collision; damaged-state lines of the door walls (20 short lines, no rear-edge lines, vanilla has 3 + 3 long ones); platform front edge 0.1 m inside the parapet on the whole kit; two vanilla lines of the gateway joints that now face nothing.

@@ -131,12 +131,12 @@ def b01(tmp, ADD, CUT):
     for sg in (1, -1):
         a, b = sorted((sg * DG[0], sg * DG[1])); ap = drop_arch(a, b, DG[2], 8, 0.6)
         Y0 = YB + DG[3]                                                     # baie traversant le mur, puis volee droite qui MONTE dans la tour
-        dc = G.arch_cut(CUT, 'porte_sol', a, b, DG[2], 0.0, YB - 1.4, Y0, ap, 'bossage', 'x')
+        dc = G.arch_cut(CUT, 'porte_sol', a, b, DG[2], 0.03, YB - 1.4, Y0, ap, 'bossage', 'x')
         for p in dc.data.polygons:
             if abs(p.normal.z) > 0.9 and p.center.z < 0.5: p.material_index = RI['walk']
         # on ne doit pas voir ou le couloir s'arrete : palier de 1 m, puis 14 marches de 0,30 x 0,20 droit devant, plafond rampant
         # parallele a la volee ; les 4 dernieres marches, le plafond et le mur du fond sont noircis (le haut de la volee se perd dans le noir)
-        P = [(Y0 - 0.05, 0.0), (Y0 + 1.0, 0.0)]; R = ['walk']
+        P = [(Y0 - 0.05, 0.03), (Y0 + 1.0, 0.03)]; R = ['walk']      # threshold 3 cm above the terrain (review v7: floor coplanar with the ground)
         for k in range(14):
             y = Y0 + 1.0 + 0.3 * k; P += [(y, 0.2 * (k + 1)), (y + 0.3, 0.2 * (k + 1))]; R += ['bossage', 'walk' if k < 10 else 'noir']
         P += [(Y0 + 5.2, 6.1), (Y0 - 0.05, 4.4)]; R += ['noir', 'noir', 'noir']
@@ -166,6 +166,13 @@ def b01(tmp, ADD, CUT):
         for p in oc.data.polygons: p.material_index = RI['dessus']
     def decor(bm):
         Dc = []; rv = drop_arch(PZ0 - 0.45, PZ1 + 0.45, SPRING, SEG, 0.6)
+        if not DETRUIT:          # 5 Dec: stone water spouts draining the top floor, two per face (front: either side of the brattice), same section as the wall gargoyles
+            for gx in (-3.6, 3.6):
+                Dc.append(('gargouille', open_box(bm, gx - 0.13, gx + 0.13, YF + OVER, YF + OVER + 0.6, CROWN - 0.3, CROWN - 0.1, 'corniche', back='y0')))
+                Dc.append(('gargouille', open_box(bm, gx - 0.13, gx + 0.13, YB - OVER - 0.6, YB - OVER, CROWN - 0.3, CROWN - 0.1, 'corniche', back='y1')))
+            for gy in (YF - 2.4, YB + 2.4):
+                Dc.append(('gargouille', open_box(bm, TX + OVER, TX + OVER + 0.6, gy - 0.13, gy + 0.13, CROWN - 0.3, CROWN - 0.1, 'corniche', back='x0')))
+                Dc.append(('gargouille', open_box(bm, -TX - OVER - 0.6, -TX - OVER, gy - 0.13, gy + 0.13, CROWN - 0.3, CROWN - 0.1, 'corniche', back='x1')))
         for sg in (1, -1):                                                   # encadrements des 2 portes au sol et des 2 sorties hautes
             a, b = sorted((sg * DG[0], sg * DG[1])); fw = 0.35
             inn = [(a, 2.5)] + drop_arch(a, b, DG[2], 8, 0.6)[1:-1] + [(b, 2.5)]; out = [(a - fw, 2.5)] + drop_arch(a - fw, b + fw, DG[2], 8, 0.6)[1:-1] + [(b + fw, 2.5)]

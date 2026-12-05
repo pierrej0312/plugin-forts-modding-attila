@@ -16,6 +16,7 @@ OVER = 0.35
 OZ, CI, PI_, LIP = 0.1, -9.3, -0.6, -9.0      # face ext. du mur, face cote ville, interieur du parapet, rebord
 WY = 15.0
 SEG = 12
+SOL = 0.03          # threshold of the ground doors: 3 cm above the terrain (a floor at exactly 0 lies in the plane of the ground)
 DGW, DGS, DHW = 1.55, 2.4, 1.4        # ground doors of the piers: half-width, springing; half-width of the exits in the walkway tunnel
 
 def arch_points(x0, x1, ys, segs):
@@ -177,10 +178,10 @@ def build(scene_col):
     for xm in (-8.2, 8.2):
         sg = 1 if xm > 0 else -1
         a, b = xm - DGW, xm + DGW; ap = drop_arch(a, b, DGS, 8, 0.6); Y0 = YB + 1.0
-        dc = arch_cut(CUT, 'porte_sol', a, b, DGS, 0.0, YB - 1.4, Y0, ap, 'bossage', 'x')
+        dc = arch_cut(CUT, 'porte_sol', a, b, DGS, SOL, YB - 1.4, Y0, ap, 'bossage', 'x')
         for p in dc.data.polygons:
             if abs(p.normal.z) > 0.9 and p.center.z < 0.5: p.material_index = RI['walk']
-        P = [(Y0 - 0.05, 0.0), (Y0 + 1.0, 0.0)]; R = ['walk']
+        P = [(Y0 - 0.05, SOL), (Y0 + 1.0, SOL)]; R = ['walk']
         for k in range(14):
             y = Y0 + 1.0 + 0.3 * k; P += [(y, 0.2 * (k + 1)), (y + 0.3, 0.2 * (k + 1))]; R += ['bossage', 'walk' if k < 10 else 'noir']
         P += [(Y0 + 5.2, 6.1), (Y0 - 0.05, 4.4)]; R += ['noir', 'noir', 'noir']
@@ -208,6 +209,7 @@ def boolean(body, ADD, CUT):
     me = bpy.data.meshes.new_from_object(ev); return me
 
 # ---------------- decors : bandes de quads ouvertes (pas de face cachee contre le mur)
+ABOUTS = []
 def strip(bm, inner, outer, y_wall, y_face, role='claveaux', flip=False):
     """anneau d'arc : face avant + chant exterieur + chant interieur, le long de deux polylignes (X, Z)"""
     def T(x, z, y): return (x, y, z)
@@ -218,6 +220,10 @@ def strip(bm, inner, outer, y_wall, y_face, role='claveaux', flip=False):
         fs.append(bm.faces.new((VI1[i], VO1[i], VO1[i + 1], VI1[i + 1])))         # face
         fs.append(bm.faces.new((VO1[i], VO0[i], VO0[i + 1], VO1[i + 1])))         # chant exterieur
         fs.append(bm.faces.new((VI0[i], VI1[i], VI1[i + 1], VI0[i + 1])))         # chant interieur
+    if abs(inner[0][0] - inner[-1][0]) + abs(inner[0][1] - inner[-1][1]) > 1e-4:          # 5 Dec: ends of an open ring closed (open underneath, seen from below)
+        caps = [bm.faces.new((VI0[0], VO0[0], VO1[0], VI1[0])), bm.faces.new((VI1[n - 1], VO1[n - 1], VO0[n - 1], VI0[n - 1]))]
+        for f in caps: f.material_index = RI[role]
+        ABOUTS.extend(caps)          # kept out of the ring list: gh2_main unfolds a ring three faces at a time
     for f in fs: f.material_index = RI[role]
     return fs
 def open_box(bm, x0, x1, y0, y1, z0, z1, role, back='y0', ends=True):
@@ -283,4 +289,5 @@ def decor(bm):
         # cordon et corniche des ailes
         x0, x1 = sorted((s * TX, s * 20.0)); D.append(('cordon', open_box(bm, x0, x1, OZ, OZ + 0.12, 2.5, 2.8, 'cordon', back='y0', ends=False)))
         x0, x1 = sorted((s * TX, s * 18.0)); D.append(('corniche', open_box(bm, x0, x1, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False)))
+    if ABOUTS: D.append(('about', [f for f in ABOUTS if f.is_valid])); ABOUTS.clear()
     return D
