@@ -116,11 +116,12 @@ def classe_toit(c, d):
 def classe_hourds(c, d):
     cx, cy, cz = c; dx, dy, dz = d
     if abs(cx) > 5.5: return 'reste_G' if cx < 0 else 'reste_D'
+    if cy > 16.9 and not (dx > 1.0 and dy > 1.5 and dz < 0.4): return 'toit_h'   # roof, rafters, purlin and posts go together
     if dx > 1.0:
         if dy > 1.5 and dz < 0.4: return 'pan_G' if cx < 0 else 'pan_D'       # bardage de facade
         if dy > 0.7: return 'toit_h'                                           # toit des hourds
         return 'plancher'
-    if dy > 0.8 and abs(cx - 4.0) < 0.5: return 'corbeau'                      # un lien reste pendu
+    # 5 Dec: no strut left hanging (the wall behind it is gone in the breach: it hung in the air, 1.86 m from anything)
     if abs(abs(cx) - 5.0) < 0.5 and dy < 0.5: return 'solive_G' if cx < 0 else 'solive_D'
     return 'plancher'
 

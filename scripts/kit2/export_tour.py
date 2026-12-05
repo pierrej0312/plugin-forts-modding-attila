@@ -23,12 +23,16 @@ for pc in pcs:
     _, tv = KD.import_intact(OLD); tvan = next(o for o in tv if any('stonewall' in t.path for t in o.rmv2.textures))       # vantaux : reglages de la pierre, textures de l'atlas des vantaux
     for t in tvan.rmv2.textures:
         if t.path: t.path = t.path.replace('eastern_fort_stonewall_atlas', 'jerusalem_citadel_vantaux_atlas')
+    _, tb = KD.import_intact(OLD); tbois = next((o for o in tb if any('walkway' in t.path for t in o.rmv2.textures)), None)      # wood: walkway settings, path of its own (see export_s.py)
+    if tbois:
+        for t in tbois.rmv2.textures:
+            if t.path: t.path = t.path.replace('fort_eastern_walkway', 'fort_eastern_walkway_BOIS')
     print('CALQUE', tcal.rmv2.material_id, tcal.rmv2.alpha_mode, [t.path for t in tcal.rmv2.textures if t.path])
     for o in bpy.data.collections[pc].objects:
         if o.type != 'MESH': continue
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free()
         for m in list(o.modifiers): o.modifiers.remove(m)
-        parts.append((o, tcal if 'chaine' in o.name else tvan if 'vantaux' in o.name else tstone if 'pierre' in o.name else twalk))
+        parts.append((o, tcal if 'chaine' in o.name else tvan if 'vantaux' in o.name else tstone if 'pierre' in o.name else (tbois or twalk) if 'bois' in o.name else twalk))
     if not parts: continue
     path = f'{O}/{KEY}_{pc}_destruct01.rigid_model_v2'
     st = KD.export_static(path, parts, troot, f'{pc}_destruct01', lods=False)

@@ -15,6 +15,11 @@ for pc in ('piece01', 'piece02', 'piece03'):
     troot, tobjs = KD.import_intact(OLD % pc)
     tstone = next(o for o in tobjs if any('stonewall' in t.path for t in o.rmv2.textures)); twalk = next(o for o in tobjs if any('walkway' in t.path for t in o.rmv2.textures))
     tbois = next((o for o in tobjs if o not in (tstone, twalk)), None)
+    if tbois is None:      # the old wall has no wood mesh: wood takes the walkway settings on a second copy
+        _, tb2 = KD.import_intact(OLD % pc); tbois = next(o for o in tb2 if any('walkway' in t.path for t in o.rmv2.textures))
+    if tbois:          # 5 Dec: wood keeps a path of its own (still containing 'walkway' so every test of the chain behaves as before); retarget_textures.py maps it to the wood atlas
+        for t in tbois.rmv2.textures:
+            if t.path and 'walkway_BOIS' not in t.path: t.path = t.path.replace('fort_eastern_walkway', 'fort_eastern_walkway_BOIS')
     if tbois: print('modele de reglages bois :', [t.path for t in tbois.rmv2.textures if t.path][:2])
     parts = []
     for o in bpy.data.collections[pc].objects:

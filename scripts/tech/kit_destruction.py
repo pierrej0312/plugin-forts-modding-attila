@@ -193,6 +193,7 @@ def lod_mesh(o, angle):
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(c.evaluated_get(dg)); bpy.data.objects.remove(c)
     return me
 
+SLIVER_FIX = True
 def export_static(path, parts, troot, name_stem, lods=True):
     """parts : [(objet, objet_modele_de_reglages)] -> .rigid_model_v2 (5 LOD ou 1)"""
     root = bpy.data.collections.new(os.path.basename(path)[:-15]); bpy.context.scene.collection.children.link(root)
@@ -203,6 +204,12 @@ def export_static(path, parts, troot, name_stem, lods=True):
         if hasattr(lc.rmv2, 'lod_values_set'): lc.rmv2.lod_values_set = True
         for k, (o, tm) in enumerate(parts):
             me = lod_mesh(o, ang); nm = f'{name_stem}_lod{li + 1:02d}_{k}'
+            if SLIVER_FIX:          # 5 Dec: sliver triangles removed from every static model (90 to 170 per model measured, 0 to 8 in vanilla)
+                import bmesh as _bm, sys as _sys
+                if '/root/w/geo/kit2' not in _sys.path: _sys.path.insert(0, '/root/w/geo/kit2')
+                import sliver_fix as _SF
+                b_ = _bm.new(); b_.from_mesh(me); _bm.ops.triangulate(b_, faces=b_.faces[:], quad_method='BEAUTY', ngon_method='BEAUTY'); r_ = _SF.fix(b_); b_.to_mesh(me); b_.free()
+                export_static.slivers = tuple(x + y for x, y in zip(getattr(export_static, 'slivers', (0, 0)), r_))
             c = bpy.data.objects.new(nm, me); lc.objects.link(c); copy_pg(tm.rmv2, c.rmv2); c.rmv2.model_name = name_stem
     bpy.context.view_layer.active_layer_collection = bpy.context.view_layer.layer_collection.children[root.name]
     for o in bpy.context.selected_objects: o.select_set(False)

@@ -150,6 +150,18 @@ def hourds(L=10.0, OZ=0.1):
         x = b
     if x < L - 1e-6: B.panneau(x, L, yf, ytop, YF - 0.08, YF)
     B.couverture(-L, L, (YF + 0.25, ytop), (-0.75, 18.35), 0.10)                # toit en appentis, du bardage jusqu'au-dessus du parapet
+    # 5 Dec: the lean-to roof had no support (0.25 m of air under it, measured). Rafters every 2 m resting on the top of the boarding and on a
+    # purlin carried by short posts standing on the merlons (merlon centres every 4 m: the posts never stand in a crenel).
+    sl = (18.35 - ytop) / (YF + 0.25 + 0.75); und = lambda y: ytop + (YF + 0.25 - y) * sl
+    for k in range(11):
+        x = -10.0 + 2 * k; a_, b_ = max(x - 0.05, -L), min(x + 0.05, L)
+        if b_ - a_ < 0.04: continue
+        B.membre('chevron', [(YF, und(YF) - 0.10), (YF, und(YF)), (-0.75, und(-0.75)), (-0.75, und(-0.75) - 0.10)], a_, b_, (0, -1, sl), 2)
+    pt = und(-0.18) - 0.10
+    B.membre('panne', [(-0.32, pt - 0.14), (-0.18, pt - 0.14), (-0.18, pt), (-0.32, pt)], -L, L, (1, 0, 0), 1)
+    for x in (-8.0, -4.0, 0.0, 4.0, 8.0):
+        if abs(x) + 0.07 > L: continue
+        B.membre('potelet', [(-0.32, 16.7), (-0.18, 16.7), (-0.18, pt - 0.14), (-0.32, pt - 0.14)], x - 0.07, x + 0.07, (0, 0, 1), 3, sans=(lambda f: f.normal.z < -0.9,))
     from collections import Counter
     return B.finir(), dict(Counter(B.rep)), dict(avant=YF + 0.25, haut=18.45)
 

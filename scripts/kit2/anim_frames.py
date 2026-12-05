@@ -141,7 +141,21 @@ if SHEET:                                               # contact sheet: one sma
     for o in bpy.data.objects:
         if o.type == 'MESH' and o not in meshes and o.name != 'g': o.hide_render = True
     sc.render.engine = 'CYCLES'; sc.cycles.samples = 6; sc.cycles.use_denoising = False; sc.render.resolution_x, sc.render.resolution_y = 400, 250
-    clay = bpy.data.materials.new('clay'); clay.diffuse_color = (0.7, 0.62, 0.5, 1); bpy.context.view_layer.material_override = clay
+    TEX = os.environ.get('TEX')          # TEX=<folder of the atlas .png files>: every mesh gets its atlas (read from its texture path); without it, clay override
+    if TEX:
+        NAMES = (('walkway_BOIS', 'bois_atlas'), ('bois_atlas', 'bois_atlas'), ('stonewall', 'pierre_atlas'), ('pierre_atlas', 'pierre_atlas'), ('walkway', 'chemin_atlas'), ('chemin_atlas', 'chemin_atlas'),
+                 ('damage_bricks', 'cassure'), ('cassure', 'cassure'), ('wall_rubble', 'gravats'), ('gravats', 'gravats'), ('vantaux', 'vantaux_atlas'), ('calques', 'calques'))
+        mats = {}
+        for o in meshes:
+            d = next((t.path for t in o.rmv2.textures if t.path and 'diffuse' in t.path), ''); key = next((v for k, v in NAMES if k in d), 'pierre_atlas')
+            if key not in mats:
+                m = bpy.data.materials.new('atlas_' + key); m.use_nodes = True; nt = m.node_tree; bs = nt.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = 0.9
+                ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(f'{TEX}/jerusalem_citadel_{key}_diffuse.png'); nt.links.new(ti.outputs['Color'], bs.inputs['Base Color']); mats[key] = m
+            o.data.materials.clear(); o.data.materials.append(mats[key])
+        gmat = bpy.data.materials.new('ground'); gmat.diffuse_color = (0.33, 0.29, 0.22, 1); gmat.use_nodes = True; gmat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.33, 0.29, 0.22, 1); gm.materials.append(gmat)
+        sc.cycles.samples = 12; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.7, 0.75, 0.85, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 0.9
+    else:
+        clay = bpy.data.materials.new('clay'); clay.diffuse_color = (0.7, 0.62, 0.5, 1); bpy.context.view_layer.material_override = clay
     fr = list(range(f0, f1 + 1, STEP)); files = []
     for f in fr:
         sc.frame_set(f); sc.render.filepath = '%s/f%04d.png' % (tmp, f); bpy.ops.render.render(write_still=True); files.append(sc.render.filepath)

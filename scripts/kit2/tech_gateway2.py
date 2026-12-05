@@ -5,7 +5,7 @@ advanced block up to its front parapet. Starts from the kit tech file (never mod
 - the three firing rows in front (z 1.5 / 2.5 / 3.5, |x| < 8) move 2.5 m forward (z -1.0 / 0.0 / 1.0) and all belong to the front platform;
 - two standing lines per side facing the side crenels of the block (L-shaped battlements);
 - 9 arrow emitters, one per modelled slit (niches, advanced towers, brattice);
-- collision vertices of the block top lowered from 16.0 to 15.0 (the block top is now the walkway).
+- collision rebuilt from the model: wall, forward block, city portal, parapet of the block (front and returns).
 Not tested in game. usage: python tech_gateway2.py"""
 import sys, os, json, copy
 sys.path.insert(0, '/root/w'); import cs2rw
@@ -32,13 +32,24 @@ for sg in (-1, 1):
         e = copy.deepcopy(tpl); e['name'] = 'EFline_piece01_destruct01_side%02d' % (added + 1)
         e['start'] = [sg * 7.5, 15.0, z + 0.25]; e['end'] = [sg * 7.5, 15.0, z - 0.25]; e['dir'] = [sg * 0.38, 0.0, 0.0]; e['parent'] = front; de['eflines'].append(e); added += 1
 rep['side_lines_added'] = added
-low = 0
-for v in de['collision']['verts']:
-    if 15.5 < v[1] < 17.0 and v[2] < 0.2 and abs(v[0]) < 9.5: v[1] = 15.0; low += 1
-rep['collision_vertices_lowered'] = low; rep['collision_heights'] = sorted({round(v[1], 1) for v in de['collision']['verts'] if v[2] < 0.2})
+# collision rebuilt from the model (the kit collision still described the old shape: wall parapet behind the block, block top at 16 m).
+# Boxes (x0, x1, z0, z1, y0, y1) from the constants of gateway2.py; each collision face is re-attached to the nearest existing vfx anchor.
+import struct, kit_fort_logic as KL
+WY = 15.0
+boxes = [(-10, -8, -2.0, 9.3, 0.0, 11.0), (8, 10, -2.0, 9.3, 0.0, 11.0), (-10, -8, 3.0, 9.3, 11.0, WY), (8, 10, 3.0, 9.3, 11.0, WY),      # wall ends (their front top is piece03 / piece04)
+         (-8, -4.5, -0.1, 9.3, 0.0, WY), (4.5, 8, -0.1, 9.3, 0.0, WY), (-4.5, 4.5, -0.1, 9.3, 13.8, WY),                                   # wall around the passage
+         (-9.35, -5.27, -2.5, -0.1, 0.0, WY), (5.27, 9.35, -2.5, -0.1, 0.0, WY), (-5.27, 5.27, -2.5, -0.1, 12.8, WY),                      # forward block: two piers, mass above the porch
+         (-5.6, -4.5, 9.3, 12.15, 0.0, 14.6), (4.5, 5.6, 9.3, 12.15, 0.0, 14.6), (-4.5, 4.5, 9.3, 12.15, 13.8, 14.6),                      # city-side portal
+         (-9.35, 9.35, -2.5, -1.9, WY, 16.8), (-9.35, -8.75, -1.9, -0.1, WY, 16.0), (8.75, 9.35, -1.9, -0.1, WY, 16.0)]                    # parapet of the block: front (up to the merlons) and both returns
+old = de['collision']; c = KL.coll(boxes, old['name']); c['node_index'] = old['node_index']; c['u2'] = old['u2']; de['collision'] = c
+anchors = [v['m'][12:15] for v in de['vfx']]; att = [[] for _ in anchors]
+for i, f in enumerate(c['faces']):
+    tri = struct.unpack('<3I', f[5:17]); g = [sum(c['verts'][v][k] for v in tri) / 3 for k in range(3)]
+    att[min(range(len(anchors)), key=lambda j: sum((g[k] - anchors[j][k]) ** 2 for k in range(3)))].append(i)
+de['vfx_att'] = att
+rep['collision_faces'] = len(c['faces']); rep['collision_heights'] = sorted({round(v[1], 1) for v in c['verts']}); rep['vfx_att_sizes'] = [len(a) for a in att]
 # one arrow emitter per modelled slit (author rule; the vanilla gateway and the kit tech have none): 2 niche slits, 4 slits of the advanced
 # towers (front face z -2.5, |x| 7.31), 3 slits of the brattice (front face z -3.7). Matrix convention measured on the kit tower tech.
-import kit_fort_logic as KL
 SL = [(sg * 7.31, y, -2.5) for sg in (-1, 1) for y in (4.15, 8.15, 13.85)] + [(x, 15.45, -3.7) for x in (-0.75, 0.0, 0.75)]
 de['arrow_emitters'] = [KL.emitter('piece01_destruct01_arrow_emitter%02d' % (i + 1), x, y, z, 0, -1) for i, (x, y, z) in enumerate(SL)]
 rep['arrow_emitters'] = len(de['arrow_emitters'])

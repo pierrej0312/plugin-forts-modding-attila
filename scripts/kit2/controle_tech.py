@@ -7,7 +7,7 @@ from mathutils.bvhtree import BVHTree
 BL, TE = sys.argv[sys.argv.index('--') + 1:][:2]
 bpy.ops.wm.open_mainfile(filepath=BL); bm = bmesh.new()
 for o in bpy.data.objects:
-    if o.type == 'MESH' and 'pierre' in o.name and 'piece01' in o.name: bm.from_mesh(o.data)
+    if o.type == 'MESH' and 'pierre' in o.name and o.name.startswith('piece'): bm.from_mesh(o.data)      # every piece (a brattice can be its own piece, as on the gateway)
 bmesh.ops.triangulate(bm, faces=bm.faces); bv = BVHTree.FromBMesh(bm)
 d = cs2rw.read(open(TE, 'rb').read()); ds = d['pieces'][0]['destructs'][0]; ok = 0
 for e in ds['arrow_emitters']:

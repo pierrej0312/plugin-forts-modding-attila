@@ -7,7 +7,7 @@ Same generator as version 2 (kit_fort_logic), plus what the author asked on 5 De
 - one arrow emitter per modelled slit (27);
 - pipes with 8 waypoints like vanilla; no EF line in the tunnels (pipe exits) nor on the landings that face the blank wall;
 - piece02 with its two states (closed, broken) taken from the kit tech file;
-- collision under the steps (three stepped boxes).
+- collision under the steps (three stepped boxes), of the turret, the two bartizans and the parapet of the central block.
 Not tested in game. usage: python tech_damascus3.py"""
 import sys, os, json, math, collections, copy
 sys.path.insert(0, '/root/w'); import cs2rw, kit_fort_logic as KL
@@ -33,6 +33,7 @@ coll = [(-30, -28, -2.0, 9.3, 0.0, 11.0), (28, 30, -2.0, 9.3, 0.0, 11.0), (-30, 
         (-10, -4.5, -2.5, 9.3, 0.0, WY), (4.5, 10, -2.5, 9.3, 0.0, WY), (-4.5, 4.5, -2.5, 9.3, 13.8, WY), (-10, 10, -2.5, 0.6, WY, YT),
         (-5.6, -4.5, 9.3, 12.15, 0.0, 14.6), (4.5, 5.6, 9.3, 12.15, 0.0, 14.6), (-4.5, 4.5, 9.3, 12.15, 13.8, 14.6)]
 coll += [(-GX, GX, ZT + 1.5 * i, ZT + 1.5 * (i + 1), WY, WY + (YT - WY) * (1 - (i + 1) / 4)) for i in range(3)]                           # under the steps (kept below the sloped platform)
+coll += [(-1.8, 1.8, -2.7, 0.5, YT, YT + 2.4), (-5.35, -3.85, -3.9, -2.5, 16.2, 19.1), (3.85, 5.35, -3.9, -2.5, 16.2, 19.1), (-10, 10, -2.7, -2.1, YT, YT + 1.4)]      # turret, two bartizans, parapet of the central block
 for s in (-1, 1):
     T = [(s * 28, 13.8), (s * 28, -15), (s * 15, -15), (s * 10, -2.5), (s * 10, 13.8)]; D_ = DL if s < 0 else DR
     coll += [('poly', D_['talus'], 0.0, 2.5), ('poly', T, 0.0, WY), ('poly', KL.clip_half(T, 0, 1, -2.0), WY, 23.3), ('poly', KL.clip_half(T, 0, -1, 7.0), WY, 23.3),
