@@ -92,7 +92,11 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
             w = D2._bool(ST['gravats_chemin'], ST['coupe_detruit'], 'DIFFERENCE')
             if len(w.data.polygons): ST['col'].append((w, ST['rub']))
         n = int(KD.DUR * KD.FPS) + 1; pied = [p for p in specials[1][0] if p[0].name in ('tas_pied', 'blocs_pied')]
+        tombes = [p for p in specials[1][0] if p[0].name.endswith('_tombe')]
         specials = [specials[0], (ST['col'] + pied, [0.0] * n)]
+        hauts = [p for p in tombes if min(v.co.z for v in p[0].data.vertices) > 5.0]; bas = [p for p in tombes if p not in hauts]
+        if bas: specials.append((bas, KD.ease(n, 45, 110, 0.0, -7.0, out=None)))             # blocs de la premiere chute, poses au pied : l'etat detruit ne les a pas, ils s'enfoncent pendant que la butte monte (05/12)
+        if hauts: specials.append((hauts, [-4.905 * max(0.0, (f - 24) / KD.FPS) ** 2 for f in range(n)]))   # ceux qui etaient restes sur le chemin de ronde tombent avec le mur (ils restaient suspendus a 7,6 m)
     return _exa(path_model, path_anim, parts, troot, dmg_tm, static_parts, seed, specials=specials, **kw)
 export_anim_model.hits = []
 KD.export_anim_model = export_anim_model
@@ -149,7 +153,7 @@ if keys:
     rep = {}
     for key in keys:
         assert 'straight' in key; ST.clear()
-        B = KD.BUILD[key]; B.pop('crust', None); B['src'] = D2.NEW[key]; D2.CLOSE[0] = True; ST['B'] = B
+        B = D2.prepare(key); ST['B'] = B
         rep[key] = dict(mur=KD.run(key))
         src = D2.NEW[key].replace('piece01', '%s'); ST['bouts'], ST['boutsU'] = [], []
         for pc in ('piece02', 'piece03'):

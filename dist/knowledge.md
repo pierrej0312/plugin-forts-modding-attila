@@ -580,6 +580,16 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 - **The foot rubble heap rises from the ground during the first collapse** (frames 20 to 115) and reaches its place in the damaged model; it never pops in at the state change (author's decision, 5 December).
 - One-frame jumps in a collapse had two causes: a topple shorter than one frame, and a block already lower than its rest height snapping up to it at impact. Check `pop_frames` in the frame report.
 
+###### One final folder per wall, and rules from the 5 December review
+
+- Review and deliver from the assembled lot only (`scripts/kit2/assemble_murs.py`): main piece from the bridging-column run (damaged, destroyed = mound only, both collapses), broken ends, intact models, tech file with its two column references. A review made on an intermediate folder judged a destroyed model that is never shipped.
+- Island cleanup: every island of 2 m or more is a body. Keeping only the largest deleted the second wall stump (one bridging column out of two had no foot).
+- The main piece, the wall ends and the bridging columns are cut with the same settings (one shared setup function).
+- After a boolean cut, face orientation is taken back from the source object.
+- A falling block is closed and in one piece: the walkway floor and stair treads are cut by the stone's grid and follow their block as its lid, bottom caps become break faces, two separate lumps in one cell become two blocks.
+- Block sizes vary at equal count (widths 0.45 to 1.55 times the mean).
+- Second collapse: every resting block sinks out of sight after it rests, staggered; whatever the destroyed model does not contain must be out of view on the last frame. `anim_frames.py` reports `pieces_in_view_not_on_next_state_0.5m` and `turn_over_60deg_frames`.
+
 ### Reference: fort-modelling-rules/wood.md
 
 #### Wood (roofs, hoardings, stairs, shutters)

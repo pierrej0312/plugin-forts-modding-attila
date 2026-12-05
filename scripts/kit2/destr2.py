@@ -112,9 +112,24 @@ def boolean(o, cut, op):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(t.data); bm.free()
     c = _bool(t, cut, op); bpy.data.objects.remove(t); c.name = o.name
     bi = [i for i, m in enumerate(c.data.materials) if m and m.name == 'bouche']
-    bm = bmesh.new(); bm.from_mesh(c.data)
+    di = [i for i, m in enumerate(c.data.materials) if m and m.name == KD.DMG_MAT.name]
+    bm = bmesh.new(); bm.from_mesh(c.data); bm.normal_update()
+    if op == 'INTERSECT' and di:
+        # debris (05/12) : les bouchons qui ne regardent pas vers le haut deviennent des faces de cassure, le bloc qui tombe est ferme
+        # (dessous enterre de la peau de pierre) ; ceux du dessus sont retires, le sol du chemin de ronde ou les marches font le couvercle
+        for f in bm.faces:
+            if f.material_index in bi and f.normal.z < 0.5: f.material_index = di[0]
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in bi], context='FACES')
     bm.normal_update()
+    # sens des faces repris sur l'objet d'origine (05/12 : 80 triangles du couloir de la porte de droite ressortaient retournes apres la coupe)
+    from mathutils.bvhtree import BVHTree
+    o.data.calc_loop_triangles(); bv0 = BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]); nor0 = [p.normal.copy() for p in o.data.polygons]
+    flip = []
+    for f in bm.faces:
+        if f.material_index in di: continue
+        h = bv0.find_nearest(f.calc_center_median())
+        if h[0] is not None and h[3] < 2e-3 and f.normal.dot(nor0[h[2]]) < -0.5: flip.append(f)
+    if flip: bmesh.ops.reverse_faces(bm, faces=flip); print('faces remises a l endroit', o.name, len(flip))
     for e in bm.edges: e.smooth = not (len(e.link_faces) == 2 and e.link_faces[0].normal.angle(e.link_faces[1].normal, 0.0) > math.radians(30))
     for f in bm.faces: f.smooth = True
     pierre = any('stonewall' in (t.path or '') for t in o.rmv2.textures)       # le tri des ilots ne vaut que pour la pierre : dans le chemin de ronde chaque marche est un ilot a part (4e relecture : toutes les marches avaient disparu)
@@ -162,7 +177,12 @@ def nettoie(bm, ilots=True):
                     if g not in isl: isl.add(g); pile.append(g)
         seen |= isl; iles.append(isl)
     if len(iles) < 2: return
-    iles.sort(key=len, reverse=True); corps = iles[0]; kill = []
+    def dim(isl):
+        vs = {v for f in isl for v in f.verts}; return max(max(v.co[i] for v in vs) - min(v.co[i] for v in vs) for i in range(3))
+    iles.sort(key=len, reverse=True); kill = []
+    # relecture du 05/12 : seul le plus grand ilot etait garde comme "corps" ; a l'etat detruit le mur laisse DEUX moignons, le second etait supprime
+    # (une colonne de raccord sur deux sans pied, sa pierre commencait a 11 m). Tout ilot de 2 m ou plus est un corps.
+    corps = [f for isl in iles[:1] + [i_ for i_ in iles[1:] if dim(i_) >= 2.0] for f in isl]; iles = [iles[0]] + [i_ for i_ in iles[1:] if dim(i_) < 2.0]
     from mathutils.bvhtree import BVHTree
     vi = {}; V = []; T = []
     for f in corps:
@@ -190,14 +210,19 @@ def walk_rubble_obj(name, box, seed, y0=15.0):
     return o
 KD.walk_rubble_obj = walk_rubble_obj
 KD.height_damaged = height_damaged; KD.cutter = cutter; KD.blocks_obj = blocks_obj
+def prepare(key):
+    """reglages d'un mur, communs a destr2.py, bouts2.py et colonnes2.py (05/12 : les deux derniers n'appliquaient pas la regle des murs a portes,
+    leurs bouts et leurs colonnes n'etaient pas coupes comme la piece principale : marche de 0,72 a 1,02 m)"""
+    B = KD.BUILD[key]; B.pop('crust', None)
+    if key in NEW: B['src'] = NEW[key]
+    CLOSE[0] = key in NEW
+    TROU[0] = (3.4, 9.1, 7.0, 9.0) if 'stairs_door' in key else None       # trou des deux tremies (x, z du jeu), voir tech_portes.py
+    return B
 if keys:
     rep = {}
     for key in keys:
         assert 'straight' in key, 'murs seulement (doc 21, 7.2) : ' + key
-        B = KD.BUILD[key]; B.pop('crust', None)
-        if key in NEW: B['src'] = NEW[key]
-        CLOSE[0] = key in NEW
-        TROU[0] = (3.4, 9.1, 7.0, 9.0) if 'stairs_door' in key else None       # trou des deux tremies (x, z du jeu), voir tech_portes.py
+        B = prepare(key)
         rep[key] = dict(source=B['src'], **KD.run(key))
     json.dump(rep, open(f'{OUT}/rapport_{"_".join(k.replace("jerusalem_","") for k in keys)[:60]}.json', 'w'), indent=1)
     sys.stdout.flush(); os._exit(0)

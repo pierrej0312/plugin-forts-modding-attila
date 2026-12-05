@@ -210,25 +210,72 @@ def export_static(path, parts, troot, name_stem, lods=True):
                                                            'high_precision': True, 'write_attach_points': True, 'global_scale': 1.0})
     return st
 
+def est_pierre(tm): return any('stonewall' in (t.path or '') for t in tm.rmv2.textures)
+def coupes(a, b, n, rnd):
+    """n intervalles de largeurs inegales (0,45 a 1,55 fois la moyenne) entre a et b : blocs de tailles variees a nombre egal
+    (relecture animateur du 05/12 : nos blocs faisaient tous 5 m, le vanilla 1,4 a 7,6 m, la chute se lisait comme une grille de cubes)"""
+    if n <= 1: return [a, b]
+    w = [rnd.uniform(0.45, 1.55) for _ in range(n)]; t = sum(w); out = [a]
+    for x in w[:-1]: out.append(out[-1] + (b - a) * x / t)
+    return out + [b]
+def iles_objets(c):
+    """separe un objet en ses morceaux d'un seul tenant (le plus gros d'abord) ; rend [c] s'il n'y en a qu'un"""
+    bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bm.faces.ensure_lookup_table(); seen = set(); iles = []
+    for f0 in bm.faces:
+        if f0.index in seen: continue
+        isl = {f0.index}; pile = [f0]
+        while pile:
+            f = pile.pop()
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g.index not in isl: isl.add(g.index); pile.append(g)
+        seen |= isl; iles.append(isl)
+    if len(iles) < 2: bm.free(); return [c]
+    def dim(isl):
+        vs = {v for i in isl for v in bm.faces[i].verts}; return max(max(v.co[k] for v in vs) - min(v.co[k] for v in vs) for k in range(3))
+    iles = sorted([i for i in iles if dim(i) >= 0.5], key=len, reverse=True); out = []
+    for isl in iles:
+        b2 = bm.copy(); b2.faces.ensure_lookup_table(); bmesh.ops.delete(b2, geom=[f for f in b2.faces if f.index not in isl], context='FACES')
+        o2 = c.copy(); o2.data = c.data.copy(); bpy.context.scene.collection.objects.link(o2); b2.to_mesh(o2.data); b2.free(); out.append(o2)
+    bm.free(); bpy.data.objects.remove(c); return out or []
 def chunks_of(objs, H, size=3.0):
-    """decoupe des objets en blocs (booleen INTERSECT avec une grille de boites) ; retourne [(objet_bloc, reglages)]"""
-    out = []
-    for o, tm in objs:
-        if len(o.data.polygons) == 0: continue
+    """decoupe des objets en blocs (booleen INTERSECT avec une grille de boites) ; retourne [(objet_bloc, reglages, genre)].
+    v9 (05/12) : la pierre donne la grille ; les objets minces non pierre (sol du chemin de ronde, marches) sont coupes par la MEME grille et
+    suivent le bloc de pierre de leur case (genre 'avec') : ils en sont le couvercle. Avant, ils tombaient a part en feuilles de 1 a 2 cm
+    et les blocs etaient ouverts sur le dessus (25 a 113 m2 de faces vues de dos par mur dans l'etat endommage)."""
+    out = []; objs = [(o, tm) for o, tm in objs if len(o.data.polygons)]
+    pierres = [(o, tm) for o, tm in objs if est_pierre(tm)]; minces = [(o, tm) for o, tm in objs if not est_pierre(tm) and len(o.data.polygons) <= 300]
+    autres = [(o, tm) for o, tm in objs if not est_pierre(tm) and len(o.data.polygons) > 300]
+    if not pierres: autres = minces + autres; minces = []
+    def grille(o, rnd):
         pts = [b2g(tuple(v.co)) for v in o.data.vertices]
         x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
         z0, z1 = min(p[2] for p in pts), max(p[2] for p in pts)
         nx, ny = max(1, round((x1 - x0) / size)), max(1, round((y1 - y0) / size)); nz = 2 if z1 - z0 > 4 else 1
-        for i in range(nx):
-            for j in range(ny):
-                for k in range(nz):
-                    bx = box_obj('cell', x0 + (x1 - x0) * i / nx - 0.01, x0 + (x1 - x0) * (i + 1) / nx + 0.01, y0 + (y1 - y0) * j / ny - 0.01,
-                                 y0 + (y1 - y0) * (j + 1) / ny + 0.01, z0 + (z1 - z0) * k / nz - 0.01, z0 + (z1 - z0) * (k + 1) / nz + 0.01)
-                    c = boolean(o, bx, 'INTERSECT'); bpy.data.objects.remove(bx)
-                    if len(c.data.polygons) < 4: bpy.data.objects.remove(c); continue
-                    d = split_damage(c)
-                    out.append((c, tm, 'piece'))
-                    if d: out.append((d, None, 'cassure'))
+        xs = coupes(x0, x1, nx, rnd); zs = coupes(z0, z1, nz, rnd)
+        return [(xs[i] - 0.01, xs[i + 1] + 0.01, ya - 0.01, yb + 0.01, zs[k] - 0.01, zs[k + 1] + 0.01)
+                for i in range(nx) for k in range(nz) for ya, yb in zip(*(lambda c: (c[:-1], c[1:]))(coupes(y0, y1, ny, rnd)))]
+    def coupe(o, tm, cell, genre):
+        bx = box_obj('cell', *cell); c = boolean(o, bx, 'INTERSECT'); bpy.data.objects.remove(bx)
+        if len(c.data.polygons) < (4 if genre == 'piece' else 1): bpy.data.objects.remove(c); return False
+        # un bloc = UN morceau d'un seul tenant (05/12 : deux morceaux separes dans la meme case tombaient ensemble, l'un restait
+        # en l'air au repos : 1,45 et 1,95 m de vide sur narrow). Les morceaux de moins de 0,5 m sont abandonnes.
+        cs = iles_objets(c) if genre == 'piece' and est_pierre(tm) else [c]; ok = False
+        for c_ in cs:
+            d = split_damage(c_)
+            if not len(c_.data.polygons) and not d: bpy.data.objects.remove(c_); continue
+            out.append((c_, tm, genre)); ok = True
+            if d: out.append((d, None, 'cassure'))
+        return ok
+    for n_, (o, tm) in enumerate(pierres):
+        rnd = random.Random(1000 + 7 * n_ + int(size * 10))
+        for cell in grille(o, rnd):
+            ok = coupe(o, tm, cell, 'piece')
+            if n_ == 0:
+                for m, tmm in minces: coupe(m, tmm, cell, 'avec' if ok else 'piece')
+    for n_, (o, tm) in enumerate(autres):
+        rnd = random.Random(2000 + 7 * n_ + int(size * 10))
+        for cell in grille(o, rnd): coupe(o, tm, cell, 'piece')
     return out
 
 def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5, 2.5), vx_max=0.8, topple=0.0, outward=False, back_rest=None, grounds=None):
@@ -261,7 +308,8 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
         used.append(ground); back.append(isb)
         sz = -1.0 if vz < 0 else 1.0
         x1, y1, z1 = x + 0.15 * vx, y - 0.4, z + 0.25 * sz          # fin du basculement
-        frames = []; state = 'fall'; t_land = None; land = None; tb = None; bounce_v = 0.0; ang_rest = 0.0
+        frames = []; state = 'fall'; t_land = None; land = None; tb = None; bounce_v = 0.0; ang_rest = 0.0; ang_rest2 = None; t_rest = None
+        t_sink = 5.5 + 3.0 * ((ic * 0.618) % 1.0)        # seconde chute : chaque bloc pose disparait sous le sol apres son repos, en decale (comme le vanilla : 51 de ses 98 morceaux finissent sous le sol)
         for f in range(n):
             t = f / FPS
             if t < t0: frames.append(((x, y, z), 0.0)); continue
@@ -288,7 +336,14 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
                 frames.append(((bx, ground + max(0.0, hb), bz), ang_rest + 0.5 * w * tb_)); ang_rest2 = ang_rest + 0.5 * w * tb_; continue
             if state == 'old':
                 py = max(ground - max(0.0, tt - t_land - 1.0) * 8.0, sink_to); frames.append(((land[0], py, land[1]), ang_rest)); continue
-            frames.append(((land[0], ground, land[1]), locals().get('ang_rest2', ang_rest)))
+            # 05/12 : ang_rest2 etait lu dans locals() et restait celui du bloc PRECEDENT pour les blocs qui s'enfoncent en partie :
+            # ils tournaient d'un coup en arrivant au repos (jusqu'a 158 degres en une image, releve par l'animateur)
+            if t_rest is None: t_rest = t
+            py = ground
+            if collapse:
+                dt = t - max(t_sink, t_rest + 0.6)
+                if dt > 0: py = max(ground - 4.0 * dt * dt, sink_to)
+            frames.append(((land[0], py, land[1]), ang_rest2 if ang_rest2 is not None else ang_rest))
         tr.append((frames, ax))
     simulate.hits = sorted(hits); simulate.grounds = used; simulate.back = back
     return tr
@@ -305,8 +360,10 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
         if kind != 'piece' or len(o.data.vertices) == 0: continue
         pts = [tuple(v.co) for v in o.data.vertices]; cb = Vector([sum(p[k] for p in pts) / len(pts) for k in range(3)])
         nm = 'building.%03d' % (len(groups)); b = arm_data.edit_bones.new(nm); b.head = cb; b.tail = cb + Vector((0, 0, 0.5))
-        objs = [(o, tm)]
-        if i + 1 < len(parts) and parts[i + 1][2] == 'cassure': objs.append((parts[i + 1][0], dmg_tm))
+        objs = [(o, tm)]; j = i + 1
+        while j < len(parts) and parts[j][2] in ('cassure', 'avec'):
+            if len(parts[j][0].data.vertices): objs.append((parts[j][0], dmg_tm if parts[j][2] == 'cassure' else parts[j][1]))
+            j += 1
         groups.append((nm, b2g(tuple(cb)), objs))
     spec = []                                   # (nom d'os, centre jeu, objets, decalages y par image)
     for objs, dys in specials:
@@ -362,6 +419,7 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
             pb.rotation_quaternion = Quaternion(pb.bone.matrix_local.to_3x3().inverted() @ axb, ang)
             pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
     for nm, cg, objs, dys in spec:
+        if callable(dys): dys = dys(simulate.hits)
         pb = arm.pose.bones[nm]; pb.rotation_mode = 'QUATERNION'
         for f in range(n):
             d = Vector(g2b((0.0, dys[min(f, len(dys) - 1)], 0.0))) - Vector(g2b((0.0, 0.0, 0.0)))
@@ -560,7 +618,16 @@ def run(key):
     # (meme procede que la butte de la seconde chute vanilla). Il part sous le sol et arrive a sa place de l'etat endommage a l'image 115, quand les blocs sont poses.
     sp1 = []
     if heap is not None and B.get('settle1') is not None:
-        sp1 = [([(heap, rub_tm)] + ([(hblk, dmg_tm)] if hblk else []), ease(n_img, 20, 115, -(B['heap']['peak'] + 1.2), 0.0, out=True))]
+        hp = [(heap, rub_tm)] + ([(hblk, dmg_tm)] if hblk else []); dz = max(v.co.z for o_, _ in hp for v in o_.data.vertices) + 0.1
+        def monte(hits, n=n_img, dz=dz):
+            # relecture animateur du 05/12 : parti a l'image 20, le tas sortait du sol avant qu'un bloc y soit tombe (arches : images 54 a 62).
+            # Il reste juste sous le sol jusqu'au premier impact au sol, puis monte jusqu'au dernier, avec un ralenti final.
+            sol = [h for h in hits if h[2] < 5.0] or list(hits); f0 = int(sol[0][0] * FPS) + 1 if sol else 40; f1 = max(f0 + 30, int(sol[-1][0] * FPS) + 4 if sol else 115)
+            out = []
+            for f in range(n):
+                u = min(1.0, max(0.0, (f - f0) / float(f1 - f0))); out.append(-dz * (1.0 - u) ** 2)
+            return out
+        sp1 = [(hp, monte)]
     n1, _, _ = export_anim_model(f'{O}/{key}_piece01_destruct01_anim.rigid_model_v2', f'{O}/{key}_piece01_destruct01_anim.anim', ch1, troot, dmg_tm,
                                  [(p, t) for p, t in dmg_parts] + ([(walkr, rub_tm)] if walkr else []), B['seed'], sink=B.get('sink1', True), push=B.get('push1', (0.5, 2.5)), vx_max=B.get('vx1', 0.8),
                                  topple=B.get('topple1', 0.0), outward=B.get('outward1', False), back_rest=B.get('back_rest'), settle=B.get('settle1'), specials=sp1)
