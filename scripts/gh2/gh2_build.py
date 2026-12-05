@@ -16,6 +16,7 @@ OVER = 0.35
 OZ, CI, PI_, LIP = 0.1, -9.3, -0.6, -9.0      # face ext. du mur, face cote ville, interieur du parapet, rebord
 WY = 15.0
 SEG = 12
+DGW, DGS, DHW = 1.55, 2.4, 1.4        # ground doors of the piers: half-width, springing; half-width of the exits in the walkway tunnel
 
 def arch_points(x0, x1, ys, segs):
     span = x1 - x0; half = max(segs // 2, 1); pts = []
@@ -156,12 +157,13 @@ def build(scene_col):
         arch_cut(CUT, 'rouleau1', -5.4, 5.4, 8.0, -2.5, YF - 1.2, YF + 0.8, o1, 'bossage', 'bossage', mirror_y=my)
         arch_cut(CUT, 'rouleau2', -4.5, 4.5, 8.5, -2.5, OZ, YF - 1.15, o2, 'courtine', 'courtine', mirror_y=my)
         for xm in (-8.2, 8.2):
-            na = arch_points(xm - 1.5, xm + 1.5, 4.8, 8)
-            arch_cut(CUT, 'niche', xm - 1.5, xm + 1.5, 4.8, 2.8, YF - 0.8, YF + 0.3, na, 'bossage', 'courtine', mirror_y=my)
-            for p in CUT.objects[-1].data.polygons:          # appui de la niche
-                if p.normal.z < -0.9 or p.normal.z > 0.9: p.material_index = RI['dessus']
-            box(CUT, 'meurtriere_niche', xm - 0.08, xm + 0.08, YF - 1.2, YF - 0.75, 3.4, 5.3, 'noir', mirror_y=my)
-            SLITS.append(('niche', xm, YF - 0.8, 3.4, 5.3, my))
+            if not my:      # 5 Dec (author): the city side of each pier gets a ground door (logical passage) instead of the niche
+                na = arch_points(xm - 1.5, xm + 1.5, 4.8, 8)
+                arch_cut(CUT, 'niche', xm - 1.5, xm + 1.5, 4.8, 2.8, YF - 0.8, YF + 0.3, na, 'bossage', 'courtine', mirror_y=my)
+                for p in CUT.objects[-1].data.polygons:          # appui de la niche
+                    if p.normal.z < -0.9 or p.normal.z > 0.9: p.material_index = RI['dessus']
+                box(CUT, 'meurtriere_niche', xm - 0.08, xm + 0.08, YF - 1.2, YF - 0.75, 3.4, 5.3, 'noir', mirror_y=my)
+                SLITS.append(('niche', xm, YF - 0.8, 3.4, 5.3, my))
             for xs in (xm - 0.9, xm + 0.9):
                 box(CUT, 'lancette', xs - 0.09, xs + 0.09, YF - 0.4, YF + 0.1, 12.2, 14.6, 'noir', mirror_y=my)
                 SLITS.append(('lancette', xs, YF, 12.2, 14.6, my))
@@ -172,6 +174,29 @@ def build(scene_col):
     va = drop_arch(2.0, 7.0, 18.0, SEG, 0.6)                       # (z jeu, y jeu) -> (Y = -z, Z)
     prof = [(-2.0, WY), (-7.0, WY)] + [(-z, y) for z, y in va[::-1]]
     prism(CUT, 'passage_ronde', 'X', prof, -TX - 1.0, TX + 1.0, ['walk', 'bossage'] + ['voute'] * (len(va) - 1) + ['bossage'], cap='x')
+    for xm in (-8.2, 8.2):
+        sg = 1 if xm > 0 else -1
+        a, b = xm - DGW, xm + DGW; ap = drop_arch(a, b, DGS, 8, 0.6); Y0 = YB + 1.0
+        dc = arch_cut(CUT, 'porte_sol', a, b, DGS, 0.0, YB - 1.4, Y0, ap, 'bossage', 'x')
+        for p in dc.data.polygons:
+            if abs(p.normal.z) > 0.9 and p.center.z < 0.5: p.material_index = RI['walk']
+        P = [(Y0 - 0.05, 0.0), (Y0 + 1.0, 0.0)]; R = ['walk']
+        for k in range(14):
+            y = Y0 + 1.0 + 0.3 * k; P += [(y, 0.2 * (k + 1)), (y + 0.3, 0.2 * (k + 1))]; R += ['bossage', 'walk' if k < 10 else 'noir']
+        P += [(Y0 + 5.2, 6.1), (Y0 - 0.05, 4.4)]; R += ['noir', 'noir', 'noir']
+        prism(CUT, 'volee_sol', 'X', P, a, b, R, cap='bossage')
+        a, b = xm - DHW, xm + DHW; ap = drop_arch(a, b, 16.0, 8, 0.6)
+        arch_cut(CUT, 'sortie_haut', a, b, 16.0, WY, -7.62, -6.7, ap, 'bossage', 'x')
+        yb = -7.6 - 1.9
+        cg_ = box(CUT, 'cage_escalier', a - 0.05, b + 0.05, yb, -7.6, WY, WY + 2.8, 'bossage')
+        for p in cg_.data.polygons:
+            if p.normal.z < -0.9: p.material_index = RI['walk']
+            elif p.normal.z > 0.9: p.material_index = RI['noir']
+        Q = [(yb + 0.05, WY), (yb - 0.3, WY)]; RQ = ['walk']
+        for k in range(6):
+            y = yb - 0.3 - 0.3 * k; Q += [(y, WY - 0.2 * (k + 1)), (y - 0.3, WY - 0.2 * (k + 1))]; RQ += ['bossage', 'walk' if k < 3 else 'noir']
+        Q += [(yb - 2.1, WY - 1.2 + 1.9), (yb + 0.05, WY + 1.9)]; RQ += ['noir', 'noir', 'x']
+        x0, x1 = sorted((xm + sg * 0.3, xm + sg * (DHW + 0.05))); prism(CUT, 'descente', 'X', Q, x0, x1, RQ, cap='bossage')
     return body, ADD, CUT, SLITS
 
 def boolean(body, ADD, CUT):
@@ -222,7 +247,14 @@ def decor(bm):
         D.append(('linteau', open_box(bm, -4.5, 4.5, yl0, yl1, 8.5, 8.95, 'claveaux', back='y0' if not m else 'y1', ends=False)))
         for xm in (-8.2, 8.2):
             na = arch_points(xm - 1.5, xm + 1.5, 4.8, 8); nr = arch_points(xm - 1.85, xm + 1.85, 4.8, 8)
-            D.append(('archivolte_niche', strip(bm, [(xm - 1.5, 2.8)] + na + [(xm + 1.5, 2.8)], [(xm - 1.85, 2.8)] + nr + [(xm + 1.85, 2.8)], yw, my_(YF + 0.15, m))))
+            if not m: D.append(('archivolte_niche', strip(bm, [(xm - 1.5, 2.8)] + na + [(xm + 1.5, 2.8)], [(xm - 1.85, 2.8)] + nr + [(xm + 1.85, 2.8)], yw, my_(YF + 0.15, m))))
+            else:
+                f = 0.35; a, b = xm - DGW, xm + DGW
+                inn = [(a, 2.5)] + drop_arch(a, b, DGS, 8, 0.6)[1:-1] + [(b, 2.5)]; out = [(a - f, 2.5)] + drop_arch(a - f, b + f, DGS, 8, 0.6)[1:-1] + [(b + f, 2.5)]
+                D.append(('archivolte_porte', strip(bm, inn[::-1], out[::-1], yw, my_(YF + 0.15, m))))
+                a, b = xm - DHW, xm + DHW; f = 0.3
+                inn = [(a, WY)] + drop_arch(a, b, 16.0, 8, 0.6) + [(b, WY)]; out = [(a - f, WY)] + drop_arch(a - f, b + f, 16.0, 8, 0.6) + [(b + f, WY)]
+                D.append(('archivolte_sortie', strip(bm, inn[::-1], out[::-1], -7.0, -7.0 + 0.12)))
             # oculus : anneau octogonal en bande de quads + fond renfonce noir fait par le corps ? -> disque en relief
             pts = [(xm + 0.55 * math.cos(math.pi / 8 + k * math.pi / 4), 11.6 + 0.55 * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
             v0 = [bm.verts.new((x, yw, z)) for x, z in pts]; v1 = [bm.verts.new((x, my_(YF + 0.15, m), z)) for x, z in pts]
@@ -230,7 +262,7 @@ def decor(bm):
             for f in fs: f.material_index = RI['claveaux']
             D.append(('oculus', fs))
         # cordons de la face : au sommet du talus et bandeau a 15 m
-        for a, c in ((-TX, -5.85), (5.85, TX)):
+        for a, c in (((-TX, -5.85), (5.85, TX)) if not m else ((-TX, -8.2 - DGW - 0.35), (-8.2 + DGW + 0.35, -5.85), (5.85, 8.2 - DGW - 0.35), (8.2 + DGW + 0.35, TX))):
             D.append(('cordon', open_box(bm, a, c, *sorted((yw, my_(YF + 0.12, m))), 2.5, 2.8, 'cordon', back='y0' if not m else 'y1')))
         for a, c in ((-TX - 0.12, -3.545), (3.545, TX + 0.12)):
             D.append(('bandeau', open_box(bm, a, c, *sorted((yw, my_(YF + 0.12, m))), 15.0, 15.3, 'cordon', back='y0' if not m else 'y1')))

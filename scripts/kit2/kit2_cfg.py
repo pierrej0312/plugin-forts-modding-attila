@@ -13,6 +13,7 @@ ALL = {'straight': dict(key='jerusalem_fort_straight', old='jerusalem_wall_strai
        'tower_corner': dict(key='jerusalem_fort_tower_b_corner_with_extension', old=None, tour='angle'),
        'gateway': dict(key='jerusalem_fort_gateway', old=None),
        'gate_damascus': dict(key='jerusalem_fort_gate_damascus', old=None),
+       'gatehouse': dict(key='jerusalem_fort_gatehouse', old=None),      # built by geo/gh2 (older chain), normalised by gatehouse_kit.py
        'straight_narrow': dict(key='jerusalem_fort_straight_narrow', old='jerusalem_wall_straight_narrow', narrow=True)}
 for _v in ALL.values():
     for _f in ('toit', 'hourds', 'narrow', 'porte'): _v.setdefault(_f, False)

@@ -45,3 +45,12 @@ Dump two or three vanilla buildings that have it, measure positions and counts, 
 ## Pipes: 8 waypoints like vanilla (5 Dec 2026)
 Read on `eastern_fort_tower_c_straight_with_extension`: outside at ground, threshold, deep in the corridor at ground; three hidden points upstairs at floor + 0.28 m; two exit points. Ours had 4. `kit2/tech_tours3.py` (`huit`) builds them; the three hidden points sit inside the mass between the ground doors and the tunnel. Checks treat only the last two points as exits. Not verified in game.
 Author's rules for tower tech: one arrow emitter per modelled slit (13 on a tower), no EF line inside the tunnel or on pipe exits, collision up to the merlons, smoke and torches like vanilla.
+
+## Gates, version 3 (5 Dec 2026)
+
+- **Emitters come from the model's slit list, not from an older tech file.** The gatehouse kit tech had 14 emitters at positions of a previous design; the model has 20 slits. Either generate emitters from the list the builder writes (`gh2_info.json`) or from the builder's constants, then run `controle_tech.py` (a recess of 0.2 to 0.8 m in front of every emitter). Vanilla `eastern_fort_gateway_e` has no emitter at all: the one-per-slit rule is the author's.
+- **Sloped platform**: a platform polygon may be a tilted quad (firing steps: 4 vertices from walkway height at the foot to the top height). Give it the same winding as the horizontal platforms and insert the neighbours' vertices on shared edges. Collision under it stays below the plane (stepped boxes). Game behaviour of a 41.5 degree platform is not tested.
+- **Firing rows on a raised platform**: copy the standing rows of the straight wall tile (rows at 1.0 and 2.0 m behind the platform's front edge), set their height and their `parent` to the new platform. `ef_sol.py` then checks that every line point stands on a floor.
+- **No EF line in tunnels or on landings that face a blank wall**: filter by zone when the lines are tiled.
+- **piece02 keeps both states** (closed, broken): the generator trims every piece to its intact state; take piece02 back from the kit tech file.
+- Scripts: `tech_gateway2.py`, `tech_damascus3.py`, `tech_gatehouse3.py` (test copies only).

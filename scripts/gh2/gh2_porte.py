@@ -9,7 +9,7 @@ bpy.ops.wm.open_mainfile(filepath=SRC)
 D = bpy.data.collections['D_reconstruction']; DX = -90.0
 o = [x for r in D.children if 'piece02' in r.name for x in r.all_objects if x.type == 'MESH'][0]
 AW, AH, PPM = 2048.0, 1024.0, 113.8
-W2, H, Y_EXT, Y_INT, JEU = 4.5, 8.5, -1.5, -2.0, 0.002           # demi-largeur, hauteur, face exterieure, face ville, jeu au milieu
+W2, H, Y_EXT, Y_INT, JEU = 4.5, 8.5, -1.5, -2.0, 0.0           # demi-largeur, hauteur, face exterieure, face ville, jeu au milieu
 bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); uv2 = bm.loops.layers.uv.new('UVMap_1'); dv = bm.verts.layers.deform.new()
 def leaf(x0, x1, gi):
     v = {(i, j, k): bm.verts.new((x, y, z)) for i, x in enumerate((x0, x1)) for j, y in enumerate((Y_INT, Y_EXT)) for k, z in enumerate((0.0, H))}

@@ -18,6 +18,7 @@ PX, PH = 4.5, 8.5                                   # passage : demi-largeur, ha
 AX0, AX1, AY, ATOP = 5.27, 9.35, 2.5, 16.0          # avancees : |x| 5,27..9,35, face avant a z jeu -2,5, dessus a 16 m
 PSP = 6.5                                           # naissance de l'arc du porche
 JX, JY, JTOP = 5.6, -12.15, 14.6                    # portail cote ville : jambages jusqu'a |x| 5,6, z jeu 12,15, dessus a 14,6 m
+OCY, OCR = 10.6, 0.45                               # oculi (old model): height of the centre, radius
 BZ0, BZ1, BPR = 14.4, 16.4, 1.2                     # breteche (piece05)
 SEG = 12
 bpy.ops.wm.open_mainfile(filepath=BASE); sc = bpy.context.scene
@@ -93,6 +94,8 @@ def b01(tmp, ADD, CUT):
             if abs(p.normal.z) > 0.9: p.material_index = RI['dessus']
         box(CUT, 'meurtriere_niche', xm - 0.08, xm + 0.08, AY - 0.7, AY - 0.25, 3.3, 5.0, 'noir')
         for z0 in (7.5, 13.2): box(CUT, 'meurtriere', xm - 0.07, xm + 0.07, AY - 0.35, AY + 0.1, z0, z0 + 1.3, 'noir')
+        # oculus of the old model (measured on jerusalem_wall_gateway piece01: blind octagonal recess, centre |x| 7.31, y 10.6, radius 0.45, 0.15 deep)
+        prism(CUT, 'oculus', 'Y', [(xm + OCR * math.cos(math.radians(22.5 + 45 * k)), OCY + OCR * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)], AY - 0.15, AY + 0.1, ['courtine'] * 8, cap='noir')
     def decor(bm):
         Dc = []; fw = 0.45
         ro = drop_arch(-AX0 - fw, AX0 + fw, PSP, SEG, 0.6)
@@ -102,6 +105,8 @@ def b01(tmp, ADD, CUT):
             xm = sg * NX; na = arch_points(xm - 1.1, xm + 1.1, 4.4, 8); nr = arch_points(xm - 1.4, xm + 1.4, 4.4, 8)
             inn = [(xm - 1.1, 2.8)] + na + [(xm + 1.1, 2.8)]; out = [(xm - 1.4, 2.8)] + nr + [(xm + 1.4, 2.8)]
             Dc.append(('archivolte_niche', K.anneau(bm, inn[::-1], out[::-1], lambda p, d: (p[0], d, p[1]), AY, AY + 0.12)))
+            oc = lambda r: [(xm + r * math.cos(math.radians(157.5 - 45 * k)), OCY + r * math.sin(math.radians(157.5 - 45 * k))) for k in range(9)]
+            Dc.append(('cadre_oculus', K.anneau(bm, oc(OCR + 0.03)[::-1], oc(OCR + 0.21)[::-1], lambda p, d: (p[0], d, p[1]), AY, AY + 0.07)))    # moulded frame, 3 cm outside the recess edge
             a, c = sorted((sg * (AX0 + fw), sg * (AX1 + 0.12)))
             Dc.append(('cordon', open_box(bm, a, c, AY, AY + 0.12, 2.5, 2.8, 'cordon', back='y0')))                                  # devant des avancees
             x0, x1 = sorted((sg * AX1, sg * (AX1 + 0.12)))

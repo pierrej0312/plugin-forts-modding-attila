@@ -23,6 +23,9 @@ PX, PH, AXR, YR = 4.5, 8.5, 6.2, 1.9                                  # passage 
 JX, JY, JTOP = 5.6, -12.15, 14.6
 XC = 19.0; PZ0, PZ1, SPRING, SEG = 2.0, 7.0, 18.0, 12                 # axe des tours ; tunnel z jeu 2..7
 DG = (1.0, 4.1, 2.4, 1.0); DH = (1.4, 4.2, 16.0); CG, CP = 5.45, 1.9  # portes en contrebas, sorties, cage : memes cotes que la tour courante
+ABLAQ = os.environ.get('ABLAQ', 'cordon')
+GX, GN, GT = 7.4, 21, 0.3                                              # firing steps (5 Dec): half-width, number of risers, tread; 2.6 m landings left free in front of the tunnel mouths
+MED = ((6.0, 8.4), (13.4, 8.4)); MEDR = 0.5                            # octagonal medallions (old model: radius 0.5, 0.15 deep, at y 6.0 and 11.5, |x| 8.1; moved onto the slit axis, between the slits)
 MY0, MY1, MPR = 16.4, 18.6, 1.6                                       # breteches d'angle
 REG = ((9.6, 11.2), (15.6, 17.2)); AXT, AYS, AXC = 21.5, 8.5, 8.4      # archeres : 2 registres (bas, haut) ; axe de la face avant des tours, du cote exterieur, du bloc central
 bpy.ops.wm.open_mainfile(filepath=BASE); sc = bpy.context.scene
@@ -119,6 +122,13 @@ def b01(tmp, ADD, CUT):
     box(ADD, 'bandeau_c', -CX, CX, BK, YFC + 0.2, TOPC, TOPC + DECK, 'corniche', top='dessus')
     prism(ADD, 'talus_bloc', 'X', [(YFC - 0.1, -2.0), (YFC + 0.5, -2.0), (YFC + 0.5, 0.0), (YFC, 2.0), (YFC - 0.1, 2.0)], AXR, CX, ['x', 'fond', 'fond', 'x', 'x'], cap='fond')
     prism(ADD, 'talus_bloc', 'X', [(YFC - 0.1, -2.0), (YFC + 0.5, -2.0), (YFC + 0.5, 0.0), (YFC, 2.0), (YFC - 0.1, 2.0)], AXR, CX, ['x', 'fond', 'fond', 'x', 'x'], cap='fond', mirror_x=True)
+    # firing steps (author decision of 5 Dec): one flight over the whole width between the two tunnel landings, from the walkway (15.0) straight
+    # up to the top of the central block behind the crenels (20.3), no intermediate landing. Solid stone underneath.
+    gh = (TOPC + DECK - WY) / GN; GP = [(BK + 0.05, WY - 0.05), (BK + 0.05, TOPC + DECK - gh)]; GR = ['x']
+    for k in range(1, GN):
+        y = BK - GT * k; z = TOPC + DECK - gh * k; GP += [(y, z), (y, z - gh if k < GN - 1 else WY - 0.05)]; GR += ['walk', 'bossage']
+    GR += ['x']
+    prism(ADD, 'gradins', 'X', GP[::-1], -GX, GX, GR[-2::-1] + GR[-1:], cap='bossage')
     box(ADD, 'portail', -JX, JX, JY, CI + 0.05, -2.0, JTOP, 'bossage', top='dessus')
     box(ADD, 'rebord', -CX - 0.05, CX + 0.05, CI, LIP, WY - 0.05, 15.2, 'parapet')
     ottoman(ADD, Vector((-CX + 0.3, YFC + 0.2)), Vector((1, 0)), Vector((0, -1)), 2 * CX - 0.6, TOPC + DECK)
@@ -138,6 +148,7 @@ def b01(tmp, ADD, CUT):
         prism(ADD, 'larmier_e', 'Z', octo(xc, YFC + 0.65, 0.87), 18.9, 19.1, 'corniche', cap='dessus')
         pyramid(ADD, 'toit_e', xc - 0.6, xc + 0.6, YFC + 0.05, YFC + 1.25, 19.08, 20.0, 'corniche')
         box(CUT, 'meurtriere_e', xc - 0.06, xc + 0.06, YFC + 1.05, YFC + 1.5, 16.8, 18.3, 'noir')
+        for zc, xm in MED: prism(CUT, 'medaillon', 'Y', [(s * xm + MEDR * math.cos(math.radians(22.5 + 45 * k)), zc + MEDR * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)], YFC - 0.15, YFC + 0.1, ['courtine'] * 8, cap='courtine')
         for z0, z1 in REG: bxs(CUT, 'meurtriere', s, AXC - 0.07, AXC + 0.07, YFC - 0.35, YFC + 0.1, z0, z1, 'noir')      # paire superposee entre l'arc et la tour
     # ---- les deux tours : contour a pan coupe, socle taluse, bandeau, merlons, breteche d'angle, bouts de mur
     low = [(2.0, -2.0), (2.0, 0.0), (OZ, 2.5), (OZ, 11.0), (CI, 11.0), (CI, -2.0)]
@@ -219,6 +230,13 @@ def b01(tmp, ADD, CUT):
         Dc.append(('linteau', open_box(bm, -PX - 0.3, PX + 0.3, YR - 0.02, YR + 0.12, PH, PH + 0.9, 'claveaux', back='y0')))
         Dc.append(('fronton', open_box(bm, -3.4, 3.4, YR - 0.02, YR + 0.15, PH + 1.1, PH + 2.6, 'cordon', back='y0')))
         Dc.append(('plaque', open_box(bm, -2.2, 2.2, YR - 0.02, YR + 0.06, PH + 3.0, PH + 4.3, 'bossage', back='y0')))
+        for s in (1, -1):
+            for zc, xm in MED:
+                oc = lambda r: [(s * xm + r * math.cos(math.radians(157.5 - 45 * k)), zc + r * math.sin(math.radians(157.5 - 45 * k))) for k in range(9)]
+                Dc.append(('cadre_medaillon', K.anneau(bm, oc(MEDR + 0.03)[::-1], oc(MEDR + 0.21)[::-1], lambda p, d: (p[0], d, p[1]), YFC, YFC + 0.07)))
+            # ablaq of the old model: 0.75 m courses on the jambs of the recess (|x| 4.5..6.2), every other course in another stone
+            a_, b_ = sorted((s * (PX + 0.02), s * (AXR - 0.02)))
+            for k in range(6): Dc.append(('assise_ablaq', open_box(bm, a_, b_, YR - 0.02, YR + 0.03, 0.25 + 1.5 * k, 1.0 + 1.5 * k, ABLAQ, back='y0')))
         rv = drop_arch(-PX - 0.45, PX + 0.45, PH, SEG, 0.6)
         Dc.append(('archivolte_portail', K.anneau(bm, [(-PX, PH - 0.3)] + V + [(PX, PH - 0.3)], [(-PX - 0.45, PH - 0.3)] + rv + [(PX + 0.45, PH - 0.3)], lambda p, d: (p[0], d, p[1]), JY, JY - 0.15)))
         rvt = drop_arch(PZ0 - 0.45, PZ1 + 0.45, SPRING, SEG, 0.6)
