@@ -65,6 +65,9 @@ def niveaux(objs):
         tg = sum(tris(o.data) for o in gard) or 1
         for o in gard:
             t = tris(o.data)
+            if getattr(o.rmv2, 'alpha_mode', 'OPAQUE') != 'OPAQUE':        # calque a alpha (chaines d'angle) : jamais reduit (ses quads portent le dessin), garde aux LOD 0 a 2, retire ensuite
+                if li <= 2: lv.append((o.data.copy(), o))
+                continue
             if li <= 2 and t < 30: lv.append((o.data.copy(), o)); continue
             me = decime(o, cible / tg, petits=0.0 if li <= 2 else 0.004 if li == 3 else 0.03)
             if len(me.polygons): lv.append((me, o))
