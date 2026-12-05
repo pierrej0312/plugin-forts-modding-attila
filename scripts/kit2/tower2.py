@@ -221,7 +221,7 @@ else: P2 = piece('piece02', bout(+1 if VAR == 'fin_d' else -1))          # un se
 # ---- chaines d'angle : calque P9 sur les 4 angles de la tour, du dessus du cordon (2,8) au dessous des consoles (23,3)
 # P9 couchee : u = hauteur (tranches de 10,08 m calees sur celles du bossage P6 : 0 / 10,08 / 20,16), arete a y = 3968 px,
 # face gauche (vue de dehors) au-dessus [3848..3968], face droite en dessous [3968..4088] ; 2 variantes (x 8..1016 et 1032..2040)
-bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); u2 = bm.loops.layers.uv.new('UVMap_1'); EPS = 0.02; WCH = 1.2
+bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); u2 = bm.loops.layers.uv.new('UVMap_1'); EPS = 0.012; WCH = 1.2
 from mathutils import Vector
 def bande(corner, d_along, n_out, gauche, k_var):
     cx, cy = corner; z = 2.8; i = 0

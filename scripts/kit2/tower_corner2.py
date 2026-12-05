@@ -99,13 +99,13 @@ def b01(tmp, ADD, CUT):
     RW = ['fond', 'fond', 'courtine', 'walk', 'courtine', 'x']; RL = ['fond', 'fond', 'courtine', 'dessus', 'courtine', 'x']
     # mur A (le long de X, joint a X = 0) et son bout
     wa = lambda h: [(2.0, -2.0), (2.0, 0.0), (OZ, 2.5), (OZ, h), (CI, h), (CI, -2.0)]
-    prism(ADD, 'courtine_a', 'X', wa(WY), 1.95, TA0 + 0.1, RW, cap='courtine')
+    prism(ADD, 'courtine_a', 'X', wa(WY), 2.0, TA0 + 0.1, RW, cap='courtine')        # audit du 05/12 : 1,95 laissait 5 cm de faces superposees avec le bout de 2,00 m
     prism(ADD, 'bout_bas_a', 'X', wa(11.0), 0.0, 2.0, RL, cap='courtine')
     box(ADD, 'bout_haut_a', 0.0, 2.0, CI, -3.0, 10.95, WY, 'courtine', top='walk')
     box(ADD, 'rebord', 0.0, TA0 + 0.1, CI, LIP, WY - 0.05, 15.2, 'parapet')            # v4 : rebord cote ville retabli (plus de plancher de plain-pied)
     # mur B (le long de Y, joint a Y = -20) et son bout
     wb = lambda h: [(BXT, -2.0), (BXT, 0.0), (BX1, 2.5), (BX1, h), (BX0, h), (BX0, -2.0)]
-    prism(ADD, 'courtine_b', 'Y', wb(WY), JB + 1.95, TB0 + 0.1, RW, cap='courtine')
+    prism(ADD, 'courtine_b', 'Y', wb(WY), JB + 2.0, TB0 + 0.1, RW, cap='courtine')
     prism(ADD, 'bout_bas_b', 'Y', wb(11.0), JB, JB + 2.0, RL, cap='courtine')
     box(ADD, 'bout_haut_b', BX0, BX1 - 3.1, JB, JB + 2.0, 10.95, WY, 'courtine', top='walk')
     box(ADD, 'rebord', BX0, BX0 + 0.3, JB, TB0 + 0.1, WY - 0.05, 15.2, 'parapet')
@@ -212,13 +212,18 @@ def b01(tmp, ADD, CUT):
         Dc.append(('cordon', open_box(bm, TA1, TA1 + 0.12, TB0 - 0.12, TB1, 2.5, 2.8, 'cordon', back='x0', ends=False)))        # face exterieure cote B
         Dc.append(('cordon', open_box(bm, TA0 - 0.12, TA0, OZ + 0.12, TB1, 2.5, 2.8, 'cordon', back='x1', ends=False)))         # flanc devant le mur A
         Dc.append(('cordon', open_box(bm, BX1 + 0.12, TA1 + 0.12, TB0 - 0.12, TB0, 2.5, 2.8, 'cordon', back='y1')))              # flanc devant le mur B
+        def _dehors(fs):          # audit du 05/12 : apres le passage au repere du modele, les faces du decor du pan coupe pouvaient etre a l'envers (corniche vue de dos par-dessous)
+            vs = list({v for f in fs for v in f.verts}); C = sum((v.co for v in vs), Vector()) / len(vs)
+            for f in fs:
+                f.normal_update()
+                if f.normal.dot(f.calc_center_median() - C) < 0: f.normal_flip()
         fs = open_box(bm, 0.0, LD, -0.12, 0.0, 9.4, 9.7, 'corniche', back='y1', ends=False)                                  # v5 : corniche sous l'egout du toit
         for v in {v for f in fs for v in f.verts}: v.co = W3(v.co.x, v.co.y, v.co.z)
-        Dc.append(('corniche', fs))
+        _dehors(fs); Dc.append(('corniche', fs))
         for a0, a1 in ((0.0, PORTES[0][0] - 0.35), (PORTES[0][1] + 0.35, PORTES[1][0] - 0.35), (PORTES[1][1] + 0.35, LD)):        # cordon du pan coupe, interrompu aux portes
             fs = open_box(bm, a0, a1, -0.12, 0.0, 2.5, 2.8, 'cordon', back='y1', ends=False)
             for v in {v for f in fs for v in f.verts}: v.co = W3(v.co.x, v.co.y, v.co.z)
-            Dc.append(('cordon', fs))
+            _dehors(fs); Dc.append(('cordon', fs))
         return Dc
     return body, decor
 def bout_a(tmp, ADD, CUT):
@@ -245,9 +250,9 @@ for k in range(NCH + 1):
     a = 0.3 + (LD - 0.6) * k / NCH; diag_dz(a, (-OV + 0.04, zr(-OV + 0.04) - 0.10), (0.2, zr(0.2) - 0.10), 0.14, 0.10, 'chevron')
 # fenetres : appui, linteau et deux volets ouverts par fenetre
 for af in FEN:
-    B.membre('appui', [(-0.07, FZ[0] - 0.13), (0.1, FZ[0] - 0.13), (0.1, FZ[0]), (-0.07, FZ[0])], af - 0.55, af + 0.55, (1, 0, 0), 1)
-    B.membre('linteau', [(-0.06, FZ[1]), (0.1, FZ[1]), (0.1, FZ[1] + 0.18), (-0.06, FZ[1] + 0.18)], af - 0.6, af + 0.6, (1, 0, 0), 1)
-    for x0 in (af - 0.82, af + 0.4): B.membre('volet', [(-0.05, FZ[0]), (-0.01, FZ[0]), (-0.01, FZ[1]), (-0.05, FZ[1])], x0, x0 + 0.42, (0, 0, 1), 0)
+    B.membre('appui', [(-0.07, FZ[0] - 0.13), (-0.002, FZ[0] - 0.13), (-0.002, FZ[0] - 0.005), (-0.07, FZ[0] - 0.005)], af - 0.55, af + 0.55, (1, 0, 0), 1)
+    B.membre('linteau', [(-0.06, FZ[1] + 0.005), (-0.002, FZ[1] + 0.005), (-0.002, FZ[1] + 0.18), (-0.06, FZ[1] + 0.18)], af - 0.6, af + 0.6, (1, 0, 0), 1)
+    for x0 in (af - 0.82, af + 0.4): B.membre('volet', [(-0.042, FZ[0]), (-0.002, FZ[0]), (-0.002, FZ[1]), (-0.042, FZ[1])], x0, x0 + 0.42, (0, 0, 1), 0)
 # pas d'auvent au-dessus des portes (retire a la demande de l'auteur, 04/12)
 # couverture du toit : planches dans le sens de la pente, en tranches de 2,46 m au plus ; elle penetre de 2 cm dans la pierre du comble
 bm = B.bm; uvl = B.uv; CUTS = [-R2, 0.0, LD / 5, 2 * LD / 5, LD / 2, 3 * LD / 5, 4 * LD / 5, LD, LD + R2]; NF = []
@@ -280,7 +285,7 @@ for v in bm.verts: v.co = W3(v.co.x, v.co.y, v.co.z)                          # 
 bm.normal_update()
 ob = K.to_object(B.finir(), 'piece01_bois', bpy.data.collections['piece01'], [MB]); print('bois : pieces', len(B.rep), K.cg.stats(ob.data))
 # ---- chaines d'angle (calque P9) : les 4 angles de la tour. Angle interieur noye dans les murs : seulement au-dessus du chemin de ronde.
-bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); u2 = bm.loops.layers.uv.new('UVMap_1'); EPS = 0.02; WCH = 1.2
+bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); u2 = bm.loops.layers.uv.new('UVMap_1'); EPS = 0.012; WCH = 1.2
 def bande(corner, d_along, n_out, gauche, k_var, zs):
     cx, cy = corner; z = zs
     while z < 23.3 - 1e-6:
@@ -302,6 +307,13 @@ for cx, sx in ((TA1, 1), (TA0, -1)):
         bande((cx, cy), (0, -sy), (sx, 0), fg, kv, zs); bande((cx, cy), (-sx, 0), (0, sy), not fg, kv, zs)
 me = bpy.data.meshes.new('piece01_chaine'); bm.to_mesh(me); nch = len(bm.faces); bm.free(); me.materials.append(MA)
 oc = bpy.data.objects.new('piece01_chaine', me); bpy.data.collections['piece01'].objects.link(oc); print('chaines : faces', nch)
+# audit du 05/12 : rien ne depasse les joints (x jeu = 0 -> X = 0 ; z jeu = 20 -> Y = -20). Corniche et cordon du pan coupe depassaient de 8,5 cm, le toit et les abouts de chevrons de 35 cm.
+for o in bpy.data.collections['piece01'].objects:
+    if o.type != 'MESH': continue
+    b_ = bmesh.new(); b_.from_mesh(o.data); n0 = len(b_.faces)
+    for co, no in (((0, 0, 0), (-1, 0, 0)), ((0, JB, 0), (0, -1, 0))):
+        bmesh.ops.bisect_plane(b_, geom=b_.verts[:] + b_.edges[:] + b_.faces[:], plane_co=co, plane_no=no, clear_outer=True, clear_inner=False, dist=1e-5)
+    b_.to_mesh(o.data); b_.free()
 for m in list(bpy.data.materials):
     if m.name.startswith('role_'): bpy.data.materials.remove(m)
 for o in list(bpy.data.objects):

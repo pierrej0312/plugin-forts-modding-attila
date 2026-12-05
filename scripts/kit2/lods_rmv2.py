@@ -35,8 +35,22 @@ def nettoie(me):
     if dbl: bmesh.ops.delete(bm, geom=dbl, context='FACES')
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
     bm.to_mesh(me); bm.free(); return len(nul), len(dbl)
-def decime(o, ratio):
+def decime(o, ratio, petits=0.0):
     c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c)
+    if petits > 0:          # LOD 3 et 4 : les petits morceaux detaches (merlons, consoles, decor) sont retires avant la reduction, sinon elle ne descend pas (tour : 759 triangles au LOD 4 pour 130 en vanilla)
+        bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); tot = sum(f.calc_area() for f in bm.faces) or 1.0; vus = set(); kill = []
+        for f0 in bm.faces:
+            if f0 in vus: continue
+            isl = {f0}; pile = [f0]
+            while pile:
+                f = pile.pop()
+                for e in f.edges:
+                    for g in e.link_faces:
+                        if g not in isl: isl.add(g); pile.append(g)
+            vus |= isl
+            if sum(f.calc_area() for f in isl) / tot < petits: kill += list(isl)
+        if kill and len(kill) < len(bm.faces): bmesh.ops.delete(bm, geom=kill, context='FACES'); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        bm.to_mesh(c.data); bm.free()
     w = c.modifiers.new('w', 'WELD'); w.merge_threshold = 1e-4          # les sommets sont dedoubles aux coutures : sans soudure la reduction ouvre le maillage
     m = c.modifiers.new('d', 'DECIMATE'); m.decimate_type = 'COLLAPSE'; m.ratio = max(0.0, min(1.0, ratio)); m.use_collapse_triangulate = True
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(c.evaluated_get(dg)); bpy.data.objects.remove(c); return me
@@ -52,7 +66,7 @@ def niveaux(objs):
         for o in gard:
             t = tris(o.data)
             if li <= 2 and t < 30: lv.append((o.data.copy(), o)); continue
-            me = decime(o, cible / tg)
+            me = decime(o, cible / tg, petits=0.0 if li <= 2 else 0.004 if li == 3 else 0.03)
             if len(me.polygons): lv.append((me, o))
         out.append(lv)
     return out
