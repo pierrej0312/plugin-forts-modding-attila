@@ -64,7 +64,14 @@ def b01(tmp, ADD, CUT):
     box(ADD, 'rebord', -L, L, CI, LIP, WY - 0.05, 15.2, 'parapet')
     merlons(ADD, CUT, -E, E)
     # bloc avance (deux avancees + massif au-dessus du porche), dessus a 16 m, creneaux sur le front (place de la breteche au milieu)
-    box(ADD, 'bloc', -AX1, AX1, OZ - 0.05, AY, -2.0, ATOP, 'bossage', top='dessus')
+    # 05/12 (decision de l'auteur) : la terrasse va jusqu'au mur du bloc avance. Le dessus du bloc descend au niveau du chemin de ronde (15,0) et devient
+    # praticable ; parapet crenele sur le front et retours sur les deux cotes (creneaux en L) ; le parapet du mur est supprime derriere le bloc.
+    box(ADD, 'bloc', -AX1, AX1, OZ - 0.05, AY, -2.0, WY, 'bossage', top='walk')
+    box(ADD, 'bahut_bloc', -AX1, AX1, AY - 0.6, AY, WY - 0.05, ATOP, 'parapet')
+    for s_ in (False, True):
+        box(ADD, 'bahut_cote', AX1 - 0.6, AX1, OZ - 0.05, AY - 0.55, WY - 0.05, ATOP, 'parapet', mirror_x=s_)
+        box(ADD, 'merlon_cote', AX1 - 0.6, AX1, OZ + 0.35, OZ + 1.25, ATOP - 0.05, ATOP + 0.8, 'parapet', mirror_x=s_)
+    box(CUT, 'parapet_retire', -(AX1 - 0.6), AX1 - 0.6, PI_ - 0.02, OZ + 0.02, WY, MTOP + 1.0, 'walk')
     k = 0
     while True:
         a = -AX1 + k * 1.6; k += 1
@@ -114,7 +121,10 @@ def b01(tmp, ADD, CUT):
 def bout(s):
     def b(tmp, ADD, CUT):
         x0, x1 = (E, L) if s > 0 else (-L, -E)
-        body = box(tmp, 'bout', x0, x1, -3.0, OZ, 11.0, WY, 'courtine', top='walk'); merlons(ADD, CUT, x0, x1); return body, (lambda bm: [])
+        body = box(tmp, 'bout', x0, x1, -3.0, OZ, 11.0, WY, 'courtine', top='walk'); merlons(ADD, CUT, x0, x1)
+        sg_ = 1 if s > 0 else -1; xa, xb = sorted((sg_ * E, sg_ * (AX1 - 0.6)))
+        box(CUT, 'parapet_retire', xa - 0.02, xb + 0.02, PI_ - 0.02, OZ + 0.02, WY, MTOP + 1.0, 'walk')      # 05/12 : pas de parapet du mur derriere le bloc avance (terrasse continue)
+        return body, (lambda bm: [])
     return b
 def b05(tmp, ADD, CUT):
     """breteche au-dessus du porche (piece05, a la place du coffre a huile vanilla) : corps, toit, 3 consoles, 3 meurtrieres noircies"""
