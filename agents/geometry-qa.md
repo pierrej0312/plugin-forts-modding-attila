@@ -33,3 +33,5 @@ Finish with blocking items first. Do not fix anything yourself; do not soften a 
 
 Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
 For destructible walls also read `skills/fort-modelling-rules/references/destruction.md`.
+
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.

@@ -110,3 +110,7 @@ The `fort-asset` skill then runs the brief gate, the history and gameplay opinio
 ## Contributing
 
 When a model is corrected after feedback, add the rule to the relevant reference file with the date and the example, and update `status.md`. Keep old script versions in `archive/`.
+
+## Languages
+
+The plugin is written in English and works in any language the assistant speaks: it answers in the language you write in, and writes documents in the language chosen at setup. The pipeline scripts under `scripts/` still have French comments, messages and report keys (known debt, like the absolute paths); identifiers are never translated.

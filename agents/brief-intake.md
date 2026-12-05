@@ -44,3 +44,5 @@ A brief comes from the conversation (request, answers, images), from a **researc
 4. A verdict: ready / ready with assumptions / not ready.
 
 Never invent a dimension, a date or a historical fact to fill a gap. If the request names a real monument, flag that the historian agent must confirm what existed at the mod's date.
+
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.

@@ -80,3 +80,7 @@ Leave a value empty rather than guessing it, and list the empty ones in the repo
 ## 6. Report
 
 State what was found, what was created, what is missing and blocks which step (no Assembly Kit: no TEd test; no pack tool: no vanilla extraction; no atlases: renders without textures). Then offer the next step: start a research dossier for a city, or brief a first asset.
+
+## Language
+
+Ask which language the written deliverables should use (rule documents, audit reports, texture briefs) and record it as `doc_language` in `forts-workspace.json`. Conversation always follows the language the user writes in. Identifiers, file names and script options are never translated. The scripts under `scripts/` have French comments and report keys: explain and translate them in the answer for users who do not read French.

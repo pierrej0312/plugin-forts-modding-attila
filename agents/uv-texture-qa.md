@@ -25,3 +25,5 @@ Compare each face with the reference image: stone scale believable, no visible r
 ## Output
 
 A table: check, value, verdict, with face locations for failures and a crop description of where to look on which render. List separately what is a texture-painting issue for the author (contrast of the chain band, dirt map tint, missing normal or gloss maps) as opposed to a UV defect. If a check could not run, say so.
+
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.

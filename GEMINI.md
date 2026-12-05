@@ -27,3 +27,10 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 ## Status
 
 Version 0.6. Nothing has been tested in game. See `skills/fort-asset/references/status.md` for what the pipeline does not do yet (LODs, rmv2 export, door animations, docking lines, final pack folder).
+
+## Language
+
+- Talk to the user in the language they write in (English, French, German, Russian, Italian...). The skills and agents are written in English; that is not a reason to answer in English.
+- Written deliverables (rule documents, audit reports, briefs for texture artists) use the documentation language recorded in `forts-workspace.json` (`doc_language`). If it is missing, ask once and record it. A team that shares documents should agree on one language; English is the default for anything shared outside the author's own notes.
+- Never translate identifiers: building keys, piece names (`piece01_destruct01`), file names, tech-file element names, script names and their options stay as they are.
+- The pipeline scripts under `scripts/` carry French comments, messages and report keys (they come from the Jerusalem kit). When a user does not read French, explain what a script does and translate its report in your answer; do not rename anything in the scripts.

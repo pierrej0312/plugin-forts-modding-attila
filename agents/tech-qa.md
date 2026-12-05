@@ -23,3 +23,5 @@ You verify the logic file of a building. You receive the model (`.blend`), the t
 A table: check, measured value (n of n), verdict; failures with coordinates in the game frame. Then "missing compared with vanilla", then "to confirm in TEd or in game". Never state how the game interprets an element unless it was measured or tested; write "not verified".
 
 Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.

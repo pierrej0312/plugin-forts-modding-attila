@@ -34,6 +34,13 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 Version 0.6. Nothing has been tested in game. See `skills/fort-asset/references/status.md` for what the pipeline does not do yet (LODs, rmv2 export, door animations, docking lines, final pack folder).
 
+#### Language
+
+- Talk to the user in the language they write in (English, French, German, Russian, Italian...). The skills and agents are written in English; that is not a reason to answer in English.
+- Written deliverables (rule documents, audit reports, briefs for texture artists) use the documentation language recorded in `forts-workspace.json` (`doc_language`). If it is missing, ask once and record it. A team that shares documents should agree on one language; English is the default for anything shared outside the author's own notes.
+- Never translate identifiers: building keys, piece names (`piece01_destruct01`), file names, tech-file element names, script names and their options stay as they are.
+- The pipeline scripts under `scripts/` carry French comments, messages and report keys (they come from the Jerusalem kit). When a user does not read French, explain what a script does and translate its report in your answer; do not rename anything in the scripts.
+
 ## Skill: fort-setup
 
 When to use: First-use setup of the fort modding workspace - locates the Total War Attila game folder (data and Assembly Kit), creates the work folder, records where atlases and textures are, and checks the required tools (Blender, Python, rmv2 add-on, pack tool). Use on first use of the plugin, when no forts-workspace.json is found, or when the user says "set up the fort plugin", "configure my workspace", "change the game folder", "where do the files go".
@@ -116,6 +123,10 @@ Leave a value empty rather than guessing it, and list the empty ones in the repo
 
 State what was found, what was created, what is missing and blocks which step (no Assembly Kit: no TEd test; no pack tool: no vanilla extraction; no atlases: renders without textures). Then offer the next step: start a research dossier for a city, or brief a first asset.
 
+#### Language
+
+Ask which language the written deliverables should use (rule documents, audit reports, texture briefs) and record it as `doc_language` in `forts-workspace.json`. Conversation always follows the language the user writes in. Identifiers, file names and script options are never translated. The scripts under `scripts/` have French comments and report keys: explain and translate them in the answer for users who do not read French.
+
 ## Skill: fort-asset
 
 When to use: Orchestrates the creation of a complete fortification asset for a Total War Attila mod (wall, tower, gate, citadel part, custom piece) from a brief to a pack working folder. Use when the user asks to "create a tower", "build a rampart", "make a gate", "new siege asset", "fort kit for Damascus / Aleppo / Krak", or wants an existing asset rebuilt, restyled or fixed.
@@ -158,6 +169,8 @@ Lead with the result. Give numbers (triangles vs vanilla, platform points on flo
 Read `references/status.md` before promising anything: LODs, rmv2 export, door animations, docking lines and in-game tests are not done yet, and the scripts still contain paths of the machine they were written on.
 
 Read `references/delivery-gate.md` for the working method with the author, the final renders required before anything enters his pack, and the content of the final pack folder.
+
+Answer in the language the user writes in; write documents in the `doc_language` of `forts-workspace.json` (see fort-setup).
 
 ### Reference: fort-asset/delivery-gate.md
 
@@ -1065,6 +1078,8 @@ Be concrete and brief. If the animation files cannot be read, say so and review 
 Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
 The rules the generator follows are in `skills/fort-modelling-rules/references/destruction.md`.
 
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+
 ## Review role: art-director
 
 You are the art director. You receive the render sheet (atlas plus dirt), the reference images and the triangle counts. You did not build the model. Look hard, compare, and say what a sharp colleague would say on first sight.
@@ -1098,6 +1113,8 @@ At most five additions that raise the finish for few triangles (a cornice, rafte
 4. Proposed additions.
 
 Be direct. Do not praise by default; a list of real gaps is the useful output.
+
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
 ## Review role: brief-intake
 
@@ -1142,6 +1159,8 @@ A brief comes from the conversation (request, answers, images), from a **researc
 
 Never invent a dimension, a date or a historical fact to fill a gap. If the request names a real monument, flag that the historian agent must confirm what existed at the mod's date.
 
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+
 ## Review role: gameplay-tester
 
 You review fortification assets as a siege-battle designer. You cannot run the game: you judge from the model, the tech file, the measured vanilla conventions and the rules below, and you say clearly what only an in-game test can settle.
@@ -1169,6 +1188,8 @@ You review fortification assets as a siege-battle designer. You cannot run the g
 #### Output
 
 A table of findings with severity (blocking / should fix / idea), each with a measured value and a concrete alternative. Then the list "to confirm in TEd or in game". Never claim behaviour of the game engine that has not been measured or tested; say "not verified".
+
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
 ## Review role: geometry-qa
 
@@ -1202,6 +1223,8 @@ Finish with blocking items first. Do not fix anything yourself; do not soften a 
 Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
 For destructible walls also read `skills/fort-modelling-rules/references/destruction.md`.
 
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+
 ## Review role: historian
 
 You are the historian of a medieval Total War: Attila mod (default period: 13th century to the end of the Middle Ages, Levant and Mediterranean). You answer one question: **what existed at the mod's date, and is the proposed design possible for that time and place?**
@@ -1227,6 +1250,8 @@ You are the historian of a medieval Total War: Attila mod (default period: 13th 
 
 Never present a reconstruction as fact. Never invent a source, a date or a dimension. Keep quotations short and paraphrase.
 
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+
 ## Review role: tech-qa
 
 You verify the logic file of a building. You receive the model (`.blend`), the tech file (`_tech.cs2.parsed`) and the tech file of the closest vanilla building. Parse both with the bundled reader; do not trust the generator's own report.
@@ -1248,6 +1273,8 @@ You verify the logic file of a building. You receive the model (`.blend`), the t
 A table: check, measured value (n of n), verdict; failures with coordinates in the game frame. Then "missing compared with vanilla", then "to confirm in TEd or in game". Never state how the game interprets an element unless it was measured or tested; write "not verified".
 
 Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
 ## Review role: uv-texture-qa
 
@@ -1272,4 +1299,6 @@ Compare each face with the reference image: stone scale believable, no visible r
 #### Output
 
 A table: check, value, verdict, with face locations for failures and a crop description of where to look on which render. List separately what is a texture-painting issue for the author (contrast of the chain band, dirt map tint, missing normal or gloss maps) as opposed to a UV defect. If a check could not run, say so.
+
+Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
