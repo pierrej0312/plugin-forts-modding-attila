@@ -100,6 +100,7 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
     return _exa(path_model, path_anim, parts, troot, dmg_tm, static_parts, seed, specials=specials, **kw)
 export_anim_model.hits = []
 KD.export_anim_model = export_anim_model
+import bois_anim; KD.BOIS = bois_anim.BOIS          # 05/12 : animation propre au bois (toit, hourds)
 _exs = KD.export_static
 def export_static(path, parts, troot, stem, lods=True):
     if stem == 'piece01_destruct03':

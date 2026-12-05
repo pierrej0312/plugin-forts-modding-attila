@@ -131,7 +131,10 @@ if SHEET:                                               # contact sheet: one sma
     ext = max(max(p.x for p in pts) - min(p.x for p in pts), 16.0); side = float(os.environ.get('SIDE', '1'))
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
     cam.location = (cx + ext * 0.9, cy + side * ext * 1.5, 14.0); cam.data.lens = 28
-    cam.rotation_euler = (Vector((cx, cy, 6.0)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    tgt = Vector((cx, cy, 6.0))
+    if os.environ.get('CAM'):          # CAM="x,y,z,tx,ty,tz" (Blender) : camera et cible imposees
+        q = [float(v) for v in os.environ['CAM'].split(',')]; cam.location = q[:3]; tgt = Vector(q[3:6])
+    cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(sun); sun.rotation_euler = (0.9, 0.2, 0.6 * side); sun.data.energy = 3
     gm = bpy.data.meshes.new('g'); gm.from_pydata([(cx - 80, cy - 80, 0), (cx + 80, cy - 80, 0), (cx + 80, cy + 80, 0), (cx - 80, cy + 80, 0)], [], [(0, 1, 2, 3)]); sc.collection.objects.link(bpy.data.objects.new('g', gm))
     w = bpy.data.worlds.new('w'); sc.world = w; w.color = (0.6, 0.65, 0.7)

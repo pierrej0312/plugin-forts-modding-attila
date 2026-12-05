@@ -22,6 +22,7 @@ V = '/root/w/eastern_fort_straight/game_files/eastern_fort_straight_'
 OUT = '/root/w/kit_destr'
 LODS = [(100.0, None), (200.0, 0.5), (400.0, 1.0), (500.0, 2.0), (1000.0, 3.0)]
 FPS, DUR = 20.0, 10.0
+BOIS = None
 
 BUILD = {
     'jerusalem_fort_tower': dict(src='/root/w/out/jerusalem_wall_tower/jerusalem_wall_tower_piece01_destruct01.rigid_model_v2', half=10.0,
@@ -353,7 +354,7 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
     simulate.hits = sorted(hits); simulate.grounds = used; simulate.back = back
     return tr
 
-def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts, seed, specials=(), sink=True, collapse=False, push=(0.5, 2.5), vx_max=0.8, settle=None, **kw):
+def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts, seed, specials=(), sink=True, collapse=False, push=(0.5, 2.5), vx_max=0.8, settle=None, customs=(), **kw):
     """modele anime (1 LOD, squelette building) + .anim : un os par bloc qui tombe, un os fixe pour ce qui reste debout"""
     arm_data = bpy.data.armatures.new('building'); arm = bpy.data.objects.new(os.path.basename(path_anim)[:-5], arm_data)
     bpy.context.scene.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm
@@ -370,6 +371,13 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
             if len(parts[j][0].data.vertices): objs.append((parts[j][0], dmg_tm if parts[j][2] == 'cassure' else parts[j][1]))
             j += 1
         groups.append((nm, b2g(tuple(cb)), objs))
+    cust = []                                   # 05/12 : groupes a trajectoire sur mesure (bois) : (nom d'os, centre Blender, objets, matrices monde par image)
+    for objs, mats in customs:
+        pts = [tuple(v.co) for o, _ in objs for v in o.data.vertices]
+        if not pts: continue
+        cb = Vector([sum(p[k] for p in pts) / len(pts) for k in range(3)])
+        nm = 'building.c%02d' % len(cust); b = arm_data.edit_bones.new(nm); b.head = cb; b.tail = cb + Vector((0, 0, 0.5))
+        cust.append((nm, cb, objs, mats))
     spec = []                                   # (nom d'os, centre jeu, objets, decalages y par image)
     for objs, dys in specials:
         pts = [tuple(v.co) for o, _ in objs for v in o.data.vertices]
@@ -377,13 +385,33 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
         cb = Vector([sum(p[k] for p in pts) / len(pts) for k in range(3)])
         nm = 'building.%03d' % (len(groups) + len(spec)); b = arm_data.edit_bones.new(nm); b.head = cb; b.tail = cb + Vector((0, 0, 0.5))
         spec.append((nm, b2g(tuple(cb)), objs, dys))
+    if collapse:
+        # 05/12 (decision de l'auteur, relecture animation v6b) : seconde chute allegee. Dans chaque groupe (un os), les meshes de meme materiau
+        # sont reunis, et un couvercle de chemin de ronde de 24 triangles ou moins passe dans le mesh de cassure du bloc (un mesh de moins par bloc).
+        def _fusion(objs):
+            def nt(o): return sum(len(q.vertices) - 2 for q in o.data.polygons)
+            cass = next((o for o, tm in objs if tm is dmg_tm), None); par_tm = {}; ordre = []
+            for o, tm in objs:
+                if tm is not dmg_tm and not est_pierre(tm) and nt(o) <= 24 and cass is not None: tm = dmg_tm
+                if id(tm) not in par_tm: par_tm[id(tm)] = (tm, []); ordre.append(id(tm))
+                par_tm[id(tm)][1].append(o)
+            out = []
+            for k in ordre:
+                tm, os_ = par_tm[k]
+                if len(os_) == 1: out.append((os_[0], tm)); continue
+                bm = bmesh.new()
+                for o in os_: bm.from_mesh(o.data)
+                me = bpy.data.meshes.new(os_[0].name + '_f'); bm.to_mesh(me); bm.free()
+                n = bpy.data.objects.new(os_[0].name + '_f', me); bpy.context.scene.collection.objects.link(n); out.append((n, tm))
+            return out
+        groups = [(nm, cg, _fusion(objs)) for nm, cg, objs in groups]; spec = [(nm, cg, _fusion(objs), dys) for nm, cg, objs, dys in spec]
     bpy.ops.object.mode_set(mode='OBJECT')
     print('groupes', len(groups), 'parts', len(parts), [k for _,_,k in parts][:4], [len(o.data.vertices) for o,_,k in parts][:4])
     root = bpy.data.collections.new(os.path.basename(path_model)[:-15]); bpy.context.scene.collection.children.link(root)
     copy_pg(troot.rmv2, root.rmv2); root.rmv2.is_rmv2_root = True; root.rmv2.skeleton_name = 'building'
     lc = bpy.data.collections.new(root.name + '_lod01'); root.children.link(lc); lc.rmv2.lod_level = 0; lc.rmv2.camera_distance = 100.0
     if hasattr(lc.rmv2, 'lod_values_set'): lc.rmv2.lod_values_set = True
-    for nm, cg, objs in groups + [(s[0], s[1], s[2]) for s in spec]:
+    for nm, cg, objs in groups + [(s[0], s[1], s[2]) for s in spec] + [(c[0], None, c[2]) for c in cust]:
         for o, tm in objs:
             c = bpy.data.objects.new(o.name + '_a', o.data); lc.objects.link(c); copy_pg(tm.rmv2, c.rmv2); c.rmv2.model_name = 'building'
             con = c.constraints.new('CHILD_OF'); con.target = arm; con.subtarget = nm
@@ -448,6 +476,16 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
             pb.location = pb.bone.matrix_local.to_3x3().inverted() @ d
             pb.rotation_quaternion = Quaternion((1, 0, 0, 0))
             pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+    export_anim_model.fallen_customs = []
+    for nm, cb, objs, mats in cust:
+        pb = arm.pose.bones[nm]; pb.rotation_mode = 'QUATERNION'; Bm = pb.bone.matrix_local.to_3x3(); Bi = Bm.inverted()
+        for f in range(n):
+            M = mats[min(f, len(mats) - 1)]; R = M.to_3x3(); d = (M @ cb) - cb
+            pb.location = Bi @ d; pb.rotation_quaternion = (Bi @ R @ Bm).to_quaternion()
+            pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+        for o, tm in objs:
+            me = o.data.copy(); me.transform(mats[-1]); c = bpy.data.objects.new(o.name + '_tombe', me); bpy.context.scene.collection.objects.link(c)
+            export_anim_model.fallen_customs.append((c, tm))
     if 'building' in arm.pose.bones:
         pb = arm.pose.bones['building']
         for f in (0, n - 1): pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
@@ -612,6 +650,8 @@ def run(key):
     O = f'{OUT}/{key}'; os.makedirs(O, exist_ok=True)
     vroot, dmg_tm, rub_tm = load_vanilla_props()
     troot, objs = import_intact(B['src'])
+    bois = BOIS(key, objs, B) if BOIS else None            # 05/12 : animation propre au bois (bois_anim.py) ; le bois sort alors de la chaine de la pierre
+    if bois: objs = bois.objs
     tms = {o.name: o for o in objs}
     H = B['half']; rep = {}
     cd = cutter('coupe_endommage', H, height_damaged(B), zmin=B.get('zmin_cut', -9.0))
@@ -651,10 +691,10 @@ def run(key):
             return out
         sp1 = [(hp, monte)]
     n1, _, _ = export_anim_model(f'{O}/{key}_piece01_destruct01_anim.rigid_model_v2', f'{O}/{key}_piece01_destruct01_anim.anim', ch1, troot, dmg_tm,
-                                 [(p, t) for p, t in dmg_parts] + ([(walkr, rub_tm)] if walkr else []), B['seed'], sink=B.get('sink1', True), push=B.get('push1', (0.5, 2.5)), vx_max=B.get('vx1', 0.8),
+                                 [(p, t) for p, t in dmg_parts] + ([(walkr, rub_tm)] if walkr else []) + (bois.reste if bois else []), B['seed'], customs=(bois.cust1 if bois else ()), sink=B.get('sink1', True), push=B.get('push1', (0.5, 2.5)), vx_max=B.get('vx1', 0.8),
                                  topple=B.get('topple1', 0.0), outward=B.get('outward1', False), back_rest=B.get('back_rest'), settle=B.get('settle1'), specials=sp1)
-    hits1 = export_anim_model.hits; fallen = list(export_anim_model.fallen); print('blocs mal poses', getattr(export_anim_model, 'mal_poses', None))
-    export_static(f'{O}/{key}_piece01_destruct02.rigid_model_v2', dmg_parts + extra + fallen, troot, 'piece01_destruct02')      # blocs tombes dans leur pose finale : pas de saut au changement d'etat
+    hits1 = export_anim_model.hits; fallen = list(export_anim_model.fallen) + list(export_anim_model.fallen_customs); print('blocs mal poses', getattr(export_anim_model, 'mal_poses', None))
+    export_static(f'{O}/{key}_piece01_destruct02.rigid_model_v2', dmg_parts + extra + fallen + (bois.reste if bois else []), troot, 'piece01_destruct02')      # blocs tombes dans leur pose finale : pas de saut au changement d'etat
     rep['endommage'] = {'blocs_qui_tombent': n1, 'tas_au_pied': bool(heap)}
     if B['levels'] == 3:
         cx = cutter('coupe_detruit', H, height_destroyed(B), zmin=B.get('zmin_cut', -9.0))
@@ -688,7 +728,7 @@ def run(key):
         else:
             sp2 = []; stat2 = des_parts + [(rb, rub_tm)]
         n2, _, _ = export_anim_model(f'{O}/{key}_piece01_destruct02_anim.rigid_model_v2', f'{O}/{key}_piece01_destruct02_anim.anim', ch2, troot, dmg_tm,
-                                     stat2, B['seed'] + 1, specials=sp2, collapse=True, topple=B.get('topple2', 0.0))
+                                     stat2, B['seed'] + 1, specials=sp2, collapse=True, topple=B.get('topple2', 0.0), customs=(bois.cust2 if bois else ()))
         hits2 = export_anim_model.hits
         rep['detruit'] = {'blocs_qui_tombent': n2, 'butte_qui_monte': rb_low is not None}
     else:
