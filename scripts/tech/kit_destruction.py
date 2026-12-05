@@ -251,11 +251,13 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
             r = rnd.random(); fate = 'rest' if r < 0.45 else 'part' if r < 0.78 else 'deep'     # vanilla : 23 / 17 / 11 sur 51
         depth = rnd.uniform(-9.0, -1.0)
         t0 = rnd.uniform(0.05, 0.95); tp = rnd.uniform(0.0, topple)
+        if tp < 2.0 / FPS: tp = 0.0          # 05/12 : un basculement plus court qu'une image faisait sauter le bloc de 0,47 m a sa premiere image (saut d'une image mesure dans la seconde chute)
         ax = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))).normalized(); w = rnd.uniform(0.6, 2.2)
         ground = rnd.uniform(0.2, 2.3)
         isb = bool(back_rest and z >= back_rest[0] and y > back_rest[1])
         if isb: ground = back_rest[1]; vz = rnd.uniform(-0.3, 0.3)   # reste sur le chemin de ronde
         if grounds is not None and grounds[ic] is not None: ground = grounds[ic]      # hauteur de repos imposee (raccord avec l'etat suivant)
+        if not isb and (grounds is None or grounds[ic] is None): ground = min(ground, y - 0.45)     # 05/12 : un bloc deja plus bas que sa hauteur de repos y REMONTAIT d'un coup a l'impact (saut d'une image)
         used.append(ground); back.append(isb)
         sz = -1.0 if vz < 0 else 1.0
         x1, y1, z1 = x + 0.15 * vx, y - 0.4, z + 0.25 * sz          # fin du basculement
@@ -554,9 +556,14 @@ def run(key):
     extra = ([(heap, rub_tm)] if heap else []) + ([(hblk, dmg_tm)] if hblk else []) + ([(walkr, rub_tm)] if walkr else [])
     ch1 = chunks_of(deb1, H, size=B.get('chunk1', 3.0))
     print('debris', [(e.name, len(e.data.polygons)) for e, _ in deb1], 'blocs', len(ch1))
+    # decision de l'auteur (05/12) : le tas de gravats du pied ne doit plus apparaitre d'un coup au changement d'etat, il MONTE du sol pendant la chute
+    # (meme procede que la butte de la seconde chute vanilla). Il part sous le sol et arrive a sa place de l'etat endommage a l'image 115, quand les blocs sont poses.
+    sp1 = []
+    if heap is not None and B.get('settle1') is not None:
+        sp1 = [([(heap, rub_tm)] + ([(hblk, dmg_tm)] if hblk else []), ease(n_img, 20, 115, -(B['heap']['peak'] + 1.2), 0.0, out=True))]
     n1, _, _ = export_anim_model(f'{O}/{key}_piece01_destruct01_anim.rigid_model_v2', f'{O}/{key}_piece01_destruct01_anim.anim', ch1, troot, dmg_tm,
                                  [(p, t) for p, t in dmg_parts] + ([(walkr, rub_tm)] if walkr else []), B['seed'], sink=B.get('sink1', True), push=B.get('push1', (0.5, 2.5)), vx_max=B.get('vx1', 0.8),
-                                 topple=B.get('topple1', 0.0), outward=B.get('outward1', False), back_rest=B.get('back_rest'), settle=B.get('settle1'))
+                                 topple=B.get('topple1', 0.0), outward=B.get('outward1', False), back_rest=B.get('back_rest'), settle=B.get('settle1'), specials=sp1)
     hits1 = export_anim_model.hits; fallen = list(export_anim_model.fallen)
     export_static(f'{O}/{key}_piece01_destruct02.rigid_model_v2', dmg_parts + extra + fallen, troot, 'piece01_destruct02')      # blocs tombes dans leur pose finale : pas de saut au changement d'etat
     rep['endommage'] = {'blocs_qui_tombent': n1, 'tas_au_pied': bool(heap)}

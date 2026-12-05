@@ -47,3 +47,6 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 - Check every clip with `scripts/kit2/anim_frames.py` against the vanilla clip (role `animator-3d`).
 - **Wood is never cut by the damage boolean.** A timber stays whole or leaves whole, depending on whether its centre is inside the cut volume. An exact boolean on the timber stair of `stairs_wood` (1 153 faces) produced 20 787 wood triangles in the damaged state for 2 306 intact.
 - **Stair landings are walkable places too: at least 4.0 m.** The two landings of the city-side stairs were 3.2 m and 3.3 m while the flights were 4.0 m; found only by measuring every platform polygon of the tech file, not by looking at the flights.
+- **The foot rubble heap rises from the ground during the first collapse** (frames 20 to 115) and reaches its place in the damaged model; it never pops in at the state change (author's decision, 5 December).
+- One-frame jumps in a collapse had two causes: a topple shorter than one frame, and a block already lower than its rest height snapping up to it at impact. Check `pop_frames` in the frame report.
+
