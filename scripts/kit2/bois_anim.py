@@ -85,15 +85,20 @@ def _ilots(bm):
     for f in bm.faces: g.setdefault(tr(ky(f.verts[0])), []).append(f)
     return list(g.values())
 
-def decoupe(o, coupes):
+def decoupe(o, coupes, mini=3.0, y_haut=None):
     """coupe les pieces longues aux abscisses donnees (jeu) ; les bouts coupes restent ouverts (section de 0,2 m, non rebouchee) ; renvoie un bmesh"""
     bm = bmesh.new(); bm.from_mesh(o.data)
     for xc in coupes:
         for isl in _ilots(bm):
             vs = {v for f in isl for v in f.verts}; X = [v.co.x for v in vs]
-            if max(X) - min(X) < 3.0 or not (min(X) + 0.3 < -xc < max(X) - 0.3): continue
+            if max(X) - min(X) < mini or not (min(X) + 0.02 < -xc < max(X) - 0.02): continue
             geom = list(vs) + list({e for f in isl for e in f.edges}) + isl
             r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(-xc, 0, 0), plane_no=(1, 0, 0), clear_inner=False, clear_outer=False)
+    if y_haut is not None:                                 # poteaux de plus de 10 m : coupes a mi-hauteur (le grand chevalet plie)
+        for isl in _ilots(bm):
+            vs = {v for f in isl for v in f.verts}; Z = [v.co.z for v in vs]
+            if max(Z) - min(Z) < 10.0 or max(v.co.x for v in vs) - min(v.co.x for v in vs) > 1.0: continue
+            bmesh.ops.bisect_plane(bm, geom=list(vs) + list({e for f in isl for e in f.edges}) + isl, plane_co=(0, 0, y_haut), plane_no=(0, 0, 1), clear_inner=False, clear_outer=False)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.normal_update(); return bm
 
 def classe_toit(c, d):
@@ -123,6 +128,7 @@ class Bois:
     pass
 
 def BOIS(key, objs, B):
+    if 'stairs_wood' in key: return escalier(key, objs, B)
     if not ('toit' in key or 'hourds' in key): return None
     import destr2 as D2
     wood = [o for o in objs if not any('stonewall' in (t.path or '') for t in o.rmv2.textures) and D2.nb_ilots(o) >= 3]
@@ -190,4 +196,41 @@ def BOIS(key, objs, B):
         if grp(g): c2.append((grp(g), tournoie(grp(g), f0, (vx, 0.0, -0.8), math.radians(-20.0), lac, sol=-14.0)))
     r.cust2 = c2
     print('BOIS', key, {g: sum(len(o.data.polygons) for o, _ in v) for g, v in groupes.items()}, 'os chute 1 :', len(c1), 'os chute 2 :', len(c2))
+    return r
+
+def classe_escalier(c):
+    x, y, z = c
+    if x < -5.5: return 'chev_haut' if y >= 7.5 else 'chev_bas'
+    if x > 5.6: return 'palier'
+    if z < 13.45: return 'haut_1' if x < -1.8 else 'haut_2' if x < 1.9 else 'haut_3'
+    return 'bas_1' if x < -3.0 else 'bas_2' if x < 1.3 else 'bas_3'
+
+def escalier(key, objs, B):
+    """escalier en bois (`stairs_wood`), decision de l'auteur du 05/12 : il reste entier a l'etat endommage ; dans la seconde chute il tombe en cascade
+    (six troncons de volee, departs images 14 a 39 ; palier 27) et le grand chevalet, coupe a mi-hauteur, plie sur place (30).
+    Toutes les pieces sont coupees aux limites des troncons (bouts ouverts). Les quatre marches isolees du dessin ne sont pas faites."""
+    import destr2 as D2
+    wood = [o for o in objs if not any('stonewall' in (t.path or '') for t in o.rmv2.textures) and D2.nb_ilots(o) >= 3]
+    if not wood: return None
+    r = Bois(); r.objs = [o for o in objs if o not in wood]; groupes = {}
+    for o in wood:
+        bm = decoupe(o, (-5.5, -3.0, -1.8, 1.3, 1.9, 5.6), mini=0.05, y_haut=7.5); bm.faces.index_update()
+        tag = {f.index: classe_escalier(b2g(f.calc_center_median())) for f in bm.faces}
+        for g in sorted(set(tag.values())):
+            c = bm.copy(); c.faces.ensure_lookup_table()
+            bmesh.ops.delete(c, geom=[f for f in c.faces if tag.get(f.index) != g], context='FACES')
+            bmesh.ops.delete(c, geom=[v for v in c.verts if not v.link_faces], context='VERTS')
+            me = bpy.data.meshes.new('bois_' + g); c.to_mesh(me); c.free()
+            n = bpy.data.objects.new('bois_' + g, me); bpy.context.scene.collection.objects.link(n); groupes.setdefault(g, []).append((n, o))
+        bm.free()
+    r.reste = [p for g in sorted(groupes) for p in groupes[g]]; r.cust1 = []; c2 = []
+    for g, f0, rot, lac in (('haut_1', 14, 18.0, 0.04), ('haut_2', 19, -14.0, -0.05), ('haut_3', 24, 20.0, 0.03), ('palier', 27, -10.0, 0.06),
+                            ('bas_3', 29, -22.0, -0.04), ('bas_2', 34, 16.0, 0.05), ('bas_1', 39, -18.0, -0.03)):
+        if g in groupes: c2.append((groupes[g], tournoie(groupes[g], f0, (0.0, 0.0, 0.6), math.radians(rot), lac, sol=-12.0, axe='z')))
+    for g, a1, yh in (('chev_haut', -60.0, 7.5), ('chev_bas', 18.0, 0.0)):
+        if g in groupes:
+            p = pts_jeu(groupes[g]); xm = sum(q.x for q in p) / len(p)
+            c2.append((groupes[g], charniere(groupes[g], Vector((xm, yh, 13.4)), 'x', math.radians(a1), 30, 24, glisse=0.0, sol=-12.0, vz0=0.0)))
+    r.cust2 = c2
+    print('BOIS', key, {g: sum(len(o.data.polygons) for o, _ in v) for g, v in groupes.items()}, 'os chute 2 :', len(c2))
     return r

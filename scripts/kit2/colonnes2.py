@@ -78,6 +78,7 @@ def restes(objs):
     et les memes en volumes non separes (pour les decouper en blocs qui tombent)"""
     cd, cx = ST['coupe_endommage'], ST['coupe_detruit']; D2.CLOSE[0] = True; P, U = [], []
     for o in objs:
+        if not any('stonewall' in (t.path or '') for t in o.rmv2.textures) and D2.nb_ilots(o) >= 3: continue      # 05/12 : aucun bois dans les colonnes de raccord ; tout le bois tombe dans la seconde chute (des chevalets restaient debout seuls, et le bois des bouts etait en double)
         r1 = KD.boolean(o, cd, 'DIFFERENCE'); r2 = KD.boolean(r1, cx, 'DIFFERENCE'); bpy.data.objects.remove(r1)
         if not len(r2.data.polygons): continue
         U.append((dup(r2), o)); d = KD.split_damage(r2)
