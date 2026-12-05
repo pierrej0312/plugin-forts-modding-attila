@@ -26,7 +26,7 @@ for pc in ('piece01', 'piece02', 'piece03'):
         if 'chaine' in o.name: continue          # calque de chaines : reglages de transparence du jeu non definis, hors du test
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free()
         for m in list(o.modifiers): o.modifiers.remove(m)
-        parts.append((o, tstone if 'pierre' in o.name else tbois if 'bois' in o.name else twalk))
+        parts.append((o, tstone if 'pierre' in o.name else tbois if ('bois' in o.name or 'vantaux_portes' in o.name) else twalk))
     path = f'{O}/{KEY}_{pc}_destruct01.rigid_model_v2'
     st = KD.export_static(path, parts, troot, f'{pc}_destruct01')
     rep[pc] = dict(fichier=os.path.basename(path), octets=os.path.getsize(path), stats=str(st)[:300])

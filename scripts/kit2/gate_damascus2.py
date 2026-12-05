@@ -279,6 +279,16 @@ o2 = dst.objects[0]; o2.name = 'piece02_vantaux'; mv = o2.data; c2 = bpy.data.co
 used = {ge.group for v in mv.vertices for ge in v.groups}
 for g in [g for g in o2.vertex_groups if g.index not in used]: o2.vertex_groups.remove(g)
 for g in o2.vertex_groups: g.name = g.name.split('.')[0]
+# ---- 5 Dec (author): wooden leaves at the ground doors, two per door, open at 90 degrees against the reveals (the way in stays free). Rectangular,
+# as high as the springing of the arch; vertical planks. Hinged 10 cm behind the outer face, 1.5 m long: they end before the first step.
+import kit2_bois as KB
+MB = MC.copy(); MB.name = 'bois'; _ti = next(n for n in MB.node_tree.nodes if n.type == 'TEX_IMAGE')
+_ti.image = bpy.data.images.load('/root/w/atlas/user_v1/jerusalem_citadel_bois_atlas_diffuse.png'); _ti.image.pack()
+Bv = KB.Bois()
+for _a, _b, _y, _h in [(min(s_ * XC + sg * DG[0], s_ * XC + sg * DG[1]), max(s_ * XC + sg * DG[0], s_ * XC + sg * DG[1]), YBT, DG[2]) for s_ in (1, -1) for sg in (1, -1)]:
+    for xa, xb in ((_a + 0.01, _a + 0.08), (_b - 0.08, _b - 0.01)):
+        Bv.membre('vantail', [(_y + 0.10, 0.04), (_y + 1.60, 0.04), (_y + 1.60, _h - 0.05), (_y + 0.10, _h - 0.05)], xa, xb, (0, 0, 1), 0)
+_ov = K.to_object(Bv.finir(), 'piece01_bois_portes', bpy.data.collections['piece01'], [MB]); print('door leaves', K.cg.stats(_ov.data))
 # ---- chaines d'angle (calque P9) sur les angles exterieurs des deux tours : avant-exterieur, avant-flanc, arriere-exterieur, arriere-interieur
 bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); u2 = bm.loops.layers.uv.new('UVMap_1'); EPS = 0.02; WCH = 1.2
 def bande(corner, d_along, n_out, gauche, k_var, zs, zt):

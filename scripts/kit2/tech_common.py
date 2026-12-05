@@ -55,7 +55,10 @@ def cap_vfx(d, half):
                 if abs(abs(v['m'][12]) - half) > 0.3 and abs(v['m'][12]) > 5: v['m'][12] = side * half; n += 1
     return n
 def stitch(d, tol=0.03):
-    polys = [p for pc in d['pieces'] for de in pc['destructs'][:1] for p in de['platforms']['polys']]; added = 0
+    """5 Dec (v9 tech review, B2): every destruction state is stitched, state by state (the first version only did the intact one and left T-junctions in the damaged states)"""
+    return sum(_stitch_state(d, s, tol) for s in range(max(len(pc['destructs']) for pc in d['pieces'])))
+def _stitch_state(d, s, tol):
+    polys = [p for pc in d['pieces'] for de in pc['destructs'][s:s + 1] for p in de['platforms']['polys']]; added = 0
     allv = [tuple(v) for p in polys for v in p['verts']]
     for p in polys:
         changed = True
@@ -74,9 +77,9 @@ def stitch(d, tol=0.03):
                 if best:
                     vs.insert(i + 1, [float(c) for c in best[1]]); added += 1; changed = True; break
     return added
-def partial_links(d, tol=0.03):
+def partial_links(d, tol=0.03, s=0):
     """number of platform pairs that touch along an edge without sharing both end vertices (the reviewer's measure)"""
-    polys = [p['verts'] for pc in d['pieces'] for de in pc['destructs'][:1] for p in de['platforms']['polys']]; n = 0
+    polys = [p['verts'] for pc in d['pieces'] for de in pc['destructs'][s:s + 1] for p in de['platforms']['polys']]; n = 0
     for i in range(len(polys)):
         for j in range(i + 1, len(polys)):
             part = False

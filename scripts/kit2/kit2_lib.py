@@ -53,6 +53,7 @@ def finish(me, decor_fn=None, z_parapet_refs=(15.0,), bossage_slices=(10.08, 20.
     bm.normal_update()
     for nom, fs in D:
         fs = [f for f in fs if f.is_valid]
+        if nom.startswith('fixe_'): continue          # the builder set the facing itself (open single quads: recalc cannot know the outside)
         bmesh.ops.recalc_face_normals(bm, faces=fs)
         bv = [v.co for f in fs for e in f.edges if len(e.link_faces) == 1 for v in e.verts]
         q = sum(bv, Vector()) / max(1, len(bv))

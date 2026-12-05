@@ -65,6 +65,16 @@ for sx in (1, -1):
     bande((sx * TX, YB), (0, 1), (sx, 0), not fg, kv + 1, 2.8, 22.3); bande((sx * TX, YB), (-sx, 0), (0, -1), fg, kv + 1, 2.8, 22.3)       # city-side corners
 me = bpy.data.meshes.new('piece01_chaine'); bm.to_mesh(me); print('BOUT chains: faces', len(bm.faces)); bm.free(); me.materials.append(MA)
 c1 = bpy.data.collections.new('piece01'); ROOT.children.link(c1); c1.objects.link(bpy.data.objects.new('piece01_chaine', me))
+# ---- 5 Dec (author): wooden leaves at the ground doors, two per door, open at 90 degrees against the reveals (the way in stays free). Rectangular,
+# as high as the springing of the arch; vertical planks. Hinged 10 cm behind the outer face, 1.5 m long: they end before the first step.
+import kit2_bois as KB
+MB = MC.copy(); MB.name = 'bois'; _ti = next(n for n in MB.node_tree.nodes if n.type == 'TEX_IMAGE')
+_ti.image = bpy.data.images.load('/root/w/atlas/user_v1/jerusalem_citadel_bois_atlas_diffuse.png'); _ti.image.pack()
+Bv = KB.Bois()
+for _a, _b, _y, _h in [(xm - 1.55, xm + 1.55, YB, 2.4) for xm in (-8.2, 8.2)]:
+    for xa, xb in ((_a + 0.01, _a + 0.08), (_b - 0.08, _b - 0.01)):
+        Bv.membre('vantail', [(_y + 0.10, 0.04), (_y + 1.60, 0.04), (_y + 1.60, _h - 0.05), (_y + 0.10, _h - 0.05)], xa, xb, (0, 0, 1), 0)
+_ov = K.to_object(Bv.finir(), 'piece01_bois_portes', c1, [MB]); print('door leaves', K.cg.stats(_ov.data))
 for m in list(bpy.data.materials):
     if m.name.startswith('role_'): bpy.data.materials.remove(m)
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True); sys.stdout.flush(); os._exit(0)

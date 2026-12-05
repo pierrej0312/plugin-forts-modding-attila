@@ -496,6 +496,8 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
     if 'building' in arm.pose.bones:
         pb = arm.pose.bones['building']
         for f in (0, n - 1): pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+    # 05/12 (relecture v9) : pose de repos avant l'export. Sans cela, quand le modele n'a que des trajectoires sur mesure (vantaux), les sommets etaient ecrits dans la pose de la derniere image.
+    bpy.context.scene.frame_set(0); bpy.context.view_layer.update()
     # export : modele puis animation
     bpy.context.view_layer.active_layer_collection = bpy.context.view_layer.layer_collection.children[root.name]
     for o in bpy.context.selected_objects: o.select_set(False)

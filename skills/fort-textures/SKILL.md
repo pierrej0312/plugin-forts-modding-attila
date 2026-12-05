@@ -38,3 +38,12 @@ Measured on vanilla `eastern_fort_straight` (stone and rubble materials): **diff
 - `scripts/atlas/atlas_layout_mk1212.json` : a real, complete layout to copy from.
 - `assets/atlas_layout_template.json` : empty template for a new atlas.
 - `scripts/gh2/uvimg.py` : draws the UVs of a model over an image, to produce the UV template.
+
+## Texture names of the Jerusalem fort kit (author's convention, 5 Dec 2026)
+
+The author keeps his source textures as 32-bit `.tga` in the Assembly Kit, `raw_data/art/battle/land/models/architecture/crusader/Textures/`, named `<set>_<map>.tga` (maps: diffuse, normal, gloss_map, specular, plus his working maps). Models point to `rigidmodels/buildings/textures/<set>_<map>.dds`.
+- His atlases: `jerusalem_fort_stones_atlas` (2048 x 4096), `jerusalem_fort_floor_atlas` (2048 x 1024), `jerusalem_fort_wood_atlas` (1024 x 1024).
+- By the same pattern, for what he has not made yet (names proposed, to be confirmed by him): `jerusalem_fort_breaks_atlas`, `jerusalem_fort_rubble_atlas`, `jerusalem_fort_doors_atlas`, `jerusalem_fort_corners_atlas`, `jerusalem_fort_dirtmap`, and one dirt mask per building `<key>_dirtmask` (a bridging column takes the mask of its wall; DXT5 with mipmaps, grey in RGB and in alpha, like his `jerusalem_citadel_bastion_dirtmask`).
+- **Look in the Assembly Kit for the author's own textures before naming anything**: the first retargeting used names of ours (`jerusalem_citadel_*`) that he never used there.
+- Break faces have no second UV (all at 0, 0): the texel at (0, 0) of every dirt mask is kept white.
+- `retarget_textures.py` writes these names on the delivery copy and `masks_dds.py` extracts the masks; read every model back afterwards and list diffuse and mask per mesh.

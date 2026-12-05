@@ -26,7 +26,7 @@ for top in D.children:
             if m.type == 'TRIANGULATE': t = n.modifiers.new('export_triangles', 'TRIANGULATE'); t.min_vertices = 5
 for o in [o for o in bpy.data.objects if o not in keep]: bpy.data.objects.remove(o)
 if BOUTS:
-    with bpy.data.libraries.load(BOUTS) as (src, dst): dst.objects = [n for n in src.objects if n in ('piece03_pierre', 'piece03_chemin', 'piece04_pierre', 'piece04_chemin', 'piece01_chaine')]
+    with bpy.data.libraries.load(BOUTS) as (src, dst): dst.objects = [n for n in src.objects if n in ('piece03_pierre', 'piece03_chemin', 'piece04_pierre', 'piece04_chemin', 'piece01_chaine', 'piece01_bois_portes')]
     for n in dst.objects:
         pn = n.name[:7]; bpy.data.collections[pn].objects.link(n); keep.append(n)
         for i, m in enumerate(n.data.materials):          # same material datablocks as the rest of the model

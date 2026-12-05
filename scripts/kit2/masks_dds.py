@@ -12,6 +12,9 @@ for kit in A[1:]:
     im = next((i for i in bpy.data.images if 'dirtmask' in i.name.lower() or 'dirtmask' in (i.filepath or '').lower()), None)
     if im is None: print('MASK', kit, 'NO MASK IMAGE'); continue
     p = f'{OUT}/{CF.KEY}_dirtmask.png'; w, h = im.size; n = bpy.data.images.new('tmp', w, h, alpha=True); px = list(im.pixels[:])
+    for y in range(4):                                                    # texel at UV (0, 0) white: break faces have no second UV (all at 0, 0) and must stay clean
+        for x in range(4):
+            i = (y * w + x) * 4; px[i] = px[i + 1] = px[i + 2] = 1.0
     for i in range(0, len(px), 4): px[i + 3] = px[i]                      # alpha = grey, as in the author's mask
     n.pixels[:] = px; n.filepath_raw = p; n.file_format = 'PNG'; n.save(); print('MASK', kit, CF.KEY, (w, h), p)
 os._exit(0)

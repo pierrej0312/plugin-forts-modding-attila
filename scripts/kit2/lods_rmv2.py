@@ -103,7 +103,10 @@ PETITS = [0.0, 0.0, 0.0, 0.004, 0.03]; MINI = [0, 0, 0, 160, 110]      # floor o
 def niveaux(objs):
     """[[(maillage, objet source)] par LOD]"""
     t0 = sum(tris(o.data) for o in objs); out = [[(o.data.copy(), o) for o in objs]]
-    alpha = [o for o in objs if getattr(o.rmv2, 'alpha_mode', 'OPAQUE') != 'OPAQUE']; opq = [o for o in objs if o not in alpha]; to = sum(tris(o.data) for o in opq) or 1
+    def calque(o): return getattr(o.rmv2, 'alpha_mode', 'OPAQUE') != 'OPAQUE' and any(k in (t.path or '') for t in o.rmv2.textures for k in ('calques', 'corners'))
+    # 5 Dec (v9 review, N1): only the corner-chain overlays are 'alpha overlays'. The break faces also carry an alpha material; treated as overlays they were dropped at LOD 3 and 4
+    # and every damaged wall and bridging column became an open shell. They are closing geometry and go in the joint collapse with the stone.
+    alpha = [o for o in objs if calque(o)]; opq = [o for o in objs if o not in alpha]; to = sum(tris(o.data) for o in opq) or 1
     def bois(o): return any('BOIS' in (t.path or '') or 'bois' in (t.path or '') for t in o.rmv2.textures)
     for li in (1, 2, 3, 4):
         if li == 4:          # 5 Dec: LOD 4 = LOD 3. Every lighter LOD 4 tried reopened holes (Damascus 7.9 m2 at 10 %, roofs seen from behind); a lighter one needs a model built for it

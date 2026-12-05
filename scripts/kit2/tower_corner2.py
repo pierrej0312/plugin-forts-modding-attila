@@ -220,6 +220,25 @@ def b01(tmp, ADD, CUT):
         fs = open_box(bm, 0.0, LD, -0.12, 0.0, 9.4, 9.7, 'corniche', back='y1', ends=False)                                  # v5 : corniche sous l'egout du toit
         for v in {v for f in fs for v in f.verts}: v.co = W3(v.co.x, v.co.y, v.co.z)
         _dehors(fs); Dc.append(('corniche', fs))
+        # 5 Dec (author): stone flashing (solin) where the lean-to roof meets the walls: a sloped fillet 14 cm out on the roof, 16 cm up the wall
+        R2_ = math.sqrt(2.0); dmx = lambda a: min(a + 2 * R2_, max(TA0 * R2_ - a, a - (LD - TA0 * R2_)), BX0 * R2_ - a); zr_ = lambda d: ZE + KR * d
+        aa = [LD * i / 400 for i in range(401)]; pl = [(aa[0], dmx(aa[0]))]
+        for i in range(1, 400):
+            if abs((dmx(aa[i]) - dmx(aa[i - 1])) - (dmx(aa[i + 1]) - dmx(aa[i]))) > 1e-6: pl.append((aa[i], dmx(aa[i])))
+        pl.append((aa[-1], dmx(aa[-1]))); fs = []
+        for (a0_, d0_), (a1_, d1_) in zip(pl[:-1], pl[1:]):
+            L_ = math.hypot(a1_ - a0_, d1_ - d0_)
+            if L_ < 0.05: continue
+            nx_, nd_ = (d1_ - d0_) / L_, -(a1_ - a0_) / L_
+            if nd_ > 0: nx_, nd_ = -nx_, -nd_                       # normal of the wall, toward the roof (lower side)
+            q = [(a0_ + nx_ * 0.14, d0_ + nd_ * 0.14, zr_(d0_ + nd_ * 0.14) + 0.07), (a1_ + nx_ * 0.14, d1_ + nd_ * 0.14, zr_(d1_ + nd_ * 0.14) + 0.07), (a1_ + nx_ * 0.004, d1_ + nd_ * 0.004, zr_(d1_) + 0.22), (a0_ + nx_ * 0.004, d0_ + nd_ * 0.004, zr_(d0_) + 0.22)]
+            vs_ = [bm.verts.new(W3(*p)) for p in q]; f = bm.faces.new(vs_); f.material_index = RI['cordon']; f.normal_update()
+            uvl_ = bm.loops.layers.uv['UVMap']; f[bm.faces.layers.int['uvfixe']] = 1          # UV laid by hand in the string-course band of the atlas (the automatic one picked a dark texel on one segment)
+            for l in f.loops:
+                k_ = vs_.index(l.vert); l[uvl_].uv = ((a0_ if k_ in (0, 3) else a0_ + L_) / 20.48, 1 - (440 - (22.0 if k_ >= 2 else 0.0)) / 4096)
+            if f.normal.z < 0: f.normal_flip()
+            fs.append(f)
+        if fs: Dc.append(('fixe_solin', fs))
         for a0, a1 in ((0.0, PORTES[0][0] - 0.35), (PORTES[0][1] + 0.35, PORTES[1][0] - 0.35), (PORTES[1][1] + 0.35, LD)):        # cordon du pan coupe, interrompu aux portes
             fs = open_box(bm, a0, a1, -0.12, 0.0, 2.5, 2.8, 'cordon', back='y1', ends=False)
             for v in {v for f in fs for v in f.verts}: v.co = W3(v.co.x, v.co.y, v.co.z)
@@ -254,6 +273,9 @@ for af in FEN:
     B.membre('linteau', [(-0.06, FZ[1] + 0.005), (-0.002, FZ[1] + 0.005), (-0.002, FZ[1] + 0.18), (-0.06, FZ[1] + 0.18)], af - 0.6, af + 0.6, (1, 0, 0), 1)
     for x0 in (af - 0.82, af + 0.4): B.membre('volet', [(-0.042, FZ[0]), (-0.002, FZ[0]), (-0.002, FZ[1]), (-0.042, FZ[1])], x0, x0 + 0.42, (0, 0, 1), 0)
 # pas d'auvent au-dessus des portes (retire a la demande de l'auteur, 04/12)
+# 5 Dec (author): wooden leaves at the two ground doors, open at 90 degrees against the reveals, 1.5 m long (they end before the first step)
+for _a, _b in PORTES:
+    for xa, xb in ((_a + 0.01, _a + 0.08), (_b - 0.08, _b - 0.01)): B.membre('vantail', [(0.10, 0.04), (1.60, 0.04), (1.60, DG[0] - 0.05), (0.10, DG[0] - 0.05)], xa, xb, (0, 0, 1), 0)
 # couverture du toit : planches dans le sens de la pente, en tranches de 2,46 m au plus ; elle penetre de 2 cm dans la pierre du comble
 bm = B.bm; uvl = B.uv; CUTS = [-R2, 0.0, LD / 5, 2 * LD / 5, LD / 2, 3 * LD / 5, 4 * LD / 5, LD, LD + R2]; NF = []
 kx = [TA0 * R2 / 2 - R2, LD - (TA0 * R2 / 2 - R2)]
