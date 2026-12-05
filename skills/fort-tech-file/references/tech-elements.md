@@ -41,3 +41,7 @@ Dump two or three vanilla buildings that have it, measure positions and counts, 
 - Platform edges at a joint are the wall's: z 9.0 on the city side, never on top of the 0.20 m lip.
 - A tech file copied from vanilla describes the vanilla building. When the model is rebuilt, collision, hard outline, oil volume, torch anchors and EF codes must be regenerated from the model.
 
+
+## Pipes: 8 waypoints like vanilla (5 Dec 2026)
+Read on `eastern_fort_tower_c_straight_with_extension`: outside at ground, threshold, deep in the corridor at ground; three hidden points upstairs at floor + 0.28 m; two exit points. Ours had 4. `kit2/tech_tours3.py` (`huit`) builds them; the three hidden points sit inside the mass between the ground doors and the tunnel. Checks treat only the last two points as exits. Not verified in game.
+Author's rules for tower tech: one arrow emitter per modelled slit (13 on a tower), no EF line inside the tunnel or on pipe exits, collision up to the merlons, smoke and torches like vanilla.

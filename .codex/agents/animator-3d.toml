@@ -59,4 +59,7 @@ Be concrete and brief. If the animation files cannot be read, say so and review 
 - A piece that stays on the walkway must not rotate: rotated, its lowest point goes below the floor and the rest-height correction lifts it in one frame.
 - The topple phase must never go below the rest height; a walkway piece whose underside is already below the floor keeps its height.
 - A rest angle read from the previous piece, a topple shorter than one frame, a piece starting below its rest height.
+
+Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+The rules the generator follows are in `skills/fort-modelling-rules/references/destruction.md`.
 """

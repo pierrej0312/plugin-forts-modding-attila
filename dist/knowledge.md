@@ -157,6 +157,32 @@ Lead with the result. Give numbers (triangles vs vanilla, platform points on flo
 
 Read `references/status.md` before promising anything: LODs, rmv2 export, door animations, docking lines and in-game tests are not done yet, and the scripts still contain paths of the machine they were written on.
 
+Read `references/delivery-gate.md` for the working method with the author, the final renders required before anything enters his pack, and the content of the final pack folder.
+
+### Reference: fort-asset/delivery-gate.md
+
+#### Delivery gate and working method with the author (Dec 2026)
+
+##### Working method that avoided iterations
+- Before building: list every open decision as a numbered question with a recommendation; the author answers by number. Record the answers in the rules doc the same day.
+- One correction order agreed, then worked through; after each step: what is done, what is measured, what is only seen on a render, what is not done.
+- Never present a guess about game behaviour as fact. Look for a working example first: the author's own compiled models in `assembly_kit/working_data/RigidModels/Buildings/`, their `.CS2` and `.model_statistics`, then vanilla.
+- Never overwrite a delivered file: new suffix per version; keep a dated backup of every generator before a change.
+- Nothing goes into the game folders or the author's pack without his approval.
+
+##### Before anything is added to the author's pack
+A final render of every asset, with atlas and dirt:
+- front and back of the intact state;
+- inside of the tunnel (towers, gates);
+- walls: contact sheet of the collapse to the damaged state, and of the collapse to the destroyed state;
+- gates: the broken door leaves (gate bodies and towers have no destruction state).
+
+##### Final folder for the pack
+- one folder per asset with its models, clips and tech file;
+- the `.dds` textures the models point to (check every path exists, including overlay diffuse, normal and gloss map);
+- the two data files per building, as in the author's Assembly Kit: `bob_building_<key>_battlefield_buildings.xml` and `bob_building_<key>_models_building.xml` (to be confirmed by the author);
+- not produced by our direct export: `<key>.agf`, `<key>_tech.agf`, `.model_statistics` (written by BOB). Whether the pack needs them is not verified.
+
 ### Reference: fort-asset/pack-folder.md
 
 #### The pack working folder
@@ -307,10 +333,52 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 - `references/dirt.md` : dirt mask recipe and rules.
 - `references/towers-and-gates.md` : tower logic (tunnel, doors, stairs), the four tower types, gateway and Damascus gate lessons.
 - `references/walls.md` : wall modules, stairs, teleport walls, destruction states.
+- `references/destruction.md` : destruction states, collapse animations, timber animation, LOD rule, decor at joints.
 
 #### Stylisation
 
 Adding interest (a guardhouse roof, shutters) is allowed. Label it "stylisation, no source" in the report, keep it out of unit paths, and keep it cheap in triangles.
+
+### Reference: fort-modelling-rules/destruction.md
+
+#### Destruction states and collapse animations of walls (rules learnt on the Jerusalem kit, Dec 2026)
+
+Only walls are destructible. Towers and gate bodies keep one state; gate leaves break. Nothing here is tested in game.
+
+##### Pipeline and deliverable
+- One final folder per wall: intact, damaged, destroyed (mound only), two collapse clips, broken ends, and the two bridging columns. Reviews and checks run on this assembled lot, never on an intermediate folder.
+- Scripts (plugin `scripts/`): `kit2/colonnes2.py <key>` (main piece, both clips, columns), `kit2/bouts2.py <key>` (broken ends), `kit2/assemble_murs.py`, then `kit2/post_lot.py` (cornice ends, clean-up, LODs). Trajectories live in `tech/kit_destruction.py`, timber in `kit2/bois_anim.py`.
+
+##### Break geometry
+- Cut surface: irregular facets on a 0.7 m grid. A rule narrower than the grid step does not exist on that surface: make bands at least 0.75 m wide.
+- The city-side rim of the walkway stays whole (shaving it leaves 15 cm blades).
+- Every island of 2 m or more is a body; small islands are removed only on what stays standing, never on debris.
+- After a boolean, restore face orientation from the source object.
+- A fallen slab has its four bottom corners in the ground (terrain y = 0 or the mound), never resting on its centre.
+- Where a break crosses a modelled void (stair cage behind a door), duplicate the break faces reversed, 2 mm behind.
+- No timber in bridging columns: all timber falls in the second collapse.
+
+##### Collapse animation
+- The damaged static model contains the fallen blocks of the first collapse in their last-frame pose (vanilla does this; end gap 0.00 m). Lowest point of a resting block: -0.4 m.
+- Falling blocks are closed and in one piece; varied sizes for the same count (0.45 to 1.55 x mean width).
+- The rubble heap at the foot stays under ground until the first ground impact, then rises until the last.
+- Pieces that stay on the walkway do not rotate, and never dip below their rest height (both cause one-frame pops).
+- Second collapse: a high block never starts after the ones carrying it; large blocks (5 m and more) rotate slower; each resting block sinks under ground after its rest; meshes of the same material are merged per bone.
+- Measure every clip frame by frame with `kit2/anim_frames.py` next to the vanilla clip, and compare frame 0 with the previous state as well as the last frame with the next state.
+
+##### Timber
+- A timber is never cut by a break boolean; it stays or leaves whole. A long timber (over 3 m) leaves with its supports (probe 9 points along it).
+- Timber has its own animation, one bone per group: hinged plank panels that tilt then slide, a beam left hanging, a few loose pieces that tumble and land flat, a staircase falling section by section, a tall trestle that folds in place. End bays stay up in the damaged state and fall in the second collapse.
+- Long pieces are cut at the group limits; classify the faces of a long piece one by one (touching pieces merge into one island by position).
+
+##### Details that stay consistent across states
+- A decor band that runs over the wall ends (cornice) is split at the end joints: the 2 m end segments belong to the end pieces, closed at both ends.
+- On a piece with joints, clip all decor to the joint planes at the end of the build script.
+
+##### LODs (author's rule)
+- LOD 1 and LOD 2 richer than vanilla (85 % and 55 % of LOD 0; vanilla 71 % and 34 %) because the game shows a light model too early; LOD 3 and 4 at vanilla figures (9 % and 1.2 %).
+- Tool: `kit2/lods_rmv2.py` (also removes zero-area triangles). Small detached parts are dropped at LOD 3 and 4. A mesh with alpha is never decimated: kept LOD 0 to 2, dropped after.
+- Known limit: a tower body does not go below about 700 triangles by edge collapse; a hand-made proxy is needed for less.
 
 ### Reference: fort-modelling-rules/dirt.md
 
@@ -781,6 +849,11 @@ Dump two or three vanilla buildings that have it, measure positions and counts, 
 - Platform edges at a joint are the wall's: z 9.0 on the city side, never on top of the 0.20 m lip.
 - A tech file copied from vanilla describes the vanilla building. When the model is rebuilt, collision, hard outline, oil volume, torch anchors and EF codes must be regenerated from the model.
 
+
+##### Pipes: 8 waypoints like vanilla (5 Dec 2026)
+Read on `eastern_fort_tower_c_straight_with_extension`: outside at ground, threshold, deep in the corridor at ground; three hidden points upstairs at floor + 0.28 m; two exit points. Ours had 4. `kit2/tech_tours3.py` (`huit`) builds them; the three hidden points sit inside the mass between the ground doors and the tunnel. Checks treat only the last two points as exits. Not verified in game.
+Author's rules for tower tech: one arrow emitter per modelled slit (13 on a tower), no EF line inside the tunnel or on pipe exits, collision up to the merlons, smoke and torches like vanilla.
+
 ## Skill: fort-reverse-engineering
 
 When to use: Method for reverse engineering vanilla Total War Attila buildings before designing a new asset - extracting models and tech files, measuring pieces, joints, platforms, pipes, emitters, stair widths and triangle counts per LOD. Use when a question starts with "how does vanilla do", "what does the game expect", when a new asset type has no precedent in the kit, or before answering any question about game behaviour that has not been measured.
@@ -820,6 +893,26 @@ Ours at LOD 0: current tower 3 710, corner tower v5 4 685, Damascus gate 7 104, 
 #### History is reverse engineering too
 
 A reference photo shows the building as it is today. Use the `historian` agent to establish the state at the mod's date before copying the photo.
+
+For alpha overlays (corner chains) and the files BOB writes next to a building, read `references/alpha-overlays-and-bob-files.md`.
+
+### Reference: fort-reverse-engineering/alpha-overlays-and-bob-files.md
+
+#### Alpha overlays (corner chains) and files written by BOB (measured 5 Dec 2026)
+
+Source: the author's own house that works in game (`crusader_jerusalem_christian_hezekiah_house01`) and vanilla forts.
+
+##### A working alpha overlay
+- Compiled model (`..._piece04_destruct01.rigid_model_v2`, corner atlas): material `ship_ambientmap` (raw id 64), int param (0, 1), shader `default_dry`; textures diffuse, normal, gloss map, `test_white`, `test_gray`. In the Blender add-on: `alpha_mode` TRANSPARENT.
+- `.model_statistics` written by BOB: `Alpha = AlphaTest`, `Shader = standard_ambient`. The overlay is alpha tested: a pixel shows or not.
+- Its diffuse is DXT1 with 1-bit alpha, compiled from a 32-bit `.tga` (alpha channel added in Photoshop).
+- Vanilla mixes opaque and alpha meshes in one piece (`eastern_fort_bridgingcolumn_left/right`): an overlay does not need its own piece.
+- To export an overlay from Blender: copy the rmv2 settings of that mesh (`kit2/export_tour.py` does it) and replace the texture paths. Paint the overlay alpha all-or-nothing: soft edges are cut at an unknown threshold.
+
+##### Where to look in the author's Assembly Kit
+- `raw_data/art/.../<key>.CS2`: 3ds Max export (UTF-16 strings): one material per piece, texture slots `t_albedo`, `t_normal`, `t_smoothness`, `t_reflectivity`, `t_specular_colour`, parameters `i_alpha_mode`, `b_alpha_off`, `b_do_dirt`, `b_do_decal`.
+- `working_data/RigidModels/Buildings/<key>/`: compiled models, `<key>.agf`, `<key>_tech.agf`, one `.model_statistics` per piece (alpha mode, shader, triangle counts), `<key>_tech.cs2.parsed`.
+- `raw_data/EmpireDesignData/bob_building_<key>_battlefield_buildings.xml` and `..._models_building.xml`: the two data rows of a building; compiled under `working_data/db/`.
 
 ## Skill: fort-qa
 
@@ -874,6 +967,39 @@ For walls, run `geometry-qa` on the **damaged and destroyed exports** too, not o
 #### 4. Delivery report
 
 Result first, numbers, remaining gaps with the reference, what is stylisation without source, what was approximated, and the standing sentence: not tested in TEd or in game, nothing installed. Keep previous versions; new files get a version suffix.
+
+Before writing or trusting a check, read `references/check-pitfalls.md` (checks that were wrong, known non-defects, review protocol).
+
+### Reference: fort-qa/check-pitfalls.md
+
+#### Check pitfalls and known non-defects (Dec 2026)
+
+Read this before writing or trusting a check. Each line cost at least one wasted iteration.
+
+##### A check must be able to fail
+- Run every new check once on a case known to be bad. "0 unexplained open edges" came from a test that could not fail.
+- Say for every figure whether it is measured, seen on a render, or not verified.
+
+##### Checks that were wrong
+- "Timber fragment = fewer than 12 triangles": intact timbers have 8, 10 or 12 triangles (hidden faces removed). Compare triangle counts of islands with volume against the counts present in the intact model.
+- Islands by shared edges: vertices are split at hard edges, so one piece becomes several islands. Group by vertex position. Conversely, touching pieces merge by position: classify long pieces face by face.
+- "Floating" by ray to the model only: in the destroyed state the ground is the mound OR the terrain (y = 0). And a rail held at one end does not float by that test: also check unsupported span.
+- Back-face percentage of a `_left` bridging column: apply its half turn first, or exterior and city are swapped.
+- Animated models store vertices relative to bones: never compare them to a static model without applying the clip.
+- Pipes with 8 waypoints: only the last two are exits; waypoints 3 to 6 are hidden inside the mass on purpose.
+- A step measured by a vertical ray is meaningless under a kept roof.
+- LOD 0 is the collection with the smallest camera distance, never found by name (names are cut at 63 characters).
+
+##### Not defects
+- Stone is an open skin underneath (buried part removed); the walkway floor is a separate plane.
+- 11 to 24 triangle pieces with walkway texture in damaged states are floor lids welded to fallen blocks.
+- Stumps of a parapet left by the break (0.4 to 0.9 m) are intended.
+- End pieces meet the main piece with a 0.2 to 0.5 m step at the facing edge.
+- Second-collapse blocks rest then sink under ground; the mound rises from frame 0 like vanilla.
+
+##### Review protocol
+- Geometry and animation reviews run on the assembled lot only, read-only, each in a fresh agent given the files and this list.
+- After a review, fix, re-measure, then say what was not re-checked. Do not report a defect as fixed on the strength of the fix alone.
 
 ## Review role: animator-3d
 
@@ -935,6 +1061,9 @@ Be concrete and brief. If the animation files cannot be read, say so and review 
 - A piece that stays on the walkway must not rotate: rotated, its lowest point goes below the floor and the rest-height correction lifts it in one frame.
 - The topple phase must never go below the rest height; a walkway piece whose underside is already below the floor keeps its height.
 - A rest angle read from the previous piece, a topple shorter than one frame, a piece starting below its rest height.
+
+Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+The rules the generator follows are in `skills/fort-modelling-rules/references/destruction.md`.
 
 ## Review role: art-director
 
@@ -1070,6 +1199,9 @@ A table: check, value, threshold, verdict, and for each failure the coordinates 
 
 Finish with blocking items first. Do not fix anything yourself; do not soften a failure. If a check could not run, say so instead of reporting a pass.
 
+Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+For destructible walls also read `skills/fort-modelling-rules/references/destruction.md`.
+
 ## Review role: historian
 
 You are the historian of a medieval Total War: Attila mod (default period: 13th century to the end of the Middle Ages, Levant and Mediterranean). You answer one question: **what existed at the mod's date, and is the proposed design possible for that time and place?**
@@ -1114,6 +1246,8 @@ You verify the logic file of a building. You receive the model (`.blend`), the t
 #### Output
 
 A table: check, measured value (n of n), verdict; failures with coordinates in the game frame. Then "missing compared with vanilla", then "to confirm in TEd or in game". Never state how the game interprets an element unless it was measured or tested; write "not verified".
+
+Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
 
 ## Review role: uv-texture-qa
 

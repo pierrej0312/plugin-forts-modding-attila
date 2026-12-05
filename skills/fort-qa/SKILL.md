@@ -52,3 +52,5 @@ For walls, run `geometry-qa` on the **damaged and destroyed exports** too, not o
 ## 4. Delivery report
 
 Result first, numbers, remaining gaps with the reference, what is stylisation without source, what was approximated, and the standing sentence: not tested in TEd or in game, nothing installed. Keep previous versions; new files get a version suffix.
+
+Before writing or trusting a check, read `references/check-pitfalls.md` (checks that were wrong, known non-defects, review protocol).

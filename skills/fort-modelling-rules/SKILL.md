@@ -34,6 +34,7 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 - `references/dirt.md` : dirt mask recipe and rules.
 - `references/towers-and-gates.md` : tower logic (tunnel, doors, stairs), the four tower types, gateway and Damascus gate lessons.
 - `references/walls.md` : wall modules, stairs, teleport walls, destruction states.
+- `references/destruction.md` : destruction states, collapse animations, timber animation, LOD rule, decor at joints.
 
 ## Stylisation
 

@@ -27,4 +27,7 @@ A table: check, value, threshold, verdict, and for each failure the coordinates 
 - a vault that runs to the facade shows daylight over the doors.
 
 Finish with blocking items first. Do not fix anything yourself; do not soften a failure. If a check could not run, say so instead of reporting a pass.
+
+Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+For destructible walls also read `skills/fort-modelling-rules/references/destruction.md`.
 """
