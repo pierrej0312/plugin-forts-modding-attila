@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import math
 """Mur droit jerusalem_fort_straight reconstruit selon la doc 21 (LOD 0, etat intact) : piece01 + bouts piece02 / piece03.
 Memes cotes que build_enceinte() / build_enceinte_end() de jerusalem_wall_kit.py. Repere Blender : X = -x jeu, Y = -z jeu, Z = y jeu.
 usage : python straight2.py -- <base.blend (materiaux)> <out.blend>"""
@@ -98,6 +99,10 @@ def b01(tmp, ADD, CUT):
         rh = ST['rail_h']; rail = [(-ST['xA0'], -2.0), (-ST['xA0'], rh), (-ST['xMid'], ST['y_mid'] + rh), (-ST['landing_x1'] - 0.25, ST['y_mid'] + rh), (-ST['landing_x1'] - 0.25, -2.0)]
         prism(ADD, 'garde_corps', 'Y', rail, -ST['zB1'] - ST['rail_t'], -ST['zB1'] + 0.02, 'courtine', cap='courtine')
         box(ADD, 'mur_palier', -ST['landing_x1'] - 0.25, -ST['landing_x1'] + 0.02, -ST['zB1'], CI + 0.1, -2.0, ST['y_mid'] + rh, 'courtine')
+        # 05/12 (decision de l'auteur, finitions proposees par la direction artistique) : chaperon sur le garde-corps, 8 cm d'epaisseur, 4 cm de debord
+        ch = 0.08; cp = [(-ST['xA0'], rh), (-ST['xA0'], rh + ch), (-ST['xMid'], ST['y_mid'] + rh + ch), (-ST['landing_x1'] - 0.29, ST['y_mid'] + rh + ch), (-ST['landing_x1'] - 0.29, ST['y_mid'] + rh), (-ST['xMid'], ST['y_mid'] + rh)]
+        prism(ADD, 'chaperon', 'Y', cp, -ST['zB1'] - ST['rail_t'] - 0.04, -ST['zB1'] + 0.06, 'parapet', cap='parapet')
+        box(ADD, 'chaperon_palier', -ST['landing_x1'] - 0.29, -ST['landing_x1'] + 0.06, -ST['zB1'], CI + 0.1, ST['y_mid'] + rh, ST['y_mid'] + rh + ch, 'parapet')
         # ---- porte du palier : baie en arc brise et couloir creuse dans le mur, fond noirci (les unites y entrent puis sont teleportees)
         y0 = ST['y_mid']
         for xcd in DOORS:
@@ -141,6 +146,13 @@ def b01(tmp, ADD, CUT):
             zi = y0 + DOOR['hs']; xs = [ST['xMid']] + [v for xcd in DOORS for v in (xcd - DOOR['w'] / 2 - fw, xcd + DOOR['w'] / 2 + fw)] + [ST['landing_x1']]
             for x0, x1 in zip(xs[0::2], xs[1::2]):
                 if x1 - x0 > 0.05: DP.append(('cordon', open_box(bm, -x1, -x0, CI - 0.1, CI, zi - 0.12, zi + 0.12, 'cordon', back='y1', ends=False)))      # imposte reliant les deux arcs
+            # 05/12 : arc de decharge surbaisse au-dessus des deux portes (portee 5,0 m, fleche 0,8 m, claveaux de 0,3 m, saillie 5 cm)
+            xa_, xb_ = min(DOORS) - DOOR['w'] / 2 - 0.15, max(DOORS) + DOOR['w'] / 2 + 0.15; S_ = xb_ - xa_; f_ = 0.8; R_ = (S_ * S_ / 4 + f_ * f_) / (2 * f_); ys_ = y0 + DOOR['hs'] + 1.2
+            xc_ = -(xa_ + xb_) / 2; yc_ = ys_ + f_ - R_; a0_ = math.asin((S_ / 2) / R_)
+            arc = lambda r: [(xc_ + r * math.sin(-a0_ + 2 * a0_ * i / 14.0), yc_ + r * math.cos(-a0_ + 2 * a0_ * i / 14.0)) for i in range(15)]
+            DP.append(('arc_decharge', K.anneau(bm, arc(R_), arc(R_ + 0.3), lambda p, d: (p[0], d, p[1]), CI, CI - 0.05)))
+            # 05/12 : corniche cote ville sous le rebord du chemin de ronde, meme profil que la corniche exterieure
+            DP.append(('corniche_ville', open_box(bm, -L, L, CI - 0.15, CI, 14.75, 15.0, 'corniche', back='y1', ends=False)))
         else: DP = []
         return DP + decor0(bm)
     def decor0(bm):
@@ -167,6 +179,20 @@ if CF.CFG['toit'] or HOURDS or ESC == 'bois':
     # trappes : une par sortie des 6 passages logiques du fichier tech (x jeu 2,25 .. 7,25 tous les metres, z jeu 7,0)
     bmb, rep, cot = KB.abri() if CF.CFG['toit'] else KB.hourds() if HOURDS else KB.escalier(ST, CI)
     ob = K.to_object(bmb, 'piece01_bois', bpy.data.collections['piece01'], [MB]); print('bois', rep, cot, K.cg.stats(ob.data))
+if PORTE:
+    # 05/12 (decision de l'auteur) : vantaux aux deux portes du palier. Deux vantaux rectangulaires de 1,0 m par porte, OUVERTS a 90 degres contre les
+    # tableaux (le passage reste libre, on voit toujours la volee qui monte) ; hauteur = naissance de l'arc (un vantail cintre ne peut pas
+    # s'ouvrir contre un couloir voute). Bois : planches verticales.
+    import kit2_bois as KB
+    if 'MB' not in globals():
+        MB = MC.copy(); MB.name = 'bois'; ti = next(n for n in MB.node_tree.nodes if n.type == 'TEX_IMAGE')
+        ti.image = bpy.data.images.load('/root/w/atlas/user_v1/jerusalem_citadel_bois_atlas_diffuse.png'); ti.image.pack()
+    Bv = KB.Bois(); y0v = ST['y_mid']
+    for xcd in DOORS:
+        a, b = -xcd - DOOR['w'] / 2, -xcd + DOOR['w'] / 2
+        for xa, xb in ((a + 0.01, a + 0.08), (b - 0.08, b - 0.01)):
+            Bv.membre('vantail', [(CI + 0.12, y0v + 0.03), (CI + 1.10, y0v + 0.03), (CI + 1.10, y0v + DOOR['hs'] - 0.03), (CI + 0.12, y0v + DOOR['hs'] - 0.03)], xa, xb, (0, 0, 1), 0)
+    ov = K.to_object(Bv.finir(), 'piece01_vantaux_portes', bpy.data.collections['piece01'], [MB]); print('vantaux des portes', K.cg.stats(ov.data))
 for m in list(bpy.data.materials):
     if m.name.startswith('role_'): bpy.data.materials.remove(m)
 for o in list(bpy.data.objects):

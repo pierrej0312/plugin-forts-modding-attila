@@ -12,6 +12,14 @@ from kit_fort_logic import ring, WY, NONE, IDENT
 W = '/root/w/geo/kit2'; REP = {}
 ENT = (-3.6, -2.55, -1.5, 1.5, 2.55, 3.6); SOR = ((-4.05, -3.55), (-3.05, -2.55), (-2.05, -1.55), (1.55, 2.05), (2.55, 3.05), (3.55, 4.05))
 PIPES = [[[xe, 0.0, 14.9], [xe, 0.5, 14.4], [xa, WY, 6.5], [xb, WY, 6.5]] for xe, (xa, xb) in zip(ENT, SOR)]
+def huit(p):
+    """05/12 (decision de l'auteur) : passage a 8 points comme le vanilla (lu sur eastern_fort_tower_c_straight_with_extension) :
+    dehors au sol, seuil, fond du couloir au sol ; 3 points caches a l'etage (y + 0,28) ; 2 points de sortie. Nos passages n'en avaient que 4."""
+    P0, P1, PA, PB = [list(v) for v in p[:4]]; dx, dz = P1[0] - P0[0], P1[2] - P0[2]; n = math.hypot(dx, dz) or 1.0
+    P2 = [P1[0] + dx / n * 1.9, P1[1], P1[2] + dz / n * 1.9]; yh = PA[1] + 0.28
+    P3 = [P2[0], yh, P2[2]]; P4 = [(P2[0] + PA[0]) / 2, yh, (P2[2] + PA[2]) / 2]
+    ex, ez = PA[0] - P4[0], PA[2] - P4[2]; m = math.hypot(ex, ez) or 1.0; P5 = [PA[0] - ex / m * min(1.5, 0.6 * m), yh, PA[2] - ez / m * min(1.5, 0.6 * m)]
+    return [P0, P1, P2, P3, P4, P5, PA, PB]
 def save(key, d):
     b = cs2rw.write(d); assert cs2rw.write(cs2rw.read(b)) == b
     o = f'{W}/jeu_test_{key.replace("jerusalem_fort_", "")}/{key}'; os.makedirs(o, exist_ok=True); open(f'{o}/{key}_tech.cs2.parsed', 'wb').write(b)
@@ -65,7 +73,7 @@ def cap_boxes(pc, de):
 def courante():
     key = 'jerusalem_fort_tower'; B = dict(KL.TOWER)
     B['coll'] = list(KL.TOWER['coll']) + TOPB(-6, 6, -4.5, 13.8) + [(-1.3, 1.3, -5.6, -4.5, 19.6, 22.0)]
-    B['emitters'] = SLITS; B['pipes'] = PIPES_M; B['efl_keep'] = lambda a, s_, t_, d_: not (a == 3 and (abs((s_[0] + t_[0]) / 2) < 6.0 or abs(s_[0] - t_[0]) > 5.0))
+    B['emitters'] = SLITS; B['pipes'] = [huit(p) for p in PIPES_M]; B['efl_keep'] = lambda a, s_, t_, d_: not (a == 3 and (abs((s_[0] + t_[0]) / 2) < 6.0 or abs(s_[0] - t_[0]) > 5.0))
     KL.OUT = f'{W}/_tmp_logic'; d, E = KL.build(key, B); de = d['pieces'][0]['destructs'][0]
     de['lines'] = [l for l in de['lines'] if l['type'] == 5]; renum(de)
     smoke(de, [(0.0, 26.5, 4.65), (3.4, 18.0, -4.6), (10.0, 12.8, 3.9), (6.1, 1.2, 5.5), (-5.3, 24.8, -2.2)])
@@ -84,7 +92,7 @@ def fin(key, s):
             (-6, 6, -4.5, 2.0, WY, 24.0), (-6, 6, 7.0, 13.8, WY, 24.0), (-6, 6, 2.0, 7.0, 21.0, 24.0), (-6, -4.8, 2.0, 7.0, WY, 21.0)] + TOPB(-6, 6, -4.5, 13.8) + [(-1.3, 1.3, -5.6, -4.5, 19.6, 22.0)]]
     B = dict(half=10.0, rings=rings, zmin=-5.72, zmax=14.4, ymax=26.5, hard=[('hard01', hard)], ground_ad=[(-10, 5.0), (10, 5.0)], coll=coll,
              caps={'piece02': ((8, 10) if s > 0 else (-10, -8)) + ('piece03' if s > 0 else 'piece02',)},
-             emitters=SLITS, pipes=[[p[0], p[1]] + sorted(p[2:], key=lambda v: -s * v[0])[::-1] for p in PIPES],      # sorties orientees vers le mur, pas vers le cote ferme
+             emitters=SLITS, pipes=[huit([p[0], p[1]] + sorted(p[2:], key=lambda v: -s * v[0])[::-1]) for p in PIPES],      # sorties orientees vers le mur, pas vers le cote ferme
              efl_keep=lambda a, s_, t_, d_: not (a == 3 and abs((s_[0] + t_[0]) / 2) < 6.0), flag=(0.0, 27.8, 4.65))
     KL.OUT = f'{W}/_tmp_logic'; d, E = KL.build(key, B)
     de = d['pieces'][0]['destructs'][0]
@@ -129,7 +137,7 @@ for (a0, a1), ex in zip(((1.6, 4.7), (7.6, 10.7)), ('A', 'B')):
         e0 = WD(a, -1.1); e1 = WD(a, -0.6)
         if ex == 'A': xx = (-12.05, -11.3, -10.55)[k]; out = [[xx, WY, 6.5], [xx + 0.5, WY, 6.5]]        # devant la baie de la branche A du tunnel
         else: zz = (7.9, 8.75, 9.6)[k]; out = [[-13.6, WY, zz], [-13.6, WY, zz + 0.5]]                  # devant la baie de la branche B
-        pipes.append({'name': f'{dn}_pipe_wall_door{len(pipes) + 1:02d}', 'verts': [[e0[0], 0.0, e0[1]], [e1[0], 0.5, e1[1]]] + out, 'type': 30})
+        pipes.append({'name': f'{dn}_pipe_wall_door{len(pipes) + 1:02d}', 'verts': huit([[e0[0], 0.0, e0[1]], [e1[0], 0.5, e1[1]]] + out), 'type': 30})
 emit = [KL.emitter(f'{dn}_arrow_emitter{i + 1:02d}', *e) for i, e in enumerate([(-20.35, 19.2, -4.5, 0, -1), (-10.35, 19.2, -4.5, 0, -1), (-24.5, 19.2, -0.35, -1, 0), (-24.5, 19.2, 9.65, -1, 0),
                                                                                 (-6.2, 19.2, -2.0, 1, 0), (-6.2, 19.2, 11.5, 1, 0), (-22.5, 19.2, 13.8, 0, 1), (-8.5, 19.2, 13.8, 0, 1),
                                                                                 # v3 : breteches (2 fentes chacune) et meurtrieres basses
