@@ -114,3 +114,5 @@ When a model is corrected after feedback, add the rule to the relevant reference
 ## Languages
 
 The plugin is written in English and works in any language the assistant speaks: it answers in the language you write in, and writes documents in the language chosen at setup. The pipeline scripts under `scripts/` still have French comments, messages and report keys (known debt, like the absolute paths); identifiers are never translated.
+
+Author decision of 5 Dec 2026: every `.md` and `.py` file of this plugin is written in English (new scripts from now on; the existing French scripts are translated after the gates and final renders: comments, docstrings, messages and report keys, not identifiers). The author's own rule documents on his PC and in his Project stay in French. With the author, explain and ask in French.
