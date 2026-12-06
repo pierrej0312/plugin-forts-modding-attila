@@ -18,6 +18,11 @@ if CF.CFG['esc']: ST.update(zB1=13.67, zA1=17.67, xMid=5.7, xB1=-5.5)      # aud
 DOORS = (4.9, 7.6); XCT = 6.25   # axe commun des deux portes et des deux tremies (relecture du 04/12 : tremies desaxees de 2,2 m)
 #                                # v3 : DEUX portes de 2 m sur le palier (3 passages chacune, comme le vanilla et les tours) ; palier allonge (x 4,2 .. 9,7)
 DOOR = dict(xc=8.1, w=2.0, hs=2.0, prof=1.6)       # porte du palier (x du jeu), couloir creuse de 1,6 m dans le mur
+ARCHES = CF.CFG['arches']
+# open arcades on the city side (cotes of build_piece01 of the first generator): bays of 5.5 m, period 10 m (a module starts and ends with half a pier, so the
+# spacing stays regular from module to module), curtain of 3.25 m left behind them (niche back at z game 3.15), springing 8.0 m, equilateral pointed
+# arch (crown 12.76 m, under the walkway slab), ring of voussoirs 0.35 m wide, imposts 0.25 m high
+AB = [(-7.75, -2.25), (2.25, 7.75)]; ASP, AFOND, ARW, AIH = 8.0, -3.15, 0.35, 0.25
 if NARROW: CI = -3.15            # mur etroit : courtine de 3,25 m (face cote ville a z jeu 3,15), rebord de 3,0 a 3,15
 bpy.ops.wm.open_mainfile(filepath=BASE); sc = bpy.context.scene
 MP = bpy.data.materials['pierre']; MC = bpy.data.materials['chemin']
@@ -62,6 +67,10 @@ def b01(tmp, ADD, CUT):
     elif ESC:                      # le rebord s'interrompt devant le palier haut de l'escalier (x jeu -9,5 .. -6,2)
         box(ADD, 'rebord', -L, -ST['xB1'], CI, LIP, WY - 0.05, 15.2, 'parapet'); box(ADD, 'rebord', -ST['xTop0'], L, CI, LIP, WY - 0.05, 15.2, 'parapet')
     else: box(ADD, 'rebord', -L, L, CI, LIP, WY - 0.05, 15.2, 'parapet')
+    if ARCHES:
+        for a_, b_ in AB:
+            ap = G.arch_points(a_, b_, ASP, 12)
+            G.arch_cut(CUT, 'arcade', a_, b_, ASP, -2.1, CI - 0.2, AFOND, ap, 'courtine', 'courtine')
     if ESC == 'pierre':
         # ---- escalier en pierre a deux volees contre la face cote ville (STAIR du generateur, memes plateformes que le fichier tech) :
         # volee basse (couloir exterieur, z jeu 12,3 .. 15,3) du sol x -7,2 au palier x 6,5 (7,5 m) ; palier jusqu'a x 9,7 sur les deux couloirs ;
@@ -153,6 +162,12 @@ def b01(tmp, ADD, CUT):
             DP.append(('arc_decharge', K.anneau(bm, arc(R_), arc(R_ + 0.3), lambda p, d: (p[0], d, p[1]), CI, CI - 0.05)))
             # 05/12 : corniche cote ville sous le rebord du chemin de ronde, meme profil que la corniche exterieure
             DP.append(('corniche_ville', open_box(bm, -L, L, CI - 0.15, CI, 14.75, 15.0, 'corniche', back='y1', ends=False)))
+        elif ARCHES:
+            DP = [('corniche_ville', open_box(bm, -L, L, CI - 0.15, CI, 14.75, 15.0, 'corniche', back='y1', ends=False))]
+            for a_, b_ in AB:
+                ap = G.arch_points(a_, b_, ASP, 12); op = G.arch_points(a_ - ARW, b_ + ARW, ASP, 12)
+                DP.append(('archivolte_arcade', K.anneau(bm, ap, op, lambda p, d: (p[0], d, p[1]), CI, CI - 0.06)))
+                for ia, ib in ((a_ - 0.6, a_), (b_, b_ + 0.6)): DP.append(('imposte', open_box(bm, ia, ib, CI - 0.08, CI, ASP - AIH, ASP, 'cordon', back='y1')))
         else: DP = []
         return DP + decor0(bm)
     def decor0(bm):

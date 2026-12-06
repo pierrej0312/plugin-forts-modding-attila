@@ -10,7 +10,7 @@ import sys, os, shutil, glob, json
 sys.path.insert(0, '/root/w'); sys.path.insert(0, '/root/w/geo/kit2'); import cs2rw
 W = '/root/w/geo/kit2'; OUT = f'{W}/livraison_murs'; rep = {}
 for key in sys.argv[1:]:
-    kit = key.replace('jerusalem_fort_', ''); O = f'{OUT}/{key}'; shutil.rmtree(O, ignore_errors=True); os.makedirs(O)
+    import kit2_cfg as _CF; kit = next(k for k, v in _CF.ALL.items() if v['key'] == key); O = f'{OUT}/{key}'; shutil.rmtree(O, ignore_errors=True); os.makedirs(O)
     it = f'{W}/jeu_test/{key}' if kit == 'straight' else f'{W}/jeu_test_{kit}/{key}'
     n = dict(intact=0, mur=0, bouts=0)
     for f in glob.glob(f'{it}/*_destruct01.rigid_model_v2') + glob.glob(f'{it}/*_destruct01.meta'): shutil.copy(f, O); n['intact'] += 1
@@ -23,15 +23,15 @@ for key in sys.argv[1:]:
         for g in glob.glob(f'{W}/destr2/{key}/{key}_{pc}_destruct01_anim.*') + glob.glob(f'{W}/destr2/{key}/{key}_{pc}_destruct01.meta'): shutil.copy(g, O); n['bouts'] += 1      # joint clips (review v9)
     tp = f'{it}/{key}_tech.cs2.parsed'
     if not os.path.exists(tp): tp = f'/root/w/kit_final/{key}/{key}_tech.cs2.parsed'
-    d = cs2rw.read(open(tp, 'rb').read()); suf = key.replace('jerusalem_fort_straight', ''); ch = []
+    d = cs2rw.read(open(tp, 'rb').read()); fam = key.split('_straight')[0]; suf = key.replace(fam + '_straight', ''); ch = []
     for pc in d['pieces']:
         for ds in pc['destructs']:
             for fr in ds.get('file_refs', []):
                 if 'bridgingcolumn' not in fr['file']: continue
-                side = 'right' if fr['file'].endswith('right') else 'left'; new = f'jerusalem_fort_bridgingcolumn{suf}_{side}'
+                side = 'right' if fr['file'].endswith('right') else 'left'; new = f'{fam}_bridgingcolumn{suf}_{side}'
                 ch.append((fr['file'], new)); fr['key'] = fr['key'].replace(fr['file'], new); fr['file'] = new
     open(f'{O}/{key}_tech.cs2.parsed', 'wb').write(cs2rw.write(d))
     for side in ('left', 'right'):
-        c = f'jerusalem_fort_bridgingcolumn{suf}_{side}'; shutil.rmtree(f'{OUT}/colonnes/{c}', ignore_errors=True); shutil.copytree(f'{W}/colonnes/{c}', f'{OUT}/colonnes/{c}')
+        c = f'{fam}_bridgingcolumn{suf}_{side}'; shutil.rmtree(f'{OUT}/colonnes/{c}', ignore_errors=True); shutil.copytree(f'{W}/colonnes/{c}', f'{OUT}/colonnes/{c}')
     rep[key] = dict(fichiers=n, tech=os.path.relpath(tp, W), colonnes_appelees=sorted(set(c[1] for c in ch)), total=len(os.listdir(O))); print(key, rep[key])
 json.dump(rep, open(f'{OUT}/rapport_assemblage.json', 'w'), indent=1)

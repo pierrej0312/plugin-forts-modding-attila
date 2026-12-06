@@ -14,9 +14,13 @@ ALL = {'straight': dict(key='jerusalem_fort_straight', old='jerusalem_wall_strai
        'gateway': dict(key='jerusalem_fort_gateway', old=None),
        'gate_damascus': dict(key='jerusalem_fort_gate_damascus', old=None),
        'gatehouse': dict(key='jerusalem_fort_gatehouse', old=None),      # built by geo/gh2 (older chain), normalised by gatehouse_kit.py
-       'straight_narrow': dict(key='jerusalem_fort_straight_narrow', old='jerusalem_wall_straight_narrow', narrow=True)}
+       'straight_narrow': dict(key='jerusalem_fort_straight_narrow', old='jerusalem_wall_straight_narrow', narrow=True),
+       # 6 Dec: wall with open arcades on the city side (two bays of 5.5 m, piers of 4.5 m, curtain of 3.25 m) and the citadel wall. In the first generator
+       # (jerusalem_wall_kit.py) both are the SAME model (build_piece01 with arcades) and their kit tech files are identical to the straight wall.
+       'straight_arches': dict(key='jerusalem_fort_straight_arches', old='jerusalem_wall_straight_arches', arches=True),
+       'citadel_straight': dict(key='jerusalem_citadel_fort_straight', old='jerusalem_citadel_straight', arches=True)}
 for _v in ALL.values():
-    for _f in ('toit', 'hourds', 'narrow', 'porte'): _v.setdefault(_f, False)
+    for _f in ('toit', 'hourds', 'narrow', 'porte', 'arches'): _v.setdefault(_f, False)
     _v.setdefault('esc', None)             # escalier a deux volees cote ville : 'pierre' ou 'bois'
 CFG = ALL[KIT]
 W = '/root/w/geo/kit2'

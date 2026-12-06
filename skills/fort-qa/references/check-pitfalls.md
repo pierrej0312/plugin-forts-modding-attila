@@ -69,3 +69,9 @@ Read this before writing or trusting a check. Each line cost at least one wasted
 
 - Firing steps as wide as the block (14.8 m) left 2.6 m in front of each tunnel mouth: refused. A staircase inside the towers was tried twice (roofed: 2 m door under the crown, "tiny hole"; open to the sky: "ugly") and needed the tunnel narrowed to 4.4 m. The author will not lower the facade (it must look like the real gate).
 - Kept: flat court at walkway level, top of the central block not reachable, arrow emitters only at the centre, ground-to-walkway pipes untouched. Ask this question (can units reach it within the 4 m rule without spoiling the look?) BEFORE modelling a raised firing position.
+
+## Arcaded wall, 6 Dec
+
+- Before rebuilding a variant, read what the first generator and the kit tech really say: `straight_arches` and the citadel wall were the same model there, with the tech file of the plain wall (solid collision: units do not enter the arcades).
+- Thin arches crumple at the default LOD 3 ratio: 0.28 % of faces seen from behind at 25 %, 0.0004 % at 45 % (`RATIO3=0.45`). Measure LOD 3 of every new shape, do not assume the kit ratio.
+- A collapse seen from the city side shows nothing of the first fall (the breach opens on the outer face): render the first sheet from outside.
