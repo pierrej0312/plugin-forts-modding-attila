@@ -20,8 +20,9 @@ SILL, MTOP, CAPH, CAPO = 16.0, 16.8, 0.14, 0.04
 CX, TW, YFT, FX, YFC, YBT = 10.0, 28.0, 15.0, 15.0, 2.5, -13.8      # tours : X 10..28, face avant Y 15, angle du flanc X 15, face du bloc central Y 2,5, arriere Y -13,8
 TOPT, TOPC, DECK, BK = 22.5, 19.5, 0.8, -0.6                         # sommets des tours et du bloc central, epaisseur du bandeau, arriere du bloc central (z jeu 0,6)
 PX, PH, AXR, YR = 4.5, 8.5, 6.2, 1.9                                  # passage ; grand arc en renfoncement (demi-largeur 6,2), fond du renfoncement (z jeu -1,9)
-JX, JY, JTOP = 5.6, -12.15, 14.6
+JX, JY, JTOP = 5.6, -9.3, 14.6          # 6 Dec (author): the projecting city-side portal is removed ("l'espece d'arcade a l'arriere"); the passage opens flush in the rear wall (JY = CI)
 XC = 19.0; PZ0, PZ1, SPRING, SEG = 2.0, 7.0, 18.0, 12                 # axe des tours ; tunnel z jeu 2..7
+GEM = (XC - 2.55, XC + 2.55); GW, GS, GSP = 1.5, 8.6, 10.9; GL, GLW, GLS = 0.72, 1.0, 10.4      # walled-up twin windows (baies geminees emmurees, author 6 Dec), one above each ground door: axes; half-width, sill, springing of the relieving arch; lights: offset, width, springing
 DG = (1.0, 4.1, 2.4, 1.0); DH = (1.4, 4.2, 16.0); CG, CP = 5.45, 1.9  # portes en contrebas, sorties, cage : memes cotes que la tour courante
 ABLAQ = os.environ.get('ABLAQ', 'cordon')
 TRX = 2.3          # half-width of the turret over the gate: covers whole merlons (5 Dec, it cut three of them and shared their front plane)
@@ -126,7 +127,6 @@ def b01(tmp, ADD, CUT):
     # 6 Dec (author): the firing steps are removed (they stood in front of the tunnel mouths and there is no room for them). The top of the central
     # block is not reachable: flat court at walkway level between the two tunnels. Tried and refused the same day: a staircase inside the towers
     # (gate_damascus2_v_essai_escalier_tours.py), roofed (2 m door, too small) or open to the sky (ugly).
-    box(ADD, 'portail', -JX, JX, JY, CI + 0.05, -2.0, JTOP, 'bossage', top='dessus')
     box(ADD, 'rebord', -CX - 0.05, CX + 0.05, CI, LIP, WY - 0.05, 15.2, 'parapet')
     ottoman(ADD, Vector((-CX + 0.3, YFC + 0.2)), Vector((1, 0)), Vector((0, -1)), 2 * CX - 0.6, TOPC + DECK)
     box(ADD, 'tourelle', -TRX, TRX, YFC - 3.0, YFC + 0.26, TOPC + DECK - 0.05, TOPC + DECK + 2.4, 'bossage', top='dessus')        # tourelle au-dessus de la porte
@@ -181,6 +181,10 @@ def b01(tmp, ADD, CUT):
             place(box(CUT, 'meurtriere', LF / 2 - 0.07, LF / 2 + 0.07, -0.1, 0.35, z0, z1, 'noir'), C, u, n)
             bxs(CUT, 'meurtriere', s, TW - 0.35, TW + 0.1, AYS - 0.07, AYS + 0.07, z0, z1, 'noir')
         for xx in (12.5, 25.5): bxs(CUT, 'meurtriere', s, xx - 0.07, xx + 0.07, YBT - 0.1, YBT + 0.35, 18.8, 20.2, 'noir')
+        for gc in GEM:          # 6 Dec (author: the city faces of the towers were too smooth): walled-up twin windows. Relieving arch 0.12 m deep, two lights 0.3 m deep, stone infill
+            a_, b_ = sorted((s * (gc - GW), s * (gc + GW))); G.arch_cut(CUT, 'baie_geminee', a_, b_, GSP, GS, YBT - 0.1, YBT + 0.12, drop_arch(a_, b_, GSP, 10, 0.6), 'bossage', 'bossage')
+            for o_ in (-GL, GL):
+                a_, b_ = sorted((s * (gc + o_ - GLW / 2), s * (gc + o_ + GLW / 2))); G.arch_cut(CUT, 'jour_emmure', a_, b_, GLS, GS, YBT - 0.1, YBT + 0.3, drop_arch(a_, b_, GLS, 8, 0.6), 'bossage', 'courtine')
         # bout de mur (raccord au rempart voisin)
         prism(ADD, 'bout_bas', 'X', low, E - 0.05, H, ['fond', 'fond', 'courtine', 'dessus', 'courtine', 'x'], cap='courtine', mirror_x=(s < 0))
         box(ADD, 'bout_haut', E - 0.05, H, CI, -3.0, 10.95, WY, 'courtine', top='walk', mirror_x=(s < 0))
@@ -259,8 +263,23 @@ def b01(tmp, ADD, CUT):
             Dc.append(('cordon', open_box(bm, x0, x1, YBT - 0.12, CI, 2.5, 2.8, 'cordon', back='x0' if s > 0 else 'x1', ends=False)))
             for xa, xb in ((CX, XC - DG[1] - 0.35), (XC - DG[0] + 0.35, XC + DG[0] - 0.35), (XC + DG[1] + 0.35, TW + 0.12)):
                 a, b = sorted((s * xa, s * xb)); Dc.append(('cordon', open_box(bm, a, b, YBT - 0.12, YBT, 2.5, 2.8, 'cordon', back='y1')))
+            # 6 Dec (author): relief on the city side of the towers: cornice at walkway level on the three city-side faces, frames and sill of the
+            # twin windows, three stone spouts under the crown
+            a, b = sorted((s * (CX - 0.15), s * (TW + 0.15))); Dc.append(('corniche', open_box(bm, a, b, YBT - 0.15, YBT, 14.75, 15.0, 'corniche', back='y1')))
+            x0, x1 = sorted((s * TW, s * (TW + 0.15))); Dc.append(('corniche', open_box(bm, x0, x1, YBT, CI, 14.75, 15.0, 'corniche', back='x0' if s > 0 else 'x1', ends=False)))
+            for gc in GEM:
+                a, b = sorted((s * (gc - GW), s * (gc + GW))); f = 0.25
+                inn = [(a, GS)] + drop_arch(a, b, GSP, 10, 0.6) + [(b, GS)]; out = [(a - f, GS)] + drop_arch(a - f, b + f, GSP, 10, 0.6) + [(b + f, GS)]
+                Dc.append(('archivolte_fenetre', K.anneau(bm, inn, out, lambda p, d: (p[0], d, p[1]), YBT, YBT - 0.1)))
+                a, b = sorted((s * (gc - GW - 0.35), s * (gc + GW + 0.35))); Dc.append(('appui', open_box(bm, a, b, YBT - 0.14, YBT, GS - 0.25, GS, 'cordon', back='y1')))
+            for gx in (XC - 6.0, XC, XC + 6.0):
+                a, b = sorted((s * (gx - 0.13), s * (gx + 0.13))); Dc.append(('gargouille', open_box(bm, a, b, YBT - 0.6, YBT, TOPT + 0.3, TOPT + 0.5, 'corniche', back='y1')))
             a, b = sorted((s * (TW + 0.6), s * H)); Dc.append(('cordon', open_box(bm, a, b, OZ, OZ + 0.12, 2.5, 2.8, 'cordon', back='y0', ends=False)))
             a, b = sorted((s * TW, s * H)); Dc.append(('corniche', open_box(bm, a, b, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False)))
+        # central rear wall, flush now: cornice at walkway level and string course on both sides of the passage
+        Dc.append(('corniche', open_box(bm, -CX + 0.15, CX - 0.15, CI - 0.15, CI, 14.75, 15.0, 'corniche', back='y1', ends=False)))
+        for s in (1, -1):
+            a, b = sorted((s * (PX + 0.5), s * CX)); Dc.append(('cordon', open_box(bm, a, b, CI - 0.12, CI, 2.5, 2.8, 'cordon', back='y1', ends=False)))
         return Dc
     return body, decor
 def bout(s):

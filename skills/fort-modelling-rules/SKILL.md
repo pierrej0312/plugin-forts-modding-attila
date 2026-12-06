@@ -39,3 +39,9 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 ## Stylisation
 
 Adding interest (a guardhouse roof, shutters) is allowed. Label it "stylisation, no source" in the report, keep it out of unit paths, and keep it cheap in triangles.
+
+## City side of gates (author rules, 6 Dec)
+
+- No projecting portal ("arcade") on the city side of any gate: the passage opens flush in the rear wall, with its archivolt only. Applies to the Damascus gate, the gateway and the doorless citadel gateway.
+- A large plain city-side face of a tower gets relief: walled-up twin windows (relieving arch, two recessed lights filled with stone, frame and sill) above the ground doors, a cornice at walkway level, stone spouts under the crown. Validated on the Damascus gate.
+- A decor piece set against a wall is placed from the wall plane itself, not from an overhang that exists on other faces only (six spouts floated 0.25 m in front of the rear face, which has no overhang).

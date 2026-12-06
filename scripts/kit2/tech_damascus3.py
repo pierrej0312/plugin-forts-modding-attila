@@ -26,14 +26,14 @@ B['rings'] = [ring((-30, 3), (-28, 3), (-28, 9), (-30, 9)), ring((28, 3), (30, 3
               ring((-28, 2), (-10, 2), (-10, 7), (-28, 7)), ring((10, 2), (28, 2), (28, 7), (10, 7)),
               ring((-10, ZT), (10, ZT), (10, 2), (10, 7), (10, 9), (-10, 9), (-10, 7), (-10, 2))]      # 6 Dec (author): flat court between the two tunnels, no firing steps, top of the central block not reachable
 DL, DR = KL.DL, KL.DR
-B['hard'] = [('outline01_hard', ring((-30, -2.0), (-28.6, -2.0), (-28.6, -15.5), DL['hard'][0], DL['hard'][1], (-4.5, -3.0), (-4.5, 12.15), (-5.6, 12.15), (-5.6, 10.5), (-9.4, 10.5), (-9.4, 14.4), (-28.6, 14.4), (-28.6, 10.5), (-30, 10.5))),
-             ('outline02_hard', ring((4.5, -3.0), DR['hard'][1], DR['hard'][0], (28.6, -15.5), (28.6, -2.0), (30, -2.0), (30, 10.5), (28.6, 10.5), (28.6, 14.4), (9.4, 14.4), (9.4, 10.5), (5.6, 10.5), (5.6, 12.15), (4.5, 12.15)))]
+B['hard'] = [('outline01_hard', ring((-30, -2.0), (-28.6, -2.0), (-28.6, -15.5), DL['hard'][0], DL['hard'][1], (-4.5, -3.0), (-4.5, 10.5), (-9.4, 10.5), (-9.4, 14.4), (-28.6, 14.4), (-28.6, 10.5), (-30, 10.5))),
+             ('outline02_hard', ring((4.5, -3.0), DR['hard'][1], DR['hard'][0], (28.6, -15.5), (28.6, -2.0), (30, -2.0), (30, 10.5), (28.6, 10.5), (28.6, 14.4), (9.4, 14.4), (9.4, 10.5), (4.5, 10.5)))]
 sys.path.insert(0, W); import tech_common as TC
 PASS = TC.drop_steps(4.5, 8.5)
 coll = TC.end_boxes(-30, -28) + TC.end_boxes(28, 30) + [
         (-10, -4.5, -2.5, 9.3, 0.0, WY), (4.5, 10, -2.5, 9.3, 0.0, WY), (-4.5, 4.5, -1.9, 2.35, 8.5, WY), (-10, 10, -2.5, 0.6, WY, YT),      # mass above the leaves (review v7: through hole y 8.5..13.8)
-        (-5.6, -4.5, 9.3, 12.15, 0.0, 14.6), (4.5, 5.6, 9.3, 12.15, 0.0, 14.6), (-6.2, -4.5, -2.5, -1.9, 0.0, WY), (4.5, 6.2, -2.5, -1.9, 0.0, WY)]
-coll += TC.arch_boxes(4.5, PASS, 2.35, 9.3, WY) + TC.arch_boxes(4.5, PASS, 9.3, 12.15, 14.6) + TC.arch_boxes(6.2, TC.drop_steps(6.2, 8.5), -2.5, -1.9, WY)      # passage vault, city portal, front recess arch
+        (-6.2, -4.5, -2.5, -1.9, 0.0, WY), (4.5, 6.2, -2.5, -1.9, 0.0, WY)]
+coll += TC.arch_boxes(4.5, PASS, 2.35, 9.3, WY) + TC.arch_boxes(6.2, TC.drop_steps(6.2, 8.5), -2.5, -1.9, WY)      # passage vault, city portal, front recess arch
 coll += [(-TRX, TRX, -2.76, 0.5, YT, YT + 2.4), (-5.35, -3.85, -3.9, -2.5, 16.2, 19.1), (3.85, 5.35, -3.9, -2.5, 16.2, 19.1), (-10, 10, -2.7, -2.1, YT, YT + 1.4)]      # turret, two bartizans, parapet of the central block
 for s in (-1, 1):
     T = [(s * 28, 13.8), (s * 28, -15), (s * 15, -15), (s * 10, -2.5), (s * 10, 13.8)]; D_ = DL if s < 0 else DR
@@ -61,7 +61,7 @@ polys = de['platforms']['polys']
 # smoke anchors and torches like the towers (review v7: none on this gate); joint pieces: anchor moved from x +-10 to x +-30
 TC.smoke(de, [(-19, 23.3, -4.0), (19, 23.3, -4.0), (-19, 23.3, 6.0), (19, 23.3, 6.0), (0.0, 20.3, -1.0), (-19, 1.2, 12.0), (19, 1.2, 12.0), (0.0, 14.4, 5.0)])      # v9 review N10: last anchor was in the open air of the passage; now in the mass above the vault (crown 13.82)
 dn = 'piece01_destruct01'
-de['file_refs'] = [TC.torch(dn, s * 19.0, 0.69, 13.85, 0, 1, 310 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 9.95, 14.85, 1.3, -s, 0, 312 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 5.05, 0.69, 12.2, 0, 1, 314 + i) for i, s in enumerate((-1, 1))]
+de['file_refs'] = [TC.torch(dn, s * 19.0, 0.69, 13.85, 0, 1, 310 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 9.95, 14.85, 1.3, -s, 0, 312 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 5.6, 0.69, 9.35, 0, 1, 314 + i) for i, s in enumerate((-1, 1))]
 moved_anchors = TC.cap_vfx(d, 30.0); stitched = TC.stitch(d)
 b = cs2rw.write(d); assert cs2rw.write(cs2rw.read(b)) == b
 o = f'{W}/jeu_test_gate_damascus/{key}'; os.makedirs(o, exist_ok=True); open(f'{o}/{key}_tech.cs2.parsed', 'wb').write(b)

@@ -17,7 +17,8 @@ SILL, MTOP, CAPH, CAPO = 16.0, 16.8, 0.14, 0.04
 PX, PH = 4.5, 8.5                                   # passage : demi-largeur, hauteur sous linteau (vantaux)
 AX0, AX1, AY, ATOP = 5.27, 9.35, 2.5, 16.0          # avancees : |x| 5,27..9,35, face avant a z jeu -2,5, dessus a 16 m
 PSP = 6.5                                           # naissance de l'arc du porche
-JX, JY, JTOP = 5.6, -12.15, 14.6                    # portail cote ville : jambages jusqu'a |x| 5,6, z jeu 12,15, dessus a 14,6 m
+JX, JY, JTOP = 5.6, -9.3, 14.6          # 6 Dec (author): no projecting portal on the city side of any gate; the passage opens flush in the rear wall (JY = CI). Before: -12.15
+#                   # portail cote ville : jambages jusqu'a |x| 5,6, z jeu 12,15, dessus a 14,6 m
 OCY, OCR = 10.6, 0.45                               # oculi (old model): height of the centre, radius
 BZ0, BZ1, BPR = 14.4, 16.4, 1.2                     # breteche (piece05)
 SEG = 12
@@ -80,7 +81,6 @@ def b01(tmp, ADD, CUT):
         if abs(a + 0.45) < 2.1: continue
         box(ADD, 'merlon_bloc', a, a + 0.9, AY - 0.6, AY, ATOP - 0.05, ATOP + 0.8, 'parapet')
     # portail cote ville
-    box(ADD, 'portail', -JX, JX, JY, CI + 0.05, -2.0, JTOP, 'bossage', top='dessus')
     # ---- ouvertures : porche, passage voute d'un bout a l'autre, niches et meurtrieres des avancees
     G.arch_cut(CUT, 'porche', -AX0, AX0, PSP, -2.5, OZ - 0.02, AY + 0.8, PA, 'bossage', 'courtine')
     dr = box(CUT, 'porte', -PX, PX, JY - 0.2, OZ + 0.1, -2.5, PH, 'courtine')
