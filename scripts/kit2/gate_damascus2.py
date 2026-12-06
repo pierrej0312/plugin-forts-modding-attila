@@ -123,13 +123,9 @@ def b01(tmp, ADD, CUT):
     box(ADD, 'bandeau_c', -CX, CX, BK, YFC + 0.2, TOPC, TOPC + DECK, 'corniche', top='dessus')
     prism(ADD, 'talus_bloc', 'X', [(YFC - 0.1, -2.0), (YFC + 0.5, -2.0), (YFC + 0.5, 0.0), (YFC, 2.0), (YFC - 0.1, 2.0)], AXR, CX, ['x', 'fond', 'fond', 'x', 'x'], cap='fond')
     prism(ADD, 'talus_bloc', 'X', [(YFC - 0.1, -2.0), (YFC + 0.5, -2.0), (YFC + 0.5, 0.0), (YFC, 2.0), (YFC - 0.1, 2.0)], AXR, CX, ['x', 'fond', 'fond', 'x', 'x'], cap='fond', mirror_x=True)
-    # firing steps (author decision of 5 Dec): one flight over the whole width between the two tunnel landings, from the walkway (15.0) straight
-    # up to the top of the central block behind the crenels (20.3), no intermediate landing. Solid stone underneath.
-    gh = (TOPC + DECK - WY) / GN; GP = [(BK + 0.05, WY - 0.05), (BK + 0.05, TOPC + DECK - gh)]; GR = ['x']
-    for k in range(1, GN):
-        y = BK - GT * k; z = TOPC + DECK - gh * k; GP += [(y, z), (y, z - gh if k < GN - 1 else WY - 0.05)]; GR += ['walk', 'bossage']
-    GR += ['x']
-    prism(ADD, 'gradins', 'X', GP[::-1], -GX, GX, GR[-2::-1] + GR[-1:], cap='bossage')
+    # 6 Dec (author): the firing steps are removed (they stood in front of the tunnel mouths and there is no room for them). The top of the central
+    # block is not reachable: flat court at walkway level between the two tunnels. Tried and refused the same day: a staircase inside the towers
+    # (gate_damascus2_v_essai_escalier_tours.py), roofed (2 m door, too small) or open to the sky (ugly).
     box(ADD, 'portail', -JX, JX, JY, CI + 0.05, -2.0, JTOP, 'bossage', top='dessus')
     box(ADD, 'rebord', -CX - 0.05, CX + 0.05, CI, LIP, WY - 0.05, 15.2, 'parapet')
     ottoman(ADD, Vector((-CX + 0.3, YFC + 0.2)), Vector((1, 0)), Vector((0, -1)), 2 * CX - 0.6, TOPC + DECK)

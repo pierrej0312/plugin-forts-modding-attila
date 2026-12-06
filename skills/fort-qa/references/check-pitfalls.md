@@ -64,3 +64,8 @@ Read this before writing or trusting a check. Each line cost at least one wasted
 - **A check file left over from an earlier run is a false "done".** A render chain waited on a `.done` file that still existed from the previous run and started on a lot that was being rebuilt. Remove the marker before launching what will write it.
 - **Tech, measured on vanilla:** ground torches at y 0.69 (9 of 9 read), gateway torches 0.31 to 0.36 m in front of the wall, pipe ends 1 m outside and 1 m inside the hard outline, inner face of the parapet collision on the platform edge (z 0.5). A walkway cut around a hole is made of polygons that share whole edges (triangles where needed), never a T at the module edge.
 - **Joints**: every wall joint needs its own collapse clip and metas (vanilla has them); a joint clip must start on the static joint including what `post_lot` adds to it afterwards (cornice band: 0.15 m off on 6 walls, still open).
+
+## Damascus gate, 6 Dec: when a raised firing position has no room, drop it
+
+- Firing steps as wide as the block (14.8 m) left 2.6 m in front of each tunnel mouth: refused. A staircase inside the towers was tried twice (roofed: 2 m door under the crown, "tiny hole"; open to the sky: "ugly") and needed the tunnel narrowed to 4.4 m. The author will not lower the facade (it must look like the real gate).
+- Kept: flat court at walkway level, top of the central block not reachable, arrow emitters only at the centre, ground-to-walkway pipes untouched. Ask this question (can units reach it within the 4 m rule without spoiling the look?) BEFORE modelling a raised firing position.

@@ -24,8 +24,7 @@ def eight(p):
 ENT = (-3.6, -2.55, -1.5, 1.5, 2.55, 3.6); SOR = ((-4.05, -3.55), (-3.05, -2.55), (-2.05, -1.55), (1.55, 2.05), (2.55, 3.05), (3.55, 4.05))
 B['rings'] = [ring((-30, 3), (-28, 3), (-28, 9), (-30, 9)), ring((28, 3), (30, 3), (30, 9), (28, 9)),
               ring((-28, 2), (-10, 2), (-10, 7), (-28, 7)), ring((10, 2), (28, 2), (28, 7), (10, 7)),
-              ring((-10, ZT), (-GX, ZT), (-GX, ZF), (-10, ZF), (-10, 2)), ring((GX, ZT), (10, ZT), (10, 2), (10, ZF), (GX, ZF)),          # landings in front of the tunnel mouths
-              ring((-10, ZF), (-GX, ZF), (GX, ZF), (10, ZF), (10, 7), (10, 9), (-10, 9), (-10, 7))]                                         # strip behind the steps
+              ring((-10, ZT), (10, ZT), (10, 2), (10, 7), (10, 9), (-10, 9), (-10, 7), (-10, 2))]      # 6 Dec (author): flat court between the two tunnels, no firing steps, top of the central block not reachable
 DL, DR = KL.DL, KL.DR
 B['hard'] = [('outline01_hard', ring((-30, -2.0), (-28.6, -2.0), (-28.6, -15.5), DL['hard'][0], DL['hard'][1], (-4.5, -3.0), (-4.5, 12.15), (-5.6, 12.15), (-5.6, 10.5), (-9.4, 10.5), (-9.4, 14.4), (-28.6, 14.4), (-28.6, 10.5), (-30, 10.5))),
              ('outline02_hard', ring((4.5, -3.0), DR['hard'][1], DR['hard'][0], (28.6, -15.5), (28.6, -2.0), (30, -2.0), (30, 10.5), (28.6, 10.5), (28.6, 14.4), (9.4, 14.4), (9.4, 10.5), (5.6, 10.5), (5.6, 12.15), (4.5, 12.15)))]
@@ -35,7 +34,6 @@ coll = TC.end_boxes(-30, -28) + TC.end_boxes(28, 30) + [
         (-10, -4.5, -2.5, 9.3, 0.0, WY), (4.5, 10, -2.5, 9.3, 0.0, WY), (-4.5, 4.5, -1.9, 2.35, 8.5, WY), (-10, 10, -2.5, 0.6, WY, YT),      # mass above the leaves (review v7: through hole y 8.5..13.8)
         (-5.6, -4.5, 9.3, 12.15, 0.0, 14.6), (4.5, 5.6, 9.3, 12.15, 0.0, 14.6), (-6.2, -4.5, -2.5, -1.9, 0.0, WY), (4.5, 6.2, -2.5, -1.9, 0.0, WY)]
 coll += TC.arch_boxes(4.5, PASS, 2.35, 9.3, WY) + TC.arch_boxes(4.5, PASS, 9.3, 12.15, 14.6) + TC.arch_boxes(6.2, TC.drop_steps(6.2, 8.5), -2.5, -1.9, WY)      # passage vault, city portal, front recess arch
-coll += [(-GX, GX, ZT + 1.5 * i, ZT + 1.5 * (i + 1), WY, WY + (YT - WY) * (1 - (i + 1) / 4)) for i in range(3)]                           # under the steps (kept below the sloped platform)
 coll += [(-TRX, TRX, -2.76, 0.5, YT, YT + 2.4), (-5.35, -3.85, -3.9, -2.5, 16.2, 19.1), (3.85, 5.35, -3.9, -2.5, 16.2, 19.1), (-10, 10, -2.7, -2.1, YT, YT + 1.4)]      # turret, two bartizans, parapet of the central block
 for s in (-1, 1):
     T = [(s * 28, 13.8), (s * 28, -15), (s * 15, -15), (s * 10, -2.5), (s * 10, 13.8)]; D_ = DL if s < 0 else DR
@@ -53,34 +51,13 @@ for s in (-1, 1):
     em += [(s * 16.67, YB, -16.6, 0, -1), (s * (15 - u[0] * 2.27) + nf[0] * 1.6, YB, -15 + u[1] * 2.27 + nf[1] * 1.6, nf[0], nf[1])]            # two slits of the corner brattices
     em += [(s * 12.5, 19.5, 13.8, 0, 1), (s * 25.5, 19.5, 13.8, 0, 1)]                                                                       # city side
 B['emitters'] = em; B['zmax'] = 14.4
-B['efl_keep'] = lambda a, s_, t_, d_: not ((10 <= abs((s_[0] + t_[0]) / 2) <= 28 and 2 <= s_[2] <= 7 and 2 <= t_[2] <= 7) or (abs((s_[0] + t_[0]) / 2) < 10 and max(s_[2], t_[2]) < ZF))
+B['efl_keep'] = lambda a, s_, t_, d_: not ((10 <= abs((s_[0] + t_[0]) / 2) <= 28 and 2 <= s_[2] <= 7 and 2 <= t_[2] <= 7) or (abs((s_[0] + t_[0]) / 2) < 10 and max(s_[2], t_[2]) < 5.0))      # court: no standing line facing the blind wall of the central block (as on the gatehouse)
 KL.OUT = f'{W}/_tmp_logic'; d, E = KL.build(key, B)
 d['pieces'] = [p for p in d['pieces'] if p['name'] not in ('piece05', 'piece02')]      # no piece05 (oil box) on this gate, as in the kit tech
 kit = cs2rw.read(open(f'/root/w/kit_final/{key}/{key}_tech.cs2.parsed', 'rb').read())
 p2 = copy.deepcopy(next(p for p in kit['pieces'] if p['name'] == 'piece02')); d['pieces'].append(p2)
 de = d['pieces'][0]['destructs'][0]; polys = de['platforms']['polys']
-def plat(vs): return {'normal': KL.poly_normal(vs), 'verts': [[float(c) for c in v] for v in vs], 'flags': [0, 0, 0]}
-i_slope = len(polys); polys.append(dict(plat([[-GX, WY, ZF], [-GX, YT, ZT], [GX, YT, ZT], [GX, WY, ZF]]), flags=[0, 1, 0]))      # flags of the vanilla stair platforms (0,1,0), read on stairs_30m and on our wall stairs
-tops = {}
-for s in (-1, 1):
-    x0, x1 = sorted((s * TRX, s * 10.0)); xs = s * GX
-    tops[s] = len(polys); polys.append(plat([[x0, YT, -2.0], [x0, YT, ZT]] + ([[xs, YT, ZT]] if s > 0 else []) + [[x1, YT, ZT], [x1, YT, -2.0]] if s > 0 else [[x0, YT, -2.0], [x0, YT, ZT], [xs, YT, ZT], [x1, YT, ZT], [x1, YT, -2.0]]))
-# orientation: same winding as the generated walkway platforms (normal up)
-def turn(vs): return sum((vs[(i + 1) % len(vs)][0] - vs[i][0]) * (vs[(i + 1) % len(vs)][2] + vs[i][2]) for i in range(len(vs)))
-sign = turn(polys[0]['verts'])
-for i in (i_slope, tops[-1], tops[1]):
-    if polys[i]['normal'][1] < 0: raise SystemExit('platform normal down')
-    if turn(polys[i]['verts']) * sign < 0: polys[i]['verts'].reverse()
-# two firing rows on the top platforms: the standing rows of the straight wall tile (parapet at z 0.5, rows at z 1.5 and 2.5) moved 2.5 m forward and 5.3 m up
-src = [e for e in KL.ST['pieces'][0]['destructs'][0]['eflines'] if e['action'] != 0 and min(abs(e['start'][2] - q) for q in (1.5, 2.5)) < 0.01 and e['dir'][2] < 0]
-n0 = len(de['eflines']); added = 0
-for e in src:
-    for s in (-1, 1):
-        a, b = e['start'], e['end']; x0, x1 = sorted((s * TRX, s * 10.0))
-        if not (x0 + 0.1 <= min(a[0], b[0]) and max(a[0], b[0]) <= x1 - 0.1): continue
-        q = copy.deepcopy(e); q['action'] = e['action'] if round(abs((a[0] + b[0]) / 2), 1) in (5.5, 6.5) else 3;      # v9 review N8: the four slots at |x| 5.5 and 6.5 face a real lip and keep their low-wall action
-        q['start'] = [a[0], YT, a[2] - 2.5]; q['end'] = [b[0], YT, b[2] - 2.5]; q['parent'] = tops[s]; added += 1
-        q['name'] = 'EFline_piece01_destruct01_top%02d' % added; de['eflines'].append(q)
+polys = de['platforms']['polys']
 # smoke anchors and torches like the towers (review v7: none on this gate); joint pieces: anchor moved from x +-10 to x +-30
 TC.smoke(de, [(-19, 23.3, -4.0), (19, 23.3, -4.0), (-19, 23.3, 6.0), (19, 23.3, 6.0), (0.0, 20.3, -1.0), (-19, 1.2, 12.0), (19, 1.2, 12.0), (0.0, 14.4, 5.0)])      # v9 review N10: last anchor was in the open air of the passage; now in the mass above the vault (crown 13.82)
 dn = 'piece01_destruct01'
@@ -88,9 +65,8 @@ de['file_refs'] = [TC.torch(dn, s * 19.0, 0.69, 13.85, 0, 1, 310 + i) for i, s i
 moved_anchors = TC.cap_vfx(d, 30.0); stitched = TC.stitch(d)
 b = cs2rw.write(d); assert cs2rw.write(cs2rw.read(b)) == b
 o = f'{W}/jeu_test_gate_damascus/{key}'; os.makedirs(o, exist_ok=True); open(f'{o}/{key}_tech.cs2.parsed', 'wb').write(b)
-rep = dict(smoke=len(de['vfx']), faces_attached=sum(len(a) for a in de['vfx_att']), torches=len(de['file_refs']), joint_anchors_moved=moved_anchors, platform_vertices_added=stitched, partial_platform_links=TC.partial_links(d), pieces={p['name']: [x['name'] for x in p['destructs']] for p in d['pieces']}, bbox=[round(v, 2) for v in d['bbox']], platforms=len(polys), sloped_platform=i_slope, top_platforms=[tops[-1], tops[1]],
-           slope_deg=round(math.degrees(math.atan2(YT - WY, ZF - ZT)), 1), pipes=len(de['pipes']), pipe_points=sorted({len(p['verts']) for p in de['pipes']}), arrow_emitters=len(de['arrow_emitters']),
-           ef_lines=dict(collections.Counter(e['action'] for e in de['eflines'])), ef_lines_top=added, ef_lines_without_platform=sum(e['parent'] is None for e in de['eflines']),
+rep = dict(smoke=len(de['vfx']), faces_attached=sum(len(a) for a in de['vfx_att']), torches=len(de['file_refs']), joint_anchors_moved=moved_anchors, platform_vertices_added=stitched, partial_platform_links=TC.partial_links(d), pieces={p['name']: [x['name'] for x in p['destructs']] for p in d['pieces']}, bbox=[round(v, 2) for v in d['bbox']], platforms=len(polys), pipes=len(de['pipes']), pipe_points=sorted({len(p['verts']) for p in de['pipes']}), arrow_emitters=len(de['arrow_emitters']),
+           ef_lines=dict(collections.Counter(e['action'] for e in de['eflines'])), ef_lines_without_platform=sum(e['parent'] is None for e in de['eflines']),
            ef_lines_in_tunnels=sum(1 for e in de['eflines'] if 10 <= abs(e['start'][0]) <= 28 and 2 <= e['start'][2] <= 7 and abs(e['start'][1] - WY) < 0.1 and 2 <= e['end'][2] <= 7), collision_tris=len(de['collision']['faces']),
            source_rows=sorted({(e['action'], round(e['start'][2], 2)) for e in KL.ST['pieces'][0]['destructs'][0]['eflines']}))
 json.dump(rep, open(f'{o}/tech_report.json', 'w'), indent=1); print('TECH_DAMASCUS', rep)
