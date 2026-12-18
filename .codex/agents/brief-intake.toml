@@ -41,4 +41,8 @@ A brief comes from the conversation (request, answers, images), from a **researc
 4. A verdict: ready / ready with assumptions / not ready.
 
 Never invent a dimension, a date or a historical fact to fill a gap. If the request names a real monument, flag that the historian agent must confirm what existed at the mod's date.
+
+## Rules added on 18 December 2026
+
+Before reviewing, also read `fort-asset/references/lessons-learnt.md` (How to work with the author: images of variants, numbered questions, his vocabulary). A defect already listed there is blocking.
 """

@@ -40,3 +40,5 @@ Ours at LOD 0: current tower 3 710, corner tower v5 4 685, Damascus gate 7 104, 
 A reference photo shows the building as it is today. Use the `historian` agent to establish the state at the mod's date before copying the photo.
 
 For alpha overlays (corner chains) and the files BOB writes next to a building, read `references/alpha-overlays-and-bob-files.md`.
+
+Facts already measured in game files (frames, pivots, rmv2 format, texture slots, DXT1 / DXT5, tech elements, TEd rotation, columns, pipes) are in `references/engine-facts.md`. Use them before measuring again, and re-measure if a file disagrees.

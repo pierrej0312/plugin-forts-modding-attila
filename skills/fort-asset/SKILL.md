@@ -41,3 +41,5 @@ Lead with the result. Give numbers (triangles vs vanilla, platform points on flo
 Read `references/status.md` before promising anything: LODs, rmv2 export, door animations, docking lines and in-game tests are not done yet, and the scripts still contain paths of the machine they were written on.
 
 Read `references/delivery-gate.md` for the working method with the author, the final renders required before anything enters his pack, and the content of the final pack folder. Read `references/working-models-layout.md` for where everything goes on the author's PC and how a rebuilt building is installed.
+
+Read `references/lessons-learnt.md` before starting any new asset: the mistakes already made on the Jerusalem kit, what had to be done instead, and the rule each one produced.

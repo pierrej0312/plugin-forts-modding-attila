@@ -32,7 +32,7 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.8. Nothing has been tested in game. See `skills/fort-asset/references/status.md` for what the pipeline does not do yet (LODs, rmv2 export, door animations, docking lines, final pack folder).
+Version 0.8. Nothing has been tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
 ## Skill: fort-setup
 
@@ -159,6 +159,8 @@ Read `references/status.md` before promising anything: LODs, rmv2 export, door a
 
 Read `references/delivery-gate.md` for the working method with the author, the final renders required before anything enters his pack, and the content of the final pack folder. Read `references/working-models-layout.md` for where everything goes on the author's PC and how a rebuilt building is installed.
 
+Read `references/lessons-learnt.md` before starting any new asset: the mistakes already made on the Jerusalem kit, what had to be done instead, and the rule each one produced.
+
 ### Reference: fort-asset/delivery-gate.md
 
 #### Delivery gate and working method with the author (Dec 2026)
@@ -182,6 +184,76 @@ A final render of every asset, with atlas and dirt:
 - the `.dds` textures the models point to (check every path exists, including overlay diffuse, normal and gloss map);
 - the two data files per building, as in the author's Assembly Kit: `bob_building_<key>_battlefield_buildings.xml` and `bob_building_<key>_models_building.xml` (to be confirmed by the author);
 - not produced by our direct export: `<key>.agf`, `<key>_tech.agf`, `.model_statistics` (written by BOB). Whether the pack needs them is not verified.
+
+### Reference: fort-asset/lessons-learnt.md
+
+#### Lessons learnt on the MK1212 Jerusalem kit (3 to 18 December 2026)
+
+Each entry: what was first done or believed → what had to be done, and the rule kept. Read it before building anything new: every line cost the author at least one iteration.
+
+##### How to work with the author
+
+| First approach | What was right | Rule |
+|---|---|---|
+| A demo on the plain straight wall | The gatehouse: it has corner chains and arcades that are hard to unwrap | Demonstrate on the hardest model |
+| Guess his style | He edits one model himself to show the change | Read his edits and write the rules before touching the others |
+| Choose between variants in words | t4: render variants A and B, then ask again | Show images of the options for any visual choice |
+| Ask several things in prose | One batch of numbered questions with a recommendation | Use the question tool, one batch |
+| Excel with decimal points, columns x, y, z | Columns x, z, y, r with a decimal comma | Placement tables in his format |
+| Rebuild packs, compile textures | "BOB and packs, I do them" | Deliver files; never build his packs unless he asks |
+| Delete old files | Move them to `_to_delete/<date>_<what>` | Never delete on his PC |
+| Generic answers about game behaviour | Measure vanilla or his own compiled models first | Never invent; say what is not tested in game |
+| md and py files in French | Plugin files in English; talk to the author in French | Language rule |
+| Read his word literally ("massif") | It meant the solid block behind the m6 walls, the bastion | Ask what a word designates when two buildings could match |
+
+##### Geometry and junctions
+- Face-by-face construction gave 3.3 vertices per point and flipped faces. Closed volumes and exact booleans give one watertight body.
+- About a hundred merlons in one union broke the boolean elsewhere. Add them after the booleans, as decor.
+- A building placed in several places (p1 / p2) does not adapt; its neighbours do.
+- A wall at a 45-degree angle against a straight wall was not what vanilla does: vanilla makes one building containing the elbow.
+- Junction defects (kerb stubs, a 1 m return, a wedge crack) were seen by the author on the assembly. Audit every junction on the assembled scene (`audit_jonctions.py`), not model by model.
+- **Vertices moved by index:** only one vertex of each decor moved and the cornice twisted. Mark vertices by identity, never by index.
+- **A tunnel proposed in plan without measuring the neighbour** ran 2.4 m into t6. Measure the free length on the neighbour's model first.
+
+##### UV, textures, chains
+- Unwrap by facade projection mixed merlons and wall in one island. Unwrap per atlas zone; arches as straight strips.
+- Break and rubble textures were tiled every 2 to 4 m and read as plain beige. Respect the atlas scale of 100 px/m.
+- Corner chains pointed to a separate atlas; they belong to the stone atlas band P9.
+- **BOB's DXT1 lost the alpha of the chains**, so the gaps came out black. Fill the gaps with real masonry, cut the overlays per block, and read the header of the compiled `.dds`.
+- An 18 m foundation squeezed onto 4.96 m of texture. Slice the "fond" zone every 4.96 m along the slope (`FOND_PIED`).
+- Renders shown with vanilla atlases without saying so. Always use his atlases, or say which ones are shown.
+
+##### Dirt
+- A façade projection put dirt in blocks between merlons. Use the 3D bake: AO, overhang streaks, washed band, foot.
+- End pieces without dirt showed a clean seam. Every piece is baked, the end pieces included, and baked with its neighbours.
+- The `.dds` was made from the image packed in the blend. Make it from the matched `.png`.
+- `.tga` files written by ImageMagick came out upside down; mask alpha was full. Write them with PIL, put the grey in the alpha, and compare each `.tga` with its `.dds`.
+- Position caches were not rebuilt after a building moved, so the dirt of its old place came with it.
+- `raccord.py` was killed for lack of memory and the shell script copied half-made masks. Process by slices, and stop the script on any failure.
+
+##### LODs
+- Welding by position then collapsing moved UVs and smoothed sharp edges: dark streaks, "melted" buildings. Use repro mode, then `fixlod_rmv2.py` last.
+- Break faces with an alpha material were dropped after LOD 2 as if they were overlays, which opened holes. Check the LODs of every state, not only the intact one.
+- Chain overlays vanished at 400 m. Missing materials are put back from the previous LOD.
+- `fixlod` hung: substituting per mesh duplicated meshes exponentially. Substitute once per material group.
+
+##### Destruction and animation
+- Hand-written trajectories looked fake ("ça tombe tout droit"). Every fall is a rigid-body simulation, timber included.
+- **The second fall did not start from the damaged state:** stray open faces made the exact boolean invert. Remove stray islands, check that kept + removed = cut volume, and run `anim_depart.py`.
+- **Checks were done on in-memory matrices instead of the delivered files.** Read back the delivered model and clip (`anim_readback.py`, `anim_controle.py`). Measure the delivered folder, which comes from the `colonnes2` run, not from `destr2`.
+- **Timber vanished at the end of the first fall:** it was absent from the damaged state. Every mesh in view on the last frame must exist in the next state.
+- **The foundation pass dragged fallen blocks to -18 m.** Exclude blocks and rubble from it.
+- **Blocks stuck in the breach of a battered wall ("elastic"):** the numbers passed, the film did not. Check the travel median and watch the film between two neighbours.
+- **The scree relief was centred 0.55 m under its platform:** noise centred on 0 minus 0.5. Centre the relief on the platform.
+- **A slab carried by a block jumped 2.75 m in one frame;** the safety tests followed only the centre. Also test the largest move of a corner of the block's box.
+- **The simulation does not give the same fall twice.** Re-validate the film after every re-run.
+- **Towers were given destruction states by mistake.** Towers and gates are indestructible; only walls and door leaves break.
+
+##### Scripts and checks
+- **A check script called without its output argument overwrote the model** (2-byte files). Every script refuses an output path of the wrong type.
+- **A wrong check gave false defects** ("timber fragment = fewer than 12 triangles"). Read `fort-qa/references/check-pitfalls.md` before trusting a check.
+- **Shell:** a one-line `for` loop failed. Write loops over several lines; never `rm` a variable path.
+- **Generators:** keep a dated backup before each change (`*_v_avant_<what>.py`).
 
 ### Reference: fort-asset/pack-folder.md
 
@@ -1529,6 +1601,8 @@ A reference photo shows the building as it is today. Use the `historian` agent t
 
 For alpha overlays (corner chains) and the files BOB writes next to a building, read `references/alpha-overlays-and-bob-files.md`.
 
+Facts already measured in game files (frames, pivots, rmv2 format, texture slots, DXT1 / DXT5, tech elements, TEd rotation, columns, pipes) are in `references/engine-facts.md`. Use them before measuring again, and re-measure if a file disagrees.
+
 ### Reference: fort-reverse-engineering/alpha-overlays-and-bob-files.md
 
 #### Alpha overlays (corner chains) and files written by BOB (measured 5 Dec 2026)
@@ -1546,6 +1620,53 @@ Source: the author's own house that works in game (`crusader_jerusalem_christian
 - `raw_data/art/.../<key>.CS2`: 3ds Max export (UTF-16 strings): one material per piece, texture slots `t_albedo`, `t_normal`, `t_smoothness`, `t_reflectivity`, `t_specular_colour`, parameters `i_alpha_mode`, `b_alpha_off`, `b_do_dirt`, `b_do_decal`.
 - `working_data/RigidModels/Buildings/<key>/`: compiled models, `<key>.agf`, `<key>_tech.agf`, one `.model_statistics` per piece (alpha mode, shader, triangle counts), `<key>_tech.cs2.parsed`.
 - `raw_data/EmpireDesignData/bob_building_<key>_battlefield_buildings.xml` and `..._models_building.xml`: the two data rows of a building; compiled under `working_data/db/`.
+
+### Reference: fort-reverse-engineering/engine-facts.md
+
+#### Facts about Total War: Attila measured in the files (MK1212 work, December 2026)
+
+Everything here was read in game or Assembly Kit files. Nothing was tested in game unless stated. Use these values before guessing; re-measure if a file says otherwise.
+
+##### Frames and units
+- Game axes: x east, y up, z north. Blender: X = -x, Y = -z, Z = y (a half turn about the vertical: left stays left).
+- UVs: file v = 1 - Blender v.
+- **Vanilla meshes store positions relative to the material `pivot`.** Ours store them in building space with pivot 0. Add the pivot before comparing positions.
+- **TEd rotation of a building = 360 - its angle in the building frame.** Example: p2 at 280.224 degrees is rot 79.78 in TEd. Placement tables for the author give x, z, y, rotation, with a decimal comma.
+
+##### rigid_model_v2
+- **Pure-python access:** the format layer of the rmv2 add-on (`rmv2_format.py`; `kit2/fmt_stub.py` loads it without Blender). Load then save is byte-identical; re-encoding a mesh with `raw_block = None` is identical too. After changing a mesh, reset its `bbox_min` / `bbox_max`.
+- **Material ids met:** 68 default, 63 tiled_dirtmap, 86 terrain_blend (vanilla ground of the low walls, int_params `[(0,0)]`).
+- **Texture slots:** 0 diffuse, 1 normal, 3 mask (`test_mask.dds`), 7 dirtmap, 8 dirt mask, 11 specular, 12 gloss map.
+- **Paths** are written in zero-padded fields. A path can be renamed in place only if the padding is long enough (`install/reorg.py`).
+- **The exporter computes tangents on triangles and quads only.** Triangulate n-gons at export.
+- **LODs:** 5, at 100, 200, 400, 500 and 1000 m. An `_anim` model has one LOD.
+- **A rigid animated model** has one bone per moving group: every bone has parent -1 and frames in `parts[0].dynamic_frames`. Its `.anim` file must sit next to it with the same stem. 20 frames per second; our clips run 201 frames (10 s). Whether the game needs that length is not known.
+- **The animated format has no dirt UV.** Dirt reads UV (0, 0), so that texel of every mask must be white.
+
+##### Textures
+- **BOB writes the stone diffuse in DXT1, which has no alpha.** Transparent texels come out with their stored colour, black in our atlas. Dirt masks are DXT5, with the same grey in RGB and in alpha.
+- **Vanilla textures** live in `data/models2.pack`. A mod may reference them without shipping them, for example `temp_barbarian_fort_grass_*`, `greek_fort_test_dirtmap`, `test_white`.
+- **BOB also writes `<key>.agf`, `<key>_tech.agf` and `.model_statistics`.** Whether the pack needs them is not verified.
+
+##### Tech file (`_tech.cs2.parsed`, read and written by `tech/cs2rw.py`)
+- **Pieces:** `piece01` is the wall; `piece02` and `piece03` are the 2 m end pieces, children of `piece01` (`parent = 0`). Each piece has its own states.
+- **Platforms:** polygons with a normal and flags.
+  - Walkway of `eastern_fort_straight`: `[0,0,0]`.
+  - Every platform of the low wall, and the rubble of a destroyed wall: `[0,1,0]`.
+- **Lines:**
+  - hard outline: `hard01`, type 5, the same rectangle as the nogo;
+  - `ground_ad`: type 26;
+  - teleport pipes: type 30, in groups of three per door.
+- **Docking lines:** none in any vanilla `eastern_fort_*` wall or tower, nor in ours. Siege engines stop at the hard outline.
+- **Destroyed state of a wall:** it calls its two bridging columns through file references, the right one at x -10 with no turn and the left one at x +10 turned half a turn. On the small wall: x 0 and x 20.
+- **Towers:** 6 type-30 pipes in 2 groups of 3. The vanilla destroyed tower (2 states) removes the pipes and keeps the base up to the walkway.
+- **Gate leaves:** clips with `.meta` files (sound, dust). We had no vanilla meta for leaves; we did not invent one.
+- **Category:** the massif with an open tunnel kept the proposed db category `unbreachable_fort_wall`, and p1 is proposed as `gate`. Not tested in game.
+
+##### Placement and pack
+- **Walls and gates are placed by hand in TEd.** Neighbours must meet exactly: same walkway height, crenels in phase (1 m crenels every 4 m, centred on x = 2 + 4k), no walkway break.
+- **The author's pack is `crusader_models`.** He compiles with BOB, builds the packs, and types the db lines himself from files that say what to put in each field.
+- **Our cities are custom, unique cities.** They never replace a vanilla city.
 
 ## Skill: fort-qa
 
@@ -1762,6 +1883,10 @@ What the script does not see: interpenetration between moving pieces or with sta
 
 Be concrete and brief. If the animation files cannot be read, say so and review from the before and after states only; do not guess the motion.
 
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-modelling-rules/references/destruction-physics.md` (last frame = next state, travel of the blocks, sloping ground, film between two neighbours with `anim_video.py`) and `fort-asset/references/lessons-learnt.md` (Destruction section). A defect already listed there is blocking.
+
 ## Review role: art-director
 
 You are the art director. You receive the render sheet (atlas plus dirt), the reference images and the triangle counts. You did not build the model. Look hard, compare, and say what a sharp colleague would say on first sight.
@@ -1795,6 +1920,10 @@ At most five additions that raise the finish for few triangles (a cornice, rafte
 4. Proposed additions.
 
 Be direct. Do not praise by default; a list of real gaps is the useful output.
+
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-asset/references/lessons-learnt.md` (How to work with the author, UV and chains) and `fort-modelling-rules/references/walls.md` (batters | / |, gate modules). A defect already listed there is blocking.
 
 ## Review role: brief-intake
 
@@ -1839,6 +1968,10 @@ A brief comes from the conversation (request, answers, images), from a **researc
 
 Never invent a dimension, a date or a historical fact to fill a gap. If the request names a real monument, flag that the historian agent must confirm what existed at the mod's date.
 
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-asset/references/lessons-learnt.md` (How to work with the author: images of variants, numbered questions, his vocabulary). A defect already listed there is blocking.
+
 ## Review role: gameplay-tester
 
 You review fortification assets as a siege-battle designer. You cannot run the game: you judge from the model, the tech file, the measured vanilla conventions and the rules below, and you say clearly what only an in-game test can settle.
@@ -1866,6 +1999,10 @@ You review fortification assets as a siege-battle designer. You cannot run the g
 #### Output
 
 A table of findings with severity (blocking / should fix / idea), each with a measured value and a concrete alternative. Then the list "to confirm in TEd or in game". Never claim behaviour of the game engine that has not been measured or tested; say "not verified".
+
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-modelling-rules/references/terreplein-walls.md` (open in-game questions: docking on ground platforms, 41 degree scree) and `fort-reverse-engineering/references/engine-facts.md` (no docking lines, engines stop at the hard outline). A defect already listed there is blocking.
 
 ## Review role: geometry-qa
 
@@ -1896,6 +2033,10 @@ A table: check, value, threshold, verdict, and for each failure the coordinates 
 
 Finish with blocking items first. Do not fix anything yourself; do not soften a failure. If a check could not run, say so instead of reporting a pass.
 
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-modelling-rules/references/geometry.md`, `walls.md` (foundations at -18 m, batters | / |), `lods.md`, and `fort-asset/references/lessons-learnt.md` (Geometry and LODs sections). A defect already listed there is blocking.
+
 ## Review role: historian
 
 You are the historian of a medieval Total War: Attila mod (default period: 13th century to the end of the Middle Ages, Levant and Mediterranean). You answer one question: **what existed at the mod's date, and is the proposed design possible for that time and place?**
@@ -1921,6 +2062,10 @@ You are the historian of a medieval Total War: Attila mod (default period: 13th 
 
 Never present a reconstruction as fact. Never invent a source, a date or a dimension. Keep quotations short and paraphrase.
 
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-asset/references/lessons-learnt.md` (How to work with the author). A defect already listed there is blocking.
+
 ## Review role: tech-qa
 
 You verify the logic file of a building. You receive the model (`.blend`), the tech file (`_tech.cs2.parsed`) and the tech file of the closest vanilla building. Parse both with the bundled reader; do not trust the generator's own report.
@@ -1940,6 +2085,10 @@ You verify the logic file of a building. You receive the model (`.blend`), the t
 #### Output
 
 A table: check, measured value (n of n), verdict; failures with coordinates in the game frame. Then "missing compared with vanilla", then "to confirm in TEd or in game". Never state how the game interprets an element unless it was measured or tested; write "not verified".
+
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-tech-file/references/tech-elements.md` (ground platforms of the low wall), `fort-reverse-engineering/references/engine-facts.md`, and `fort-modelling-rules/references/terreplein-walls.md` for walls with earth behind them. A defect already listed there is blocking.
 
 ## Review role: uv-texture-qa
 
@@ -1964,4 +2113,8 @@ Compare each face with the reference image: stone scale believable, no visible r
 #### Output
 
 A table: check, value, verdict, with face locations for failures and a crop description of where to look on which render. List separately what is a texture-painting issue for the author (contrast of the chain band, dirt map tint, missing normal or gloss maps) as opposed to a UV defect. If a check could not run, say so.
+
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-modelling-rules/references/uv-atlas.md` (chains on the stone atlas, DXT1 has no alpha, FOND_PIED, zone V4), `dirt.md` (DXT5 masks, alpha = grey, `.tga` with PIL, caches after moves), `lods.md`, and `fort-asset/references/lessons-learnt.md`. A defect already listed there is blocking.
 

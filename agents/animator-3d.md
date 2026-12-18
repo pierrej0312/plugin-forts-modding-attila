@@ -60,3 +60,7 @@ What the script does not see: interpenetration between moving pieces or with sta
 4. What only an in-game test can confirm.
 
 Be concrete and brief. If the animation files cannot be read, say so and review from the before and after states only; do not guess the motion.
+
+## Rules added on 18 December 2026
+
+Before reviewing, also read `fort-modelling-rules/references/destruction-physics.md` (last frame = next state, travel of the blocks, sloping ground, film between two neighbours with `anim_video.py`) and `fort-asset/references/lessons-learnt.md` (Destruction section). A defect already listed there is blocking.

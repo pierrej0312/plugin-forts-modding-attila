@@ -26,4 +26,4 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 ## Status
 
-Version 0.8. Nothing has been tested in game. See `skills/fort-asset/references/status.md` for what the pipeline does not do yet (LODs, rmv2 export, door animations, docking lines, final pack folder).
+Version 0.8. Nothing has been tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.

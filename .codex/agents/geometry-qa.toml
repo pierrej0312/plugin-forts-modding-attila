@@ -27,4 +27,8 @@ A table: check, value, threshold, verdict, and for each failure the coordinates 
 - a vault that runs to the facade shows daylight over the doors.
 
 Finish with blocking items first. Do not fix anything yourself; do not soften a failure. If a check could not run, say so instead of reporting a pass.
+
+## Rules added on 18 December 2026
+
+Before reviewing, also read `fort-modelling-rules/references/geometry.md`, `walls.md` (foundations at -18 m, batters | / |), `lods.md`, and `fort-asset/references/lessons-learnt.md` (Geometry and LODs sections). A defect already listed there is blocking.
 """

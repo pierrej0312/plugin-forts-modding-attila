@@ -25,3 +25,7 @@ Compare each face with the reference image: stone scale believable, no visible r
 ## Output
 
 A table: check, value, verdict, with face locations for failures and a crop description of where to look on which render. List separately what is a texture-painting issue for the author (contrast of the chain band, dirt map tint, missing normal or gloss maps) as opposed to a UV defect. If a check could not run, say so.
+
+## Rules added on 18 December 2026
+
+Before reviewing, also read `fort-modelling-rules/references/uv-atlas.md` (chains on the stone atlas, DXT1 has no alpha, FOND_PIED, zone V4), `dirt.md` (DXT5 masks, alpha = grey, `.tga` with PIL, caches after moves), `lods.md`, and `fort-asset/references/lessons-learnt.md`. A defect already listed there is blocking.
