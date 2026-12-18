@@ -25,6 +25,9 @@ Each script ends with `os._exit(0)`.
 | `gh2/gh2_build.py` | primitives with roles (`prism`, `box`, `arch_cut`, `drop_arch`, `pyramid`, `open_box`), exact `boolean` |
 | `kit2/kit2_lib.py` | `finish` (cuts, roles to UV zones, seams, stone and walkway split), `anneau` (arch rings), `to_object` |
 | `kit2/kit2_bois.py` | timber: `membre`, `membre_y`, `couverture`, `panneau` |
+| `kit2/phys_chute.py` | rigid-body simulation of every fall (Bullet), called by `tech/kit_destruction.py` when `KD.PHYS` is set; `merge_buried` gathers the blocks under the final heap |
+| `kit2/anim_controle.py` | quick frame-by-frame check of a fall: largest move and rotation in one frame, jumps, distance to the next state on the last frame |
+| `kit2/tech_cit_rampe.py` | destroyed state whose rubble is a scree ramp up to the platform behind: one planar platform polygon and a collision wedge |
 | `kit2/kit2_cfg.py` | list of kits and file locations (`KIT` environment variable) |
 | `kit2/straight2.py` | straight wall and its variants (roof, hoarding, narrow, stairs, teleport doors) |
 | `kit2/tower2.py` | current tower and end towers |
@@ -41,3 +44,52 @@ Each script ends with `os._exit(0)`.
 | `clean/clean_geo.py`, `cmpvis.py`, `roundtrip.py` | clean imported models, prove visibility unchanged, rmv2 round trip |
 | `van/*.py` | measure and render vanilla buildings |
 | `atlas/atlas_layout_mk1212.json` | stone atlas zones |
+
+## 0.7.0 (7 December 2026)
+
+`tech/kit_destruction.py`, `kit2/destr2.py`, `kit2/colonnes2.py` and `kit2/bouts2.py` are the versions with the simulated falls, the irregular blocks (grid with moved corners) and the scree ramp (`rampe` key); the 0.6 versions are in `kit2/archive/*_v0_6_avant_physique.py`. `kit2/kit2_cfg.py` in this folder is still the 0.6 list of kits: the citadel kits and their `rampe` / `physique` keys are not in it, nor are the citadel builders (`cit_*.py`).
+
+## Solid blocks and court stairs of a citadel (13 Dec 2026)
+
+| Script | Role |
+|---|---|
+| `kit2/draft_tech_dump.py <key>` | platforms, pipes, EF lines (grouped by action and direction) of a draft tech file |
+| `kit2/draft_sections.py -- <key> <h1,h2,...>` | horizontal sections of a draft model at the given heights (outlines in game coordinates) |
+| `kit2/cit_bloc.py` (KIT=citadel_m12 / citadel_massif) | solid block from a world polygon: parapets cut out of the block, battered base, door with porch, landing, stair well, joint tiles |
+| `kit2/tech_cit_bloc.py <name> <folder>` | its tech file from the draft tech (same frame) |
+| `kit2/cit_e1.py`, `kit2/tech_cit_e1.py` | straight court stair against a wall |
+| `kit2/stray_scan.py` | objects with a vertex further than 100 m from the origin |
+| `kit2/floating_groups.py` | groups of mesh islands that touch no other part of the model (tolerance `TOL`, 0.03 m); does not see a thin part that is still attached at one end |
+| `kit2/uv_scale_scan.py` | stone faces above ground whose texture scale is off 100 px/m by more than `K` (2.5) on an edge |
+| `kit2/uv_collapsed_scan.py` | faces whose UV has no height or no width and that a ray reaches from outside; one-texel faces (darkened slits) are skipped |
+| `kit2/uv_review_assembled.py` | the two UV scans over every posed citadel building at once, with a visibility test against the neighbours and the ground; writes `/tmp/relec/faces.json` (part, face, visible share, which building hides it) |
+| `kit2/controle_rmv2.py` | the floating-group and collapsed-UV checks on delivered `.rigid_model_v2` files (LOD 0); for each floating group: gap to the rest and whether its top is covered |
+| `kit2/cit_table_pose.py` | pose table of the citadel from `cit_ensemble.POSE` (origin, angle, world position of two local points, local footprint) |
+| `kit2/cit_voisins.py`, `kit2/salissures_voisins.sh`, `kit2/cmp_uv.py` | dirt of one citadel building baked with its neighbours, and the proof that the models did not change |
+| `kit2/tech_vantaux.py`, `kit2/meta_vantaux.py` | piece02 block of a gate tech and the 8 `.meta` files fitted to our leaves |
+| `kit2/patch_uv_faces_de_bout.py` | UV repair of wall end faces on a blend that cannot be rebuilt (m10b) |
+
+## 0.8.0 (18 December 2026)
+
+Scripts copied as they ran on 18 December (same absolute paths as before; read before running).
+
+- **LODs:** `kit2/lods_rmv2.py` (repro mode); `kit2/fixlod_rmv2.py`, the final LOD pass, last step of every `refait_*.sh`.
+- **Foundations and chains:** `kit2/fondations_rmv2.py` (`CREUSE=-18`; never on fallen blocks); `kit2/remonte_blocs_casses.py`; `kit2/chaines_rmv2.py`.
+- **Falls:**
+  - `kit2/phys_chute.py`: `coques` (sloping ground) and `friction_sol`;
+  - `kit2/destr2.py`: `sol_pente`, earth bank behind a scree, floor of the scree;
+  - `kit2/colonnes2.py`;
+  - `kit2/anim_controle.py`: the end of a fall against the next state;
+  - `kit2/anim_video.py`: the film of a wall, `VOISINS=1` for intact neighbours;
+  - `kit2/bois_fin_de_chute.py`, `kit2/aplatit_bois.py`.
+- **Ground-level wall:** `kit2/cit_mur.py` (`terre` in the config), `kit2/tech_terreplein.py`, `kit2/sol_terrain.py` (material 86), `kit2/refait_terreplein.sh`.
+- **Gates:** `kit2/v4_faces_coupees.py` (V4 zone on cut faces of broken leaves), `gh2/gh2_build.py` (`GH_HALF`), `kit2/gatehouse_bouts2.py`, `kit2/gate_damascus2.py`, `kit2/tech_gatehouse3.py`, `kit2/tech_damascus3.py`, `kit2/refait_gatehouse.sh`, `kit2/refait_damas.sh`.
+- **Citadel:** `kit2/cit_coin.py`, `kit2/tech_cit_coin.py` (fixed filling blocks), the `cit_*` / `tech_cit_*` builders as of 18 Dec, `kit2/refait_mur.sh`, `kit2/refait_tour.sh`.
+- **Dirt:**
+  - `kit2/salissures/raccord.py` (followers, by slices);
+  - `kit2/salissures/tout.sh`, stops on failure;
+  - `kit2/transfert_masque.py`;
+  - `kit2/install/mk_mask.py` (DXT5, alpha = grey, `.tga` with PIL).
+- **Install:** `kit2/install/reorg.py`, `reorg_un.py` (keys `crusader_jerusalem_fort_...`), `wm_blend.py`, `wm_citadelle.py`, `wm_docs.py`.
+- **Helpers:** `kit2/helpers/anim_fin.py` (last-frame poses), `rblend.py`, `rend2.py` (quick workbench renders); `kit2/fmt_stub.py` (loads the rmv2 format layer without Blender).
+

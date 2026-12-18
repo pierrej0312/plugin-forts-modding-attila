@@ -9,18 +9,67 @@ Leaves atlas: 2048 x 1024 at 113.8 px per metre. Script: `gh2_porte.py`; `vantau
 - **Closing bar modelled**, the most protruding piece on the city side, held by four cramps, in its own vertex group.
 - Vertex groups prepared: left leaf, right leaf, bar.
 
-To do: game files of the leaves piece (closed, open, opening, closing, broken) are still vanilla; animate the bar when the door is broken by a ram; decide what the bar does when the door opens normally; "broken door" state.
+## Leaves broken by a ram: copy the vanilla animation (current method)
+
+Author, 9 Dec 2026 06:55, after four simulated trials: "Regarde plutot l'animation du vanilla et reproduit l'animation a notre porte". Measure vanilla FIRST for any gate animation; the simulated trials below are kept as a record only.
+
+Vanilla file names of the leaves piece (eastern_fort_gateway_e, piece02) - these are the names the game expects:
+`_piece02_destruct01_gate_closed`, `_gate_open`, `_gate_opening_anim`, `_gate_closing_anim`, `_gate_closed_destruct_anim` (+ .anim), `_gate_open_destruct_anim` (+ .anim), `_piece02_destruct02_gate_closed`, `_destruct02_gate_open`.
+
+Measured on `gate_closed_destruct_anim`: 167 frames at 20 fps, 19 bones, 29 meshes, 856 triangles.
+- Each leaf is ONE rigid body on its hinge, with the hole already modelled (a tall splintered tear along the meeting edge, widest near 3 m). 28 degrees at frame 3, 84 at frame 6, then it swings back SHUT (frames 27 and 40), then opens slowly to 87 degrees by frame 114.
+- 23 pieces of wood on 17 trajectories (blocks 0.4-1.2 m, plates 3 cm thick), from x -0.7..1.1 m and 2.0..4.4 m high, thrown towards the city at 10-19 m/s (a few at 2-7). They do NOT collide with the ground: they pass under it between frames 13 and 29 and keep falling. No debris stays in view. No bar.
+- Broken state `destruct02_gate_closed`: 3 meshes, 616 triangles, leaves open.
+
+Tools: `vanilla_anim_analyse.py` (measures and films any animated model), `vanilla_gate_dump.py` (dumps leaf angle curves and per-piece delta matrices to json), `vantaux_vanilla.py` (cuts the tear in our leaves, gives each piece the trajectory of the nearest vanilla piece re-centred on it, each leaf the vanilla angle curve; bar halves follow their leaf, the middle of the bar flies with the wood). Not tested in game; only the closed-gate destruction is done.
+
+### The other piece02 files (validated method extended, 9 Dec 2026 11:43: "c'est parfait ! on peut passer a la suite")
+
+Measured on vanilla: `gate_closed` / `gate_open` 1 mesh, 132 triangles, one LOD, open = 94 degrees; `gate_opening_anim` / `gate_closing_anim` 115 frames, 2 bones; `gate_open_destruct_anim` 7 frames, 2 bones (the open leaves swing 8-9 degrees towards shut, peak at frame 3, and come back); `destruct02_gate_open` 164 triangles (open leaves with a small notch). The .meta files hold SOUND_BUILDING events and EFFECT points.
+
+`vantaux_etats.py` writes all of them with our leaves (curves in `vanilla_gate_open_close.json`, dumped by `vanilla_gate_open_close_dump.py`). Set `KD.DUR = (frames - 1) / FPS` before each animated export so the length equals vanilla (167, 115, 115, 7). Choices waiting for the author: open angle 88 degrees instead of 94 (vanilla curves scaled); the bar is whole when shut and cut in the middle, each half riding its leaf, as soon as the gate opens. Not done: .meta files, installation, tech check, in-game test.
+
+## Leaves broken by a ram (physics)
+
+**Second trial, 8 Dec 2026 evening - the first one (leaves thrown open and a block of planks bursting on its own, below) was refused by the author as unrealistic: "imagine et simule la porte qui se fait enfoncer par un belier". Test on ONE gate first; apply to the others only once the author has validated the animation.** Script: `vantaux_belier.py`.
+
+- No hand-given velocity at all. A kinematic ram (log 0.9 m across, head 1.3 m above ground, 6 m/s, 1 m of penetration, then pulled back) hits the meeting edge. It is not exported.
+- Planks are tied to their neighbours and to their leaf with breakable FIXED constraints, weak near the meeting edge (150) and strong towards the hinge (4000); bar halves tied together (300) and to their leaf (1500).
+- Measured trade-off: a ram narrower than the two weak columns (0.6 m) punches a hole and the leaves stay shut; the ram must bear on the strong columns to open the leaves (0.9 m: leaves at 80 degrees, 3 planks torn off).
+- Blender's angular damping had no measurable effect on the hinged leaf (it swung shut after the rebound): use a GENERIC_SPRING constraint with angular damping about the hinge axis as hinge friction (6000).
+- Parallel runs must not export to the same folder (`NOEXP=1` writes to a per-process folder).
+- Planks that never leave their leaf can be merged into it to save bones (not done yet).
+
+**Third trial, 8 Dec 2026 22:28 - the second one was judged too tame: "on doit sentir la force du belier, la poutre qui bloque la porte qui se brise, la porte se deforme et se brise au milieu aussi".** `vantaux_belier.py` rewritten (second trial kept as `vantaux_belier_v1_essai2.py`).
+
+- Cut the WHOLE leaf: 6 vertical boards, the boards near the middle in 3 or 4 segments, the board on the jamb in one piece carrying the hinge (16 bodies per leaf).
+- Every seam is double: a FIXED constraint that breaks early (60 near the middle, 2000 near the jamb) plus a HINGE along the seam that holds 12 times longer, limited to +-50 degrees. The leaf bows on its seams before pieces come off - this is how a deformation is shown with rigid bones.
+- The bar is in 6 pieces, weakest in the middle (300, then 1500, 2500), tied to the boards only at its brackets. It lies inside the thickness of the leaf: put it on its own collision layer (ground, walls and ram on both) or it explodes against the boards.
+- Measured: a weak bar lets the gate swing open before anything breaks (0 piece off); the bar must resist (300) so that the gate bows, breaks, and only then flies open. Weak seams without strong seam hinges and a deep ram stroke (11 m/s, 2.5 m) leave the leaves half shut.
+- No angle limit on the main hinge: the leaf stops on the passage wall. Hinge friction 6000. Not explained: with a low friction the leaves slowly swing back after touching the wall.
+
+**Fourth trial, 9 Dec 2026 01:22 - author on the third: the bar breaks but "on veut aussi des debris de la poutre, la porte doit etre egalement plus tordue et debris, explose a l'endroit de l'impact du belier".** Third trial kept as `vantaux_belier_v2_essai3.py`.
+
+- Three classes of pieces: 'impact' (the segments the ram hits, cut again into small shards on two layers of thickness; seam 25, seam hinge x1.5: they fly), 'pres' (around the impact; seam hinge x5: they fold then tear), 'plein' (the rest; seam hinge x12). Seams fold up to 80 degrees.
+- Bar in 12 pieces: 4 long ones on the brackets, 8 short slanted splinters in the middle (4 pieces split along their length). Middle seam 100 - at 300 the bar broke on both sides of the middle and the central block was thrown 15 m.
+- Collision shape of a board = its planks without the ledges of the city face (clamp the vertices beyond the bar), so the bar lies against the boards without overlap and is pushed by them when the gate bows. Bar and boards on the same collision layer.
+- Check positions with the translation of the recorded matrix, not matrix @ centroid (the proxy origin is already the centroid).
+- Measured on the gateway: 64 bones, 13 door pieces off (9 on the ground), 4 bar splinters on the ground, largest rotation 57 degrees in one frame. Shards cut by straight planes look like small blocks, not splinters (open point).
+
+First trial, kept for reference:
+
+Rule of the author (8 Dec 2026): the ram breaks the door in the middle, the leaves burst there and swing open violently; simulated, no hand-written trajectory. Script: `vantaux_physique.py` (env `KIT=<gate>`, optional `FILM="x,y,z,tx,ty,tz"` for a Cycles film).
+
+- Each leaf is cut near the meeting edge (1.6 m wide, 0.45 to 3.3 m high) into 16 planks (4 columns x 2 rows x 2 layers of thickness); the rest of the leaf is one body on a hinge at its jamb. The bar is cut in two.
+- Blender rigid bodies: set `c.type = 'HINGE'` explicitly on the constraint (the operator argument is ignored and the joint behaves as fixed). Hinge limit 86 degrees, leaf angular damping 0.985: the leaf reaches about 85 degrees in 0.4 s and settles at 70 to 76 degrees. Leaves do not collide with the ground (their hull touches it and stops them dead) nor with the planks.
+- Planks and bar halves start with a velocity towards the city, larger near the middle (2.5 to 5 m/s plus up to 3 m/s). Their collision proxy is the hull shrunk to 0.72.
+- Keep the kinematic lead to ONE frame before release: with two frames the planks are moved into each other and are kicked apart at release (70 degrees in one frame).
+- Limits kept: no mesh turns more than 60 degrees in one frame (angular damping 0.9 for planks, 0.99 for the bar halves, bar speed 2.5 to 4 m/s), nothing below the ground, every mesh of the last frame within 0.10 m of the broken state (`anim_controle.py`).
+- Cost measured on the gateway: 36 meshes / 36 bones, 676 triangles for the fall model (144 triangles and 3 bones for the previous hand-made version).
+- Not tested in game: which vanilla state and animation slot the game plays when a ram breaks the door must still be measured on a vanilla gate.
+
+To do: game files of the leaves piece (closed, open, opening, closing, broken) are still vanilla; decide what the bar does when the door opens normally; "broken door" state.
 
 ## Ground in front of a gate
 
 The ram needs flat, straight ground up to the leaves. The model's threshold is at terrain level; the ground comes from the battle map, not from the building. A bent-entrance barbican may be more historical but blocks the ram's straight line: it is a gameplay decision for the author.
-
-## Broken leaves and the closed-door slit (5 Dec 2026)
-
-- **No slit between the closed leaves.** The shared leaves had a 4 mm gap at x = 0 (visible daylight line). The inner-edge vertices of both leaves sit at x = 0. A scripted check on any gate: the smallest |x| of the leaves mesh is 0.
-- **Gate bodies and towers have no destruction state; only the leaves do.** Script: `scripts/kit2/vantaux_casses.py` (`KIT=<gate>`), one clip for every gate of the kit because they share passage and leaves.
-  - Three bones: bar, left leaf, right leaf. The bar snaps and drops; one leaf bursts open toward the city on its hinges, rebounds and stays open against the passage wall; the other is torn off, falls flat toward the city and slides.
-  - The broken static state (`piece02_destruct02`) is the last frame of the clip, so nothing pops at the state change.
-  - Pitfalls met: a swing with the wrong sign opens the leaf toward the attacker (test: the open leaf must end at larger z than at rest); a hinge pivot at the leaf's mid-thickness and a 100 degree swing push the leaf into the passage wall (pivot on the city-side face, peak under 90 degrees, test |x| of the open leaf against the passage half-width); when rendering frames, hide every helper copy of the final pose or it shows in frame 0.
-  - A leaf as tall as the passage is long sticks out on the city side once fallen (8.5 m leaf, 7 m of passage behind it): show it to the author.
-- Render sheet of the clip: `RENDER="x,y,z,tx,ty,tz" SIDE=<name> python vantaux_casses.py`.

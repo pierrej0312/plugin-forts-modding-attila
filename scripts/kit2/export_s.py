@@ -31,7 +31,8 @@ for pc in ('piece01', 'piece02', 'piece03'):
     st = KD.export_static(path, parts, troot, f'{pc}_destruct01')
     rep[pc] = dict(fichier=os.path.basename(path), octets=os.path.getsize(path), stats=str(st)[:300])
     print(pc, rep[pc])
-KD.OUT = T; KD.BUILD[KEY]['src'] = f'{O}/{KEY}_piece01_destruct01.rigid_model_v2'
-rep['destruction'] = KD.run(KEY)
+if KEY in KD.BUILD:          # citadel walls: no first-pass destruction here, colonnes2.py does all of it
+    KD.OUT = T; KD.BUILD[KEY]['src'] = f'{O}/{KEY}_piece01_destruct01.rigid_model_v2'
+    rep['destruction'] = KD.run(KEY)
 json.dump(rep, open(f'{T}/rapport_export_test.json', 'w'), indent=1, ensure_ascii=False)
 sys.stdout.flush(); os._exit(0)

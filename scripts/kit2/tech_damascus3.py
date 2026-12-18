@@ -22,15 +22,17 @@ def eight(p):
     ex, ez = PA[0] - P4[0], PA[2] - P4[2]; m = math.hypot(ex, ez) or 1.0; P5 = [PA[0] - ex / m * min(1.5, 0.6 * m), yh, PA[2] - ez / m * min(1.5, 0.6 * m)]
     return [P0, P1, P2, P3, P4, P5, PA, PB]
 ENT = (-3.6, -2.55, -1.5, 1.5, 2.55, 3.6); SOR = ((-4.05, -3.55), (-3.05, -2.55), (-2.05, -1.55), (1.55, 2.05), (2.55, 3.05), (3.55, 4.05))
-B['rings'] = [ring((-30, 3), (-28, 3), (-28, 9), (-30, 9)), ring((28, 3), (30, 3), (30, 9), (28, 9)),
-              ring((-28, 2), (-10, 2), (-10, 7), (-28, 7)), ring((10, 2), (28, 2), (28, 7), (10, 7)),
+HM = float(os.environ.get('DAMAS_HALF', '28.0')); HE = HM - 2.0          # 18 Dec (author, doc 32): the gate stops at the faces of its towers (x +-28); the end tiles piece03/04 are the last 2 m of the tunnels (26..28)
+B['half'] = HM; B['ground_ad'] = [(-HM, 1.75), (HM, 1.75)]; B['caps'] = {'piece04': (-HM, -HE, 'piece02'), 'piece03': (HE, HM, 'piece03')}
+B['rings'] = [ring((-HM, 2), (-HE, 2), (-HE, 7), (-HM, 7)), ring((HE, 2), (HM, 2), (HM, 7), (HE, 7)),
+              ring((-HE, 2), (-10, 2), (-10, 7), (-HE, 7)), ring((10, 2), (HE, 2), (HE, 7), (10, 7)),
               ring((-10, ZT), (10, ZT), (10, 2), (10, 7), (10, 9), (-10, 9), (-10, 7), (-10, 2))]      # 6 Dec (author): flat court between the two tunnels, no firing steps, top of the central block not reachable
 DL, DR = KL.DL, KL.DR
-B['hard'] = [('outline01_hard', ring((-30, -2.0), (-28.6, -2.0), (-28.6, -15.5), DL['hard'][0], DL['hard'][1], (-4.5, -3.0), (-4.5, 10.5), (-9.4, 10.5), (-9.4, 14.4), (-28.6, 14.4), (-28.6, 10.5), (-30, 10.5))),
-             ('outline02_hard', ring((4.5, -3.0), DR['hard'][1], DR['hard'][0], (28.6, -15.5), (28.6, -2.0), (30, -2.0), (30, 10.5), (28.6, 10.5), (28.6, 14.4), (9.4, 14.4), (9.4, 10.5), (4.5, 10.5)))]
+B['hard'] = [('outline01_hard', ring((-28.6, -2.0), (-28.6, -15.5), DL['hard'][0], DL['hard'][1], (-4.5, -3.0), (-4.5, 10.5), (-9.4, 10.5), (-9.4, 14.4), (-28.6, 14.4), (-28.6, 10.5))),
+             ('outline02_hard', ring((4.5, -3.0), DR['hard'][1], DR['hard'][0], (28.6, -15.5), (28.6, -2.0), (28.6, 10.5), (28.6, 14.4), (9.4, 14.4), (9.4, 10.5), (4.5, 10.5)))]
 sys.path.insert(0, W); import tech_common as TC
 PASS = TC.drop_steps(4.5, 8.5)
-coll = TC.end_boxes(-30, -28) + TC.end_boxes(28, 30) + [
+coll = TC.end_boxes(-HM, -HE) + TC.end_boxes(HE, HM) + [
         (-10, -4.5, -2.5, 9.3, 0.0, WY), (4.5, 10, -2.5, 9.3, 0.0, WY), (-4.5, 4.5, -1.9, 2.35, 8.5, WY), (-10, 10, -2.5, 0.6, WY, YT),      # mass above the leaves (review v7: through hole y 8.5..13.8)
         (-6.2, -4.5, -2.5, -1.9, 0.0, WY), (4.5, 6.2, -2.5, -1.9, 0.0, WY)]
 coll += TC.arch_boxes(4.5, PASS, 2.35, 9.3, WY) + TC.arch_boxes(6.2, TC.drop_steps(6.2, 8.5), -2.5, -1.9, WY)      # passage vault, city portal, front recess arch
@@ -62,7 +64,7 @@ polys = de['platforms']['polys']
 TC.smoke(de, [(-19, 23.3, -4.0), (19, 23.3, -4.0), (-19, 23.3, 6.0), (19, 23.3, 6.0), (0.0, 20.3, -1.0), (-19, 1.2, 12.0), (19, 1.2, 12.0), (0.0, 14.4, 5.0)])      # v9 review N10: last anchor was in the open air of the passage; now in the mass above the vault (crown 13.82)
 dn = 'piece01_destruct01'
 de['file_refs'] = [TC.torch(dn, s * 19.0, 0.69, 13.85, 0, 1, 310 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 9.95, 14.85, 1.3, -s, 0, 312 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 5.6, 0.69, 9.35, 0, 1, 314 + i) for i, s in enumerate((-1, 1))]
-moved_anchors = TC.cap_vfx(d, 30.0); stitched = TC.stitch(d)
+moved_anchors = TC.cap_vfx(d, HM); stitched = TC.stitch(d)
 b = cs2rw.write(d); assert cs2rw.write(cs2rw.read(b)) == b
 o = f'{W}/jeu_test_gate_damascus/{key}'; os.makedirs(o, exist_ok=True); open(f'{o}/{key}_tech.cs2.parsed', 'wb').write(b)
 rep = dict(smoke=len(de['vfx']), faces_attached=sum(len(a) for a in de['vfx_att']), torches=len(de['file_refs']), joint_anchors_moved=moved_anchors, platform_vertices_added=stitched, partial_platform_links=TC.partial_links(d), pieces={p['name']: [x['name'] for x in p['destructs']] for p in d['pieces']}, bbox=[round(v, 2) for v in d['bbox']], platforms=len(polys), pipes=len(de['pipes']), pipe_points=sorted({len(p['verts']) for p in de['pipes']}), arrow_emitters=len(de['arrow_emitters']),

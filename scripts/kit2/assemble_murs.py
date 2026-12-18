@@ -23,14 +23,15 @@ for key in sys.argv[1:]:
         for g in glob.glob(f'{W}/destr2/{key}/{key}_{pc}_destruct01_anim.*') + glob.glob(f'{W}/destr2/{key}/{key}_{pc}_destruct01.meta'): shutil.copy(g, O); n['bouts'] += 1      # joint clips (review v9)
     tp = f'{it}/{key}_tech.cs2.parsed'
     if not os.path.exists(tp): tp = f'/root/w/kit_final/{key}/{key}_tech.cs2.parsed'
-    d = cs2rw.read(open(tp, 'rb').read()); fam = key.split('_straight')[0]; suf = key.replace(fam + '_straight', ''); ch = []
+    fam, suf = _CF.fam_suf(key); ch = []
+    d = cs2rw.read(open(tp, 'rb').read()) if os.path.exists(tp) else {'pieces': []}
     for pc in d['pieces']:
         for ds in pc['destructs']:
             for fr in ds.get('file_refs', []):
                 if 'bridgingcolumn' not in fr['file']: continue
                 side = 'right' if fr['file'].endswith('right') else 'left'; new = f'{fam}_bridgingcolumn{suf}_{side}'
                 ch.append((fr['file'], new)); fr['key'] = fr['key'].replace(fr['file'], new); fr['file'] = new
-    open(f'{O}/{key}_tech.cs2.parsed', 'wb').write(cs2rw.write(d))
+    if d['pieces']: open(f'{O}/{key}_tech.cs2.parsed', 'wb').write(cs2rw.write(d))
     for side in ('left', 'right'):
         c = f'{fam}_bridgingcolumn{suf}_{side}'; shutil.rmtree(f'{OUT}/colonnes/{c}', ignore_errors=True); shutil.copytree(f'{W}/colonnes/{c}', f'{OUT}/colonnes/{c}')
     rep[key] = dict(fichiers=n, tech=os.path.relpath(tp, W), colonnes_appelees=sorted(set(c[1] for c in ch)), total=len(os.listdir(O))); print(key, rep[key])

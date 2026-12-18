@@ -20,6 +20,12 @@ Pieces: `piece01` is the main body. On walls and towers the joint ends are `piec
 - Keep a `_TEST` copy of every tech file until the author approves installation. Never overwrite the kit's tech in place.
 - Ship the `.blend` sources and the render sheet next to the pack folder, not inside it.
 
+## Measured on the author's pack (14 December 2026)
+
+- In-pack layout: `RigidModels\Buildings\<key>\` for the building files, `RigidModels\Buildings\Textures\` for the `.dds`, `db\battlefield_buildings_tables\` and `db\models_building_tables\` for the two tables.
+- Models reference textures as `rigidmodels/buildings/textures/<name>.dds`.
+- Two db tables are needed per key: `battlefield_buildings` (20 columns) and `models_building` (key, display_path, model_file `buildings\<key>\<key>_tech.cs2.parsed`, int, then EF-line and docking-line lists). See `working-models-layout.md`.
+
 ## To confirm before the first real pack (not verified)
 
 - Exact in-pack paths for buildings and textures: read them from the vanilla pack with the pack tool and copy the layout; do not guess.

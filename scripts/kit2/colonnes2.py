@@ -15,6 +15,8 @@ import bpy, bmesh
 from mathutils import Matrix
 OUT = '/root/w/geo/kit2/colonnes'; KD.OUT = OUT; os.makedirs(OUT, exist_ok=True)
 VBC = '/root/w/vanilla_bc/eastern_fort_bridgingcolumn_'
+HL = 10.0                    # half length of the wall (set per key in the loop at the end)
+YB = -4.0                    # bottom of the destroyed cut (citadel walls go down to -18 m for the slope: the cut must go below, or a buried slab as long as the wall stays in one column)
 X0, X1 = 5.8, 9.1            # pied de la cassure au sol / abscisse ou elle atteint le haut du mur
 ST = {}
 def height_destroyed(B):
@@ -23,7 +25,7 @@ def height_destroyed(B):
         ax = abs(x); x0 = X0 + 1.0 * nz(50.0 if x > 0 else -50.0, z); t = (ax - x0) / (X1 - X0)
         if t <= 0: return -4.0
         v = -1.0 + 17.5 * t ** 1.5 + (3.0 * n1(x, z) + 1.5 * n2(x, z) + 0.5 * n3(x, z)) * min(1.0, 2.5 * t)
-        return max(v, 17.5) if ax >= 9.55 else v
+        return max(v, 17.5) if ax >= HL - 0.45 else v
     return h
 KD.height_destroyed = height_destroyed
 _cut = KD.cutter
@@ -33,11 +35,11 @@ def cutter_cote(name, B, zmin):
     Tout ce qui est entre les deux surfaces (|x| < g) est enleve ; g <= 9,55 : la face de raccord au mur voisin reste entiere."""
     import random
     rnd = random.Random(777); n1 = KD.noise2(B['seed'] + 3, 1.5); n2 = KD.noise2(B['seed'] + 9, 0.6); st = 0.7
-    ys = [-4.0 + st * i for i in range(int(23.5 / st) + 1)]; zs = [zmin - 1.0 + st * j for j in range(int((19.0 - zmin) / st) + 1)]
+    ys = ([YB] if YB < -4.0 else []) + [-4.0 + st * i for i in range(int(23.5 / st) + 1)]; zs = [zmin - 1.0 + st * j for j in range(int((19.0 - zmin) / st) + 1)]
     P = [[(y + (rnd.uniform(-0.25, 0.25) if 0 < i < len(ys) - 1 else 0.0), z + (rnd.uniform(-0.25, 0.25) if 0 < j < len(zs) - 1 else 0.0)) for j, z in enumerate(zs)] for i, y in enumerate(ys)]
     def g(sg, y, z):
         u = min(1.0, max(0.0, y / 15.5)); v = X0 + (X1 - X0) * u ** 0.75 + 0.6 * n1(y + 40 * sg, z) + 0.32 * n2(y + 40 * sg, z)
-        return min(v, 9.55)
+        return min(v, HL - 0.45)
     bm = bmesh.new(); ni, nj = len(ys), len(zs)            # UN seul volume ferme, entre la surface de gauche et celle de droite
     out = [[bm.verts.new(KD.g2b((g(1.0, y, z), y, z))) for y, z in row] for row in P]; inn = [[bm.verts.new(KD.g2b((-g(-1.0, y, z), y, z))) for y, z in row] for row in P]
     for grid in (out, inn):
@@ -97,7 +99,13 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
         specials = [specials[0], (ST['col'] + pied, [0.0] * n)]
         hauts = [p for p in tombes if min(v.co.z for v in p[0].data.vertices) > 5.0]; bas = [p for p in tombes if p not in hauts]
         if bas: specials.append((bas, KD.ease(n, 45, 110, 0.0, -7.0, out=None)))             # blocs de la premiere chute, poses au pied : l'etat detruit ne les a pas, ils s'enfoncent pendant que la butte monte (05/12)
-        if hauts: specials.append((hauts, [-4.905 * max(0.0, (f - 24) / KD.FPS) ** 2 for f in range(n)]))   # ceux qui etaient restes sur le chemin de ronde tombent avec le mur (ils restaient suspendus a 7,6 m)
+        if hauts and KD.PHYS:
+            # 7 Dec (rule 21k: every fall is simulated): the blocks of the first fall that stayed on the walkway join the blocks of the second fall (a stone block, then its faces of break)
+            st_ = [p for p in hauts if not p[0].name.split('_tombe')[0].endswith('_cassure')]; parts = list(parts)
+            for o_, tm_ in st_:
+                parts.append((o_, tm_, 'piece'))
+                parts += [(c_, None, 'cassure') for c_, _ in hauts if c_.name.split('_tombe')[0] == o_.name.split('_tombe')[0] + '_cassure']
+        elif hauts: specials.append((hauts, [-4.905 * max(0.0, (f - 24) / KD.FPS) ** 2 for f in range(n)]))
     return _exa(path_model, path_anim, parts, troot, dmg_tm, static_parts, seed, specials=specials, **kw)
 export_anim_model.hits = []
 KD.export_anim_model = export_anim_model
@@ -111,7 +119,7 @@ KD.export_static = export_static
 _exa_hits = lambda: getattr(_exa, 'hits', [])
 def cote(parts, sg):
     """moitie Blender X > 0 (sg = +1 : colonne right, x jeu < 0) ou X < 0 (left), ramenee dans le repere local de la colonne"""
-    M = Matrix.Translation((-10.0, 0, 0)) if sg > 0 else Matrix.Translation((-10.0, 0, 0)) @ Matrix.Rotation(math.pi, 4, 'Z'); out = []
+    M = Matrix.Translation((-HL, 0, 0)) if sg > 0 else Matrix.Translation((-HL, 0, 0)) @ Matrix.Rotation(math.pi, 4, 'Z'); out = []
     for o, tm in parts:
         c = dup(o); bm = bmesh.new(); bm.from_mesh(c.data)
         # 05/12 : on enlevait les SOMMETS de l'autre moitie, ce qui coupait les pieces de bois a cheval (20 fragments dans les colonnes de stairs_wood).
@@ -140,19 +148,43 @@ def colonne(key, B, sg, nom):
     O = f'{OUT}/{nom}'; os.makedirs(O, exist_ok=True); troot = ST['intact'][0]; rub, dmg = ST['rub'], ST['dmg']; md = B['mound']; zc = md['zc']; seed = B['seed'] + (200 if sg > 0 else 300)
     s = -1.0 if sg > 0 else 1.0                    # signe du x jeu de ce cote
     n1 = KD.noise2(seed, 2.0); n2 = KD.noise2(seed + 1, 0.7)
+    DH = HL - 10.0                                 # everything below is laid out from the end of the wall, as on the 20 m walls
     def fz(z, hw): return math.cos(min(1.0, abs(z - zc) / hw) * math.pi / 2) ** 1.2
     def talus(x, z):                               # gravats au pied du moignon, qui descendent vers le centre de la breche
-        ax = abs(x); return 5.2 * fz(z, 8.5) * min(1.0, max(0.0, (ax - 2.0) / 5.0)) * (0.85 + 0.15 * n1(x, z)) + 0.3 * n2(x, z) - 1.2
+        ax = abs(x) - DH; return 5.2 * fz(z, 8.5) * min(1.0, max(0.0, (ax - 2.0) / 5.0)) * (0.85 + 0.15 * n1(x, z)) + 0.3 * n2(x, z) - 1.2
     def tas(x, z, lower=0.0):                      # etat 2 : tas bas, plein contre le mur voisin, qui s'efface vers le centre
-        ax = abs(x); return (3.4 + 2.5) * fz(z, 12.0) * min(1.0, max(0.0, (ax - 3.5) / 4.5)) * (0.85 + 0.15 * n1(x, z)) + 0.35 * n2(x, z) - 2.5 - lower
-    xa, xb = (-10.0, -1.6) if s < 0 else (1.6, 10.0)
+        ax = abs(x) - DH; return (3.4 + 2.5) * fz(z, 12.0) * min(1.0, max(0.0, (ax - 3.5) / 4.5)) * (0.85 + 0.15 * n1(x, z)) + 0.35 * n2(x, z) - 2.5 - lower
+    xa, xb = (-HL, -1.6 - DH) if s < 0 else (1.6 + DH, HL)
     t1 = KD.field_obj('talus', xa, xb, zc - 8.5, zc + 8.5, talus, step=0.7)
-    b1 = blocks_obj('pans_talus', (min(s * 3.0, s * 7.0), max(s * 3.0, s * 7.0), zc - 5.0, zc + 5.0), 9, seed + 5, talus)
-    xa, xb = (-10.0, -3.0) if s < 0 else (3.0, 10.0)
-    t2 = KD.field_obj('tas', xa, xb, zc - 12.0, zc + 12.0, tas, step=0.8)
-    t2l = KD.field_obj('tas_bas', xa, xb, zc - 12.0, zc + 12.0, lambda x, z: tas(x, z, 2.5), step=0.8)
-    bx = (min(s * 5.0, s * 9.5), max(s * 5.0, s * 9.5), zc - 6.0, zc + 6.0)
+    b1 = blocks_obj('pans_talus', (min(s * (3.0 + DH), s * (7.0 + DH)), max(s * (3.0 + DH), s * (7.0 + DH)), zc - 5.0, zc + 5.0), 9, seed + 5, talus)
+    xa, xb = (-HL, -3.0 - DH) if s < 0 else (3.0 + DH, HL)
+    RP = D2.RAMP[0]
+    if RP:
+        # 8 Dec (author: 'on ne doit pas voir de bug de geometrie et l'eboulement qui arrive (pente) doit apparaitre plus naturellement'). Wall with a scree:
+        # the state 2 of its column was the low heap of the kit, hidden under the scree; next to the neighbouring wall the scree of the wall falls away sideways
+        # and left a slot where the stump had stood. The column now leaves the SAME slope as the scree, at full height up to the neighbour (no sideways fall),
+        # and that piece slides out of the masonry during the fall like the scree of the wall, instead of rising from the ground.
+        zt_, yt_, tg_ = RP['z_top'], RP['y_top'], math.tan(math.radians(RP['deg']))
+        def tas(x, z, lower=0.0):
+            if z > RP.get('z_block', zt_ + 0.6): return D2.ramp_h(x if abs(x) < HL - 1.0 else math.copysign(HL - 1.0, x), z)          # 18 Dec: earth bank of a terre-plein wall (-3 behind a block, as before)
+            rough = 0.5 * (0.55 * n1(x, z) + 0.45 * n2(x, z)) * min(1.0, max(0.0, (zt_ - z) / 2.0))
+            return max(yt_ - 0.15 - max(0.0, zt_ - z) * tg_, RP.get('plancher', -3.0)) + rough
+        hz_ = md['half']
+        t2 = KD.field_obj('tas', xa, xb, zc - hz_, zc + hz_, tas, step=0.8); t2l = KD.field_obj('tas_bas', xa, xb, zc - hz_, zc + hz_, tas, step=0.8)
+        cs_ = math.cos(math.radians(RP['deg']))
+        for o_ in (t2, t2l):                           # UV along the slope, as on the scree of the wall
+            bm_ = bmesh.new(); bm_.from_mesh(o_.data); uvl_ = bm_.loops.layers.uv['UVMap']
+            for f_ in bm_.faces:
+                for lp_ in f_.loops:
+                    g_ = KD.b2g(tuple(lp_.vert.co)); lp_[uvl_].uv = (g_[0] / 20.48, (zt_ - g_[2]) / cs_ / 20.48 if g_[2] < zt_ else (zt_ - g_[2]) / 20.48)
+            bm_.to_mesh(o_.data); bm_.free()
+        if RP.get('glisse'): t2l.data.transform(Matrix.Translation(KD.g2b((0.0, 0.0, RP['glisse']))))
+    else:
+        t2 = KD.field_obj('tas', xa, xb, zc - 12.0, zc + 12.0, tas, step=0.8)
+        t2l = KD.field_obj('tas_bas', xa, xb, zc - 12.0, zc + 12.0, lambda x, z: tas(x, z, 2.5), step=0.8)
+    bx = (min(s * (5.0 + DH), s * (9.5 + DH)), max(s * (5.0 + DH), s * (9.5 + DH)), zc - 6.0, zc + 6.0)
     b2 = blocks_obj('pans_tas', bx, 12, seed + 6, tas); b2l = blocks_obj('pans_tas_bas', bx, 12, seed + 6, lambda x, z: tas(x, z, 2.5))
+    if RP and RP.get('glisse'): bpy.data.objects.remove(b2l); b2l = blocks_obj('pans_tas_bas', bx, 12, seed + 6, tas); b2l.data.transform(Matrix.Translation(KD.g2b((0.0, 0.0, RP['glisse']))))
     e1 = cote(ST['col'] + ST['bouts'] + [(t1, rub), (b1, dmg)], sg)
     r = {}
     r['etat1'] = str(_exs(f'{O}/{nom}_piece01_destruct01.rigid_model_v2', e1, troot, 'piece01_destruct01'))[:200]
@@ -160,7 +192,9 @@ def colonne(key, B, sg, nom):
     r['etat2'] = str(_exs(f'{O}/{nom}_piece01_destruct02.rigid_model_v2', e2, troot, 'piece01_destruct02'))[:200]
     vol = cote(ST['colU'] + ST['boutsU'], sg); D2.CLOSE[0] = True
     ch = KD.chunks_of(vol, 10.0, size=4.0); n = int(KD.DUR * KD.FPS) + 1
-    sp = [(cote([(t2l, rub), (b2l, dmg)], sg), KD.ease(n, 0, 74, 0.0, 2.5, out=None)), (cote([(t1, rub), (b1, dmg)], sg), KD.ease(n, 38, 55, 0.0, -9.17, out=True))]
+    _mt = KD.ease(n, 0, 74, 0.0, 3.5 if (RP and RP.get('glisse')) else 2.5, out=None)
+    if RP and RP.get('glisse') and sg < 0: _mt = [(-q[0], q[1], -q[2]) if isinstance(q, (tuple, list)) else q for q in _mt]      # the left column is turned by half a turn: its own z runs the other way
+    sp = [(cote([(t2l, rub), (b2l, dmg)], sg), _mt), (cote([(t1, rub), (b1, dmg)], sg), KD.ease(n, 38, 55, 0.0, -9.17, out=True))]
     nb, _, _ = _exa(f'{O}/{nom}_piece01_destruct01_anim.rigid_model_v2', f'{O}/{nom}_piece01_destruct01_anim.anim', ch, troot, dmg, [], seed, specials=sp, collapse=True, topple=2.5)
     r['blocs_qui_tombent'] = nb
     side = 'right' if sg > 0 else 'left'
@@ -180,18 +214,19 @@ if keys:
     import cs2rw
     rep = {}
     for key in keys:
-        assert 'straight' in key; ST.clear()
-        B = D2.prepare(key); ST['B'] = B
+        ST.clear()
+        B = D2.prepare(key); ST['B'] = B; HL = D2.HLF[0]; X0, X1 = HL - 4.2, HL - 0.9; YB = -19.5 if any(v['key'] == key and (v.get('cit_mur') or v.get('cit_L')) for v in D2.CF.ALL.values()) else -4.0
         rep[key] = dict(mur=KD.run(key))
         src = D2.NEW[key].replace('piece01', '%s'); ST['bouts'], ST['boutsU'] = [], []
         for pc in ('piece02', 'piece03'):
             _, objs = _imp(src % pc); p, u = restes(objs); ST['bouts'] += p; ST['boutsU'] += u
-        fam = 'jerusalem_citadel_fort' if 'citadel' in key else 'jerusalem_fort'
-        suf = key.replace(fam + '_straight', '')                       # '' pour le mur droit ; variantes : colonnes propres a chacune
+        fam, suf = D2.CF.fam_suf(key)
         noms = {+1: f'{fam}_bridgingcolumn{suf}_right', -1: f'{fam}_bridgingcolumn{suf}_left'}
         for sg in (+1, -1): rep[key][noms[sg]] = colonne(key, B, sg, noms[sg])
         # copie de TEST du tech du mur : les deux appels pointent vers nos colonnes (le tech du kit en place n'est pas touche)
-        tp = f'/root/w/kit_final/{key}/{key}_tech.cs2.parsed'; d = cs2rw.read(open(tp, 'rb').read()); ch_ = []
+        tp = f'/root/w/kit_final/{key}/{key}_tech.cs2.parsed'
+        if not os.path.exists(tp): continue          # citadel walls: the tech file is made by its own script
+        d = cs2rw.read(open(tp, 'rb').read()); ch_ = []
         for pc in d['pieces']:
             for ds in pc['destructs']:
                 for fr in ds.get('file_refs', []):

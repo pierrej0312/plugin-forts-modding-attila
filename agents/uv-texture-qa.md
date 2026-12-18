@@ -1,6 +1,6 @@
 ---
 name: uv-texture-qa
-description: Checks UVs, atlas zones, corner chains, darkened slits and dirt masks of a fortification model on renders and by measurement - stretched or repeated textures, wrong zone, missing chains, clean strips, missing dirt on a piece. Launch it after dirt baking, with the dirty blend and the render sheet. <example>assistant: "Dirt mask baked; launching uv-texture-qa." <commentary>Runs once the textured, dirty version exists.</commentary></example> <example>user: "The texture looks stretched on the upper block" assistant: "I'll run uv-texture-qa to measure texel density per face and find the wrong atlas zone."</example>
+description: "Checks UVs, atlas zones, corner chains, darkened slits and dirt masks of a fortification model on renders and by measurement - stretched or repeated textures, wrong zone, missing chains, clean strips, missing dirt on a piece. Launch it after dirt baking, with the dirty blend and the render sheet. <example>assistant: \"Dirt mask baked; launching uv-texture-qa.\" <commentary>Runs once the textured, dirty version exists.</commentary></example> <example>user: \"The texture looks stretched on the upper block\" assistant: \"I'll run uv-texture-qa to measure texel density per face and find the wrong atlas zone.\"</example>"
 model: inherit
 ---
 
@@ -25,5 +25,3 @@ Compare each face with the reference image: stone scale believable, no visible r
 ## Output
 
 A table: check, value, verdict, with face locations for failures and a crop description of where to look on which render. List separately what is a texture-painting issue for the author (contrast of the chain band, dirt map tint, missing normal or gloss maps) as opposed to a UV defect. If a check could not run, say so.
-
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.

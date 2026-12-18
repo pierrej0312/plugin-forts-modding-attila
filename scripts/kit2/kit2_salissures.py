@@ -17,6 +17,19 @@ D = bpy.data.collections[COLN]
 OBJS = [x for x in D.all_objects if x.type == 'MESH' and 'chaine' not in x.name]
 OBJS.sort(key=lambda x: x.name)
 print('objets cuits dans le meme masque :', [x.name for x in OBJS])
+# 8 Dec (author: dirt at a junction is baked WITH the neighbour): env VOISINS = json file {KIT: [[blend, 4x4 matrix in the frame of this building], ...]}.
+# The neighbours are linked in the scene for the bakes (they occlude: a corner against a neighbour gets dirty, a foot hidden by a neighbour stays as it is) and for the
+# rays; they are removed before the file is saved.
+NEIGH = []
+if os.environ.get('VOISINS'):
+    import json
+    from mathutils import Matrix
+    for fb, mat in json.load(open(os.environ['VOISINS'])).get(os.environ.get('KIT', ''), []):
+        with bpy.data.libraries.load(fb) as (src_, dst_): dst_.objects = list(src_.objects)
+        for o_ in dst_.objects:
+            if o_ is not None and o_.type == 'MESH' and 'chaine' not in o_.name:
+                sc.collection.objects.link(o_); o_.matrix_world = Matrix(mat) @ o_.matrix_world; o_.name = 'voisin_' + o_.name; NEIGH.append(o_)
+    print('voisins dans la scene :', len(NEIGH), 'objets')
 def img(name, f=False):
     i = bpy.data.images.new(name, W_, H_, alpha=False, float_buffer=f); i.colorspace_settings.name = 'Non-Color'; return i
 # ---- un materiau de cuisson par materiau d'origine (pierre, chemin), partage par toutes les pieces
@@ -71,6 +84,9 @@ bm = bmesh.new()
 for x in D.all_objects:
     if x.type != 'MESH' or 'chaine' in x.name or 'bois' in x.name: continue       # un toit abrite : il ne fait pas de coulures
     b2 = bmesh.new(); b2.from_mesh(x.data); b2.transform(x.matrix_world); bmesh.ops.translate(b2, verts=b2.verts, vec=(-DX, 0, 0)); m2 = bpy.data.meshes.new('t'); b2.to_mesh(m2); bm.from_mesh(m2)
+for x in NEIGH:
+    if 'bois' in x.name: continue
+    b2 = bmesh.new(); b2.from_mesh(x.data); b2.transform(x.matrix_world); m2 = bpy.data.meshes.new('t'); b2.to_mesh(m2); bm.from_mesh(m2)
 bvh = BVHTree.FromBMesh(bm)
 ys, xs = np.where(cover); dirt = np.zeros((H_, W_), np.float32)
 rng = np.random.default_rng(1212)
@@ -116,5 +132,6 @@ for M in MAT.values():
     for sck in dst: nt.links.new(mix.outputs['Color'], sck)
 for i in list(bpy.data.images):
     if i.name in ('tmp', 'ao', 'pos', 'nor', 'col'): bpy.data.images.remove(i)
+for x in NEIGH: bpy.data.objects.remove(x)
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)
 sys.stdout.flush(); os._exit(0)

@@ -5,6 +5,7 @@
 - Same parapet, crenel and joint-end dimensions on all modules so merlons line up across joints (Jerusalem kit: crenels of 1 m every 4 m, centred on x = 2 + 4k; modules of 20 m).
 - Walls and gates are placed by hand and must connect exactly: no break of the walkway from one module to the next. The visible floor must match the playable floor.
 - Walls of the city enclosure and of the citadel have different geometry.
+- **The battered base (talus) of a building runs INTO the body of its neighbour** (0.3 m), never a square end in the open. Compute its end from the poses of the two buildings, do not hard-code it: when a neighbour is moved or shortened, a base left at the old position shows a cut in the foundations (seen on a citadel tower after its wall was shortened by 2.1 m). Re-render the junction in an assembly view. **Everything that belongs to the base moves with it**: its string course, its corner chains, and the dirt mask is baked again; extending the base alone left a tower with a base that reached the wall and a string course that stopped 1.9 m short (author, 7 December).
 
 ## Stairs on the city side
 
@@ -39,24 +40,39 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 - Break and rubble textures at their mandatory scale (one break image covers 20.48 x 10.24 m, one rubble image 20.48 x 20.48 m). A sheet of a damaged or destroyed state always shows these textures, never a flat colour.
 - After changing a breach, the collision and lines of the damaged state in the tech file must be recomputed before any game test.
 
+- **A bridging column takes 4.2 m at the ground (0.9 m at its top): 8.4 m for the two, not each.** On a 22 m wall the breach at the ground is 13.6 m. An earlier note said 8.4 m each; it was wrong.
+- **Every fall is a rigid-body simulation** (author's rule, 7 December). Read `destruction-physics.md` before generating or changing any collapse.
+
 ### Collapse clips must land on the next state (measured 4 December)
 
 - Measured on `eastern_fort_straight`, intact to damaged: all 31 falling pieces end exactly on the geometry of the damaged static model (every vertex at 0.00 m). The vanilla damaged model contains the fallen pieces in their final pose. Do the same: add the pieces of the first collapse, in their last-frame pose, to the damaged static model, and let them sink with the base in the second collapse.
-- Set each piece's rest height so that its lowest point sits at -0.4 m (the most common vanilla value). No piece ends half buried.
+- Scripted falls only (superseded by the simulation): set each piece's rest height so that its lowest point sits at -0.4 m (the most common vanilla value). With simulated blocks the ground of the simulation is at -0.25 m.
 - Island cleanup after a boolean cut applies only to what stays standing. Applied to debris it deletes detached blocks, which then vanish at the first frame.
-- Check every clip with `scripts/kit2/anim_frames.py` against the vanilla clip (role `animator-3d`).
+- Check every clip with `scripts/kit2/anim_frames.py` against the vanilla clip (role `animator-3d`), and with `scripts/kit2/anim_controle.py` for jumps and rotation per frame.
 - **Wood is never cut by the damage boolean.** A timber stays whole or leaves whole, depending on whether its centre is inside the cut volume. An exact boolean on the timber stair of `stairs_wood` (1 153 faces) produced 20 787 wood triangles in the damaged state for 2 306 intact.
 - **Stair landings are walkable places too: at least 4.0 m.** The two landings of the city-side stairs were 3.2 m and 3.3 m while the flights were 4.0 m; found only by measuring every platform polygon of the tech file, not by looking at the flights.
-- **The foot rubble heap rises from the ground during the first collapse** (frames 20 to 115) and reaches its place in the damaged model; it never pops in at the state change (author's decision, 5 December).
-- One-frame jumps in a collapse had two causes: a topple shorter than one frame, and a block already lower than its rest height snapping up to it at impact. Check `pop_frames` in the frame report.
 
-### One final folder per wall, and rules from the 5 December review
+## Angled and corner walls, stepped bastion (14 December 2026, intact state only)
 
-- Review and deliver from the assembled lot only (`scripts/kit2/assemble_murs.py`): main piece from the bridging-column run (damaged, destroyed = mound only, both collapses), broken ends, intact models, tech file with its two column references. A review made on an intermediate folder judged a destroyed model that is never shipped.
-- Island cleanup: every island of 2 m or more is a body. Keeping only the largest deleted the second wall stump (one bridging column out of two had no foot).
-- The main piece, the wall ends and the bridging columns are cut with the same settings (one shared setup function).
-- After a boolean cut, face orientation is taken back from the source object.
-- A falling block is closed and in one piece: the walkway floor and stair treads are cut by the stone's grid and follow their block as its lid, bottom caps become break faces, two separate lumps in one cell become two blocks.
-- Block sizes vary at equal count (widths 0.45 to 1.55 times the mean).
-- Second collapse: every resting block sinks out of sight after it rests, staggered; whatever the destroyed model does not contain must be out of view on the last frame. `anim_frames.py` reports `pieces_in_view_not_on_next_state_0.5m` and `turn_over_60deg_frames`.
+- **The seven vanilla angled / corner walls exist in the kit, solid on the city side** (author: "do the 7, solid walls on the city side"): `kit_biais.py`, keys `jerusalem_fort_angled_joiner`, `external_angled_to_grid_joiner`, `external_grid_to_angled_joiner`, `internal_angled_to_grid_joiner`, `internal_grid_to_angled_joiner`, `external_corner`, `internal_corner` (`KIT=biais_<name>`).
+- "Inclined" in vanilla means turned 45 degrees IN PLAN, never sloped. Plan = the `ground_ad` line of the vanilla tech of the same building (axis of the wall, 5 m behind the face line), directions snapped to 45 degrees, corner at the intersection of the two end lines. Checked: both ends land on the vanilla bridging-column positions within 0.01 m; the pan on the grid is 20.0 m on its face line.
+- Section of the kit straight wall. Crenels in phase with the kit at each end: **a crenel astride each joint, then every 4 m** (kit centres are 2 + 4k on x -10..10, so the ends are crenel centres; "first centre 2 m from the end" was a wrong reading). No crenel within 1.5 m of a corner; the two corner merlons get the same top.
+- No buttresses (vanilla outer corners have some, 1.5 to 1.9 m): the kit walls have none.
+- **Stepped bastion** (`kit_marche.py`, `KIT=marche_up` / `marche_down`, keys `jerusalem_fort_straight_stepped_up_10m_square_bastion_a` and `..._down_...`): vanilla footprint and levels (walkways 15 and 25 m, bastion 17 m wide 7 m in front of the face line, stair 12.0 m long for 10 m, 4.0 m clear). 40 risers of 0.25 m, each tread through the vanilla slope.
+- **The wall stone zone of the atlas stops at 15.2 m.** Anything that rises higher (bastion, stair flanks, high city face, the seat cut of a high end piece) takes the tower stone (`bossage`, bands of 10.08 m), with a cornice at 15 m marking the change. A `courtine` or `dessus` face above 15.2 m comes out with no texture height (3 faces on the first build, hidden until the end piece falls).
+- `'down'` is the mirror of `'up'`: mirror the boolean result and flip its normals BEFORE `finish`, and mirror the decor boxes in the callback; corner chains take mirrored corners and signs.
+- Not done: damaged and destroyed states, falls, tech files. The straight-wall destruction chain only breaks a straight wall.
 
+## Rules learnt from 15 to 18 December 2026
+
+- **Foundations go down to -18 m** on every building of the kit and of the citadel, at every LOD (author, 18 Dec). **Only the body of a wall goes down; fallen blocks and rubble stay where they are** (see `destruction-physics.md`).
+- **Battered bases are | / |:** straight plinth, battered pan, straight wall, with a string course at the top of the battered pan (author, 16 Dec). Not one continuous slope.
+  - Plinths advance about 1.0 to 1.1 m. The hard outline stays in front of the plinth everywhere; siege engines stop at the hard outline. There are no docking lines in vanilla, in the kit or in the citadel.
+  - A batter that is more advanced than vanilla between 4 and 9 m is not tested in game.
+- **Gate modules (18 Dec).**
+  - The gatehouse is the tower alone on a 20 m module. The tower keeps its 22.4 m and overlaps each neighbour by 1.2 m.
+  - The Damascus gate is cut at the faces of its towers.
+  - Their end pieces are the last 2 m inside the tunnel, without merlons.
+- **A small fixed block fills a joint between two walls at an angle** (`cit_coin.py`, `tech_cit_coin.py`). It has one platform at 15 m, a prism collision, a hard outline and a nogo. Take its polygon from the walkway tops of the compiled neighbours, widened by 0.4 m.
+- **Ground-level walls:** see `terreplein-walls.md`.
+- **Angled and corner walls:** still intact state only. The destruction chain (`destr2`, `colonnes2`) cuts straight walls only. An L wall (`cit_L`, m10b) keeps its corner whole. A destructible corner needs the chain extended to two pans.

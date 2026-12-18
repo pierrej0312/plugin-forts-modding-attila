@@ -23,6 +23,14 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 10. **Detail budget**: LOD 0 triangle count of the same order as the vanilla equivalent; count at each delivery. Wood only where it is seen.
 11. **Towers and gates are indestructible** in this mod: one intact state. Only walls have damaged and destroyed states.
 12. **Compare with the reference image face by face** before delivering and list the remaining gaps.
+13. **Every destruction animation is a rigid-body simulation**, never hand-written trajectories for blocks of stone. Read `references/destruction-physics.md`.
+14. **A battered base runs into the body of the neighbouring building**; check every junction between buildings on an assembly render.
+15. **Foundations go down to -18 m**, at every LOD, and are unwrapped along the slope (`FOND_PIED`). Only the body of a wall goes down; fallen blocks and rubble never do.
+16. **LODs keep the LOD 0 UVs and normals**: `lods_rmv2.py` (repro mode), then `fixlod_rmv2.py` as the last step of every build. Read `references/lods.md`.
+17. **The last frame of every fall is the next state** (0.10 m), and the film of the fall is watched between two intact neighbours before delivery. Read `references/destruction-physics.md`.
+18. **Dirt masks: DXT5, grey in RGB and alpha, `.tga` written with PIL**; position caches rebuilt after any move. Read `references/dirt.md`.
+19. **Corner chains read the stone atlas (band P9) and are cut block by block**: BOB's DXT1 has no alpha. Read `references/uv-atlas.md`.
+20. **A ground-level wall (earth behind, sloping ground in front)** follows `references/terreplein-walls.md`.
 
 ## References
 
@@ -34,14 +42,11 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 - `references/dirt.md` : dirt mask recipe and rules.
 - `references/towers-and-gates.md` : tower logic (tunnel, doors, stairs), the four tower types, gateway and Damascus gate lessons.
 - `references/walls.md` : wall modules, stairs, teleport walls, destruction states.
-- `references/destruction.md` : destruction states, collapse animations, timber animation, LOD rule, decor at joints.
+- `references/destruction-physics.md` : simulated falls (settings, mistakes already made, high heaps that slide out, checks, sloping ground, travel of the blocks, the film).
+- `references/destruction.md` : destruction states, collapse animations, timber animation, decor at joints (first rules, 5 December).
+- `references/lods.md` : how LODs are made and the final LOD pass.
+- `references/terreplein-walls.md` : walls with earth behind them at rampart level (ground platforms, terrain material, scree on sloping ground).
 
 ## Stylisation
 
 Adding interest (a guardhouse roof, shutters) is allowed. Label it "stylisation, no source" in the report, keep it out of unit paths, and keep it cheap in triangles.
-
-## City side of gates (author rules, 6 Dec)
-
-- No projecting portal ("arcade") on the city side of any gate: the passage opens flush in the rear wall, with its archivolt only. Applies to the Damascus gate, the gateway and the doorless citadel gateway.
-- A large plain city-side face of a tower gets relief: walled-up twin windows (relieving arch, two recessed lights filled with stone, frame and sill) above the ground doors, a cornice at walkway level, stone spouts under the crown. Validated on the Damascus gate.
-- A decor piece set against a wall is placed from the wall plane itself, not from an overhang that exists on other faces only (six spouts floated 0.25 m in front of the rear face, which has no overhang).

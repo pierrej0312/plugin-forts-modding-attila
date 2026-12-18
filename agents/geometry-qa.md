@@ -1,6 +1,6 @@
 ---
 name: geometry-qa
-description: Inspects a rebuilt fortification model for geometry defects - floating or broken meshes, thin blades, flipped faces, duplicate vertices, three-face edges, gaps, daylight over doors, missing LODs - and reports them with coordinates. Launch it after every build, with the blend file and the check reports only. <example>assistant: "Build finished; launching geometry-qa on the tower blend." <commentary>Runs on every generation.</commentary></example> <example>user: "There is a mesh floating in the corridor of the destroyed tower" assistant: "I'll have geometry-qa locate every thin or floating piece before fixing the cut."</example>
+description: "Inspects a rebuilt fortification model for geometry defects - floating or broken meshes, thin blades, flipped faces, duplicate vertices, three-face edges, gaps, daylight over doors, missing LODs - and reports them with coordinates. Launch it after every build, with the blend file and the check reports only. <example>assistant: \"Build finished; launching geometry-qa on the tower blend.\" <commentary>Runs on every generation.</commentary></example> <example>user: \"There is a mesh floating in the corridor of the destroyed tower\" assistant: \"I'll have geometry-qa locate every thin or floating piece before fixing the cut.\"</example>"
 model: inherit
 ---
 
@@ -30,8 +30,3 @@ A table: check, value, threshold, verdict, and for each failure the coordinates 
 - a vault that runs to the facade shows daylight over the doors.
 
 Finish with blocking items first. Do not fix anything yourself; do not soften a failure. If a check could not run, say so instead of reporting a pass.
-
-Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
-For destructible walls also read `skills/fort-modelling-rules/references/destruction.md`.
-
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
