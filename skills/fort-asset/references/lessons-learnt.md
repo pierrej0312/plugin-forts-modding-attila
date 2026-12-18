@@ -33,6 +33,7 @@ Each entry: what was first done or believed → what had to be done, and the rul
 - **BOB's DXT1 lost the alpha of the chains**, so the gaps came out black. Fill the gaps with real masonry, cut the overlays per block, and read the header of the compiled `.dds`.
 - An 18 m foundation squeezed onto 4.96 m of texture. Slice the "fond" zone every 4.96 m along the slope (`FOND_PIED`).
 - Renders shown with vanilla atlases without saying so. Always use his atlases, or say which ones are shown.
+- Generated source images (1774 x 887, 1254 x 1254) sat next to the atlases. A texture for the game is a power of two on both sides; resize or place the image in a power-of-two atlas first.
 
 ## Dirt
 - A façade projection put dirt in blocks between merlons. Use the 3D bake: AO, overhang streaks, washed band, foot.

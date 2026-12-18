@@ -41,6 +41,7 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Foundations | -18 m on the body of every building, at every LOD; fallen blocks not stretched below the ground | measure the compiled files |
 | Dirt masks | `.dds` DXT5 with alpha = grey; `.tga` correlates with its `.dds` at 0.999 or more | `masks_dds.py`, compare |
 | Every texture path cited by the installed models | found in `final_mod` or in a game pack | list paths, `packidx.py` |
+| Texture sizes (atlases, every map, dirt maps, masks) | power of two on both sides (256 to 4096) | read the `.dds` / `.tga` / `.png` headers |
 | Rubble heap against its platform (destroyed state) | median gap near 0, give min and max | ray casts on the heap mesh |
 | Base (talus) at each junction with a neighbour | runs 0.3 m into the neighbour, no square end in view | assembly render |
 | Break surface near a void | no stone underside within 0.6 m | `tour_detruite_apercu.py` method |

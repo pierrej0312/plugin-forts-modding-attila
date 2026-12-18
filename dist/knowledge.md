@@ -222,6 +222,7 @@ Each entry: what was first done or believed → what had to be done, and the rul
 - **BOB's DXT1 lost the alpha of the chains**, so the gaps came out black. Fill the gaps with real masonry, cut the overlays per block, and read the header of the compiled `.dds`.
 - An 18 m foundation squeezed onto 4.96 m of texture. Slice the "fond" zone every 4.96 m along the slope (`FOND_PIED`).
 - Renders shown with vanilla atlases without saying so. Always use his atlases, or say which ones are shown.
+- Generated source images (1774 x 887, 1254 x 1254) sat next to the atlases. A texture for the game is a power of two on both sides; resize or place the image in a power-of-two atlas first.
 
 ##### Dirt
 - A façade projection put dirt in blocks between merlons. Use the 3D bake: AO, overhang streaks, washed band, foot.
@@ -1383,6 +1384,8 @@ Measured on vanilla `eastern_fort_straight` (stone and rubble materials): **diff
 - `atlas_pierre_swap.py -- <atlas.png> <blend> ...` replaces the stone atlas packed in the base blend and in every `*_sale.blend`; no model is rebuilt (the game files name the texture, they do not contain it). Keep the previous atlas (`user_v1`, `user_v2`, ...) and a copy of the base blend.
 - Then show the result: the whole citadel from the four corners and from above, and the kit pieces side by side, outside face and city face (`kit_cote_a_cote.py`). Frame so that nothing is cut: distance at least 1.08 x the width of the row with a 35 mm lens.
 
+**Every texture is a power of two on both sides** (256, 512, 1024, 2048, 4096; author, 19 Dec 2026). A source image of another size is resized or placed into a power-of-two atlas before it is used. See `references/texture-sets.md`.
+
 ### Reference: fort-textures/texture-sets.md
 
 #### Texture sets: what was measured
@@ -1435,6 +1438,22 @@ Recorded cases:
   - Vanilla names are fine: `models2.pack` has `greek_fort_test_dirtmap`, `greek_forts_together_large_dirtmask`, `test_white` and `temp_barbarian_fort_grass_*`.
   - `test_mask.dds` and `test_gray.dds` are shipped in our pack.
 - **Ground that takes the terrain texture:** material 86 (`terrain_blend`) with the vanilla `temp_barbarian_fort_grass_*` maps, as on the vanilla low walls. Nothing to paint.
+
+##### Texture sizes are powers of two (author, 19 December 2026)
+
+Every texture that goes to BOB or to the game is a power of two on both sides: 256, 512, 1024, 2048, 4096. Width and height may differ, as in 2048 x 4096 or 2048 x 1024. This covers atlases, every map of a set (diffuse, normal, gloss, specular, roughness, metalness), dirt maps and dirt masks.
+
+- **Zone strips may be any size, but they are not textures.** Zones of an atlas (for example door zone V1 at 1024 x 968, V3/V4 at 1024 x 56) are pieces of a power-of-two atlas (doors atlas 2048 x 1024).
+- **Source images must be resized before use.** Images from a generator (1774 x 887, 1254 x 1254, 2172 x 724) are raw material. Resize them, or crop and place them into a power-of-two atlas at the atlas scale (100 px/m for stone), before they become a texture.
+- **Check before delivery:** read the header of every `.dds`, `.tga` and `.png` meant for the pack (dds: height and width at bytes 12 to 20; tga: width and height at bytes 12 to 16). Anything that is not a power of two on both sides is blocking.
+- **Measured on 19 Dec:** all `.dds` in `final_mod` and all our masks and atlases pass.
+
+  Not power of two, all in `Textures/a_traiter`:
+  - the door zone strips;
+  - the previews;
+  - the source images in `new textures` and `sources_chatgpt_vantaux`, among them `jerusalem_fort_breaks_atlas.png` at 1774 x 887, `jerusalem_fort_rubble_atlas.png` and `jerusalem_fort_dirtmap.png` at 1254 x 1254.
+
+  They must not be compiled as they are.
 
 ## Skill: fort-tech-file
 
@@ -1710,6 +1729,7 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Foundations | -18 m on the body of every building, at every LOD; fallen blocks not stretched below the ground | measure the compiled files |
 | Dirt masks | `.dds` DXT5 with alpha = grey; `.tga` correlates with its `.dds` at 0.999 or more | `masks_dds.py`, compare |
 | Every texture path cited by the installed models | found in `final_mod` or in a game pack | list paths, `packidx.py` |
+| Texture sizes (atlases, every map, dirt maps, masks) | power of two on both sides (256 to 4096) | read the `.dds` / `.tga` / `.png` headers |
 | Rubble heap against its platform (destroyed state) | median gap near 0, give min and max | ray casts on the heap mesh |
 | Base (talus) at each junction with a neighbour | runs 0.3 m into the neighbour, no square end in view | assembly render |
 | Break surface near a void | no stone underside within 0.6 m | `tour_detruite_apercu.py` method |

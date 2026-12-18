@@ -48,3 +48,19 @@ Recorded cases:
   - Vanilla names are fine: `models2.pack` has `greek_fort_test_dirtmap`, `greek_forts_together_large_dirtmask`, `test_white` and `temp_barbarian_fort_grass_*`.
   - `test_mask.dds` and `test_gray.dds` are shipped in our pack.
 - **Ground that takes the terrain texture:** material 86 (`terrain_blend`) with the vanilla `temp_barbarian_fort_grass_*` maps, as on the vanilla low walls. Nothing to paint.
+
+## Texture sizes are powers of two (author, 19 December 2026)
+
+Every texture that goes to BOB or to the game is a power of two on both sides: 256, 512, 1024, 2048, 4096. Width and height may differ, as in 2048 x 4096 or 2048 x 1024. This covers atlases, every map of a set (diffuse, normal, gloss, specular, roughness, metalness), dirt maps and dirt masks.
+
+- **Zone strips may be any size, but they are not textures.** Zones of an atlas (for example door zone V1 at 1024 x 968, V3/V4 at 1024 x 56) are pieces of a power-of-two atlas (doors atlas 2048 x 1024).
+- **Source images must be resized before use.** Images from a generator (1774 x 887, 1254 x 1254, 2172 x 724) are raw material. Resize them, or crop and place them into a power-of-two atlas at the atlas scale (100 px/m for stone), before they become a texture.
+- **Check before delivery:** read the header of every `.dds`, `.tga` and `.png` meant for the pack (dds: height and width at bytes 12 to 20; tga: width and height at bytes 12 to 16). Anything that is not a power of two on both sides is blocking.
+- **Measured on 19 Dec:** all `.dds` in `final_mod` and all our masks and atlases pass.
+
+  Not power of two, all in `Textures/a_traiter`:
+  - the door zone strips;
+  - the previews;
+  - the source images in `new textures` and `sources_chatgpt_vantaux`, among them `jerusalem_fort_breaks_atlas.png` at 1774 x 887, `jerusalem_fort_rubble_atlas.png` and `jerusalem_fort_dirtmap.png` at 1254 x 1254.
+
+  They must not be compiled as they are.

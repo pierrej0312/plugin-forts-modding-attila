@@ -45,3 +45,4 @@ Measured on vanilla `eastern_fort_straight` (stone and rubble materials): **diff
 - `atlas_pierre_swap.py -- <atlas.png> <blend> ...` replaces the stone atlas packed in the base blend and in every `*_sale.blend`; no model is rebuilt (the game files name the texture, they do not contain it). Keep the previous atlas (`user_v1`, `user_v2`, ...) and a copy of the base blend.
 - Then show the result: the whole citadel from the four corners and from above, and the kit pieces side by side, outside face and city face (`kit_cote_a_cote.py`). Frame so that nothing is cut: distance at least 1.08 x the width of the row with a 35 mm lens.
 
+**Every texture is a power of two on both sides** (256, 512, 1024, 2048, 4096; author, 19 Dec 2026). A source image of another size is resized or placed into a power-of-two atlas before it is used. See `references/texture-sets.md`.
