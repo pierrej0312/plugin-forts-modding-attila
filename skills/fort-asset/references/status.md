@@ -24,8 +24,62 @@ Nothing in this plugin has been tested in game yet. Everything was judged on Ble
 - **Collision** is coarse boxes and polygons; fine door collision not done.
 - **In-game and TEd tests**: none.
 - **Animations**: collapses are measured frame by frame (`scripts/kit2/anim_frames.py`, role `animator-3d`). The generator puts the fallen pieces of the first collapse into the damaged static model (as vanilla does) and rests them at -0.4 m; verified on five walls (`straight`, `stairs_stone`, `stairs_wood`, `stairs_door`, `stairs_door_toit`). Still open: second collapse 18 to 40 % above the vanilla triangle count on the four stair walls, foot rubble heap pops in at the state change, fallen pieces have no collision in the tech file, LODs not reduced, other wall variants not regenerated. Never seen in game.
+- **Simulated falls (0.7.0)**: every fall is a rigid-body simulation by rule of the author (7 December). Done and looked at on one citadel wall only (`m6b`, with its scree ramp); the generator now simulates by default, but **no other wall has been regenerated or looked at**, timber still has scripted trajectories, and a column next to a scree ramp still falls to the low kit heap.
 - **Textures**: normal, gloss and specular maps of the MK1212 atlases, final dirt map contrast, break and rubble atlases are provisional and are made by the author in Photoshop.
+
+## Jerusalem status, 9 December 2026 (author: "on fera un kit final quand tous les models auront ete traites")
+
+- Order chosen by the author: remaining citadel buildings first (m10, m7, m12, massif, e1), then assembly and pose table, junctions, columns and ends, inclined walls and stair walls for sloping ground, final kit.
+- `m10` and `m7` done (lot v37, 299 files): both are straight arcaded walls built by `cit_mur.py` from the draft outline (config keys `citadel_m10`, `citadel_m7`; full chain in `scripts/kit2/murcit.sh <key> <half length>`: model, dirt, export, three states, two simulated falls, ends, columns, control sheets). Read the draft hard outline in the kit frame of the neighbour first: m10 was exactly the continuation of the long pan of m10b.
+- `export_s.py` must run before `destr2.py`: without the exported intact model the key is missing from `CF.NEW` and `colonnes2.py` / `bouts2.py` stop with a KeyError.
+- Open: two walls side by side each call their own bridging column at the same place (what the game does is unknown); `m12`, `massif`, `e1` wait for choices of the author.
+- `jerusalem_citadel_fort_straight` is kept as a generic wall (author, 9 Dec).
+- Gate leaves: all piece02 files of the three gates made from the vanilla curves (see `fort-modelling-rules/references/doors.md`), not installed.
+
+## Jerusalem status, 13 December 2026: every citadel building is rebuilt (lot v39, then v40)
+
+- Author, 13 Dec: `massif` and `m12` indestructible, `e1` one state like `e2`, all three "from the draft shape".
+- `e1`: straight flight of 60 steps from the court to the bastion (`cit_e1.py`, `tech_cit_e1.py`), cut along the slanting face of m6c north of the bastion.
+- `m12` and `massif`: solid blocks at 15 m with parapets, battered base where the draft had one, a ground door with porch, a landing at 11.4 m with two windows and a stair well to the terrace (`cit_bloc.py`, one SPEC entry per block: world polygon, per face parapet / batter / kerb, door, blind bays, joint tiles; `tech_cit_bloc.py`). massif keeps its three joint tiles (towards m10, p2, t6).
+- Author, 13 Dec 23:01: massif must have the two doors, two corridors and two stair wells of the kit wall `jerusalem_fort_straight_stairs_door`. Done in lot v40 (`door=dict(..., style='kit')` in the SPEC of `cit_bloc.py`): same dimensions as `straight2.py`, doors at ground level, six pipes. m12 keeps the single door of the draft until the author says otherwise. Lesson: when the kit already has a validated module for a function (door with teleport), use it before copying a draft.
+- A block is built in the frame of its door face and turned after the booleans (`piece('piece01', b01, M=MAT[DI])`); what stands on a surface made by a cut (kerbs on the carved terrace) goes in a third collection united after the cuts (`boolean3`).
+- 13-14 Dec, lot v42: m12 gets the kit doors too; because its door face carries a parapet, its wells stand as an island behind 4.0 m of free walkway (`w0=4.95`). Junction corrections asked by the author: m1 loses its court kerb against m12, massif and m12 run 1.0 m into t6 / t1 (0.5 m into p1), m6c has its court face on the line of the bastion so that e1 is straight. Junction audit of the whole citadel written (see `fort-modelling-rules/references/geometry.md`, Junctions); still open after it: slot bastion / t4_minaret (0.75 to 0.9 m wide, down to the ground), m10b / t1, wedge m7 / p2 (two different angles), and smaller ones listed in project doc 23v section 5.
+- 14 Dec, lot v43: pocket bastion / t4_minaret / m4 filled (ear of the bastion up to z -103.3); wedge crack m7 / p2 closed by posing p2 0.1 m further along the axis of m7 (kit origin 9.827, -29.674; pose data, no file of the lot changes), neck of massif run 0.5 m into p2. The other lines of the audit were inside corners. Open: return of about 1 m between m6c and m7, rear kerb of p1 against m12.
+- 14 Dec, lot v44 and kit gateway lot v14: the cut that removes the wall parapet behind the fore-block of the gateway was narrower than the copings; six pairs of 0.02 m lips floated over the terrace of the kit gateway, p1 and p2, and the end pieces kept the same lips attached. Cut widened in `gateway2.py` (piece01 and both ends). Damascus gate: three ottoman merlons of the central block are enclosed in the turret (66 hidden triangles, not visible, left as is). Gatehouse: no floating group.
+- 14 Dec, lot v45 and kit gateway lot v15: striped faces on the gateway, p1 and p2 fixed (back of the brattice roof was role `x`; end of the cut merlons of pieces 03 / 04 was `walk`, then `courtine`, now `parapet`). The two UV scans over the 38 models list 85 off-scale faces in 14 models and 9 collapsed faces reached from outside in 3 (m10b, straight_stairs_door, straight_stairs_door_toit): NOT reviewed, some are hidden joint faces; to read one by one in the assembled citadel.
+- 14 Dec, lot v46: UV review in the assembled citadel. 97 candidate faces, 24 reached from outside. Fixed in `kit2_lib.finish` (three rules, see geometry.md) and e1, e2, m1, massif, m6c, t1, t2 rebuilt: 22 of the 24 gone. LEFT: m10b, two wall end faces whose top 1.7 m shows above the neighbours (destructible wall: rebuilding it re-runs the physics falls validated on 7 Dec; waiting for the author's decision). Kit models not rebuilt: tower_corner (24 faces, crossing vaults and 45 degree door arches), tower destroyed state (5), straight_stairs_stone (2), straight_stairs_door and _toit (4 collapsed each); the last three should clear at their next rebuild with the new lib, tower_corner needs the vault components split by axis. t1 has a flush stone threshold (14.75..15.0) under m1's walkway at its south tunnel mouth: coplanar, possible z-fighting, not checked in game.
+- 14 Dec afternoon, lot v47 (decisions of the author: m7 court face continuous, m10b rebuilt, gate leaf choices confirmed, corbels to lighten, steps 1 to 5). Done: m7 with an oblique court face (`ci_taper`), m10b end faces repaired, both falls re-simulated and filmed, to validate again; pose table v47; dirt with neighbours for 21 buildings of 22 (not m10b); gate tech and `.meta` fitted to our leaves (`vantaux_tech_v1`); columns and broken ends of every wall checked on the game files (112 files: nothing floating in view); kit walls with physics falls in `lot_kit_murs_v1` (360 files) and `citadel_fort_straight` copied from it; vanilla 45 degree walls and stepped bastions measured (doc 25). NOT done: corbels (four shapes rendered on t6, waiting for the author's choice: now 4 908 triangles; chamfered noses 4 332; one quarter round 4 038; chamfered and one corbel every 1.65 m 3 532); pilots of the 45 degree wall and of the stepped bastion; kerb stubs and the p1 kerb against m12; t1 threshold; visual check of every column.
+- Before copying a draft, measure it: tech dump (platforms, pipes, EF lines by action and direction), horizontal sections of the model at several heights, list of faces in a box. The hard outline of these drafts was 2 m outside the real faces.
+- The plan of the citadel (`cit_plan_logique.py`) now shows 22 rebuilt buildings and no draft. Next: assembly and pose table, junctions and dirt with neighbours, columns and ends, sloping-ground walls, final kit.
+- Nothing is tested in game.
 
 ## Known portability debt
 
 The scripts in `scripts/` were written on one workstation and still contain absolute paths (`/root/w/...`), a Blender 4.3 Python venv path and the Jerusalem kit keys. They are the reference implementation of the rules, not yet a parametrised tool. Making them city-agnostic (config file per kit, relative paths) is the first engineering task of v0.2.
+- 14 Dec evening, lot v48 (decisions of the author: check dirt continuity between every pair of neighbours, p1 / p2 being one model the others adapt; corbel shape D; the seven angled walls solid on the city side; the vanilla stepped bastion as pilot). Done: dirt level-matching of the whole citadel (bands off by more than 25 / 255: 51 to 9), corbels D on t1, t2, t3, t6 (rebuilt before the matching), intact state of the 7 angled walls and of the stepped bastion up / down in `lot_kit_biais_v1`. Open: their tech files, damaged / destroyed states and falls; streak pattern under parapets across a joint; wall-to-tower-flank joints (not on a common plane) are not matched.
+
+## Jerusalem status, 15 to 18 December 2026 (version 0.8.0)
+
+- **Installed on the author's PC** (`working_models`, `final_mod`): 68 buildings of the kit and the citadel, with tech, LODs, dirt masks and db lines. The author compiles textures with BOB and builds the packs. **Nothing is tested in game.**
+- **Citadel, 15 Dec:** the gate is now a 9 m tunnel through the massif. The kit arcaded wall takes the place of p2.
+- **Citadel, 16 Dec:** battered bases redone as | / |. Foundations unwrapped along the slope (`FOND_PIED`).
+- **Citadel, 18 Dec (after the author placed it in TEd):**
+  - south-west block moved 11 m; m4 shortened;
+  - t4 cut by 4 m; m3b aligned on e2; t1 shortened by 2 m;
+  - p2 (kit wall) and m7 on one line at 10 degrees, with two fixed corner blocks;
+  - placement table `placement_citadelle_TEd_18dec_v2.xlsx`.
+- **Gates, 18 Dec:** the gatehouse is the tower alone on a 20 m module; the Damascus gate is cut at its tower faces. Cut faces of the broken leaves get zone V4.
+- **Every model, 18 Dec:**
+  - foundations at -18 m;
+  - LODs rebuilt (`lods_rmv2.py` repro), then the final pass `fixlod_rmv2.py`;
+  - fallen blocks of the damaged walls restored after the foundation pass;
+  - timber that vanished at the end of the first fall added to the damaged state.
+- **Animations:** 0 jumps on every fall. The ends of the falls match the next state, except the stumps replaced by the columns.
+- **Textures still to compile with BOB:** stone atlas (4 maps: chain band filled) and floor gloss.
+- **Ground-level wall (`terreplein`), straight model:** three states, columns, tech, terrain material, film of the falls. Not installed. **The corner is not built**: the destruction chain must first learn to cut a two-pan wall.
+- **Still open:**
+  - one dirt band above 40 / 255 on the citadel;
+  - floor specular (median 127 vs 37 in vanilla);
+  - the timber added to the damaged state is missing from the second fall;
+  - the 7 angled walls and 2 stepped bastions have no tech and no destruction states (`final_mod_en_attente`).
+

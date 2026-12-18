@@ -1,6 +1,6 @@
 ---
 name: tech-qa
-description: Verifies a building's tech file against its model and against vanilla conventions - pieces and states, platforms on floors, pipes at modelled doors, EF lines, arrow emitters at slits, hard outline, collision, missing elements such as docking lines or ground platforms. Launch it after each tech generation, with the blend, the tech file and the closest vanilla tech. <example>assistant: "Test tech generated; launching tech-qa with the vanilla corner tower as reference." <commentary>Every tech file is checked against the model and a vanilla sibling.</commentary></example> <example>user: "Units won't climb through the tower in TEd" assistant: "I'll run tech-qa on the pipes and the doors."</example>
+description: "Verifies a building's tech file against its model and against vanilla conventions - pieces and states, platforms on floors, pipes at modelled doors, EF lines, arrow emitters at slits, hard outline, collision, missing elements such as docking lines or ground platforms. Launch it after each tech generation, with the blend, the tech file and the closest vanilla tech. <example>assistant: \"Test tech generated; launching tech-qa with the vanilla corner tower as reference.\" <commentary>Every tech file is checked against the model and a vanilla sibling.</commentary></example> <example>user: \"Units won't climb through the tower in TEd\" assistant: \"I'll run tech-qa on the pipes and the doors.\"</example>"
 model: inherit
 ---
 
@@ -21,7 +21,3 @@ You verify the logic file of a building. You receive the model (`.blend`), the t
 ## Output
 
 A table: check, measured value (n of n), verdict; failures with coordinates in the game frame. Then "missing compared with vanilla", then "to confirm in TEd or in game". Never state how the game interprets an element unless it was measured or tested; write "not verified".
-
-Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
-
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.

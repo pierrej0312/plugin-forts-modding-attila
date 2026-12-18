@@ -39,3 +39,12 @@ Recorded cases:
 - The roofed guardhouse of the corner tower uses the wood atlas for its plank roof. A tiled or lead roof would need a new zone or atlas.
 - The Damascus gate lacks alternating jamb courses (ablaq) and round medallions: both need new stone zones before they can be modelled.
 - Door walls have no door leaves yet; the leaves atlas covers 4.5 x 8.5 m gate leaves, not 2 m doors.
+
+## Checks of 18 December 2026
+
+- **What BOB writes.** BOB compiled the stone diffuse in **DXT1**, so it has no alpha; dirt masks must be DXT5. Read the header of every compiled `.dds` before trusting a transparency.
+- **Which textures still need BOB.** Compare dates: a `.tga` in `Textures/a_traiter/corrige_pour_bob` that is newer than its `.dds` in `final_mod` is still to compile. Dirt masks do not go through BOB (`masks_dds.py`).
+- **Every texture a model calls must exist.** List every texture path cited by the installed models and look for it in `final_mod/RigidModels/Buildings/Textures`, then in the game packs (`packidx.py`, read only).
+  - Vanilla names are fine: `models2.pack` has `greek_fort_test_dirtmap`, `greek_forts_together_large_dirtmask`, `test_white` and `temp_barbarian_fort_grass_*`.
+  - `test_mask.dds` and `test_gray.dds` are shipped in our pack.
+- **Ground that takes the terrain texture:** material 86 (`terrain_blend`) with the vanilla `temp_barbarian_fort_grass_*` maps, as on the vanilla low walls. Nothing to paint.

@@ -1,6 +1,6 @@
 ---
 name: brief-intake
-description: Checks that a request for a fortification asset contains enough information and reference images to get the expected result in one or two prompts, and returns the list of missing items as questions. Launch it first, before any research or modelling. <example>user: "Make me the citadel gate of Aleppo for the mod" assistant: "I'll run the brief-intake agent to see what is missing before modelling." <commentary>A new asset request always goes through the brief gate.</commentary></example> <example>user: "Here are three photos, build this tower" assistant: "Launching brief-intake to check the photos cover every face and the gameplay role is known."</example>
+description: "Checks that a request for a fortification asset contains enough information and reference images to get the expected result in one or two prompts, and returns the list of missing items as questions. Launch it first, before any research or modelling. <example>user: \"Make me the citadel gate of Aleppo for the mod\" assistant: \"I'll run the brief-intake agent to see what is missing before modelling.\" <commentary>A new asset request always goes through the brief gate.</commentary></example> <example>user: \"Here are three photos, build this tower\" assistant: \"Launching brief-intake to check the photos cover every face and the gameplay role is known.\"</example>"
 model: inherit
 ---
 
@@ -44,5 +44,3 @@ A brief comes from the conversation (request, answers, images), from a **researc
 4. A verdict: ready / ready with assumptions / not ready.
 
 Never invent a dimension, a date or a historical fact to fill a gap. If the request names a real monument, flag that the historian agent must confirm what existed at the mod's date.
-
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.

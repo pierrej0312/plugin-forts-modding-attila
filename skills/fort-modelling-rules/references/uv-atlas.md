@@ -34,3 +34,15 @@ The MK1212 stone atlas is 2048 x 4096 at 100 px per metre. Another city gets its
 - At a corner hidden by a brattice or an extension, the chain stops under it or starts above it.
 - The chain receives the dirt of the wall it covers (`chaine_sale.py` copies the wall's mask UV), otherwise it reads as a clean strip on a dirty wall.
 - Known issue: in the current atlas the chain band has the same mean tint as the tower stone, so chains read poorly from afar. Contrast is a texture decision for the author.
+
+## Rules learnt from 16 to 18 December 2026
+
+- **Corner chains use the stone atlas, band P9**, and not a separate `corners_atlas` (author, 16 Dec). `retarget_textures.py` sends the old names there.
+- **BOB compiles the stone diffuse in DXT1, which has no alpha.** The transparent gaps between chain blocks come out black. 73 % of the band was transparent with a black colour; 1 718 m² of LOD 0 stone faces fell on those gaps.
+  - Fill every transparent texel of the band with real masonry, copied from 1 280 rows higher, in the diffuse, normal, gloss and specular maps. Keep the alpha.
+  - Cut the chain overlays block by block in UV space (`chaines_rmv2.py`: 36 opaque blocks read in the alpha of the `.tga`, with a 2 px margin). Then nothing depends on the alpha.
+- **Foundations and batters (`FOND_PIED`).** "Fond" faces (zone P8, useful height 4.96 m) are sliced every 4.96 m, measured vertically on the straight part, then **along the slope** on a battered part, with V following that length. Without it, 18 m of foundation was squeezed onto 4.96 m of texture. Check: UV area / 3D area = 1.00.
+  - **Do not use the "fond" zone on a visible vertical face:** it follows the slope and stripes it. Straight plinths and batters above ground are in wall stone (`courtine`).
+- **Cut faces of broken door leaves get zone V4** (`v4_faces_coupees.py`): u 0.5 to 1, file v 0.9453 to 1 (file v = 1 - Blender v), 113.8 px/m along the cut. A cut face is a face whose UVs do not fit its geometry, unless the same UV triangle already exists on the intact leaves. **Run it again after any rebuild of a `piece02`.**
+- **Floor gloss.** Round spots above 200 (up to 255) on 6 % of the floor gloss map looked like black stains on the platforms. Above 160, the excess was divided by 5. Probable cause, not verified in game.
+- **Floor specular:** median 127, against 37 in vanilla. Not changed.

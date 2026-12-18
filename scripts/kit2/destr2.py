@@ -12,7 +12,7 @@ import sys, os, math, json, random
 sys.path.insert(0, '/root/w'); keys = sys.argv[1:]; sys.argv = sys.argv[:1]
 import kit_destruction as KD
 import bpy, bmesh
-from mathutils import Vector
+from mathutils import Vector, Matrix
 OUT = '/root/w/geo/kit2/destr2'; KD.OUT = OUT
 sys.path.insert(0, '/root/w/geo/kit2'); import kit2_cfg as CF
 NEW = {k: v + 'piece01_destruct01.rigid_model_v2' for k, v in CF.NEW.items()}
@@ -22,16 +22,18 @@ TROU = [None]
 def height_damaged(B):
     n1 = KD.noise2(B['seed'], 2.5); n2 = KD.noise2(B['seed'] + 7, 0.9); n3 = KD.noise2(B['seed'] + 13, 0.35); wa1, wa2 = B.get('wall_amp', (0.35, 0.15))
     def h(x, z):
+        if LCOR[0] and x <= -(HLF[0] - 1.0): return 90.0          # corner of an L-shaped wall and its return: left whole
         for reg in B['regions']:
             (x0, x1, z0, z1), base, amp = reg[:3]; amp2 = reg[3] if len(reg) > 3 else 0.4; opt = reg[4] if len(reg) > 4 else {}
             if x0 <= x <= x1 and z0 <= z <= z1 and 'ramp' in opt:
                 za, zb, top = opt['ramp']
-                t = min(1.0, max(0.0, (abs(x) - XI) / (XO - XI))); s_ = t * t * (3 - 2 * t)
-                b = BC + (BE - BC) * s_ + max(0.0, abs(x) - XO) * 0.25                  # cuvette
+                ax_ = abs(x) - (HLF[0] - 10.0)                                          # measured from the end of the wall (longer citadel walls)
+                t = min(1.0, max(0.0, (ax_ - XI) / (XO - XI))); s_ = t * t * (3 - 2 * t)
+                b = BC + (BE - BC) * s_ + max(0.0, ax_ - XO) * 0.25                  # cuvette
                 u = min(1.0, max(0.0, (z - (za - 0.9)) / (zb - za + 0.9))) ** 1.5; k = 1.0 - u    # fond concave, des 0,9 m avant za
                 v = b + (top - b) * u + k * (1.1 * n1(x, z) + 0.55 * n2(x, z) + 0.3 * n3(x, z))  # relief casse, sans marches
-                if abs(x) >= XO: v = max(v, BOUT + 0.4)                                 # jamais sous la base des bouts
-                v += max(0.0, abs(x) - 8.0) * 1.6                                         # dans les bouts : la cassure remonte vers le mur voisin (moignon accroche au voisin)
+                if ax_ >= XO: v = max(v, BOUT + 0.4)                                 # jamais sous la base des bouts
+                v += max(0.0, abs(x) - (HLF[0] - 2.0)) * 1.6                                         # dans les bouts : la cassure remonte vers le mur voisin (moignon accroche au voisin)
                 return min(v, top)
         if TROU[0] and z >= 6.5: return 15.25      # murs a portes : margelles des tremies et rebord cote ville gardes entiers (dessus a 15,2) ; coupes a 15,12 il en restait des moignons de 10 a 15 cm et des triangles d'aire nulle
         wr = B.get('walk_rubble')
@@ -66,13 +68,35 @@ def reuv(o, su, sv):
         for lp in f.loops:
             c = lp.vert.co; u, v = [c[k] for k in range(3) if k != ax]; lp[uvl].uv = (u / su, v / sv)
     bm.to_mesh(o.data); bm.free(); return o
+PENTE = [None]       # 18 Dec (terre-plein, author): these walls stand on sloping ground, lower outside. dict(z0, pente, plancher): ground y = 0 for z >= z0, then down by 'pente' per metre outward, not below 'plancher'
+def sol_pente(z):
+    p = PENTE[0]
+    return 0.0 if not p else max(p['plancher'], -p['pente'] * max(0.0, p['z0'] - z))
+_heap1 = KD.heap_obj
+def heap_obj(name, hp, seed, lower=0.0):
+    o = _heap1(name, hp, seed, lower)
+    if PENTE[0]:                                   # the heap at the foot (damaged state) lies on the slope, not on a flat ground at 0
+        for v in o.data.vertices:
+            g = KD.b2g(tuple(v.co)); v.co = Vector(KD.g2b((g[0], g[1] + sol_pente(g[2]), g[2])))
+        o.data.update()
+    return o
+KD.heap_obj = heap_obj
 _field = KD.field_obj
 def field_obj(*a, **k): return reuv(_field(*a, **k), 20.48, 20.48)
 KD.field_obj = field_obj
 _blocks = KD.blocks_obj
 def blocks_obj(name, box, count, seed, yfun, size=(0.5, 1.4)):
     """au pied (etat endommage) : pans de mur couches, 1,2 a 2,6 m de long, 0,35 a 0,6 m d'epaisseur, inclines ; ailleurs : inchange"""
-    if name != 'blocs_pied': return reuv(_blocks(name, box, count, seed, yfun, size), 20.48, 10.24)
+    if RAMP[0] and name.startswith('blocs_butte'):           # the blocks of the mound sit on the ramp, not under it
+        _y0 = yfun; _bas = name.endswith('_bas'); _lw = RAMP[0].get('rise', 17.0) if _bas else 0.0
+        if _bas and RAMP[0].get('glisse'): _lw = 0.0          # 7 Dec: the hidden copy is not buried any more, it is pushed back into the masonry (see mound_obj)
+        yfun = lambda x, z: max(_y0(x, z) + (3.5 if _bas else 0.0), ramp_h(x, z)) - _lw      # the kit passes its buried copy 3.5 m lower
+    if PENTE[0] and name.startswith(('blocs_pied', 'pans_pied')):
+        _y1 = yfun; yfun = lambda x, z: _y1(x, z) + sol_pente(z)
+    if name != 'blocs_pied':
+        o = reuv(_blocks(name, box, count, seed, yfun, size), 20.48, 10.24)
+        if RAMP[0] and RAMP[0].get('glisse') and name == 'blocs_butte_bas': o.data.transform(Matrix.Translation(KD.g2b((0.0, 0.0, RAMP[0]['glisse']))))
+        return o
     rnd = random.Random(seed); bm = bmesh.new(); x0, x1, z0, z1 = box
     for _ in range(max(8, count * 2 // 3)):
         x, z = rnd.uniform(x0, x1), rnd.uniform(z0, z1); a = rnd.uniform(1.2, 2.6); b = rnd.uniform(0.35, 0.6); c = rnd.uniform(0.9, 1.8)
@@ -243,7 +267,7 @@ def nettoie(bm, ilots=True):
     for isl in iles[1:]:
         vs = {v for f in isl for v in f.verts}
         d = max(max(v.co[i] for v in vs) - min(v.co[i] for v in vs) for i in range(3))
-        loin = min((bv.find_nearest(v.co)[3] or 9.9) for v in vs) > 0.3         # decor reste seul : le mur derriere lui est tombe (bout de corniche de 0,6 a 0,95 m)
+        loin = min((bv.find_nearest(v.co)[3] or 9.9) for v in vs) > 0.08        # decor reste seul : le mur derriere lui est tombe (bout de corniche de 0,6 a 0,95 m). 14 Dec : 0,08 m au lieu de 0,3 (m7, face cour en biais : un bout de corniche de 0,86 x 1,05 m restait a 0,10 m du corps dans la colonne gauche)
         if d < 0.45 or loin: kill += list(isl)
     if kill: bmesh.ops.delete(bm, geom=kill, context='FACES')
 KD.boolean = boolean
@@ -252,7 +276,7 @@ def walk_rubble_obj(name, box, seed, y0=15.0):
     """murs a portes : pas de nappe de gravats au-dessus des tremies (relecture du 04/12 : elle flottait sur 0,4 a 1,6 m de vide)"""
     o = _walkr(name, box, seed, y0)
     bm = bmesh.new(); bm.from_mesh(o.data)        # 05/12 : pas de gravats sur l'emprise des bouts (|x| > 8, z < 3) : bouts casses, ils flottaient (narrow : 4 m de vide)
-    kill = [f for f in bm.faces if any(abs(KD.b2g(tuple(v.co))[0]) > 7.9 and KD.b2g(tuple(v.co))[2] < 3.05 for v in f.verts)]
+    kill = [f for f in bm.faces if any(abs(KD.b2g(tuple(v.co))[0]) > HLF[0] - 2.1 and KD.b2g(tuple(v.co))[2] < 3.05 for v in f.verts)]
     bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(o.data); bm.free()
     if TROU[0]:
         x0, x1, z0, z1 = TROU[0]; bm = bmesh.new(); bm.from_mesh(o.data)
@@ -261,10 +285,75 @@ def walk_rubble_obj(name, box, seed, y0=15.0):
     return o
 KD.walk_rubble_obj = walk_rubble_obj
 KD.height_damaged = height_damaged; KD.cutter = cutter; KD.blocks_obj = blocks_obj
+PHYS_DEFAUT = dict(boites=[], pousse=(0.6, 1.8), depart=(2, 55), sol=-0.25, retrait=0.8, bloc1=2.7, bloc2=3.0)          # rigid-body fall for every wall (phys_chute.py); a wall may override keys with 'physique' in kit2_cfg
+RAMP = [None]         # 6 Dec (m6b, author): destroyed state with a rubble RAMP up to the block that stands behind the wall, instead of the low mound of the kit
+def ramp_h(x, z):
+    """height of the scree (game x, z). Author, 6 Dec 20:45: a rockfall spreads, no gap on the sides, and the slope is steep (a second wall stands 10 to 15 m
+    in front, 15 m lower). y_top at the face of the block (z_top), down towards the outside at 'deg' degrees. Across: full height over the whole breach and
+    INTO the stumps of the two bridging columns (up to 1 m from each end of the wall), then it falls sideways at 'side' degrees: in front of the wall the heap
+    fans out past the breach, over the foot of the neighbouring walls. -3 m (buried) inside the block."""
+    rp = RAMP[0]; zt, yt, tg = rp['z_top'], rp['y_top'], math.tan(math.radians(rp['deg'])); ts = math.tan(math.radians(rp.get('side', 50.0)))
+    fl = rp.get('plancher', -3.0)          # 18 Dec evening (terre-plein wall, author): the scree goes down to -6 m 15 m in front of the wall (slope ground outside)
+    te = rp.get('terre')
+    if te and z > zt: return max(yt - 0.15 - (z - zt) * te['chute'] / te['z_rampe'], -3.0) if (z < zt + te['z_rampe'] and abs(x) <= HLF[0]) else -3.0      # terre-plein: the bank starts right at the top of the scree (no 0.27 m step at z_block)
+    if z > rp.get('z_block', zt + 0.6):          # terre-plein: behind the wall the earth bank stays (flat at y_top, then down te['chute'] over te['z_rampe']), instead of the block
+        if te: return max(yt - 0.15 - max(0.0, z - zt) * te['chute'] / te['z_rampe'], -3.0) if (z < zt + te['z_rampe'] and abs(x) <= HLF[0]) else -3.0      # only over the wall's own length: past the ends the neighbour keeps its bank
+        return -3.0               # inside the block behind the wall
+    r = yt - 0.15 - max(0.0, zt - z) * tg - max(0.0, abs(x) - (HLF[0] - 1.0)) * ts
+    return max(r, fl)
+_mound0 = KD.mound_obj
+def mound_obj(name, md, seed, lower=0.0):
+    if not RAMP[0]: return _mound0(name, md, seed, lower)
+    if lower: lower = RAMP[0].get('rise', 17.0)                   # the buried copy that rises during the second fall: the whole heap comes up, not the 3.5 m of the kit mound
+    glisse = RAMP[0].get('glisse') if lower else None
+    if glisse: lower = 0.0      # 7 Dec (author: 'l'eboulis sort du sol' is ugly): the hidden copy is the heap itself pushed back horizontally by 'glisse' metres, inside the masonry of the wall and of the block behind; it slides OUT during the fall
+    n1 = KD.noise2(seed + 31, 2.2); n2 = KD.noise2(seed + 32, 0.8); (x0, x1), zc, hz, peak = md['x'], md['zc'], md['half'], md['peak']; pw = md.get('pow', 1.2); tx = md.get('taper', 3.0)
+    rp_zt = RAMP[0]['z_top']
+    def h(x, z):
+        u = min(1.0, abs(z - zc) / hz); fz = math.cos(u * math.pi / 2) ** pw; e = max(0.0, max(x0 + tx - x, x - (x1 - tx))) / tx; fx = max(0.0, 1 - e)
+        base = (peak + 3.0) * fz * fx * (0.85 + 0.15 * n1(x, z)) + 0.35 * n2(x, z) - 3.0
+        rough = 0.5 * (0.55 * n1(x, z) + 0.45 * n2(x, z)) * min(1.0, max(0.0, (rp_zt - z) / 2.0))      # rubble relief +-0.5 m around the slope, none on the last 2 m before the block (flush arrival). 7 Dec: the noise is in [-1, 1] (mean 0); the first version subtracted 0.5 and the heap lay 0.55 m under its nominal slope (measured)
+        if 'plancher' in RAMP[0]: base = -10.0          # 18 Dec (terre-plein): no kit mound under the scree, so the foot really goes down to the floor (-6 m) on the slope outside
+        return max(base, ramp_h(x, z) + rough) - lower
+    o = KD.field_obj(name, x0 - 5.0, x1 + 5.0, zc - hz, zc + hz, h, step=1.0)          # wider than the mound of the kit: the heap fans out sideways
+    # 7 Dec: UV of the scree ALONG the slope (u = x, v = length down the slope), 20.48 m per image. The projection 'by the face' switched between the
+    # top view and the front view from one facet to the next on a 47 degree slope (stones stretched by 1.4 and seams everywhere).
+    bm = bmesh.new(); bm.from_mesh(o.data); uvl = bm.loops.layers.uv['UVMap']; cs = math.cos(math.radians(RAMP[0]['deg']))
+    for f in bm.faces:
+        for lp in f.loops:
+            g = KD.b2g(tuple(lp.vert.co)); lp[uvl].uv = (g[0] / 20.48, (rp_zt - g[2]) / cs / 20.48 if g[2] < rp_zt else (rp_zt - g[2]) / 20.48)
+    bm.to_mesh(o.data); bm.free()
+    if glisse: o.data.transform(Matrix.Translation(KD.g2b((0.0, 0.0, glisse))))
+    return o
+KD.mound_obj = mound_obj
+_ease0 = KD.ease
+def ease(n, f0, f1, v0, v1, **k):
+    """second fall of a wall with a scree: the kit lifts its mound by 3.5 m between frames 0 and 74; the scree is lifted by its whole height over the same frames"""
+    if RAMP[0] and (f0, f1, v0, v1) == (0, 74, 0.0, 3.5):
+        if RAMP[0].get('glisse'):
+            g = RAMP[0]['glisse']; a, b = RAMP[0].get('glisse_images', (8, 90)); out = []
+            for f in range(n):
+                u = min(1.0, max(0.0, (f - a) / float(b - a))); out.append((0.0, 0.0, -g * u * u * (3 - 2 * u)))
+            return out
+        v1 = RAMP[0].get('rise', 17.0)
+    return _ease0(n, f0, f1, v0, v1, **k)
+KD.ease = ease
+HLF = [10.0]          # half length of the wall being processed (6 Dec: citadel walls are longer than the 20 m of the kit)
+import copy as _copy
+LCOR = [False]       # L-shaped wall (m10b): the low x end of the long pan is the corner, nothing is cut there
+for _i, _v in enumerate(v for v in CF.ALL.values() if v.get('cit_mur') or v.get('cit_L')):
+    _h = _v['half']; _b = _copy.deepcopy(KD.BUILD['jerusalem_fort_straight_arches']); (_bx, *_rest) = _b['regions'][0]
+    _b.update(half=_h, regions=[((-_h - 0.6, _h + 0.6, _bx[2], _bx[3]), *_rest)], heap=dict(box=(-_h + 0.5, _h - 0.5, -10.5, -2.2), peak=2.0), heap_blocks=int(round(14 * _h / 10)),
+              walk_rubble=(-_h + 0.5, _h - 0.5, 3.1, 8.9), mound=dict(_b['mound'], x=(-_h - 2.0, _h + 2.0)), mound_blocks=int(round(30 * _h / 10)), seed=90 + _i, dust=dict(sx=_h / 10.0))
+    if 'crust' in _b: _b['crust'] = (-_h, _h, _b['crust'][2], _b['crust'][3])
+    if _v.get('rampe'): _b['mound'] = dict(_b['mound'], ramp=_v['rampe'])
+    if _v.get('rampe') and 'mound_zc' in _v['rampe']: _b['mound'] = dict(_b['mound'], zc=_v['rampe']['mound_zc'], half=_v['rampe']['mound_half'])          # 18 Dec (terre-plein): the scree reaches 15 m in front and the earth bank 18 m behind
+    KD.BUILD[_v['key']] = _b
 def prepare(key):
     """reglages d'un mur, communs a destr2.py, bouts2.py et colonnes2.py (05/12 : les deux derniers n'appliquaient pas la regle des murs a portes,
     leurs bouts et leurs colonnes n'etaient pas coupes comme la piece principale : marche de 0,72 a 1,02 m)"""
-    B = KD.BUILD[key]; B.pop('crust', None)
+    B = KD.BUILD[key]; B.pop('crust', None); HLF[0] = CF.HALF.get(key, 10.0); LCOR[0] = any(v['key'] == key and v.get('cit_L') for v in CF.ALL.values()); RAMP[0] = B.get('mound', {}).get('ramp'); PENTE[0] = next((v.get('pente') for v in CF.ALL.values() if v['key'] == key), None); KD.PHYS = dict(PHYS_DEFAUT, **(next((v.get('physique') for v in CF.ALL.values() if v['key'] == key), None) or {}))      # 7 Dec 11:31, author: 'ce sont toutes les animations de destructions qui doivent respecter une certaine physique pas seulement m6b'
+    if KD.PHYS: B['chunk1'] = KD.PHYS.get('bloc1', 2.0); B['chunk2'] = KD.PHYS.get('bloc2', 2.6)      # smaller blocks than the 3 m boxes of the kit
     if key in NEW: B['src'] = NEW[key]
     CLOSE[0] = key in NEW
     TROU[0] = (3.4, 9.1, 7.0, 9.0) if 'stairs_door' in key else None       # trou des deux tremies (x, z du jeu), voir tech_portes.py
@@ -272,7 +361,7 @@ def prepare(key):
 if keys:
     rep = {}
     for key in keys:
-        assert 'straight' in key, 'murs seulement (doc 21, 7.2) : ' + key
+        assert 'straight' in key or key in KD.BUILD and CF.HALF.get(key, 10.0) != 10.0, 'murs seulement (doc 21, 7.2) : ' + key
         B = prepare(key)
         rep[key] = dict(source=B['src'], **KD.run(key))
     json.dump(rep, open(f'{OUT}/rapport_{"_".join(k.replace("jerusalem_","") for k in keys)[:60]}.json', 'w'), indent=1)

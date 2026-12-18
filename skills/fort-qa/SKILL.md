@@ -12,6 +12,15 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Check | Threshold | Tool |
 |---|---|---|
 | Non-manifold edges after booleans | 0 | build log |
+| Junctions of the assembly: level steps between two buildings at walkway height, slots between two buildings | 0 unexplained | `audit_jonctions.py`, `audit_jonctions_analyse.py` |
+| No geometry far from the building (vertex beyond 100 m, or below the foundations) | 0 object | `stray_scan.py` |
+| No part of the model hangs in the air (a group of mesh islands that neither touches nor crosses the main body, leaves excepted) | 0 group, or each one explained (a part enclosed in a solid is hidden, not floating) | `floating_groups.py` |
+| Texture scale of stone faces above ground (100 px/m expected on every edge) | no face off by more than 2.5, or each one explained (hidden against a neighbour, buried) | `uv_scale_scan.py` |
+| No face with a UV collapsed in one direction that a ray reaches from outside (stripes) | 0 face, or each one explained; a model is scanned alone, so read the result in the assembled scene | `uv_collapsed_scan.py` |
+| Citadel: the faces listed by the two UV scans, read in the assembled scene (neighbours and ground in place) | 0 face reached by a ray from outside, or each one explained | `uv_review_assembled.py` |
+| Pieces that only exist as game files (bridging columns, broken wall ends): floating groups and collapsed UVs read on the `.rigid_model_v2` | 0 group that is not covered by the heap, 0 collapsed face above ground | `controle_rmv2.py` |
+| Citadel: dirt level on either side of every junction, on visible faces of a common plane, per 2 m of height | no band off by more than 25 / 255 outside the parapet zone, or each one explained | `salissures_echantillons.py`, `salissures_compare.py` (fix: `salissures_raccord.py`) |
+| Second fall of a wall starts from the damaged state | rays that differ: a few per face, never hundreds | `anim_depart.py` |
 | Edges shared by 3 or more faces | 0 | `verif_s.py` |
 | Vertices per position (stone) | at most 1.2 | `verif_s.py` |
 | Faces seen from behind from outside | 0; a few hits tolerated on string-course ends, locate them | `verif_s.py` |
@@ -23,6 +32,17 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Walkable width | at least 4.0 m everywhere | measure platform rings |
 | Triangles at LOD 0 | same order as the vanilla equivalent | triangle count |
 | Wall, damaged state: void under joint ends | 0 m | `mesure2.py` |
+| Wall falls: simulated, no jump (2.5 m or 60 degrees in one frame) | 0 mesh | `anim_controle.py`, `anim_frames.py` |
+| First fall: meshes of the last frame on the damaged state | all within 0.10 m | `anim_controle.py` |
+| Second fall: meshes of the last frame on the destroyed state | all within 0.10 m, except the stumps replaced by the bridging columns (name them) | `anim_controle.py` |
+| Travel of the blocks of the first fall | median 12 to 15 m; about 2 m means blocks stuck in the breach | `destr2` log, `travel m min/median/max` |
+| Film of both falls between two intact neighbours, watched | no block held at the edge, nothing popping | `anim_video.py` (`VOISINS=1`) |
+| LODs 1 to 4 against LOD 0, per material: UV stretch, density, dirt-mask stretch, normals, missing materials, corner chains present | 0 material worse than LOD 0; LOD 3 within 30 cm on 99 % of the surface | `fixlod_rmv2.py` run last; re-measure |
+| Foundations | -18 m on the body of every building, at every LOD; fallen blocks not stretched below the ground | measure the compiled files |
+| Dirt masks | `.dds` DXT5 with alpha = grey; `.tga` correlates with its `.dds` at 0.999 or more | `masks_dds.py`, compare |
+| Every texture path cited by the installed models | found in `final_mod` or in a game pack | list paths, `packidx.py` |
+| Rubble heap against its platform (destroyed state) | median gap near 0, give min and max | ray casts on the heap mesh |
+| Base (talus) at each junction with a neighbour | runs 0.3 m into the neighbour, no square end in view | assembly render |
 | Break surface near a void | no stone underside within 0.6 m | `tour_detruite_apercu.py` method |
 
 ## 2. Review agents (launch in parallel, each with the files only, not the build conversation)
