@@ -1441,7 +1441,7 @@ Recorded cases:
 
 ##### Texture sizes are powers of two (author, 19 December 2026)
 
-Every texture that goes to BOB or to the game is a power of two on both sides: 256, 512, 1024, 2048, 4096. Width and height may differ, as in 2048 x 4096 or 2048 x 1024. This covers atlases, every map of a set (diffuse, normal, gloss, specular, roughness, metalness), dirt maps and dirt masks.
+Every texture that goes to BOB or to the game is a power of two on both sides: 256, 512, 1024, 2048, 4096. Width and height may differ, as in 2048 x 4096 or 2048 x 1024. The author first said "divisible by 2", then "by four, I believe". DXT1 and DXT5 compress the image in blocks of 4 x 4 pixels, so each side must at least be a multiple of 4. A power of two from 4 upwards is always a multiple of 4, so the power-of-two rule covers both. This covers atlases, every map of a set (diffuse, normal, gloss, specular, roughness, metalness), dirt maps and dirt masks.
 
 - **Zone strips may be any size, but they are not textures.** Zones of an atlas (for example door zone V1 at 1024 x 968, V3/V4 at 1024 x 56) are pieces of a power-of-two atlas (doors atlas 2048 x 1024).
 - **Source images must be resized before use.** Images from a generator (1774 x 887, 1254 x 1254, 2172 x 724) are raw material. Resize them, or crop and place them into a power-of-two atlas at the atlas scale (100 px/m for stone), before they become a texture.
