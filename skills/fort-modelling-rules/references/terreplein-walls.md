@@ -2,7 +2,7 @@
 
 Author: a wall as high as the straight wall, with no walkway on a platform. Behind it, the ground is at rampart level, so it behaves like the low walls (ground, then wall with EF lines, siege towers and ladders). It is destructible and stands on sloping ground. The battered foundation rises up to just under the parapet cornice. It uses the textures of `fort_straight`, and its ground takes the TEd terrain texture like the low walls. Two models: straight and corner (salient corner only).
 
-Reference: `scripts/kit2/refait_terreplein.sh`, key `terreplein` in `kit2_cfg.py`, output `lot_terreplein`. Project doc 36. Nothing is tested in game.
+Reference: `scripts/kit2/refait_terreplein.sh`, key `terreplein` in `kit2_cfg.py`, output `lot_terreplein`. Project docs 36 and 41. **In game (22 December): units line up on these walls with the small-wall EF recipe.** The sections below describe v1; read 'Changes of 19 to 22 December' at the end first.
 
 ## What vanilla does (`eastern_fort_small_wall_straight`, measured)
 
@@ -36,7 +36,7 @@ Reference: `scripts/kit2/refait_terreplein.sh`, key `terreplein` in `kit2_cfg.py
 ## Tech (`tech_terreplein.py`, after `tech_cit_mur.py`)
 
 - **Ground platforms:** flags `[0,1,0]`, plus the court ramp (three polygons, split at x -8 and 8).
-- **EF lines:** those of the kit straight wall, unchanged (same parapet and merlons).
+- **EF lines:** ~~those of the kit straight wall~~ replaced on 22 December by the recipe of the vanilla small wall (see the end).
 - **`hard01` and nogo:** from z -2.0 to 1.2, only the front strip, as on the low wall.
 - **`ground_ad`:** at z 0.5.
 - **Damaged state:** the kit heap platforms are lowered onto the slope.
@@ -51,4 +51,13 @@ Reference: `scripts/kit2/refait_terreplein.sh`, key `terreplein` in `kit2_cfg.py
 - Does material 86 on our UVs show the terrain?
 - **Collision:** still the kit one; not redone for the scree.
 - **Terrain:** on the court side it must reach about 11 m at the end of the ramp; lower down, the end of the ramp and the cliff of the destroyed bank show.
-- **Corner:** not built. The destruction chain only cuts straight walls; it must be extended to two pans at 90 degrees, with the scree turning the corner and a column at each end.
+- **Corner:** built on 20 December (see the end).
+
+## Changes of 19 to 22 December
+
+- **v2 (author in TEd: stretched foundation, grass instead of the painted terrain, wants a stone plateau with a kerb):** stone plateau 4 m deep at 15 m where the EF lines are, retaining wall of 0.3 m with a coping, ground 0.3 m lower. Battered face in role `courtine` (zone 0 to 15.2 m), the part under 0 in `fond` sliced every 4.96 m (`FOND_PIED=0`). Ground vertex colour alpha 0 (vanilla), in an object of its own `*_sol`.
+- **v3:** dirt streaks start under the parapet and fade out over 5 m (`SAL_TALUS`, `SAL_TALUS_L`): streaks read from the foot upwards were refused. Court ramp in 4 steps on a cosine profile (14, 32, 14 degrees).
+- **v4:** the ground is a surface only, faces turned upwards. No underside, no sides, no end ("un plan 2D en pente progressive, pas en bloc").
+- **EF lines (22 December):** HighWall + Overflow recipe of `eastern_fort_small_wall_straight`; see `fort-tech-file/references/tech-elements.md`.
+- **Corner (`external_corner_terreplein`, 20 December):** footprint of vanilla `eastern_fort_external_corner`, ends at (0 ; 0) and (-20 ; 20); mitred court ramps; corner chain on the salient edge; three states composed from the compiled files of the straight wall (branch 2 = the straight turned a quarter turn, both cut on the diagonal), scree mitred in the outer quadrant. 211 EF lines, two docking lines. Project doc 41.
+- The bridging columns appear only at the destroyed state: never place them by hand in TEd.

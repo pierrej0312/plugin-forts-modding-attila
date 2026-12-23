@@ -29,7 +29,14 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Emitters with a recess of 0.2 to 0.8 m | all | `controle_tech.py` |
 | Pipes: entry before an open door, exits free | all | `controle_tech.py` |
 | EF lines near timber | none within 30 cm | `verif_s.py` |
-| Walkable width | at least 4.0 m everywhere | measure platform rings |
+| Walkable width | at least 4.0 m everywhere, **junctions between platforms included** | measure platform rings and shared edges |
+| Joints with each neighbour of the assembly | shared edges with the same two corners (1.4 cm in plan, 10 cm in height): the expected number, 0 aligned edge left unlinked | assembled plan; WCE Problems > Check platforms |
+| Foot of every stair, ramp and scree platform | edge between two consecutive corners of a hard outline; terrain within the category tolerance | asserts of `tech_cit_coude.py` |
+| Ground platforms inside a hard outline | 0 | point-in-polygon on the tech |
+| EF lines on their `parent` platform | all | `ef_parents.py` (control mode) |
+| `models_building` lists against the tech | EF equal; docking line on every gate and on every wall face meant for siege engines | compare the json list with the tech |
+| Hard outline against the outlines of every neighbour at the real pose | shared corners or a clear gap; 0 m2 of overlap | plan check, body outlines included |
+| UVs of the exported file, every LOD, triangle by triangle | 0 collapsed, 0 zero-area, stretch listed | `controle_lods_uv_rmv2.py` |
 | Triangles at LOD 0 | same order as the vanilla equivalent | triangle count |
 | Wall, damaged state: void under joint ends | 0 m | `mesure2.py` |
 | Wall falls: simulated, no jump (2.5 m or 60 degrees in one frame) | 0 mesh | `anim_controle.py`, `anim_frames.py` |
@@ -72,6 +79,6 @@ For walls, run `geometry-qa` on the **damaged and destroyed exports** too, not o
 
 ## 4. Delivery report
 
-Result first, numbers, remaining gaps with the reference, what is stylisation without source, what was approximated, and the standing sentence: not tested in TEd or in game, nothing installed. Keep previous versions; new files get a version suffix.
+Result first, numbers, remaining gaps with the reference, what is stylisation without source, what was approximated, and what was and was not tested in TEd or in game. Before the author tests a map, run the tile checks of the `fort-siege-map` skill. Keep previous versions; new files get a version suffix.
 
 Before writing or trusting a check, read `references/check-pitfalls.md` (checks that were wrong, known non-defects, review protocol).

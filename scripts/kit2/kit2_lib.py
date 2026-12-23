@@ -1,3 +1,4 @@
+import os
 # -*- coding: utf-8 -*-
 """Finition commune des modeles reconstruits (doc 21) : apres les booleens, decoupes, roles, UV par zone d'atlas,
 aretes vives, coutures, separation pierre / chemin. Repris de gh2_main.py (tour-porte) et rendu generique."""
@@ -27,6 +28,7 @@ def finish(me, decor_fn=None, z_parapet_refs=(15.0,), bossage_slices=(10.08, 20.
     bm = bmesh.new(); bm.from_mesh(me)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     info = dict(non_manifold_apres_booleens=sum(1 for e in bm.edges if len(e.link_faces) != 2))
+    if os.environ.get('NMDBG'): print('NMDBG', [([tuple(round(c, 3) for c in v.co) for v in e.verts], len(e.link_faces)) for e in bm.edges if len(e.link_faces) != 2][:12])
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.9 and f.calc_center_median().z < -1.99], context='FACES')
     bmesh.ops.dissolve_limit(bm, angle_limit=0.004, use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={'MATERIAL'})
     def role(f): return ROLES[f.material_index]

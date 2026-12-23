@@ -6,7 +6,9 @@ It packages what was learned while building the MK1212 Jerusalem wall kit: the m
 
 The goal is that another dev of the mod gets the same level of quality on another city (Damascus, Aleppo, Cairo, Krak des Chevaliers) in one or two prompts. Textures and atlases are still painted by hand; the modelling and logic rules live here.
 
-> **Status: v0.1, nothing tested in game yet.** The plugin reliably produces rule-compliant LOD 0 models with UVs, dirt masks and test tech files, judged on Blender renders and scripted checks. LODs, rmv2 export of the rebuilt models, door animations, docking lines and the final pack folder are not done. See `skills/fort-asset/references/status.md`.
+> **Status: v0.9.0 (23 December 2026). The Jerusalem kit and citadel are packed and played in game since 21 December; what works, what failed and what is open is in `skills/fort-asset/references/status.md`, last section.** The paragraph below describes v0.1 and is kept for the record.
+>
+> *v0.1:* The plugin reliably produces rule-compliant LOD 0 models with UVs, dirt masks and test tech files, judged on Blender renders and scripted checks. LODs, rmv2 export of the rebuilt models, door animations, docking lines and the final pack folder are not done. See `skills/fort-asset/references/status.md`.
 
 ## What is inside
 
@@ -21,6 +23,7 @@ The goal is that another dev of the mod gets the same level of quality on anothe
 | `fort-tech-file` | Platforms, pipes, EF lines, arrow emitters, hard outline, collision, destruction states |
 | `fort-reverse-engineering` | How to extract and measure vanilla buildings before designing |
 | `fort-qa` | The quality gate: scripted checks, review agents, delivery report |
+| `fort-siege-map` | Placing the kit on a siege map and making it load and play: TEd coordinates, gates on the grid, wall zones, Lite Building zone, slopes, crashes at loading, checks on the compiled tile |
 
 ### Agents
 

@@ -1,4 +1,4 @@
-# Lessons learnt on the MK1212 Jerusalem kit (3 to 18 December 2026)
+# Lessons learnt on the MK1212 Jerusalem kit (3 to 23 December 2026)
 
 Each entry: what was first done or believed → what had to be done, and the rule kept. Read it before building anything new: every line cost the author at least one iteration.
 
@@ -66,3 +66,28 @@ Each entry: what was first done or believed → what had to be done, and the rul
 - **A wrong check gave false defects** ("timber fragment = fewer than 12 triangles"). Read `fort-qa/references/check-pitfalls.md` before trusting a check.
 - **Shell:** a one-line `for` loop failed. Write loops over several lines; never `rm` a variable path.
 - **Generators:** keep a dated backup before each change (`*_v_avant_<what>.py`).
+
+## First tests in game (19 to 23 December)
+
+| First belief or action | What was right | Rule |
+|---|---|---|
+| "There are no docking lines" (measured on tech files only) | They are in the `models_building` row; a gate without one crashes the loading | Read the db row of the vanilla sibling, not only its tech |
+| The map crashes for lack of memory: reduce the textures | Four other causes, the last one the missing docking line of the gates | Read the crash address and the code around it before changing 139 files |
+| The EF lines of the ground-level wall were blamed, then cleared | The `parent` index of the lines was wrong | Say which diagnosis was wrong when it is |
+| Walls cannot be manned: "the terrain is no-go" | Every wall was inside the Lite Building zone | Compare the failing map with one that works (Acre), attribute by attribute |
+| A bridge with platforms, from rules read in the code | Units refused it; the relief recipe of the vanilla bridge works | A rule read in the code is not a test. Copy the vanilla asset that works first |
+| Bridges still fail: look at the bridge | Vanilla rocks with hard outlines under the decks | A hard outline acts in plan; list every outline crossing the path |
+| A scree ramp and court stairs as ground platforms inside the outline | Unreachable | Ground platforms stay outside the outline; ramps to a walkway are normal platforms |
+| Aligned platform edges "touch", so they are linked | Linked only with the same two corners | Check joints with the rule of the game (1.4 cm), on the assembled plan |
+| Tile coordinates given as TEd coordinates, twice | TEd = 2 x tile, z reversed | Convert a building the author placed and compare before sending a position |
+| Gate posed at 121.17 degrees, decimals, 1 mm from a tower: "the far end touches nothing" | The check skipped the 8-point body outlines; crash when the ram broke the gate | Check a pose against every outline of every neighbour; gates on the grid |
+| The gate crash: look at the destruction animation | "On n'avait pas de crash avec la meme animation avant" | What changed since it last worked comes first |
+| Three wall zones overlapping | Firing lines lost once the battle started | One wall, one zone |
+| A custom piece delivered as plain volumes | "C'est vraiment basique" | Kit details from the first version |
+| LODs and UVs "fine" without a separate UV check | Three UV defects found when the author asked | Run the UV check on the exported file before saying it is done |
+| Working scripts kept only in the cloud workspace | The workspace was rebuilt; seven scripts had to be rewritten | Every script that produced an installed file is copied to the PC and to this repository the same day |
+| A stale doc said the bridge scripts were "in the repository, not committed" | They were gone | Commit, or say plainly that nothing is saved |
+
+- Before a pack is replaced: TEd, WCE, the game and the launcher are closed (Windows refuses the move otherwise).
+- The author's vocabulary: "massif gateway" is the citadel massif with the tunnel, not the kit gateway.
+- A reply about a failed test ends with one discriminating question, not with three hypotheses.

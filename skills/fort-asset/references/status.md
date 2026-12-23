@@ -1,6 +1,6 @@
-# Status of the pipeline (2026-12-04)
+# Status of the pipeline
 
-Nothing in this plugin has been tested in game yet. Everything was judged on Blender renders and on scripted checks against tech files.
+**Read 'Jerusalem status, 19 to 23 December 2026' at the end first: the map loads and is played since 21 December.** The sections before it are the journal of what came earlier; where they say 'not done' or 'not tested', the last section wins.
 
 ## Done on the MK1212 Jerusalem kit
 
@@ -83,3 +83,29 @@ The scripts in `scripts/` were written on one workstation and still contain abso
   - the timber added to the damaged state is missing from the second fall;
   - the 7 angled walls and 2 stepped bastions have no tech and no destruction states (`final_mod_en_attente`).
 
+## Jerusalem status, 19 to 23 December 2026 (version 0.9.0): first tests in game
+
+**Seen by the author in battles:**
+- the map loads (21 Dec) and the kit walls block, can be manned and joined (after the Lite Building zone was reduced);
+- units line up on the ground-level walls (22 Dec);
+- the tunnel through the citadel massif is walked (22 Dec);
+- bridges on the relief recipe: flat, half, half ramp 12 (22 and 23 Dec);
+- the gateway next to the citadel breaks under the ram without a crash, on the grid at 135 degrees (23 Dec);
+- firing lines usable in battle on the gate, the elbow piece and the diagonal row, after the wall zones were redrawn (23 Dec);
+- the stair of the elbow piece is walked down.
+
+**Failed in game, corrected, not retested:** citadel stairs e1 and e2 (foot not between consecutive outline corners), the breach ramp of m6b (ground platform).
+
+**Failed in game, no fix:** door walls with teleport entries on a landing (units take the towers); units prefer towers to any walked stair to go up.
+
+**Open:**
+- towers that do not fire (capture points to link, author, in TEd);
+- ground-level walls: no firing lines during deployment, present in battle;
+- `citadelle_m10b`: 4 EF lines with no platform under them. The author asked for the platform to be added, sharing its edge with the neighbours, not for the lines to be removed;
+- two long bridge ramps and the half ramp of 15 degrees untested;
+- the second outline of the two armenian sabats is patched in the delivered tech only, to redo after each BOB compile until the Max objects are renamed;
+- 7 angled walls and 2 stepped bastions still without tech.
+
+**Installed:** 77 tech files of the kit and the citadel; packs `crusader_models` (movie) and `crusader_models_mod` (mod) built on request with `packbuild4.py` and read back with `packverif.py`.
+
+**Now done, against the list 'Not done' at the top:** LODs, rmv2 export, door states, db lists of EF and docking lines, the pack folder, in-game tests.

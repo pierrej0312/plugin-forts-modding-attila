@@ -36,9 +36,11 @@ Run the steps in order. Do not skip a gate.
 
 Lead with the result. Give numbers (triangles vs vanilla, platform points on floor, emitters with recess, passage widths). List what differs from the reference instead of letting the user discover it. Keep old versions; deliver new files with a version suffix.
 
-## Current limits of the pipeline (v0.1)
+9. **Place and test.** Before the author tests in game, load `fort-siege-map`: positions in TEd values, gates on the grid, outlines of the neighbours, zones, and the checks on the compiled tile. A bridge follows `fort-modelling-rules/references/bridges.md`.
 
-Read `references/status.md` before promising anything: LODs, rmv2 export, door animations, docking lines and in-game tests are not done yet, and the scripts still contain paths of the machine they were written on.
+## Current limits of the pipeline
+
+Read `references/status.md` (last section first) before promising anything: it lists what was seen working in game, what failed and what is open. The scripts still contain paths of the machine they were written on.
 
 Read `references/delivery-gate.md` for the working method with the author, the final renders required before anything enters his pack, and the content of the final pack folder. Read `references/working-models-layout.md` for where everything goes on the author's PC and how a rebuilt building is installed.
 

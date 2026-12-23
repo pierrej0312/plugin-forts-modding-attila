@@ -13,7 +13,10 @@ You verify the logic file of a building. You receive the model (`.blend`), the t
 6. **Arrow emitters**: each in front of a modelled slit with a recess of 0.2 to 0.8 m, normal outward; each firing slit of the model has an emitter.
 7. **Collision**: covers the visible mass including roofs and extensions; not covering walkable volume; state approximations.
 8. **Walls**: damaged and destroyed states have their own platforms, lines and collision consistent with the breach; the destroyed state calls both bridging columns.
-9. **Elements the tooling does not generate yet**: docking lines, ground platforms, region zones, flags, animations. Compare with the vanilla sibling and list which of them the vanilla file has and ours lacks. These are blocking for a playable pack, not for a render review.
+9. **Links** (rules read in the game's code, `fort-reverse-engineering/references/engine-facts.md`): every joint with a neighbour has edges with the same two corners (1.4 cm, 10 cm); every foot edge runs between two consecutive corners of a hard outline; no ground platform lies inside a hard outline; every EF line lies on its `parent` platform. Blocking.
+10. **db row**: the `EFLines` list equals the EF lines of the tech; a wall that siege engines may reach has a docking line on its free face; **a gate has one** (crash at loading without it). Blocking.
+11. **Outlines**: several outlines are named `outlineNN_hard`; no overlap with the outline of any neighbour at the real pose; no outline over a place troops pass under.
+12. **Elements still not generated**: region zones, flags. List what the vanilla sibling has and ours lacks.
 
 ## Output
 

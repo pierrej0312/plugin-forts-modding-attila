@@ -10,7 +10,7 @@
 ## Stairs on the city side
 
 - **4.0 m of free width per flight, never less.** Survey of all sloped platforms in 786 vanilla tech files: the narrowest real stair is 4.0 m. Our first flights were 3.0 m.
-- No vanilla fort wall has an outside stair from ground to walkway: vanilla goes up through teleport doors and towers. Our stair walls have no vanilla precedent.
+- No vanilla fort wall has an outside stair from ground to walkway: vanilla goes up through teleport doors and towers. Our stair walls have no vanilla precedent. **In game (23 December): a walked stair works as a path (units come down it) but units choose the towers to go up; the door walls with entries on a landing do not work.** Tech rules: `fort-tech-file/references/tech-elements.md`, 'Stairs and ramps walked on foot'.
 - The top of each step lies on the slope of the tech platform within half a riser.
 - The walkway lip stops in front of the upper landing, otherwise a 20 cm step blocks the arrival.
 
@@ -67,7 +67,7 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 
 - **Foundations go down to -18 m** on every building of the kit and of the citadel, at every LOD (author, 18 Dec). **Only the body of a wall goes down; fallen blocks and rubble stay where they are** (see `destruction-physics.md`).
 - **Battered bases are | / |:** straight plinth, battered pan, straight wall, with a string course at the top of the battered pan (author, 16 Dec). Not one continuous slope.
-  - Plinths advance about 1.0 to 1.1 m. The hard outline stays in front of the plinth everywhere; siege engines stop at the hard outline. There are no docking lines in vanilla, in the kit or in the citadel.
+  - Plinths advance about 1.0 to 1.1 m. The hard outline stays in front of the plinth everywhere; siege engines stop at the hard outline. Docking lines are in the `models_building` row (see `engine-facts.md`); the 0.8.0 text said there were none.
   - A batter that is more advanced than vanilla between 4 and 9 m is not tested in game.
 - **Gate modules (18 Dec).**
   - The gatehouse is the tower alone on a 20 m module. The tower keeps its 22.4 m and overlaps each neighbour by 1.2 m.
@@ -76,3 +76,13 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 - **A small fixed block fills a joint between two walls at an angle** (`cit_coin.py`, `tech_cit_coin.py`). It has one platform at 15 m, a prism collision, a hard outline and a nogo. Take its polygon from the walkway tops of the compiled neighbours, widened by 0.4 m.
 - **Ground-level walls:** see `terreplein-walls.md`.
 - **Angled and corner walls:** still intact state only. The destruction chain (`destr2`, `colonnes2`) cuts straight walls only. An L wall (`cit_L`, m10b) keeps its corner whole. A destructible corner needs the chain extended to two pans.
+
+## Elbow piece next to a gate (`gate_elbow`, 23 December 2026)
+
+A wall never turns at a joint. Where the line of walls turns to meet a gate, build one indestructible piece that contains the elbow: kit wall section, right angle, kit ends on both sides, a walked stair on the city side (18.6 x 5 m, 60 steps, 38.9 degrees, landing joined to the walkway over 5.05 m). Category `unbreachable_fort_wall`. Reference: `coude_geo.py` (shared geometry), `cit_coude.py`, `tech_cit_coude.py`, `refait_coude.sh`.
+
+- First version with plain volumes: refused ("on a perdu beaucoup de details"). Take the copings, slits, string course, cornices, gargoyles and the 0.2 m city kerb of `straight2.py` from the start.
+- An oblique elbow (gate at 121 degrees) crashed the game; the piece is a right angle with the gate on the grid (see `fort-siege-map`).
+- The outline goes round the front buttress of the neighbouring gateway when it bites the base.
+- Triangulate n-gons and quads with three aligned corners before export, then check the UVs on the exported file triangle by triangle (`controle_lods_uv_rmv2.py`): a concave 18-gon gave a black triangle, a degenerate quad a texture stretched 20 times.
+- When `fixlod_rmv2.py` rejects the reduced LODs of a small piece, all five LODs keep the LOD 0 geometry.

@@ -21,7 +21,14 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 8. **Collision** covers the visible mass, roofs included; say when it is an approximation. When a stair or landing changes size, move the collision with it: collision faces only hold indices and edges, so moving its vertices is safe.
 9. **Walls only**: intact, damaged and destroyed states each have their own platforms, lines and collision; recompute them when the breach changes. The destroyed state calls the two bridging-column buildings.
 10. **Platforms go around holes** (stair wells): nobody walks above a void.
-11. **Joints**: modules connect exactly; platform edges of neighbours coincide.
+11. **Joints**: two platforms of two buildings are linked only by an edge with the SAME two corners (1.4 cm in plan, 10 cm in height). A kit joint has its corners at z 0.5 / 3 / 9 on x = +-10, no more, no fewer.
+12. **Feet**: a platform edge meets the ground only between two CONSECUTIVE corners of a plain hard outline, terrain within 1.0 m (wall, unbreachable wall, bridge) or 0.1 m (other categories).
+13. **Ground platforms `[0,1,0]` never lie inside a hard outline**; a walked stair in ground platforms stays outside it.
+14. **EF `parent`**: each EF line points to the platform that carries it. Recompute after deriving a tech from another one.
+15. **db lists**: after every tech change, rebuild the `EFLines` and `DockingLines` of the `models_building` row. **Every gate has a docking line** (crash at loading without it). A decorative wall has none of either.
+16. **Several outlines** in one piece: `outline01_hard`, `outline02_hard`. No `ground_ad` across an open passage through a wall-category block.
+17. **Neighbours**: the hard outline of a custom piece is checked against the outlines of every neighbour at its real pose: shared corners or a clear gap, 0 m2 of overlap.
+18. **A place under which troops pass** (a sabat, a market dome, an awning) has no hard outline and no no-go ring over the passage.
 
 ## Tools
 
@@ -34,4 +41,4 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 
 ## Reporting
 
-Always give: platforms, platform points on floor (n of n), pipes free (n of n), emitters with recess (n of n), EF line counts, and what was approximated. State that nothing was tested in TEd or in game until it has been.
+Always give: platforms, platform points on floor (n of n), pipes free (n of n), emitters with recess (n of n), EF line counts, and what was approximated. Also give: joints with each neighbour (shared edges, n expected / n found), foot edges on consecutive outline corners, EF lines on their parent platform (n of n), db lists rebuilt. State that nothing was tested in TEd or in game until it has been; before an in-game test read the `fort-siege-map` skill.

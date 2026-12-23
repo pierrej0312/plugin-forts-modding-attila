@@ -45,6 +45,7 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 - `references/destruction-physics.md` : simulated falls (settings, mistakes already made, high heaps that slide out, checks, sloping ground, travel of the blocks, the film).
 - `references/destruction.md` : destruction states, collapse animations, timber animation, decor at joints (first rules, 5 December).
 - `references/lods.md` : how LODs are made and the final LOD pass.
+- `references/bridges.md` : stone bridges on the relief recipe (the only one that works in game), the six modules, placing.
 - `references/terreplein-walls.md` : walls with earth behind them at rampart level (ground platforms, terrain material, scree on sloping ground).
 
 ## Stylisation
