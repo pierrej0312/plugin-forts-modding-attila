@@ -101,7 +101,7 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 **Open:**
 - towers that do not fire (capture points to link, author, in TEd);
 - ground-level walls: no firing lines during deployment, present in battle;
-- `citadelle_m10b`: 4 EF lines with no platform under them. The author asked for the platform to be added, sharing its edge with the neighbours, not for the lines to be removed;
+- `citadelle_m10b`: `ef_parents.py` reports 4 EF lines "with no platform under them". **This is a false alarm of the check** (it tests the middle of the line): two 0.5 m lines of the end pieces overhang the edge of their platform by 0.4 m on the joint side. Author's rule: do not add a platform there (it would overlap the neighbour's and break the shared edge); if anything, move the line back and update the db list;
 - two long bridge ramps and the half ramp of 15 degrees untested;
 - the second outline of the two armenian sabats is patched in the delivered tech only, to redo after each BOB compile until the Max objects are renamed;
 - 7 angled walls and 2 stepped bastions still without tech.
@@ -111,3 +111,5 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 **Now done, against the list 'Not done' at the top:** LODs, rmv2 export, door states, db lists of EF and docking lines, the pack folder, in-game tests.
 
 **0.9.1 (24 Dec):** the scripts lost with the workspace are recovered from the transcript (`scripts/MISSING_SCRIPTS.md`); compiled, not re-run.
+
+**0.9.2 (24 Dec):** the session of 15 to 24 December was re-read turn by turn for rules, limits, observations and open questions never written down: five new reference files (`fort-siege-map/references/`, `fort-qa/references/defects-seen-by-the-author.md`, `findings-december-2026.md`), and the statements of 0.9.0 that went beyond the evidence corrected (list at the end of `lessons-learnt.md`). Not re-read, for lack of reading budget: three stretches of 16 to 19 December (first views in TEd, follow-up of the streak recipe, ground-level wall v1 in TEd).

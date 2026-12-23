@@ -81,4 +81,6 @@ For walls, run `geometry-qa` on the **damaged and destroyed exports** too, not o
 
 Result first, numbers, remaining gaps with the reference, what is stylisation without source, what was approximated, and what was and was not tested in TEd or in game. Before the author tests a map, run the tile checks of the `fort-siege-map` skill. Keep previous versions; new files get a version suffix.
 
+**Before saying an asset is ready, go through `references/defects-seen-by-the-author.md`**: the table of every defect the author found by eye in TEd, on a render or in game (49 rows, with cause, fix, rule and status) and its closing list "Look for these in TEd". A defect of that table seen again is blocking.
+
 Before writing or trusting a check, read `references/check-pitfalls.md` (checks that were wrong, known non-defects, review protocol).

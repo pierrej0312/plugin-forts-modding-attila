@@ -11,7 +11,7 @@
 - Closed primitives with a role per face (courtine, bossage, parapet, corniche, cordon, dessus, walk, noir, hidden). Union the solids, subtract the voids with the exact boolean solver, then run the common finishing step (`kit2_lib.finish`): cuts at atlas tile limits, roles to UV zones, seams, split of stone and walkway.
 - Vertices welded in the edit file; sharp edges above 30 degrees; seams at UV island borders. Vertex splitting happens only at export.
 - No n-gon at export: the rmv2 exporter computes tangents only on triangles and quads; triangulate at export time.
-- Faces under ground (below -2 m) removed; foundations kept down to -2 m because terrain can slope. Everything below z = 0 goes to the foundation atlas zone and faces are cut at z = 0.
+- Faces under ground (below -2 m) removed; foundations kept down to -2 m because terrain can slope (first rule; **since 18 Dec 2026 the body of every building goes down to -18 m**, see `walls.md`). Everything below z = 0 goes to the foundation atlas zone and faces are cut at z = 0.
 - A cut (break surface, cage, stair) never ends on a coordinate already used by another cut: it creates edges shared by three faces.
 - A break surface never passes within 0.5 m of a void (it leaves a floating slab). Check: under each break face, no stone underside closer than 0.6 m.
 - The vault of a gate passage starts behind the door leaves, leaving a solid tympanum above them; otherwise daylight shows over the doors.

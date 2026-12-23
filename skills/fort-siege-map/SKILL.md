@@ -23,7 +23,8 @@ The map belongs to the author: he edits it in TEd and compiles it with "save as 
 - **A gate stands on whole-number coordinates and on a multiple of 45 degrees.** A gateway at 121.17 degrees with decimal coordinates crashed the game when the ram broke the leaves, and units could not use its firing lines. The same gate at 0 or 135 degrees on whole coordinates works. [in game; which of angle, decimals or the contact below caused it is not isolated]
 - **Two hard outlines never "almost" touch.** Either they share their corners exactly (kit neighbours) or they stand apart. The crashing gate had its end face on a tower face within 1 mm over 12.5 m. Check every pose against the outlines of ALL neighbours, including plain 8-point body outlines.
 - Vanilla walls never turn at a joint, only inside a piece. A change of direction is one custom piece that contains the elbow (`cit_coude.py` is the reference), with kit ends (platform corners at z 0.5 / 3 / 9) on both sides.
-- A ram needs room to pivot in front of a gate: leave the passage at least 10 m clear of the wall that returns beside it. [author, on the TEd screenshot]
+- **Room for the ram in front of a gate: no threshold is known.** Failing case [in game]: a gateway opening on a closed pocket 17 to 22 m wide, its axis hitting a building 25 m ahead, the terrain dropping 6 m; the ram stopped and never moved again. Working case [in game, no crash; the author did not report on the pivoting]: the passage of the leaves starts 11.7 m from the face of the wall that returns beside it, i.e. 9.7 m of free ground beyond the 2 m base. The ground is flat at gate level under the gate and on the approach.
+- **0.69 m is the smallest gap between two hard outlines seen working** (gateway / tower); the author closes such a gap with a no-go zone and decor in TEd. Decimal coordinates alone did not crash a wall (m6b has them, at exactly 90 degrees).
 - A custom piece takes every detail of the kit wall from its first version (copings, slits, string course, cornices, gargoyles, 0.2 m kerb). A plain-volume first version is refused.
 
 ## 3. Hard outlines act in plan
@@ -43,7 +44,7 @@ The map belongs to the author: he edits it in TEd and compiles it with "save as 
 
 ## 5. Terrain
 
-- BOB marks every slope above 30 degrees as no-go (`terrain_outlines.xml`) and traces only the outer contour of a no-go area: a city ringed by slopes counts as no-go as a whole. A go zone erases these contours inside itself only. On the failing map 24 % of the playable tile was above 30 degrees and units could only walk in the valley. [in game]
+- BOB marks every slope above 30 degrees as no-go (`terrain_outlines.xml`) [WCE doc on BOB]. It traces only the outer contour of a no-go area, so a city ringed by slopes counts as no-go as a whole [reading of the WCE doc, not tested]. A go zone erases these contours inside itself only; it does NOT lift the hard outline of a building. The go zone covers the whole walkable area, up to the edges of the map (vanilla walls stand inside go regions: median 90 % over 37 fortified cities [measured]). On the failing map 24 % of the playable tile was above 30 degrees, units could only walk in the valley and the defender, whose deployment zone lay entirely on no-go terrain, spawned elsewhere [in game].
 - Bridges: see `fort-modelling-rules/references/bridges.md` (relief recipe, go zone on the deck).
 - The terrain under a ground platform's foot must be within the tolerance of the category (1.0 m for `fort_wall`, `unbreachable_fort_wall`, `bridge`; 0.1 m otherwise). [code]
 
@@ -58,7 +59,7 @@ Read the newest report in `%APPDATA%\The Creative Assembly\Attila\crash_report` 
 
 Not a cause, although first blamed: texture memory. Reducing 139 textures changed nothing.
 
-The WCE export ("Launch in game", "Export to mod pack") crashed on this map; TEd "save as battlefield" + BOB is the path that works. BOB opening once or twice does not tell whether the map was regenerated: compare the dates of `hf_height_map.data`, `building_list.xml` and the pack.
+The WCE exports ("Launch in game", "Export to mod pack") of the night of 20 December all crashed, but every export of that night, WCE or BOB, carried the same malformed deployment zones and the crash dumps show the game reading them: **whether the WCE export works on this map is not known**, it was never retried after the zones were fixed. TEd "save as battlefield" + BOB is the path in use. A crash in mid-battle (the gate broken by the ram) left no crash report: compare with what last worked. BOB opening once or twice does not tell whether the map was regenerated: compare the dates of `hf_height_map.data`, `building_list.xml` and the pack.
 
 ## 7. Checks on the compiled tile before telling the author to launch
 
@@ -74,9 +75,21 @@ Run them on `working_data/.../battlefield/` after each regeneration and give the
 | Outlines crossing a bridge axis or a gate passage | 0 |
 | Terrain at each stair foot and gate passage against the platform | within the category tolerance |
 | Every building key of the map | db rows AND files in a loaded pack |
-| WCE, Problems > Check platforms | blue joints where walkways meet, no orange gap (it only checks categories containing fort, wall, gate or tower) |
+| WCE, Problems > Check platforms | **count the blue joints: one per pair of walkways that must meet.** "No orange" proves nothing: WCE reports a gap only between 3 cm and 0.75 m, so two aligned edges at 0 cm with different corners get neither colour and are not linked (the gatehouse). It checks only categories containing fort, wall, gate or tower, and it also checks hidden layers set to "Export" (63 of 70 problems came from a hidden helper layer). WCE re-reads the packs only when it starts |
+| Compiled `deployment_areas.xml` | each alliance has at least one additive polygon; no zone holds only subtractive polygons (two TEd groups with the same name look like one, BOB makes one zone per group) |
+| Other packs of `data` | no db table at the same path as ours |
+| Every building key placed in TEd | its files are in a PACK: TEd reads `assembly_kit/working_data`, the game reads only packs, so "it shows in TEd" proves nothing |
 
-Then copy the BOB pack to `data` under a new test name and move the previous test pack away. TEd, WCE, the game and the launcher must be closed before a pack is replaced.
+Then copy the BOB pack (`assembly_kit/retail/data/<name of the saved battlefield>.pack`) to `data` under a new test name, move the previous test pack away and untick it in the launcher.
+
+**What needs a regeneration (TEd save + BOB):** anything placed or moved, a relief bridge, a changed hard outline. Other logic of a building (EF lines, platforms, pipes) is read from the models pack; this is the working assumption of the tests of 21 to 23 December, never tested in isolation. A stale map shows as an impassable bridge or units sinking into the deck.
+
+## References (re-reading of the session of 15 to 24 December 2026, every statement with its evidence)
+
+- `references/tools-ted-bob-wce.md` : what TEd, BOB and WCE read and write, their failures and workarounds, layers, packs and db tables, reading a crash report.
+- `references/terrain-zones-ai.md` : tile heights, go / no-go / lite zones, wall zones, fort perimeter, deployment, capture points, siege AI and AI deployment, placing gates, room for the ram, what needs a regeneration.
+- `references/open-questions.md` : every open question and untested hypothesis, map side and asset side, with the test that would settle it. **Read it before presenting anything as known.**
+- `fort-qa/references/defects-seen-by-the-author.md` : every defect the author reported in TEd, on a render or in game, with cause, fix, rule and status, and the list of what to look for in TEd. TEd, WCE, the game and the launcher must be closed before a pack is replaced.
 
 ## 8. Reporting a test
 

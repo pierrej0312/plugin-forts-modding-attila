@@ -2,7 +2,7 @@
 
 Rule given by the mod author on 7 December 2026, first on one citadel wall ("it falls straight down, simulate a real collapse with real physics"), then for everything: **every destruction animation follows physics.** The blocks of any fall (intact to damaged, damaged to destroyed, joint ends, bridging columns) are rigid bodies simulated in Blender (Bullet) and written frame by frame into the bones of the `.anim` file. No hand-written trajectory for a block of stone.
 
-Nothing here was tested in game. Measured on the citadel walls `m6b` (22 m, 15 m high, solid block 9.3 m thick), `m4` and `m10b` (arcades).
+Nothing here was tested in game when written; since 21 Dec 2026 the m6b breach has played in game without a crash (its ramp was not climbed, see `fort-tech-file/references/tech-elements.md`). Measured on the citadel walls `m6b` (22 m, 15 m high, solid block 9.3 m thick), `m4` and `m10b` (arcades).
 
 ## Added on 14 Dec
 

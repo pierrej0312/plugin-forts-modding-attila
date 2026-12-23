@@ -1,6 +1,6 @@
 # Destruction states and collapse animations of walls (rules learnt on the Jerusalem kit, Dec 2026)
 
-Only walls are destructible. Towers and gate bodies keep one state; gate leaves break. Nothing here is tested in game.
+Only walls are destructible. Towers and gate bodies keep one state; gate leaves break. In game since 21 Dec 2026: gate leaves break under the ram and the m6b breach plays, both without a crash; the rest of this file is not tested in game.
 
 ## Pipeline and deliverable
 - One final folder per wall: intact, damaged, destroyed (mound only), two collapse clips, broken ends, and the two bridging columns. Reviews and checks run on this assembled lot, never on an intermediate folder.

@@ -66,7 +66,7 @@ Rule of the author (8 Dec 2026): the ram breaks the door in the middle, the leav
 - Keep the kinematic lead to ONE frame before release: with two frames the planks are moved into each other and are kicked apart at release (70 degrees in one frame).
 - Limits kept: no mesh turns more than 60 degrees in one frame (angular damping 0.9 for planks, 0.99 for the bar halves, bar speed 2.5 to 4 m/s), nothing below the ground, every mesh of the last frame within 0.10 m of the broken state (`anim_controle.py`).
 - Cost measured on the gateway: 36 meshes / 36 bones, 676 triangles for the fall model (144 triangles and 3 bones for the previous hand-made version).
-- Not tested in game: which vanilla state and animation slot the game plays when a ram breaks the door must still be measured on a vanilla gate.
+- **In game (23 Dec 2026): the leaves of the gateway break under the ram without a crash**, at 0 degrees and at 135 degrees on whole coordinates. Our leaves carry the file names of the vanilla gate and the vanilla structure in the tech. Not measured: which vanilla state and animation slot the game plays.
 
 To do: game files of the leaves piece (closed, open, opening, closing, broken) are still vanilla; decide what the bar does when the door opens normally; "broken door" state.
 

@@ -1,6 +1,6 @@
 # Bridges (21 to 23 December 2026)
 
-Units did not cross the vanilla `bridge_stone_1` on the Jerusalem map, so the kit has its own stone bridges. Two recipes were tried; **only the relief recipe works in game.**
+Units did not cross the vanilla `bridge_stone_1` on the Jerusalem map, so the kit has its own stone bridges. **The cause was on our side:** BOB stops "save as battlefield" at the first building with `height_map_mesh` = 1 whose raw `.cs2` is missing from the Assembly Kit, and the author's kit lacks it for `bridge_stone_1`, `global_swamp_1` and the two `sassanid_fort_*_display` walls. To let the map compile, these four values were set to 0 in `raw_data/db/battlefield_buildings.xml` on 21 Dec (original kept as `.avant_21dec`, not restored since): from then on the vanilla bridge no longer stamps the relief and units walk 8 to 13 m under its deck. Two recipes were tried; **only the relief recipe works in game.**
 
 ## What failed
 
@@ -23,7 +23,8 @@ In game: the flat bridge (22 December), the half module and the half ramp of 12 
 - It need not be flush with the ground. An end sunk into the terrain is fine: the terrain wins there.
 - An end must not finish in the air (a step) nor inside a wall's hard outline.
 - Two bridges may overlap: the higher wins.
-- **Put a go zone on the bridge, overflowing on each bank.** Without it the slope contour BOB traces by itself bars both feet. With it, about 8 m of a 16 m deck stay open.
+- **Put a go zone on the bridge, overflowing on each bank.** Without it the slope contour BOB traces by itself bars both feet [measured in the compiled tile; the map without go zone was never played]. With it, about 8 m of a 16 m deck stayed open on the test map and 16.5 m on the citadel bridges [measured].
+- **A relief bridge needs a full TEd save + BOB each time it is placed or moved.** The relief is frozen at compile time, so it cannot serve a destruction state.
 - **Nothing with a hard outline under the deck** (rocks, decor): an outline acts in plan.
 - Not inside a Lite Building zone.
 

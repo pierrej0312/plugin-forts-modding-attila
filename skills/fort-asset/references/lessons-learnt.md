@@ -91,3 +91,17 @@ Each entry: what was first done or believed → what had to be done, and the rul
 - Before a pack is replaced: TEd, WCE, the game and the launcher are closed (Windows refuses the move otherwise).
 - The author's vocabulary: "massif gateway" is the citadel massif with the tunnel, not the kit gateway.
 - A reply about a failed test ends with one discriminating question, not with three hypotheses.
+
+## 19 Dec 2026 — straight citadel walls (block written that day, lost with the workspace, restored from the transcript)
+- A kit wall placed at an angle to its neighbours needs filler corner blocks, and these never look clean (dirt, cornice, walkway breaks). Place kit walls straight on the grid and trim the neighbouring custom blocks to meet them instead.
+- After any pose change, refresh every tool that reads poses: junction audit, per-texel dirt caches, neighbour lists for baking. A tool that stops at the first pose line silently audits the old layout.
+- A neighbour baked against an oblique wall keeps a stair-stepped dark band (the oblique edge rasterised in texels): re-bake both sides after the move.
+- Destruction film: put a citadel wall on flat ground; a sloped ground shows buried rubble as a heap before the fall starts.
+
+## Statements of 0.9.0 that went further than the evidence (corrected in 0.9.2)
+- "The WCE export crashes on this map": every export of that night carried the malformed deployment zones; WCE was never retried.
+- "At least 10 m clear for the ram": no threshold is known; only one failing and one working case were measured.
+- "A 3.5 m link was refused by the units": widening it to 5.05 m changed nothing.
+- "BOB traces only the outer contour of a no-go area [in game]": it is a reading of the WCE doc.
+- "`citadelle_m10b` has 4 EF lines with no platform": a false alarm of a check that tests the middle of the line.
+- Rule: an evidence tag is copied from the source of the statement, never chosen while writing the rule. When writing rules from memory of a long session, re-read the passage first.

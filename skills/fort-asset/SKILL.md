@@ -40,7 +40,7 @@ Lead with the result. Give numbers (triangles vs vanilla, platform points on flo
 
 ## Current limits of the pipeline
 
-Read `references/status.md` (last section first) before promising anything: it lists what was seen working in game, what failed and what is open. The scripts still contain paths of the machine they were written on.
+Read `references/findings-december-2026.md` (facts about textures and BOB, dirt, LODs, doors, columns, junctions, destruction, tech and db rows, with their evidence) and `references/status.md` (last section first) before promising anything: it lists what was seen working in game, what failed and what is open. The scripts still contain paths of the machine they were written on.
 
 Read `references/delivery-gate.md` for the working method with the author, the final renders required before anything enters his pack, and the content of the final pack folder. Read `references/working-models-layout.md` for where everything goes on the author's PC and how a rebuilt building is installed.
 
