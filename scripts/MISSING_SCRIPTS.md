@@ -15,4 +15,6 @@ Between 19 and 23 December part of the work ran in a cloud workspace that was re
 
 `kit2/ef_parents.py` was rewritten from the session transcript and run again on one tech (control mode).
 
+**Recovered since, re-typed from the transcript, compiled but NOT re-run (the vanilla and working files they need are not in the workspace any more):** terre-plein v2 of 19 Dec, 16 h 30: `cit_mur.py` (stone plateau, retaining step, coping, `*_sol` object), `sol_terrain.py` v2 (alpha 0, split at z 4.6, left columns), `tech_terreplein.py` (`bandes`), `colonnes2.py` (cut surface to z 20.5). Still missing for the straight wall: v3 (streaks `SAL_TALUS`, ramp in 4 steps) and v4 (ground as a surface).
+
 Rule kept in `lessons-learnt.md`: every script that produced an installed file is copied to the author's PC and committed here the same day.

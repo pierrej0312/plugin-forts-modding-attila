@@ -35,7 +35,7 @@ def cutter_cote(name, B, zmin):
     Tout ce qui est entre les deux surfaces (|x| < g) est enleve ; g <= 9,55 : la face de raccord au mur voisin reste entiere."""
     import random
     rnd = random.Random(777); n1 = KD.noise2(B['seed'] + 3, 1.5); n2 = KD.noise2(B['seed'] + 9, 0.6); st = 0.7
-    ys = ([YB] if YB < -4.0 else []) + [-4.0 + st * i for i in range(int(23.5 / st) + 1)]; zs = [zmin - 1.0 + st * j for j in range(int((19.0 - zmin) / st) + 1)]
+    ys = ([YB] if YB < -4.0 else []) + [-4.0 + st * i for i in range(int(23.5 / st) + 1)]; zs = [zmin - 1.0 + st * j for j in range(int((20.5 - zmin) / st) + 2)]          # 19 Dec: up to z >= 20.5 (was 19.0 - st: the terre-plein ramp ends at z 18.3, a 0.7 m strip of it was left uncut and joined both stumps, the column lost its stone faces)
     P = [[(y + (rnd.uniform(-0.25, 0.25) if 0 < i < len(ys) - 1 else 0.0), z + (rnd.uniform(-0.25, 0.25) if 0 < j < len(zs) - 1 else 0.0)) for j, z in enumerate(zs)] for i, y in enumerate(ys)]
     def g(sg, y, z):
         u = min(1.0, max(0.0, y / 15.5)); v = X0 + (X1 - X0) * u ** 0.75 + 0.6 * n1(y + 40 * sg, z) + 0.32 * n2(y + 40 * sg, z)

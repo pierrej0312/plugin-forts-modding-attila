@@ -29,6 +29,42 @@ def ramp(x0, x1):
         a = [[xa, 15.0, 9.3], [xb, 15.0, 9.3], [xb, 11.0, 18.3], [xa, 11.0, 18.3]]
         out.append(dict(normal=[0.0, 9.0 / math.hypot(9.0, 4.0), 4.0 / math.hypot(9.0, 4.0)], verts=a, flags=[0, 1, 0]))
     return out
+
+# 19 Dec (v2, author): stone platform at 15 m from the parapet to z ZP (4.6), a short slope ZP -> ZP + 0.4 down MARCHE (0.3, the retaining step and its
+# coping), then the ground at 15 - MARCHE to the court face (9.3), then the ramp, also MARCHE lower (14.7 -> 10.7). Platforms are clipped by z planes.
+ZP, MARCHE = 4.6, 0.3
+def y_sol(z): return 15.0 if z <= ZP else (15.0 - MARCHE * (z - ZP) / 0.4 if z <= ZP + 0.4 else 15.0 - MARCHE)
+def clip(vs, z0, z1):
+    for zc, keep_above in ((z0, True), (z1, False)):
+        out = []
+        for i in range(len(vs)):
+            a, b = vs[i], vs[(i + 1) % len(vs)]; ina = (a[2] >= zc) if keep_above else (a[2] <= zc); inb = (b[2] >= zc) if keep_above else (b[2] <= zc)
+            if ina: out.append(a)
+            if ina != inb:
+                t = (zc - a[2]) / (b[2] - a[2]); out.append([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), zc])
+        vs = out
+        if len(vs) < 3: return []
+    return vs
+def mkpoly(vs, flags):
+    a = [vs[1][i] - vs[0][i] for i in range(3)]; b = [vs[2][i] - vs[0][i] for i in range(3)]
+    n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; l = math.sqrt(sum(c * c for c in n)) or 1.0; n = [c / l for c in n]
+    if n[1] < 0: n = [-c for c in n]; vs = vs[::-1]
+    return dict(normal=n, verts=vs, flags=list(flags))
+def bandes(ds):
+    new = []; k = 0
+    for q in ds['platforms']['polys']:
+        v = q['verts']
+        if all(abs(p[1] - 15.0) < 0.01 for p in v) and max(p[2] for p in v) > ZP:
+            for z0, z1 in ((-99.0, ZP), (ZP, ZP + 0.4), (ZP + 0.4, 99.0)):
+                c = clip([list(p) for p in v], z0, z1)
+                if c and abs(max(p[2] for p in c) - min(p[2] for p in c)) > 1e-3:
+                    for p in c: p[1] = y_sol(p[2])
+                    new.append(mkpoly(c, q['flags'])); k += 1
+        elif min(p[2] for p in v) >= 9.29 and all(10.9 < p[1] < 15.01 for p in v):          # ramp
+            for p in v: p[1] -= MARCHE
+            new.append(q); k += 1
+        else: new.append(q)
+    ds['platforms']['polys'] = new; return k
 rep = []
 for pc in d['pieces']:
     for ds in pc['destructs']:
@@ -59,7 +95,8 @@ for pc in d['pieces']:
             if l['name'].endswith('ground_ad'): l['verts'] = [[-10.0, 0.0, 0.5], [10.0, 0.0, 0.5]]
         for ring in ds.get('nogo', []):
             for q in ring: q[0][1] = 1.2 if q[0][1] > 0 else -2.0
-        rep.append((pc['name'], n15, len(pl['polys'])))
+        nb = bandes(ds)
+        rep.append((pc['name'], n15, nb, len(pl['polys'])))
 d['bbox'][5] = max(d['bbox'][5], 18.3); d['bbox'][1] = min(d['bbox'][1], FLOOR); d['bbox'][2] = min(d['bbox'][2], ZF)
 open(T, 'wb').write(cs2rw.write(d)); print('TECH', T, rep)
 # columns: destroyed state (piece01_destruct02) = the same scree over the column's 4 m (column x 0..4.02, as the m6b columns)
@@ -67,5 +104,6 @@ for side in ('right', 'left'):
     C = f'{LOT}/jerusalem_fort_bridgingcolumn_terreplein_{side}/jerusalem_fort_bridgingcolumn_terreplein_{side}_tech.cs2.parsed'
     c = cs2rw.read(open(C, 'rb').read()); ds = c['pieces'][0]['destructs'][1]
     ds['platforms']['polys'] = [quad(0.0, 4.02, z0, z1) for z0, z1 in BANDS]
+    print('colonne', side, 'bandes intact', bandes(c['pieces'][0]['destructs'][0]))
     ds['bbox'][1] = FLOOR; ds['bbox'][4] = max(ds['bbox'][4], YT); ds['bbox'][2] = min(ds['bbox'][2], ZF); ds['bbox'][5] = max(ds['bbox'][5], 18.3)
     open(C, 'wb').write(cs2rw.write(c)); print('TECH', C.split('/')[-1], len(ds['platforms']['polys']))

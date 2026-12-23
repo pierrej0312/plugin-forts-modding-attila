@@ -60,6 +60,12 @@ def piece(name, build):
             return D
     bm, bw, info = K.finish(me, decor)
     col = bpy.data.collections.new(name); ROOT.children.link(col)
+    o3 = None
+    if CF.CFG.get('terre') and len(bw.faces):          # 19 Dec: terre-plein v2, the ground (behind the stone platform) becomes its own object *_sol (terrain paint after export)
+        PLE = PI_ - CF.CFG['terre'].get('plateau', 4.0) - 0.01; bs = bw.copy()
+        bmesh.ops.delete(bs, geom=[f for f in bs.faces if f.calc_center_median().y > PLE], context='FACES')
+        bmesh.ops.delete(bw, geom=[f for f in bw.faces if f.calc_center_median().y <= PLE], context='FACES')
+        if len(bs.faces): o3 = K.to_object(bs, name + '_sol', col, [MC])
     o1 = K.to_object(bm, name + '_pierre', col, [MP]); o2 = K.to_object(bw, name + '_chemin', col, [MC]) if len(bw.faces) else None
     for o in list(tmp.all_objects): bpy.data.objects.remove(o)
     for c in (ADD, CUT, tmp): bpy.data.collections.remove(c)
@@ -67,20 +73,23 @@ def piece(name, build):
     return o1, o2
 def b01(tmp, ADD, CUT):
     TERRE = CF.CFG.get('terre')
-    if TERRE:          # 18 Dec evening: terre-plein wall. Outer face battered from the foot (2.0 m forward at ground level) up to the cornice (14.75); no string course;
-        # the top is ground ('walk' faces, given the terrain_blend material after export) from the parapet to the court face, then a ramp down TERRE['chute'] over TERRE['z_rampe']
-        TT = TERRE['talus']; ZC = 14.75
-        wall = [(OZ + TT, FOUND), (OZ + TT, 0.0), (OZ, ZC), (OZ, WY), (CI, WY), (CI, FOUND)]
-        body = prism(tmp, 'mur', 'X', wall, EA, EB, ['fond', 'fond', 'courtine', 'walk', 'courtine', 'x'], cap='courtine')
+    if TERRE:          # 18 Dec evening: terre-plein wall. Outer face battered from the foot (2.0 m forward at ground level) up to the cornice (14.75); no string course.
+        # 19 Dec (author: v2): behind the parapet a STONE platform TERRE['plateau'] deep at 15 m (floor atlas, the EF lines stand on it), ended by a retaining face
+        # TERRE['marche'] high capped by an overhanging coping; behind it the GROUND (terrain paint, see sol_terrain.py) TERRE['marche'] lower, flat to the
+        # court face, then a ramp down TERRE['chute'] over TERRE['z_rampe']. Batter in wall stone ('courtine', the kit's 0-15.2 m zone, no stretch); below 0 'fond'.
+        TT = TERRE['talus']; ZC = 14.75; PL = PI_ - TERRE.get('plateau', 4.0); MH = TERRE.get('marche', 0.3); GY = WY - MH
+        wall = [(OZ + TT, FOUND), (OZ + TT, 0.0), (OZ, ZC), (OZ, WY), (PL, WY), (PL, GY), (CI, GY), (CI, FOUND)]
+        body = prism(tmp, 'mur', 'X', wall, EA, EB, ['fond', 'courtine', 'courtine', 'walk', 'courtine', 'walk', 'courtine', 'x'], cap='courtine')
         low = [(OZ + TT, FOUND), (OZ + TT, 0.0), (OZ, ZC), (OZ, 11.0), (CI, 11.0), (CI, FOUND)]
         for a, b in ((XA, EA + 0.05), (EB - 0.05, XB)):
-            prism(ADD, 'bout_bas', 'X', low, a, b, ['fond', 'fond', 'courtine', 'dessus', 'courtine', 'x'], cap='courtine')
-            box(ADD, 'bout_haut', a, b, CI, -3.0, 10.95, WY, 'courtine', top='walk')
+            prism(ADD, 'bout_bas', 'X', low, a, b, ['fond', 'courtine', 'courtine', 'dessus', 'courtine', 'x'], cap='courtine')
+            prism(ADD, 'bout_haut', 'X', [(-3.0, 10.95), (-3.0, WY), (PL, WY), (PL, GY), (CI, GY), (CI, 10.95)], a, b, ['courtine', 'walk', 'courtine', 'walk', 'courtine', 'x'], cap='courtine')
         ZR = TERRE['z_rampe']; CH = TERRE['chute']
-        prism(ADD, 'rampe', 'X', [(CI + 0.05, WY), (CI - ZR, WY - CH), (CI - ZR, WY - CH - 0.6), (CI + 0.05, WY - CH - 0.6)], XA, XB, ['walk', 'walk', 'x', 'x'], cap='walk')
+        prism(ADD, 'rampe', 'X', [(CI + 0.05, GY), (CI - ZR, GY - CH), (CI - ZR, GY - CH - 0.6), (CI + 0.05, GY - CH - 0.6)], XA, XB, ['walk', 'walk', 'x', 'x'], cap='walk')
         merlons(ADD, CUT, EA, EB)
         def decor(bm):
-            return [('corniche', open_box(bm, XA, XB, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False))]
+            return [('corniche', open_box(bm, XA, XB, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False)),
+                    ('chaperon_soutenement', open_box(bm, XA, XB, PL - 0.12, PL, WY - 0.15, WY, 'corniche', back='y1', ends=False))]
         return body, decor
     TH = CF.CFG.get('talus_h', 2.5)          # height of the battered base (16 Dec, m6b: 9.0)
     TV = CF.CFG.get('talus_v', 0.0)          # top of the vertical plinth under the batter (16 Dec, m6b: 7.0, profile | / |)
