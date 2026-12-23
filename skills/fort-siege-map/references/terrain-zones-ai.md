@@ -32,7 +32,7 @@ This file covers the map side of a siege: terrain and heights, go / no-go / Lite
 
 - Vanilla `stairs` has no platform at all: it is decor laid on the terrain, and units follow the ground under it. [measured]
 - `stairs_30m`, `stairs_doubleheight_30m` and `platform_staircase` have real walkable platforms. `stairs_30m` has 4 ground platforms, 2 side strips of outline, db category `ground_platform` and a slope of 26.7 degrees. [measured]
-- Vanilla stairs in ground platforms (`stairs_30m`) are only known on terrain that already rises. [measured]
+- Vanilla stairs in ground platforms (`stairs_30m`) are only known on terrain that already rises. Remark made in the session, with no measurement shown. [hypothesis]
 
 ### Relief stamped by BOB (bridges on the map)
 
@@ -43,7 +43,7 @@ This file covers the map side of a siege: terrain and heights, go / no-go / Lite
 - A relief bridge on a map that was not recompiled (bridge converted to the relief recipe, no platform in its tech, map pack compiled before the conversion) is impassable, or units cross it walking on the old terrain and sink into the deck. Seen on the sloped Al-Aqsa bridge. [in game]
 - Tilting a building in TEd: a flat bridge kept a 15 degree tilt in TEd and a ramp was about 5 degrees off. "In principle the game follows the tilt", and BOB applies the rotation of the building when it stamps the relief, but this was never verified; a bridge module given an extra tilt or rotation in TEd on top of its own slope was never tried with BOB. [open]
 - Standing advice meanwhile: use a fixed-ramp module posed flat rather than a flat bridge tilted in TEd; a ramp rises towards local +z, turn the bridge 180 degrees for the other direction. [hypothesis]
-- Only the flat bridge was tested in game on 22 December. [in game]
+- On 22 December only the flat bridge had been tested in game; by 23 December the sloped Al-Aqsa bridge was also reported working. [in game]
 - The vanilla `bridge_stone_1` no longer stamps its relief on maps compiled with the author's Assembly Kit (see `tools-ted-bob-wce.md`, section 2). [measured]
 
 ## 2. Go, no-go and Lite Building zones
@@ -89,7 +89,7 @@ This file covers the map side of a siege: terrain and heights, go / no-go / Lite
 ## 3. Walls on the map and wall zones
 
 - The wall-instance settings `dockable`, `ai_breachable` and `weak_wall` were, on Jerusalem, as in a vanilla city: they were cleared as a cause of walls being crossed. [measured]
-- Read by disassembly during the session (not in the WCE doc): a fort wall blocks passage only if it carries a certain internal marker; towers always block. What sets the marker was not found, and the link between "lite" and this marker was never established. [open]
+- Read by disassembly during the session (not in the WCE doc): a fort wall blocks passage only if it carries a certain internal marker; towers always block. What sets the marker was not found. The symptom that started this search (walls crossed) was explained later the same day by the Lite Building zone (section 2); the link between "lite" and this marker was never established. [open]
 - Overlapping `EFP_HIGH_WALL` zones: it is not known whether the game disables a whole zone as soon as it overlaps another, or only the common part. [open]
 - Fact pointing to "more than the common part": the elbow piece lay in ONE zone (the diagonal row), yet the author counted it among the walls that lost their firing lines. Only the gateway, `t6`, `t4`, two straight ground-level walls and their corner lay in the overlaps (498 m2 and 255 m2; a third overlap of 16 m2 held no building). [measured]
 - The loss of firing lines was the same for the defender and for the attacker. [in game]
@@ -161,7 +161,7 @@ This file covers the map side of a siege: terrain and heights, go / no-go / Lite
 
 ### What makes a wall a target for the AI
 
-- For the game a unit can stand wherever there is a platform and EF lines; the width does not decide. A wall is used because of its tech and its db row. [measured]
+- For the game a unit can stand wherever there is a platform and EF lines; the width does not decide. A wall is used because of its tech and its db row. Stated by the assistant; only the tech of `straight_narrow` (next line) was measured. [hypothesis]
 - `straight_narrow` had a platform 16 x 2.5 m at 15 m, 40 EF lines at the intact state, no stair, no pipe and no joint, category `fort_wall`, and a docking line: the AI could pick it for ladders or a siege tower and land attackers on a dead end. Not verified in game. [hypothesis]
 - Turning it into pure decor completely means category `generic` (as the houses) with no platform and no EF line, at the price of the fort-wall destruction settings (`weak_wall`, `ai_breachable`). Stated without a measure. [hypothesis]
 - What vanilla does: `sassanid_fort_straight_display` has 0 EF line in the db and 0 in its tech, and a category different from `fort_wall`. [measured]

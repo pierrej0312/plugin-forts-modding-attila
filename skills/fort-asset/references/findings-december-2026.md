@@ -12,13 +12,13 @@ This file holds the facts about the assets themselves (models, textures and what
 - Seam correction used: cross-fade over a quarter of the size, then resize on a 3 x 3 tiling, applied identically to the six maps of a set; the normals are renormalised afterwards. `[measured]`
 - `test_white.dds` is a real file of `models2.pack` (`rigidmodels\buildings\textures\`). `test_mask.dds` and `test_gray.dds` exist in none of the base packs (`models`, `models2`, `models3`, `data`, `boot`, `charlemagne`, `slavs`, `blood`) at that path, nor in the author's `crusader_models.pack` (only ship versions exist); on the author's PC they were found only in the packs of other mods. `[measured]`
 - Vanilla building models still reference `test_mask` 31 645 times and `test_gray` 7 466 times in `models2.pack`; the author's pack references them 472 and 95 times. In our kit all 66 buildings call `test_mask.dds` and 14 call `test_gray.dds`. `[measured]`
-- The author's house `hezekiah_house01`, which references both files, works in game without them: no custom version is needed. `[in game]`
+- The author's pack references the two files (472 and 95 times) and his house `hezekiah_house01` works in game without them: no custom version is needed. `[in game]`
 - Both files were nevertheless written into the two packs, as 16 x 16 textures with the values found in the other mods: `test_gray` grey 128 in DXT1, `test_mask` red with alpha 1/255 in DXT5. How the game uses them when it finds them is not known. `[measured]`
 - A BOB run can stop half-way with no error and no warning: one run announced 83 actions and did 36 (the dirt masks up to `straight_stairs_door`), the log stops there and none of the expected `.dds` was in `working_data`. The next run did 83 of 83 in 11 minutes. `[measured]`
 - After each compile, count in `bob.log` the actions done against the actions announced, and check that every expected `.dds` is in `working_data\RigidModels\Buildings\Textures`; an empty `bob_error.log` would not have caught the stopped run. `[measured]`
 - A diffuse made outside BOB would be written in DXT1 with its mipmaps. `[measured]`
 - BOB compiled the stone diffuse in DXT1, without alpha (header read): nothing in the stone atlas may depend on alpha. `[measured]`
-- On the elbow piece, 7 sliver triangles (0.3 m²) measure correct in the `.blend` and stretched in the exported `rigid_model_v2`: the UV check is made on the exported file. A rounding of the UVs at export is suspected, not verified. `[measured]`
+- 7 sliver triangles (0.3 m²) left after the fixes of 23 Dec 2026 measure correct in the `.blend` and stretched in the exported `rigid_model_v2`: the UV check is made on the exported file. A rounding of the UVs at export is suspected, not verified. `[measured]`
 
 ## 2. Dirt
 
@@ -26,7 +26,7 @@ This file holds the facts about the assets themselves (models, textures and what
 - Its source must be named exactly `<name>_dirtmap.tga` for BOB and come out as `<name>_dirtmap.dds`; with `_diffuse` in the name the models do not find it. `[measured]`
 - The door leaves of the three gates still call the vanilla `greek_fort_test_dirtmap.dds` (303 references). `[measured]`
 - The author's dirt map has a mean colour of 92 / 75 / 55 (76 / 60 / 53 in his final version) against 196 / 170 / 136 for the stone; the old trial map (147 / 129 / 97) was too close to the stone. `[measured]`
-- The dirt map has no direction (no runs, no lines: the mask gives the shape of the streaks), no large repeating motif, and tiles in both directions. It goes to BOB as it is. `[author's decision]`
+- The author's dirt map goes to BOB as it is `[author's decision]`. Requirements stated for it in the session: no direction (no runs, no lines: the mask gives the shape of the streaks), no large repeating motif, tiling in both directions. `[measured]`
 - Since 17 Dec 2026 the `.blend` files no longer darken the dirt map: the multiply of 0.42 / 0.38 / 0.33 that was applied to the old trial map is set to 1. The real blend in the game is still not verified. `[measured]`
 - On 17 Dec 2026 BOB compiled the dirt masks from their `.tga`. Compared with our own `.dds` they have the same size (2048 x 1024), the same format (DXT5) and the same orientation (correlation 0.998 to 0.999, no flipped mask). 37 masks of `final_mod` were replaced by BOB's. `[measured]`
 - The installed dirt masks are DXT5 with 12 mipmaps (2048 wide). Masks first written without mipmaps on 19 Dec 2026 were redone with them. `[measured]`
@@ -40,9 +40,9 @@ This file holds the facts about the assets themselves (models, textures and what
 
 - When the corner-chain overlays are kept at LOD 3 and 4, measure that each overlay triangle is no further from the LOD 3 stone surface than from the LOD 0 one, with a limit of 10 cm. On the 16 models with chains the worst case was t1: 2 % of the chain area lifted by 13 cm. `[measured]`
 - That 13 cm on 2 % of the chains does not show at 400 m was judged, not seen. `[hypothesis]`
-- To remove the black of the chains only the diffuse of the stone atlas needs recompiling: in the voids of the chain band the normal, gloss and specular hold harmless values (they were filled too, for consistency). `[measured]`
+- To remove the black of the chains only the diffuse of the stone atlas needs recompiling: in the voids of the chain band the normal, gloss and specular hold harmless values (they were filled too, for consistency). Checked on a render with the atlas without alpha, not in game: the black stays in game until the author compiles the corrected atlas with BOB. `[measured]`
 - The black chains of t1 did not come from chains sunk too far into the wall. `[measured]`
-- On the ground-level corner (20 Dec 2026) the chain was not cut because `chaines_rmv2.py` ran before `retarget_textures.py`: before the retargeting it does not recognise the chain and cuts nothing. Order to keep, as in `refait_corner_terreplein.sh` (read on 24 Dec): `retarget_textures.py`, then `chaines_rmv2.py`, then `fixlod_rmv2.py`. `[measured]`
+- On the ground-level corner (20 Dec 2026) the chain was not cut because `chaines_rmv2.py` ran before `retarget_textures.py`: before the retargeting it does not recognise the chain and cuts nothing. Order to keep, as in `scripts/kit2/refait_corner_terreplein.sh` (lines 11 to 13 of the copy in the plugin, read on 24 Dec 2026; not from the re-reading of the session): `retarget_textures.py`, then `chaines_rmv2.py`, then `fixlod_rmv2.py`. `[measured]`
 
 ## 4. Foundations and battered bases
 
@@ -68,7 +68,7 @@ This file holds the facts about the assets themselves (models, textures and what
 ## 6. Bridging columns
 
 - A bridging column has no dirt mask of its own: it calls the dirt mask of its wall (`bridgingcolumn_arches_left/right` call `straight_arches_dirtmask.dds`; `citadelle_bridgingcolumn_m6b_*` call `citadelle_m6b_dirtmask.dds`) and the same atlases as the walls. 28 column folders were read, 18 of the kit and 10 of the citadel. Whether the dirt of a column joins the dirt of its wall was not checked. `[measured]`
-- The bridging columns of the kit walls have no `_tech.cs2.parsed` (measured 15 Dec 2026), which is normal; those of the ground-level wall have one, for their scree platforms (19 Dec 2026). A check "every building has a tech file" must treat the columns apart. `[measured]`
+- A bridging column has no `_tech.cs2.parsed`, which is normal (28 column folders read, 18 of the kit and 10 of the citadel): a check "every building has a tech file" must treat the columns apart. `[measured]` Exception, read in `scripts/kit2/tech_terreplein.py` and not in the re-reading of the session: the two columns of the ground-level wall get a tech file, for their scree platforms.
 - In a destruction film the columns stand at ± the half length of the wall (14 m for m7), not at ±10 m: give `DEMI=<half length>`. `[measured]`
 - The bridging columns of a kit wall used in the citadel must be in the pack with it. `[hypothesis]`
 
@@ -108,7 +108,7 @@ This file holds the facts about the assets themselves (models, textures and what
 - Vanilla rows with EF lines and WITHOUT a docking line, by category: gates 0 of 10, fort walls 4 of 87, unbreachable fort walls 9 of 22, towers 10 of 24. `[measured]`
 - Docking lines in the kit: every straight wall has one over its whole length (20 m); the ground-level corner has one per face; the decorative narrow wall, the towers and the unbreachable citadel walls have none; `citadelle_m10b` (`fort_wall`, destructible) has none. `[measured]`
 - The map loaded with these rows as they are, after a docking line was added to the 4 gates only. `[in game]`
-- The 194 older rows of the author's `models_building` table all have empty EF and docking lists. `[measured]`
+- The 194 older rows of the author's `models_building` table all have empty EF and docking lists. This is not a model to follow: empty lists were later found to crash on gates. `[measured]`
 - Our `battlefield_buildings` table has the format of the game's: version 19, 20 fields. `models_building` is version 3. `[measured]`
 - The db category `bridge` alone makes a building a bridge for the game; besides the 1.0 m tolerance between the ground and the platform (0.1 m otherwise) it gives a reduced path cost. `[code]`
 - An EF line may overhang its platform at a joint. On `citadelle_m10b` two EF lines of the end piece (0.5 m long) overhang the edge of their platform by 0.4 m on the joint side: their start is on the right platform and the rest lies over the neighbour's. It is not "a line without a platform". `[measured]`
@@ -126,7 +126,7 @@ This file holds the facts about the assets themselves (models, textures and what
 - According to the WCE documentation the game inserts into the walkable ground the "wall lines" of buildings of a wall category. `[code]`
 - On a vanilla wall that line lies inside the hard outline, so it has no effect on free ground; put across the tunnel of a block classed `unbreachable_fort_wall` it probably amounts to drawing a wall across the passage. The documentation does not say precisely what the game does with these lines. The rule "no `ground_ad` across a passage" is therefore tied to the wall category, not to passages in general. `[hypothesis]`
 - A block with an open tunnel could be declared category `gate` with no leaves piece, as `citadelle_p1` already is; there is no in-game result on a leafless gate. A `gate` category makes the block stop being an indestructible wall for the game, and a real gate with leaves can be rammed and is treated by the AI as an entrance to take. `[hypothesis]`
-- Teleport doors and platforms can stay on a building of category `gate`: the kit gatehouse has both. `[measured]`
+- The kit gatehouse, a building of category `gate`, has both teleport doors and platforms `[measured]`; that they can therefore stay on a tunnel block declared `gate` is a deduction, not tested. `[hypothesis]`
 - The kit towers are complete: the 9 kit towers have `gun_type` `att_tower_stone` and category `fort_tower` like the 28 vanilla stone towers, and 11 to 14 arrow emitters in their tech (8 on the vanilla end tower). `[measured]`
 - On a custom piece whose foot is bitten by the front buttress of the neighbouring gateway (3.1 m deep, 0.65 m from the end of the gateway), the docking line stops 2 m before that buttress. Not tested in game separately. `[measured]`
 - The line generator emits firing lines on a branch of walkway only above 3 m of length: a stub of 0.5 m carries none, and no line is placed past the end of the parapet. Once the branch of the elbow piece was lengthened it got its crenel and its lines (66 instead of 48). `[measured]`
@@ -151,18 +151,18 @@ This file holds the facts about the assets themselves (models, textures and what
 
 ## 11. Stairs, ramps and breaches
 
-- The vanilla destroyed wall has only a low mound (3.5 m at most): troops cross the breach at ground level, they do not climb to the walkway. `[measured]`
+- The vanilla destroyed wall has only a low mound (3.5 m at most; the wall measured is not named, and the vanilla low wall of section 13 is another case, an 8 m wall that leaves a mound of about 6 m): troops cross the breach at ground level, they do not climb to the walkway. `[measured]`
 - Vanilla walls have no hard outline in their destroyed state. The redone ramp of m6b (a normal platform over an outline) leans on the vanilla wooden bridge, which has a platform above its outline: it is an experiment. Fallback if it fails: the vanilla low heap crossed at ground level. `[hypothesis]`
-- The same kind of ground platform `[0,1,0]` laid above flat terrain behaved differently in the two cases seen: units stand and line up on the ground-level walls, and did not climb the rubble ramp of m6b (0 to 15 m). "A ground platform above flat terrain cannot work" is therefore not true in general. `[in game]`
+- Two results seen in game on ground platforms `[0,1,0]` laid above flat terrain: units stand and line up on the ground-level walls, and did not climb the rubble ramp of m6b (0 to 15 m) `[in game]`. That the two are the same kind of platform is the assistant's own reading; if it holds, "a ground platform above flat terrain cannot work" is not true in general. `[hypothesis]`
 - For the door walls (small ramp, then teleport door) the cause of the failure is not isolated: the ramp, or the entry at 7.5 m. `[hypothesis]`
-- Vanilla stairs made of ground platforms (`stairs_30m`) are only known on terrain that already rises. `[measured]`
+- Vanilla stairs made of ground platforms (`stairs_30m`) are only known on terrain that already rises. Remark made in the session, with no measurement shown. `[hypothesis]`
 - Stamping a stair into the relief, as the bridge decks, is doubtful and was never tried: the relief mesh is 2 m, the slope contours of BOB ate about 4 m on each side of a 16 m deck so nothing may remain of a 4.7 m stair, and BOB blocks slopes above 30 degrees while the kit flights are at 37 to 38 degrees. `[hypothesis]`
 - The author suggests that the masonry of a stair continues below z 0, in case the ground is not perfectly flat against the stair. It is right for the look (no void when the ground is uneven); it was not recorded as a decision. `[hypothesis]`
 - Whether units take a stair does not depend on that masonry: the game compares the terrain with the edge of the platform, within 1 m. `[code]`
 - On the map the foot of the only `straight_stairs_stone`, at TEd (265 ; 654), is buried by 1.2 to 2.9 m. `[measured]`
 - With the landing of the elbow piece joined to the walkway over 3.5 m, then over 5.05 m, units went up by the towers in both cases, and walked down the stair. The 3.5 m link breached the 4 m rule of the kit but is not shown to be what turned the units away; this replaces the wording "a 3.5 m link was refused by the units". `[in game]`
 - A unit standing at the foot of the stair still went to a tower: the idea that the game takes the shorter path (a tower costs almost no distance, the stair flight is 24 m) is contradicted. `[in game]`
-- The reverse-engineering notes of WCE were searched and say nothing about the cost of a passage by teleport (pipe). `[code]`
+- The reverse-engineering notes of WCE were searched and say nothing about the cost of a passage by teleport (pipe): the rule by which the game chooses a tower door over a walked stair is not known. `[open]`
 
 ## 12. Bridges
 

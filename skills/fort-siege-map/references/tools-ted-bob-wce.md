@@ -18,7 +18,8 @@ This file describes how the three tools behave on the author's PC (what each rea
 - The raw map is `raw_data\terrain\tiles\battle\assembly_kit\<map>\<size>\tile.ted`. Each building is a `BUILDING_INSTANCE` with `key`, `position="vector(x, height, z)"` and `orientation="euler(...)"` in radians (4.712389 = 270 degrees). [measured]
 - What the TEd panel calls "Y" is the z of the file, and what it calls "Z" is the height. [measured]
 - Placement tables are given in the order x, z, y, r. [author's decision]
-- Quick check of a rotation: on the author's map a vanilla wall at 90 degrees has its outer face to the west, a wall at 270 degrees has it to the east; the yaw turns a model point (x, z) into (x cos + z sin, -x sin + z cos). Deduced on 16-18 December from his placed walls ("also the usual Direct3D convention"), not tested in TEd at that date. [hypothesis]
+- Quick check of a rotation: on the author's map a vanilla wall at 90 degrees has its outer face to the west, a wall at 270 degrees has it to the east. Deduced on 16-18 December from his placed walls, not tested in TEd at that date. [hypothesis]
+- The yaw turns a model point (x, z) into (x cos + z sin, -x sin + z cos) ("also the usual Direct3D convention"). First deduced with the reading above, then measured later in the session on 51 pairs of kit buildings joined by their platforms (27 without it); the tile frame has z reversed (see SKILL.md, section 1). [measured]
 - A wall instance in TEd carries the settings `dockable`, `ai_breachable` and `weak_wall`. [measured]
 
 ### Layers
@@ -78,7 +79,7 @@ This file describes how the three tools behave on the author's PC (what each rea
 
 ### BOB and textures (what BOB itself does)
 
-- BOB needs the `_smoothness` and `_metalness` `.tga` to build `<atlas>_material_map.dds` (stated by the author); it also writes `_roughness.dds`. [stated by the author, not measured]
+- BOB needs the `_smoothness` and `_metalness` `.tga` to build `<atlas>_material_map.dds` (stated by the author); it also writes `_roughness.dds`. [hypothesis]
 - No compiled model calls `material_map` or `roughness`, neither ours nor the author's house compiled by BOB: they call diffuse, normal, gloss_map and specular only. These two maps are therefore needed for BOB and are not copied to the pack (`final_mod`). This replaced an earlier statement that smoothness "serves nothing". [measured]
 - In the sets that work (the author's stone, floor, wood, doors, breaks and rubble atlases, and the Christian atlases `walls`, `floors`, `foundation`, `details` used by his working house), `_smoothness` is pixel for pixel the same file as `_roughness`, not its inverse. Both follow the gloss_map (correlation 0.90 to 1.00) but much darker (mean 10 to 31 against 84 to 145). [measured]
 - What BOB expects exactly in smoothness and roughness is not known; since no model calls the material_map, the effect in game "should be nil". [open]
@@ -147,13 +148,13 @@ This file describes how the three tools behave on the author's PC (what each rea
 - In vanilla, 764 tech files of 766 have the same EF lines as their `models_building` row: either the same lines on both sides, or none on either. [measured]
 - A real fort wall has its EF lines in the db: 125 for `eastern_fort_straight`. [measured]
 - Docking lines by category, among the vanilla rows that have EF lines: rows WITHOUT a docking line are 0 of 10 gates, 4 of 87 fort walls, 9 of 22 unbreachable fort walls, 10 of 24 towers. Unbreachable walls and towers can do without in vanilla; gates cannot. [measured]
-- In the kit: every straight wall has a docking line over its whole length (20 m; the ground-level wall at the foot of the talus; the corner one per face); the decorative narrow wall has none; towers and the unbreachable citadel walls have none; `citadelle_m10b` (`fort_wall`, destructible) has none. [measured]
+- In the kit (rows read on 21 December): every straight wall has a docking line over its whole length (20 m); the ground-level wall had it at the foot of the talus (z -2.1) at that date, and since 22 December it is on the wall face (z 0; x -20 on the corner), 0.5 m from the walk; the corner has one per face; the decorative narrow wall has none; towers and the unbreachable citadel walls have none; `citadelle_m10b` (`fort_wall`, destructible) has none. [measured]
 - The map loaded with these rows as they are, after a docking line was added to the 4 gates only (the author judged that the others did not specifically need one). [in game]
 - The crash report did not name the faulty piece: that it was a gate is a deduction from the vanilla table, confirmed afterwards by the loading. The exact condition that makes a piece pass through the code that reads the first docking line is unknown. [open]
 - When an EF line is moved in a tech, its coordinates must be updated in the db list too. Case: on `citadelle_m10b` two EF lines of the end piece (0.5 m long) overhang the edge of their platform by 0.4 m on the joint side; their start is on the right platform and the rest lies over the neighbour's. This is not "a line without a platform". [measured]
 - For that case, no platform is added on a shared edge (it would overlap the neighbour's and break the shared edge): the line is corrected, not the platform. [author's decision]
 - Check pitfall: `ef_parents.py` tests the MIDDLE of the line, which falls 8 to 15 cm beyond the edge, and reported these `m10b` lines wrongly. [measured]
-- The db category `bridge` alone makes a building a bridge for the game; besides the 1.0 m tolerance between the ground and the platform (0.1 m otherwise) it gives a reduced path cost. [code]
+- The db category `bridge` alone makes a building a bridge for the game; it gives the 1.0 m tolerance between the ground and the platform (also given to `fort_wall` and `unbreachable_fort_wall`; 0.1 m for the other categories, see engine-facts.md) and a reduced path cost. [code]
 - Vanilla `stairs_30m` is in db category `ground_platform`. [measured]
 - The 9 kit towers have `gun_type` `att_tower_stone` and category `fort_tower`, like the 28 vanilla stone towers. [measured]
 - A key with db rows but no files crashes the loading (see section 1): on 15-18 December the rows of the 9 unfinished buildings were taken out for that reason. [measured]
@@ -176,8 +177,8 @@ This file describes how the three tools behave on the author's PC (what each rea
 - It persisted unchanged after 1.3 GB of textures were removed, so here it did not mean "memory full". [in game]
 - Whether the in-game texture-quality setting reduces what is loaded was asked and never answered. [open]
 
-### Causes met and not explained
+### Causes met, in the order they were read
 
 - The crashes of the night of 20 to 21 December are explained by the malformed deployment zones (see `terrain-zones-ai.md`, section 5), not by the WCE export itself. [hypothesis]
-- The crash on the two `EFline_piece01_destruct01_line0x` names (01:43, 21 December) was not explained at the time it was read. [open]
-- With a fort perimeter, 0 siege-AI nodes and 6 orphan links, the map loaded fully and the game crashed in the function WCE describes as the placement of the defender's garrison in the city; after the author added nodes (17 nodes, 31 links) the map still crashed, and that remaining cause was not found at that point (see `terrain-zones-ai.md`, section 7). [measured]
+- The crash on the two `EFline_piece01_destruct01_line0x` names (01:43, 21 December) was not explained when it was read. Later on 21 December EF lines whose `parent` index was not the platform that carries them were found on three pieces and corrected (see SKILL.md, section 6, cause 3). That this was the cause of that very crash is not stated in the re-read material. [hypothesis]
+- With a fort perimeter, 0 siege-AI nodes and 6 orphan links, the map loaded fully and the game crashed in the function WCE describes as the placement of the defender's garrison in the city; after the author added nodes (17 nodes, 31 links) the map still crashed, and that remaining cause was not found at that point (see `terrain-zones-ai.md`, section 7). The map loaded later on 21 December, once the EF `parent` indices were corrected and a docking line was added to the 4 gates (section 5). [measured]

@@ -7,7 +7,7 @@ This file lists every open question and every untested hypothesis left by the wo
 ### A1. TEd and layers
 
 - Does TEd send to the game a layer that is hidden but set to "Export"? WCE does check such layers. [open]
-- Rotation sense "90 degrees = outer face west, 270 = east" and the yaw formula (x cos + z sin, -x sin + z cos): deduced from the author's placed walls on 16-18 December, not tested in TEd at that date. [hypothesis]
+- Rotation sense "90 degrees = outer face west, 270 = east": deduced from the author's placed walls on 16-18 December, not tested in TEd at that date. (The yaw formula deduced with it was measured later on 51 pairs of joined kit buildings: SKILL.md, section 1.) [hypothesis]
 - Is the `add_polygon` property of a deployment group the TEd button that adds a polygon to an existing zone? Presumed, not verified. [hypothesis]
 - A building with no tech file cannot be placed nor walked in TEd: asserted, not tested. [hypothesis]
 - A new key shows in TEd only after the packs are rebuilt and TEd restarted: working instruction, not isolated. [hypothesis]
@@ -47,8 +47,8 @@ This file lists every open question and every untested hypothesis left by the wo
 
 ### A5. Crashes
 
-- The crash of 01:43 on 21 December, whose registers pointed to two `EFline_piece01_destruct01_line0x` names, was not explained at the time it was read. [open]
-- The crash that remained after the author added siege-AI nodes (17 nodes, 31 links) was not explained at that point. [open]
+- The crash of 01:43 on 21 December, whose registers pointed to two `EFline_piece01_destruct01_line0x` names: not explained when it was read; EF lines with a wrong `parent` index were then found on three pieces and corrected (SKILL.md, section 6, cause 3). That this was the cause of that very crash is not stated in the re-read material. [hypothesis]
+- The crash that remained after the author added siege-AI nodes (17 nodes, 31 links) is no longer open: the map loaded later on 21 December, once the EF `parent` indices were corrected and a docking line was added to the 4 gates. Which fix removed which crash is not stated in the re-read material. [in game]
 - The link between "0 nodes, 6 orphan links" and the crash in the garrison-placement function is a deduction. [hypothesis]
 - Why two hard outlines coincident within 1 mm crash when a gate breaks: "degenerate geometry for the path computation the game redoes around the gate". Not proven. [hypothesis]
 - Do decimal coordinates or an angle that is not a multiple of 45 degrees crash a GATE? The only counter-example (`m6b`, decimals, exactly 90 degrees, breached without crash) is a wall, not a gate. [open]
@@ -135,7 +135,7 @@ This file lists every open question and every untested hypothesis left by the wo
 ### B2. Ground-level (terre-plein) wall
 
 - Does the ground show the terrain painted in TEd once its vertex colour is (1, 1, 1) with alpha 0? The reading "vertex alpha = weight of the mesh's own texture against the terrain paint" is a hypothesis; the corrected version is not tested in TEd or in game. Settled by: looking at it in TEd. [hypothesis]
-- Do the enemies climb the ladders now that the docking line is on the wall face (z 0, x -20 on the corner), 0.5 m from the walk? Before, siege towers docked but nobody climbed the ladders (seen in game); the cause, the line 2.6 m in front of the platform edge, is probable, not proven, and the result after the change was not reported. [open]
+- Do the enemies climb the ladders now that the docking line is on the wall face (z 0, x -20 on the corner), 0.5 m from the walk? Before, siege towers docked but nobody climbed the ladders (seen in game); the cause retained, the line 2.6 m in front of the platform edge together with a wrong set of EF lines, is probable, not proven, and the result after the change was not reported. [open]
 - Where was the 0.1 m docking distance of the vanilla small wall read (tech or db list)? Not said. [open]
 - Because the face is battered, ladder feet will visually cross the bottom of the talus (up to 2 m): expected, not seen. [hypothesis]
 - No dirt on a `terrain_blend` ground (material 86) "as in vanilla": stated without a measurement. [hypothesis]
@@ -167,8 +167,8 @@ This file lists every open question and every untested hypothesis left by the wo
 - Dirt mask of a large custom piece (elbow piece 22.6 / 6.5 px/m against 33.6 / 9.2 on `e1`): are the streaks visibly blurrier in game, and does the piece need a larger mask? Nothing seen in game; its streaks were not matched with those of its neighbours (gateway, bastion). [open]
 - Corner-chain overlays lifted by 13 cm on 2 % of the chains of `t1` at LOD 3: "not visible at 400 m" is a deduction. [hypothesis]
 - 7 sliver triangles (0.3 m2) measure correct in the `.blend` and stretched in the exported `rigid_model_v2`: a rounding of the UVs at export is suspected, not verified. [hypothesis]
-- Door atlas zone V2 must show only the back of the planks (braces, bar and cramps are 3D): deduction from the model rules, not verified on a render. [hypothesis]
-- Order of `chaines_rmv2.py` and `retarget_textures.py` for the corner chain: the chain was not cut when `chaines_rmv2.py` ran before the retargeting, while the standing rule makes retargeting the last pass. Not settled; the scripts were not read. [open]
+- Door atlas zone V2 must not show the braces, the bar and the cramps, which are 3D parts (the 4 cross rails are painted in V2): deduction from the model rules, not verified on a render. [hypothesis]
+- Corner chain of the ground-level corner: the pass order is settled in `refait_corner_terreplein.sh` (`retarget_textures.py`, then `chaines_rmv2.py`, then `fixlod_rmv2.py`; see findings-december-2026.md, section 3). Still open: the chain was not looked at again after that order was applied. [open]
 
 ### B6. Bridges
 
@@ -177,4 +177,4 @@ This file lists every open question and every untested hypothesis left by the wo
 ## C. Coverage of the re-reading
 
 - Parts of the session of 16 to 19 December could not be re-read (three stretches). They probably hold the first views of the kit in TEd, the follow-up of the streak recipe, the first ground-level wall seen in TEd and the "db lists" topic. [open]
-- Outcomes started on 18 December and not read: the floor gloss without bright blobs, zone V4 and flat normals on cut door faces, the gate animations after the cut, the `m10b` mask transfer, the general dirt matching. [open]
+- Outcomes started on 18 December and not read: the floor gloss without bright blobs, zone V4 and flat normals on cut door faces, the `m10b` mask transfer. (The gate animations after the cut and the dirt matching are known: nothing had to be re-animated, and the matching was redone on 19 December.) [open]
