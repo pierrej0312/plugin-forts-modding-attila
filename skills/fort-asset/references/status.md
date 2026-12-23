@@ -109,3 +109,5 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 **Installed:** 77 tech files of the kit and the citadel; packs `crusader_models` (movie) and `crusader_models_mod` (mod) built on request with `packbuild4.py` and read back with `packverif.py`.
 
 **Now done, against the list 'Not done' at the top:** LODs, rmv2 export, door states, db lists of EF and docking lines, the pack folder, in-game tests.
+
+**0.9.1 (24 Dec):** the scripts lost with the workspace are recovered from the transcript (`scripts/MISSING_SCRIPTS.md`); compiled, not re-run.

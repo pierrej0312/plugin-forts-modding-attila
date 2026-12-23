@@ -95,6 +95,7 @@ def noise1(h, f, seed):
     def r(k): return ((np.sin(k * 127.1 + seed * 311.7) * 43758.5453) % 1.0)
     return r(i) * (1 - fr) + r(i + 1) * fr
 up = Vector((0, 0, 1))
+TALUS = float(os.environ.get('SAL_TALUS', '0')); TALUS_L = float(os.environ.get('SAL_TALUS_L', '5.0'))          # height of a battered face whose run-off goes down to the foot (0: off)
 for y, x in zip(ys, xs):
     p = Vector(P[y, x].tolist()); n = Vector(N[y, x].tolist()); ao = float(AO[y, x]); d = 0.9 * (1 - ao) ** 0.8
     if COL[y, x].mean() < 0.02: dirt[y, x] = 0.6; continue                    # meurtriere : noir de l'atlas + salissure = brun-noir
@@ -104,7 +105,9 @@ for y, x in zip(ys, xs):
         h = p.x * (-n.y) + p.y * n.x
         col = 0.35 + 0.65 * max(0.0, min(1.0, (0.6 * noise1(np.array(h), 2.6, 1.0) + 0.4 * noise1(np.array(h), 0.7, 2.0) - 0.42) * 2.6))
         r = bvh.ray_cast(p + n * 0.07 + up * 0.03, up, 14.0)                   # surplomb au-dessus ?
-        if r[0] is not None: d += 0.85 * math.exp(-r[3] / 3.2) * col
+        if TALUS and 0.03 < n.z < 0.5 and p.z < TALUS:          # 19 Dec (author): on the battered face the streaks from under the parapet run on down, fading from the top
+            d += 0.85 * max(0.0, 1.0 - (TALUS - p.z) / TALUS_L) ** 1.5 * col          # 19 Dec 18:28 (author): fades out completely TALUS_L (5 m) under the parapet          # (the face leans back: a ray straight up misses the cornice below its first metres, so the distance is taken to the top of the batter)
+        elif r[0] is not None: d += 0.85 * math.exp(-r[3] / 3.2) * col
         r2 = bvh.ray_cast(p - n * 0.05, up, 6.0)                               # distance a l'arete haute du mur (delave sous les appuis)
         if r2[0] is not None: d += 0.45 * math.exp(-r2[3] / 1.6) * col
         if p.z < 1.6: d += 0.5 * (1.6 - max(p.z, 0.0)) / 1.6 * (0.4 + 0.6 * float(rng.random()))

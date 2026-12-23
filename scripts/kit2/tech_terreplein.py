@@ -23,11 +23,13 @@ def quad(x0, x1, z0, z1):
     if n[1] < 0: n = [-c for c in n]; v = v[::-1]
     return dict(normal=n, verts=v, flags=[0, 1, 0])
 BANDS = [(ZF, -2.1), (-2.1, 4.0), (4.0, ZT), (ZT, ZT + 9.0)]
-def ramp(x0, x1):
-    out = []
+def ramp(x0, x1):          # 19 Dec evening: rounded ramp, 4 bands following s(t) = (1 - cos(pi t)) / 2 like cit_mur.py
+    out = []; NR = 4; s_ = lambda t: (1 - math.cos(math.pi * t)) / 2
     for xa, xb in x0:
-        a = [[xa, 15.0, 9.3], [xb, 15.0, 9.3], [xb, 11.0, 18.3], [xa, 11.0, 18.3]]
-        out.append(dict(normal=[0.0, 9.0 / math.hypot(9.0, 4.0), 4.0 / math.hypot(9.0, 4.0)], verts=a, flags=[0, 1, 0]))
+        for i in range(NR):
+            t0, t1 = i / NR, (i + 1) / NR; z0, z1 = 9.3 + 9.0 * t0, 9.3 + 9.0 * t1; y0, y1 = 15.0 - 4.0 * s_(t0), 15.0 - 4.0 * s_(t1)
+            a = [[xa, y0, z0], [xb, y0, z0], [xb, y1, z1], [xa, y1, z1]]; dz, dy = z1 - z0, y0 - y1; l = math.hypot(dz, dy)
+            out.append(dict(normal=[0.0, dz / l, dy / l], verts=a, flags=[0, 1, 0]))
     return out
 
 # 19 Dec (v2, author): stone platform at 15 m from the parapet to z ZP (4.6), a short slope ZP -> ZP + 0.4 down MARCHE (0.3, the retaining step and its

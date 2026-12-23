@@ -64,6 +64,8 @@ if CF.KIT=='citadel_m6c': VIEWS=(('ext_no',(44,44,24),(0,-8,8),215),('ext_n',(52
 if CF.KIT=='citadel_bastion': VIEWS=(('dessus',(4,-10,80),(4,-2,10),200),('est',(-50,-30,40),(6,0,10),20))
 if CF.KIT=='citadel_p1': VIEWS=(('ext',(17,34,11),(0,0,7.5),200),('ville',(-17,-40,13),(0,-8,7.5),20),('baie',(-9,-22,10),(-6.5,-9.3,9.8),20))
 if CF.KIT=='citadel_t1': VIEWS=(('ext_ne',(-62,-56,30),(0,0,14),20),('ext_se',(-60,58,28),(0,0,14),160),('cour_so',(60,52,26),(2,0,14),235),('cour_no',(58,-54,26),(2,0,14),290),('bouche_s',(15,44,20),(11,0,17),200),('passage',(11.5,9,17.0),(6.5,-9,16.6),200),('dessus',(34,-30,74),(2,0,24),20),('escalier',(15,-7,36),(6,0,28.5),290),('porte_puits',(5.2,5.5,33.5),(7.3,-2.6,28.0),200),('porte_sol',(40,-26,6),(18.9,-12.9,4),290),('sortie',(7.6,-2.5,17.0),(9.5,-9.0,16.2),200))
+if CF.CFG.get('pont'): go.location.z=-36.0
+if CF.CFG.get('pont'): VIEWS=(('cote',(78,44,12),(0,0,-6),235),('tablier',(1.5,40,19.5),(0,-6,16+CF.CFG['pont']['deg']*0.22),200),('dessous',(22,5,3.5),(0,-1,10),235),('dessus',(-40,-50,60),(0,0,0),20))
 if os.environ.get('AMBIANT'):      # aide de rendu pour les interieurs : ciel plus fort, pas de soleil (rien n'est ajoute au modele)
     w.node_tree.nodes['Background'].inputs[1].default_value=float(os.environ['AMBIANT']); sun.data.energy=0.3
 for nm,pos,tgt,saz in VIEWS if True else (('ext',(17,30,9),(0,0,7.5),200),('ville',(-19,-36,13),(0,-5,7.5),20),('parapet',(9,7,20.5),(2,-3,15.3),200),('dessus',(-14,-26,30),(0,-4,12),200)):

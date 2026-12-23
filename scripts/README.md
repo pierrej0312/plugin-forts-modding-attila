@@ -95,7 +95,7 @@ Scripts copied as they ran on 18 December (same absolute paths as before; read b
 
 ## 0.9.0 (23 December 2026)
 
-**Read `MISSING_SCRIPTS.md` first:** several scripts and edits of 19 to 23 December were lost with a workspace; their output files are installed, the scripts are not here.
+**Read `MISSING_SCRIPTS.md` first:** the scripts and edits of 19 to 23 December that were lost with a workspace were recovered from the session transcript (0.9.1). They compile; none has been re-run.
 
 - **Bridges (relief recipe):** `kit2/kit_pont.py` (model), `kit2/tech_pont.py` (logic: collision only), `kit2/pont_relief_cs2.py` and `kit2/cas2py.py` (relief `.cs2` for the Assembly Kit from `global_ground_10x10.CS2`), `kit2/refait_pont.sh`.
 - **Elbow piece next to a gate:** `kit2/coude_geo.py` (geometry shared by model and logic), `kit2/cit_coude.py`, `kit2/tech_cit_coude.py` (asserts planar platforms, shared edges, foot edge on consecutive outline corners), `kit2/refait_coude.sh`; the oblique version that crashed the game is in `kit2/archive/*_porte_121.py`.
@@ -103,4 +103,12 @@ Scripts copied as they ran on 18 December (same absolute paths as before; read b
 - **Checks:** `kit2/controle_lods_uv_rmv2.py` (every LOD of an exported model: triangles, collapsed and stretched UVs).
 - **Packs, db and map (`pack_map/`, pure python, run on the author's PC):** `packidx.py` (index of a pack: name, size, offset), `packbuild4.py` (rebuild a pack from `final_mod`, `REPLACE=1 DB=1 LISTES=<json of EF and docking lists>`), `packverif.py` (byte-by-byte read-back), `pack_filtre.py` (keep only some paths of a pack), `dbcodec.py` and `mb_read.py` (read `battlefield_buildings` and `models_building` tables), `dds_reduc.py` / `dds_applique.py` (drop the top mip of textures above 2048 px), `chmf.py` (decode the compiled height map), `cand135.py` (outlines of the neighbours of a pose, in TEd metres).
 - `kit2/kit2_cfg.py`: keys `terreplein_corner`, `coude`, `pont*`. `kit2/tech_common.py` reads `Hull` from `tech/citadel_fort_geom.py`.
+
+## 0.9.1 (24 December 2026): recovered scripts
+
+- **Ground-level wall v2 to v4 and its corner:** `kit2/cit_mur.py`, `kit2/sol_terrain.py`, `kit2/tech_terreplein.py`, `kit2/kit2_salissures.py`, `kit2/colonnes2.py`; `kit2/kit_biais_terre.py`, `kit2/coin_tp_etats.py`, `kit2/tech_corner_terreplein.py`, `kit2/refait_corner_terreplein.sh`.
+- **Joints:** `kit2/jonctions_plateformes.py` (citadel), `kit2/gatehouse_jonction_bouts.py`.
+- **Checks:** `checks/lod_audit.py` (each LOD against LOD 0), `checks/chute_readback.py` (last frame of a fall against the next state).
+- **Map and crash helpers (`pack_map/`):** `dumpctx.py` (registers and strings of a crash dump), `desas.py` / `desas2.py` (disassembly around an address), `techdump.py`, `geo7.py` / `carte7.py` (compiled tile: buildings, outlines, plan), `plan_porte.py`.
+- **`kit2/oneoff/`:** the hand corrections of installed files, kept as records.
 

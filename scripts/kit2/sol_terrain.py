@@ -7,11 +7,13 @@ textures temp_barbarian_fort_grass_*). In TEd it showed the grass texture, not t
 alpha 1, or 0..1 at their edges); ours had (0, 0, 0, 1). Read here: the vertex alpha is the weight of the mesh's own texture against the terrain paint.
 v2 also keeps the STONE platform behind the parapet: only the triangles behind the platform (game z >= ZSOL, 4.6 m = parapet 0.6 + platform 4.0)
 become ground; a floor-atlas mesh that has both is split in two meshes (same material settings, vertices compacted).
+20 Dec: SOL_COIN_X=<x> for the terre-plein corner (second face line x = XC, court side x > XC).
 Not tested in TEd/game. usage: python sol_terrain.py <file.rigid_model_v2> ...   (in place)"""
 import sys, os, copy
 import numpy as np
 exec(open('/root/w/geo/kit2/fmt_stub.py').read()); import io_scene_rmv2.rmv2_format as F
 ZSOL = float(os.environ.get('ZSOL', '4.6')) - 0.02
+XC = float(os.environ['SOL_COIN_X']) if os.environ.get('SOL_COIN_X') else None          # 20 Dec: terre-plein corner, x of its second outer face line (external corner: -20)
 VAN = '/root/w/vanilla_bas/rigidmodels/buildings/eastern_fort_small_wall_straight/eastern_fort_small_wall_straight_piece01_destruct01.rigid_model_v2'
 vm = next(m.material for m in F.load(open(VAN, 'rb').read()).lods[0].models if m.material.material_id == 86 and 'grass' in m.material.get_texture(0))
 FIELDS = ('positions', 'normals', 'tangents', 'binormals', 'uv0', 'uv1', 'colours', 'bone_indices', 'bone_weights')
@@ -37,6 +39,7 @@ for p in sys.argv[1:]:
             if 'jerusalem_fort_floor_atlas' not in m.material.get_texture(0): out.append(m); continue
             tris = np.asarray(m.mesh.indices, np.int64).reshape(-1, 3); P = np.asarray(m.mesh.positions)
             g = SG * P[tris][:, :, 2].mean(1) >= ZSOL
+            if XC is not None: g &= (P[tris][:, :, 0].mean(1) - XC) >= ZSOL          # corner: also ZSOL inside the second face line x = XC
             if not g.any(): out.append(m); continue
             if g.all(): to_ground(m); out.append(m); n_sol += 1; continue
             a = subset(m, tris[~g]); b = subset(m, tris[g]); to_ground(b); out += [a, b]; n_sol += 1; n_split += 1

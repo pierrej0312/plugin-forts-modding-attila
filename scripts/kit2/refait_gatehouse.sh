@@ -17,6 +17,7 @@ $P export_tour.py > /tmp/gh_ex.log 2>&1 || echo "ECHEC export" >> $LOG
 python3 tech_gatehouse3.py > /tmp/gh_tech.log 2>&1 || echo "ECHEC tech" >> $LOG
 T=jeu_test_gatehouse/$K; rm -rf $L/$K; mkdir -p $L/$K
 cp $T/${K}_piece0[134]_destruct01.rigid_model_v2 $L/$K/; python3 tech_vantaux.py $T/${K}_tech.cs2.parsed $L/$K/${K}_tech.cs2.parsed >> $LOG 2>&1 || echo "ECHEC vantaux" >> $LOG
+python3 gatehouse_jonction_bouts.py $L/$K/${K}_tech.cs2.parsed $L/$K/${K}_tech.cs2.parsed >> $LOG 2>&1 || echo "ECHEC jonction" >> $LOG   # 20 dec : bords des bouts = ceux du straight
 for f in $L/$K/*.rigid_model_v2; do RATIO3=0.3 $P lods_rmv2.py -- $f $f 2>&1 | grep LODS >> $LOG; CREUSE=-18 $P fondations_rmv2.py -- $f $f 2>&1 | grep FOND >> $LOG; $P chaines_rmv2.py -- $f $f 2>&1 | grep CHAINES >> $LOG; done
 python3 retarget_textures.py $L >> $LOG 2>&1
 for f in $(find $L -name "*.rigid_model_v2" -newer $STAMP_FIX); do /root/venv43/bin/python /root/w/geo/kit2/fixlod_rmv2.py -- $f $f 2>&1 | grep FIX >> $LOG; done; rm -f $STAMP_FIX

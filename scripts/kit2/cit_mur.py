@@ -65,6 +65,11 @@ def piece(name, build):
         PLE = PI_ - CF.CFG['terre'].get('plateau', 4.0) - 0.01; bs = bw.copy()
         bmesh.ops.delete(bs, geom=[f for f in bs.faces if f.calc_center_median().y > PLE], context='FACES')
         bmesh.ops.delete(bw, geom=[f for f in bw.faces if f.calc_center_median().y <= PLE], context='FACES')
+        # 19 Dec 18:39 (author): the ground is a single-sided surface like the vanilla low wall, only its top: no underside, no sides, no end face.
+        # Everything beyond the court face (the ramp volume) is dropped except the upward faces of the ground.
+        bmesh.ops.delete(bs, geom=[f for f in bs.faces if f.normal.z < 0.3], context='FACES')
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().y < CI - 0.02], context='FACES')
+        for b_ in (bs, bm): bmesh.ops.delete(b_, geom=[v for v in b_.verts if not v.link_faces], context='VERTS')
         if len(bs.faces): o3 = K.to_object(bs, name + '_sol', col, [MC])
     o1 = K.to_object(bm, name + '_pierre', col, [MP]); o2 = K.to_object(bw, name + '_chemin', col, [MC]) if len(bw.faces) else None
     for o in list(tmp.all_objects): bpy.data.objects.remove(o)
@@ -85,7 +90,10 @@ def b01(tmp, ADD, CUT):
             prism(ADD, 'bout_bas', 'X', low, a, b, ['fond', 'courtine', 'courtine', 'dessus', 'courtine', 'x'], cap='courtine')
             prism(ADD, 'bout_haut', 'X', [(-3.0, 10.95), (-3.0, WY), (PL, WY), (PL, GY), (CI, GY), (CI, 10.95)], a, b, ['courtine', 'walk', 'courtine', 'walk', 'courtine', 'x'], cap='courtine')
         ZR = TERRE['z_rampe']; CH = TERRE['chute']
-        prism(ADD, 'rampe', 'X', [(CI + 0.05, GY), (CI - ZR, GY - CH), (CI - ZR, GY - CH - 0.6), (CI + 0.05, GY - CH - 0.6)], XA, XB, ['walk', 'walk', 'x', 'x'], cap='walk')
+        # 19 Dec evening (author): the ramp is rounded, 4 edges, gentle at the top, steeper in the middle, easing out at the bottom (s(t) = (1 - cos(pi t)) / 2)
+        NR = TERRE.get('rampe_segments', 4); ts = [i / NR for i in range(NR + 1)]; s_ = lambda t: (1 - math.cos(math.pi * t)) / 2
+        top = [(CI + (0.05 if t == 0 else -ZR * t), GY - CH * s_(t)) for t in ts]; bot = [(y, z - 0.6) for y, z in top[::-1]]
+        prism(ADD, 'rampe', 'X', top + bot, XA, XB, ['walk'] * NR + ['x'] + ['x'] * NR + ['x'], cap='walk')
         merlons(ADD, CUT, EA, EB)
         def decor(bm):
             return [('corniche', open_box(bm, XA, XB, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False)),
