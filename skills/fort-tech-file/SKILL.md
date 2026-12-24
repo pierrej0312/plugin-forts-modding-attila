@@ -33,6 +33,7 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 ## Tools
 
 - `scripts/tech/cs2rw.py` : read and write `.cs2.parsed`.
+- `scripts/checks/platform_normals.py <tech>` : compares the normal stored in each platform polygon with its geometry (vanilla: equal within 0.004 degree); `--fix <folder>` writes a corrected copy. Run it on every generated tech: a generator that resizes a platform must rewrite its normal. Whether the game reads that normal is not known.
 - `scripts/tech/kit_fort_logic.py` : generator (`build(key, B)` from platform rings, hard outline, collision boxes and polygons, pipes, emitters).
 - `scripts/kit2/tech_tours3.py`, `tech_gateway2.py`, `tech_damascus3.py`, `tech_gatehouse3.py`, `tech_escalier.py` : worked examples (`tech_tours2.py`, `tech_damas2.py`, `tech_tour.py` are older versions with 4-point pipes). Shared helpers: `tech_common.py`.
 - `scripts/kit2/controle_tech.py -- <blend> <tech>` : emitters with recess, pipes free.
