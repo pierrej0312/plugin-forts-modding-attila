@@ -29,7 +29,7 @@ A table: check, value, verdict, with face locations for failures and a crop desc
 
 ## Rules added on 18 December 2026
 
-Before reviewing, also read `fort-modelling-rules/references/uv-atlas.md` (chains on the stone atlas, whose compiled DXT1 has lost its alpha, FOND_PIED, zone V4), `dirt.md` (DXT5 masks, alpha = grey, `.tga` with PIL, caches after moves), `lods.md`, and `fort-asset/references/lessons-learnt.md`. A defect already listed there is blocking.
+Before reviewing, also read `fort-modelling-rules/references/uv-atlas.md` (chains on the stone atlas, whose compiled DXT1 turns every transparent texel black, FOND_PIED, zone V4), `dirt.md` (DXT5 masks, alpha = grey, `.tga` with PIL, caches after moves), `lods.md`, and `fort-asset/references/lessons-learnt.md`. A defect already listed there is blocking.
 
 ## Reporting (restored in 0.9.3 from 0.7.9)
 

@@ -80,3 +80,11 @@ Read this before writing or trusting a check. Each line cost at least one wasted
 - A collapse seen from the city side shows nothing of the first fall (the breach opens on the outer face): render the first sheet from outside, AND a second view from the court for a wall with arcades, otherwise the collapse of the arcades is not seen.
 - **`ef_parents.py` tests the MIDDLE of each EF line.** A 0.5 m line of an end piece that overhangs its platform by 0.4 m at a joint is reported as "no platform under it" (`citadelle_m10b`, 4 lines): a false alarm. Author's rule: no platform is added on a shared edge; if anything, the line is moved back and the db list updated.
 - **A bridging column has no dirt mask of its own:** it calls its wall's mask. The columns of the kit walls have no tech file either (measured 15 Dec), while those of the ground-level wall have one (their scree platforms, 19 Dec). Checks "one mask per building" and "one tech per building" must treat the columns apart.
+
+## 24 Dec 2026: read the content, not the label
+
+- "DXT1, so no alpha" was written from the header of the stone atlas and kept for six days. The blocks say the opposite: 1-bit alpha present, transparent texels decode as black. Before stating what a compiled texture holds, decode it and read the texels at the UVs the model uses.
+- A fix prepared in a source file (`.tga` of 18 December) was recorded as done. No compiled file held it. A fix is done when the installed file shows it.
+- Platform normals: compare the normal stored in each platform polygon with the normal of its geometry. 54 polygons of the kit differ by more than 1 degree, none in the vanilla files read. Effect in game not known.
+- A slope quoted for "the kit stairs" was the slope of other stairs. Give the building key with every measured figure.
+

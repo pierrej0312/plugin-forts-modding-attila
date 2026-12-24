@@ -29,7 +29,7 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 16. **LODs keep the LOD 0 UVs and normals**: `lods_rmv2.py` (repro mode), then `fixlod_rmv2.py` as the last step of every build. Read `references/lods.md`.
 17. **The last frame of every fall is the next state** (0.10 m), and the film of the fall is watched between two intact neighbours before delivery. Read `references/destruction-physics.md`.
 18. **Dirt masks: DXT5, grey in RGB and alpha, `.tga` written with PIL**; position caches rebuilt after any move. Read `references/dirt.md`.
-19. **Corner chains read the stone atlas (band P9) and are cut block by block**: BOB compiled the stone atlas in DXT1 without its alpha. Read `references/uv-atlas.md`.
+19. **Corner chains read the stone atlas (band P9) and are cut block by block**: the transparent texels of the compiled DXT1 atlas decode as black and the stone material shows them. Read `references/uv-atlas.md`.
 20. **A ground-level wall (earth behind, sloping ground in front)** follows `references/terreplein-walls.md`.
 
 ## References

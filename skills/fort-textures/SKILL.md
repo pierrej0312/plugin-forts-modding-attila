@@ -29,7 +29,7 @@ Measured on vanilla `eastern_fort_straight` (stone and rubble materials): **diff
 - The top and the bottom of the useful height of a field zone (tower stone, curtain, foundation) are a continuous bed joint: these zones repeat in slices on high walls `[working rule]`.
 - Keep the pixels-per-metre scale of the kit (MK1212: stone 100, wood 200, door leaves 113.8).
 - Break and rubble atlases are used at a fixed world scale (one break image covers 20.48 x 10.24 m, one rubble image 20.48 x 20.48 m).
-- Transparent pixels of overlay bands stay black under the alpha: darkened openings used them. Since 18 December 2026 the transparent texels of the chain band P9 are filled with masonry (`fort-modelling-rules/references/uv-atlas.md`): what the back of the arrow slits reads now was not re-measured `[open]`. Check it before repainting that band.
+- Transparent pixels of the stone atlas come out BLACK in the compiled DXT1, whatever colour is painted under them, and the stone material shows that black: the arrow slits and other darkened openings use one such texel of band P9, at (U 0.4844 ; V 0.9473, V from the top). Keep it transparent. Measured on 24 Dec 2026 (`fort-asset/references/findings-december-2026.md`, section 16).
 - The chain band must contrast with the tower stone, otherwise corner chains do not read from afar.
 - The dirt map must be clearly darker than the stone, otherwise the dirt mask has no visible effect.
 

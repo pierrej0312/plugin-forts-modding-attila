@@ -67,7 +67,7 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 - Do the 16.5 m free corridor (citadel bridges, 23 December) and the 8 m corridor on a 16 m deck (test bridge, 22 December) measure the same thing? [open]
 - What does the raised terrain look like on the flanks and under the arches of a relief bridge, and what shape does CA give its own mesh there? Settled by: looking at the test bridge in game. [open]
 - "The stamp is added under the model; units walk on terrain raised to 5 cm under the deck": deduction. [hypothesis]
-- Can a narrow or steep stair be stamped in the relief (2 m mesh, about 4 m eaten on each side, 30 degree limit against flights at 37 to 38 degrees, or 30 and 34 as measured on `stairs_stone` and `stairs_wood` on 4 December, not re-measured)? Probably not; never tried. [hypothesis]
+- Can a narrow or steep stair be stamped in the relief (2 m mesh, about 4 m eaten on each side, 30 degree limit against stairs measured at 30.2 to 34.8 degrees on the kit walls and 36.0 to 39.5 on `e1`, `e2` and `gate_elbow`, installed tech files, 24 December)? Probably not; never tried. [hypothesis]
 - "A go zone does not lift the hard outline of a building": nothing read says it does; not tested. [hypothesis]
 - A building tilted in TEd (a flat bridge at 15 degrees, a ramp 5 degrees off, a bridge module given an extra tilt or rotation): does the game follow the tilt? Never verified; a platform bridge tilted in TEd was never tested either. [open]
 - The terrain must be flat under the whole citadel (one height, 230): written before any test in TEd. [hypothesis]

@@ -54,7 +54,7 @@ This file holds the facts, measurements, rules, method lessons and author's deci
 ### Falls
 
 - First fall (201 frames): the bulk of the blocks is at rest around frame 130; only a few slide until the end. A clip that is still at its end is not a defect in itself, although some motion exists until the last frame. `[measured]`
-- First fall: 15 blocks, of which 13 end resting on the ground and 2 on top; no heap rises. (Another count gives 31 moving meshes: blocks and meshes are probably not counted the same way.) `[measured]`
+- First fall: 15 blocks, of which 13 end resting on the ground and 2 on top; no heap rises. (Read again on 24 Dec 2026: 16 bones, 15 moving, and 31 of the 36 meshes ride a moving bone; "15 blocks" counts bones and "31" counts meshes. See `fort-asset/references/findings-december-2026.md`, section 16.) `[measured]`
 - Second fall: the base sinks 9.17 m between frames 39 and 54, and the mound rises 3.5 m at constant speed from frame 0 to frame 73. One script comment gives frame 60 for the end of the sinking: re-read the `.anim` before relying on 54. `[measured]`
 - Second fall: 51 blocks; 23 stay on the ground, 17 sink partly, 11 sink deep. `[measured]`
 - Sounds run from 0.06 to 7.79 s in the first fall and from 0.04 to 5.06 s in the second. `[measured]`
@@ -260,7 +260,7 @@ This file holds the facts, measurements, rules, method lessons and author's deci
 
 ### Alpha
 
-- A DXT1 texture CAN carry a 1-bit alpha that works in game: the author's corner atlas `crusader_christian_atlas_corner_diffuse.dds` is DXT1 with 59.7 % of transparent pixels. "DXT1 has no alpha" is true of the stone atlas as BOB compiled it, not of the format. `[measured]`
+- A DXT1 texture CAN carry a 1-bit alpha that works in game: the author's corner atlas `crusader_christian_atlas_corner_diffuse.dds` is DXT1 with 59.7 % of transparent pixels. "DXT1 has no alpha" is not true of the format, and not of the compiled stone atlas either: read block by block on 24 Dec 2026, it carries a 1-bit alpha and its transparent texels decode as black (`fort-asset/references/findings-december-2026.md`, section 16). `[measured]`
 - The house that uses that atlas works in game, as reported by the author on 5 Dec 2026 (« hezekiah houses qui fonctionnent en jeu »). `[in game]`
 - The author's route for alpha: alpha channel added in Photoshop, saved as `.tga`; in Blender the transparency is only a preview; the material attributes were set in 3ds Max: « avant je devais passer par 3dsmax avec le shader directx pour ajouter des attributs de matériaux ». This is his description of his own method. `[doc]`
 
