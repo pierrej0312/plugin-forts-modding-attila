@@ -141,3 +141,10 @@ Check added to the release routine: every file a script opens or loads by path m
 - `kit2/vue_rmv2.py -- <out prefix> "<views>" file...`: clay views of compiled models, break faces in brown.
 - `checks/platform_points_on_floor.py -- <tech> <state index> <1> file...`: every platform point of one state against the LOD 0 of the given models.
 Paths inside these scripts are those of the machine they were written on.
+
+## 0.9.10 (24 December 2026): the two 90 degree corners
+
+- `kit2/refait_biais.sh <biais_external_corner|biais_internal_corner|...>`: intact model of an angled or corner wall into `lot_biais/<key>` (needs `/tmp/van_angles.json`: the `ground_ad` line and first platform of the seven vanilla angled walls).
+- `kit2/coin_etats.py <straight compiles folder> <output folder>`: broken states and falls of a corner composed from a straight wall. Environment: `SRC_KEY`, `COIN_KEY`, `COIN_KIND=ext|int`, `COIN_INTACT=<piece01 of the corner's intact model, final key names>` (re-entrant only), `COIN_SINK`. The two kit column folders must sit beside the straight's folder.
+- `kit2/tech_coin.py <straight tech> <output tech>`: tech of the corner from the straight's tech. Environment: `COIN_KIND`, `COIN_ZC` (city side of the hard band, 10.5 for the kit straight), `COIN_ZG` (axis line, 5.0).
+- The docking lines and EF lists of the `models_building` rows were written by hand on the PC at install time (figures in `findings-december-2026.md`, section 19).

@@ -32,7 +32,7 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.9.9. The first battles on the Jerusalem map took place on 19 to 23 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+Version 0.9.10. The first battles on the Jerusalem map took place on 19 to 23 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
 #### Language (restored in 0.9.3 from 0.7.9)
 
@@ -1360,6 +1360,54 @@ Decisions of the author that day: the seven angled walls destructible as vanilla
 - Category `unbreachable_fort_wall`, as vanilla; 106 and 105 EF lines in the `models_building` rows, no docking line. Installed in `final_mod` and in the two crusader packs on the author's yes (24 Dec, 19 h). **Not seen in TEd, not tested in game.**
 - Known differences: the EF lines of the terrace front are the vanilla ones, so soldiers stand about 1.3 m further from our thinner parapet; our damaged model keeps its floor where vanilla removes the back corner of the terrace (no platform there at that state); the far LODs of the damaged state stay heavy (2 161 and 2 345 triangles); 1.2 % of one texture set of the intact model has no LOD 3 / 4 surface within 0.3 m, not located; fallen blocks rest at y = 0, so they are partly buried where the terrain rises. `[open]`
 
+##### 19. The two 90 degree corners of the kit, destructible as vanilla, 24 December 2026
+
+Decision of the author: the seven angled walls destructible as vanilla, the two 90 degree corners first. Both are installed in `final_mod` and in the two crusader packs on his yes (24 Dec, 21 h 40). **Not seen in TEd, not tested in game.** The five 45 degree pieces are not started.
+
+###### Vanilla, the seven angled walls (tech files read)
+
+- 3 states on `piece01`, 2 on each end piece, for all seven. Intact state: `hard01` and a `ground_ad` line (type 26). No docking line, no pipe. `[measured]`
+- The destroyed state calls `roman_fort_bridgingcolumn_right` and `roman_fort_bridgingcolumn_left` (not `eastern_`), one at each end, with a full matrix. External corner: left at (0 ; 0), right at (-20 ; 20); internal corner the same. This settles the conflict noted on 14 December. `[measured]`
+- EF lines: 100 to 122 at the intact state (19 on `angled_joiner`), 5 to 70 at the damaged state, none at the destroyed state. Platforms of the destroyed state: 34 to 69 (4 on `angled_joiner`). `[measured]`
+- Ends: `external_corner` piece03 at x -2 .. 0, piece02 at z 18 .. 20; `internal_corner` piece02 at x -20 .. -18, piece03 at z 0 .. 2. `ground_ad` of the internal corner: (-20 ; 25), (5 ; 25), (5 ; 0). `[measured]`
+
+###### Method (`scripts/kit2/coin_etats.py`, `tech_coin.py`, `refait_biais.sh`)
+
+The broken states are composed from the compiled files of the kit straight wall, as for the terre-plein corner (20 Dec): one arm is the straight moved, the other the straight turned a quarter, both cut on the diagonal z = x + 20. The intact state is the corner's own model (`kit_biais.py`).
+
+- **Salient corner** (`COIN_KIND=ext`): arm 1 = straight moved by -10 in x; arm 2 = (x, z) -> (-20 + z, 10 - x). Fill of scree in the outer quadrant.
+- **Re-entrant corner** (`COIN_KIND=int`): arm 1 = straight moved to x -20 .. 0 with its face line at z = 20; arm 2 = (x, z) -> (z, 10 - x). Only the battered feet cross. The square behind the corner (x 0 .. 9.3, z 20 .. 29.3) belongs to neither arm: it is cut out of the corner's intact model, closed by two faces of broken masonry, and stands at every state; at the destroyed state the two column stumps of the kit stand against it (the corner becomes a pillar).
+- Four things measured on the way, which the terre-plein corner of 20 Dec very probably has too (not checked on its files):
+  1. A group that only translates (the mound that rises, the base that sinks) was kept whole by one arm and crossed the diagonal. It is now cut on the diagonal: rubble at its final place, the rest at its start place.
+  2. The second fall of a straight wall keeps the two column stumps as fixed meshes, because the column buildings replace them. At the corner end of each arm no column is called: the stumps vanished at the change of state. On the salient corner they now sink under the scree during the fall, with the fallen block of the end piece that rests on them.
+  3. The two mounds do not have the same height on the diagonal (same mound, another place along the wall), and the fill does not taper as the mound does: dark slits. Curtains of rubble close the cut edges.
+  4. The column model already holds the broken end piece: adding the straight's `piece02` / `piece03` `_destruct02` beside it doubles every face (black patches in a Cycles render).
+- Column placement, read in the straight's tech: `right` is the identity at x = -10, `left` a half turn at x = +10; the matrix is written for row vectors (p M + t). `[measured]`
+
+###### Figures
+
+| | Salient | Re-entrant | Vanilla (ext / int) |
+|---|---|---|---|
+| Triangles, intact | 642 | 642 | 3 339 / 3 281 |
+| Triangles, damaged / destroyed | 7 988 / 5 843 | 7 874 / 9 079 | not read |
+| Platforms intact / damaged / destroyed | 9 / 15 / 41 | 11 / 16 / 47 | 4 / 3 / 34 and 7 / 4 / 69 |
+| EF lines intact / damaged | 106 / 97 | 118 / 132 | 100 / 12 and 122 / 12 |
+| First fall: meshes / bones | 114 / 47 | 118 / 47 | not read |
+| Second fall: meshes / bones / triangles | 266 / 132 / 24 365 | 312 / 150 / 28 862 | not read |
+
+- No jump in any fall. Last frame of the first fall: 2 meshes 0.7 and 0.9 m from the damaged state (salient), 10 meshes between 0.4 and 1.1 m (re-entrant: fallen blocks cut on the diagonal in the static model, whole in the fall). Last frame of the second fall: only stumps left. `[measured]`
+- Start of the falls against the state before (3 300 rays on each side): 9 rays differ for the first fall of the salient corner (the corner merlons of the intact model), 29 depth and 39 texture for its second; 5, then 3 and 35, for the re-entrant corner. `[measured]`
+- Columns called at (0 ; 0) and (-20 ; 20), `ground_ad` on the vanilla line, for both.
+- `models_building` rows: 211 and 258 EF lines (every EF line of the tech, all pieces and states); two docking lines each. Format of a docking line in the row: name, start x, start z, end x, end z, direction x, direction z (the straight: (10 ; 0) to (-10 ; 0), direction (0 ; -1)). Salient: one per arm up to the tip, as the terre-plein corner. Re-entrant: one per arm stopped 8 m before the corner `[working rule]`, not measured: vanilla has no docking line on its corners.
+
+###### Known gaps
+
+- LODs of the broken states are those of the straight wall: identical or nearly (7 988 at every LOD on the salient corner; 7 833 and 9 125 at the farthest on the re-entrant one).
+- `.meta` files (dust, sounds) are the straight's: their volumes are not moved onto the corner.
+- Re-entrant corner: not checked by measurement that the fixed stumps of the second fall coincide with the column models of the destroyed state; the fallen block of each corner-end piece vanishes at the change of state.
+- The platforms of the broken states are planes over irregular rubble, as on the straight wall: the gap to the surface is often more than 6 cm (`platform_points_on_floor.py` is only meaningful on the intact state there).
+- No film of the falls, no textured render.
+
 ### Reference: fort-asset/lessons-learnt.md
 
 #### Lessons learnt on the MK1212 Jerusalem kit (3 to 23 December 2026)
@@ -1481,6 +1529,8 @@ Each entry: what was first done or believed → what had to be done, and the rul
 | On 18 Dec the author asked whether the chains of `t1` were "trop superposées / incrusté au mur"; the answer was "not the overlap", from the generator's 12 mm, without reading the compiled model | On 24 Dec he stated the rule himself; the compiled `t1` has half its chain area coplanar with the stone | A value asked of a generator is not the value in the compiled file: positions are stored on a grid (15.6 mm beyond 16 m). When the author proposes a cause, measure it before setting it aside |
 | `lod_audit.py` was called with a model as its first argument; that argument is the output JSON, and both `piece01` models of the stepped bastions were overwritten with `{}` (24 Dec) | The header says `-- <out.json> <file> ...`; the files were re-exported and gave the same counts | Read the usage line of a script before the first call on real files; a check should never be handed a deliverable as its first argument |
 | The cumulative EF / docking list file of 19 to 21 Dec was about to be given to `packbuild4.py` for a pack that had later changes (24 Dec) | `packbuild4.py` re-fills the lists of every row whose key is in the JSON; a JSON with the two new keys only leaves the other rows alone | Give the pack builder only the keys that change |
+| A destroyed corner showed black patches on the render; three guesses (open cut planes, bad normals, shadow) before a probe (24 Dec) | Rays cast through the patch hit two coincident meshes each time: the column model and the straight's broken end piece held the same faces | When a render shows something wrong, cast a ray and read what it hits before changing the model |
+| "Oui" was the author's answer to a question offering two different next steps (24 Dec) | Taken as the first option, the one that installs nothing, and said so at the top of the reply | Do not put two actions in one yes-or-no question; if it happens, take the reading that changes nothing outside the work folder and say which one was taken |
 
 ### Reference: fort-asset/open-questions-22-nov-15-dec-2026.md
 
@@ -1573,7 +1623,7 @@ Background: `campaign-tile.md`. Nothing on the campaign side was tried in game.
 - db values of our own rows, second part: hit points and `display_path`. Settled by: reading the rows of `final_mod`. [open]
 - Does the pack need `.agf` and `.model_statistics`? The vanilla packs `models`, `models2`, `models3` have none, so probably not; not tried. [open]
 - Must a tower have both arrow emitters and `gun_type` to fire? Both were done as in vanilla. Settled by: two trial towers, one with each. [open]
-- Name of the columns called by the seven `eastern_fort` angled walls: the note of 14 December says `roman_fort_bridgingcolumn_left / _right` in one line and lists `eastern_fort_bridgingcolumn_left / _right` among the 33 buildings. Settled by: reading the file references of the destroyed state in one vanilla tech. [conflict]
+- Name of the columns called by the seven `eastern_fort` angled walls: the note of 14 December says `roman_fort_bridgingcolumn_left / _right` in one line and lists `eastern_fort_bridgingcolumn_left / _right` among the 33 buildings. Settled by: reading the file references of the destroyed state in one vanilla tech. [answered 24 Dec: `roman_fort_bridgingcolumn_right` and `_left`, on all seven; `findings-december-2026.md`, section 19]
 - Read-back of `cs2rw.py`: 785 of 786 vanilla tech files byte for byte, the exception being `giant_ballista`, version 8 (28 November), or 772 of 786 (first quoted on 28 November, again on 29 November). Settled by: running the read-back again. [conflict]
 - Must a timber roof have a collision? One with a collision could block the shots of the defenders. `fort-tech-file/SKILL.md` and `agents/tech-qa.md` ask to say whether it has one, no more. Settled by: a battle on a roofed wall with and without. [open]
 - Do units pass through a timber post that stands on a platform without collision? Read in the tech, not seen in game. [open]
@@ -1886,7 +1936,7 @@ The scripts in `scripts/` were written on one workstation and still contain abso
   - one dirt band above 40 / 255 on the citadel;
   - floor specular (median 127 vs 37 in vanilla);
   - the timber added to the damaged state is missing from the second fall;
-  - the 7 angled walls have no tech and no destruction states (`final_mod_en_attente`); the 2 stepped bastions were finished and installed on 24 Dec (two states, not tested in game).
+  - the five 45 degree pieces have no tech and no destruction states (`final_mod_en_attente`); the 2 stepped bastions (two states) and the two 90 degree corners (three states) were finished and installed on 24 Dec, not tested in game.
 
 ##### Jerusalem status, 19 to 23 December 2026 (version 0.9.0): first tests in game
 
@@ -1909,7 +1959,7 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 - `citadelle_m10b`: `ef_parents.py` reports 4 EF lines "with no platform under them". **This is a false alarm of the check** (it tests the middle of the line): two 0.5 m lines of the end pieces overhang the edge of their platform by 0.4 m on the joint side. Author's rule: do not add a platform there (it would overlap the neighbour's and break the shared edge); if anything, move the line back and update the db list;
 - two long bridge ramps and the half ramp of 15 degrees untested;
 - the second outline of the two armenian sabats is patched in the delivered tech only, to redo after each BOB compile until the Max objects are renamed;
-- 7 angled walls still without tech (the 2 stepped bastions were finished on 24 Dec).
+- 5 pieces at 45 degrees still without tech (the 2 stepped bastions and the 2 corners at 90 degrees were finished on 24 Dec).
 
 **Installed:** 77 tech files of the kit and the citadel; packs `crusader_models` (movie) and `crusader_models_mod` (mod) built on request with `packbuild4.py` and read back with `packverif.py`.
 
@@ -1930,6 +1980,8 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 **0.9.8 (24 Dec):** state of the files only, no rule changed. The ten tech files with recomputed platform normals and the five models with the chain plates moved off the stone are installed in `final_mod` (on the author's yes, 14 h 15), after a morning in the two crusader packs of `data`; `final_mod` and the two packs are identical for these fifteen files. The copies of the ten tech files in `<key>/compiles` are still the former ones. The author answered "ça m'a l'air bon" to the report on the regenerated map and did not say what he saw in game: nothing about these two corrections is tagged `[in game]`. Map: regenerated by the author on 24 December and delivered as `jerusalem_test11.pack` (four `sassanid_fort_straight` replaced by kit straights, four `bridge_stone` spans added); checks of `fort-siege-map/SKILL.md` section 7 passed on the compiled tile, with three leftovers already present in `test10` (wall zones 1 and 6 overlapping on 16 m2, six decorative narrow walls and one platform of `citadelle_m1` outside every wall zone, the hard outline of one `simple-wall-big` over about 1 m of the top end of the al-Aqsa half ramp). Not tested in game by us.
 
 **0.9.9 (24 Dec):** the two stepped bastions are finished with two states, as vanilla, and installed in `final_mod` and in the two crusader packs on the author's yes; not seen in TEd, not tested in game. Vanilla stepped bastion read again (tech, damaged model, fall). New scripts: `kit2/refait_marche.sh`, `marche_destr.py`, `tech_marche.py`, `assemble_marche.sh`, `vue_rmv2.py`, `checks/platform_points_on_floor.py`. Decision of the author for the next step: the seven angled walls destructible as vanilla (not started; the cut of a 45 degree pan is still to be worked out). See `findings-december-2026.md`, section 18.
+
+**0.9.10 (24 Dec):** the two 90 degree corners of the kit (`external_corner`, `internal_corner`) are finished with three states, as vanilla, and installed in `final_mod` and in the two crusader packs on the author's yes; not seen in TEd, not tested in game. Vanilla angled walls read (3 states, `roman_` columns, `ground_ad`). New scripts: `kit2/coin_etats.py`, `tech_coin.py`, `refait_biais.sh`. The terre-plein corner installed on 20 Dec very probably has two of the defects corrected here (groups crossing the diagonal, corner stumps vanishing at the end of the second fall): not checked, not redone. Next: the five 45 degree pieces. See `findings-december-2026.md`, section 19.
 
 ### Reference: fort-asset/working-models-layout.md
 
@@ -2026,7 +2078,7 @@ working_models\
    - no model folder is without a db line.
 5. **Replaced files** go to `_to_delete/rangement_2026-12-15/remplaces_<date>_<what>` on the PC. Never delete. Append the step to `final_mod/LISEZMOI_final_mod.md`.
 
-- **`final_mod_en_attente`** holds the db lines and masks of buildings that have no tech or no destruction states yet (the 7 angled walls; the 2 stepped bastions left it on 24 Dec). Put them back into `final_mod` with their models when they are finished.
+- **`final_mod_en_attente`** holds the db lines and masks of buildings that have no tech or no destruction states yet (the five 45 degree pieces; the 2 stepped bastions and the 2 corners at 90 degrees left it on 24 Dec). Put them back into `final_mod` with their models when they are finished.
 - **Never create a folder inside `final_mod/Textures`.** One was created there by mistake and moved to `_to_delete`.
 - **The author compiles with BOB and builds the packs himself.** Do not rebuild them unless he asks.
 - The corrected leaf models of 18 Dec 2026 (`*_piece02*`, except the `gate_open_destruct_anim` files) were sent to the PC and their install was run with a guard: a file on the PC is replaced only when it still has the checksum of the last delivered version, otherwise it is skipped as modified by the author; the old files are saved (`remplaces_18dec_soir`). The commands were run; how many files were replaced is not shown. `[measured]`
@@ -2921,7 +2973,8 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 - **Stepped bastion** (`kit_marche.py`, `KIT=marche_up` / `marche_down`, keys `jerusalem_fort_straight_stepped_up_10m_square_bastion_a` and `..._down_...`): vanilla footprint and levels (walkways 15 and 25 m, bastion 17 m wide 7 m in front of the face line, stair 12.0 m long for 10 m, 4.0 m clear). 40 risers of 0.25 m, each tread through the vanilla slope.
 - **The wall stone zone of the atlas stops at 15.2 m.** Anything that rises higher (bastion, stair flanks, high city face, the seat cut of a high end piece) takes the tower stone (`bossage`, bands of 10.08 m), with a cornice at 15 m marking the change. A `courtine` or `dessus` face above 15.2 m comes out with no texture height (3 faces on the first build, hidden until the end piece falls).
 - `'down'` is the mirror of `'up'`: mirror the boolean result and flip its normals BEFORE `finish`, and mirror the decor boxes in the callback; corner chains take mirrored corners and signs.
-- Not done for the seven angled walls: damaged and destroyed states, falls, tech files. The straight-wall destruction chain only breaks a straight wall.
+- **The two 90 degree corners, 24 Dec 2026: finished with three states, as vanilla, and installed** (`refait_biais.sh`, `coin_etats.py`, `tech_coin.py`): broken states composed from the compiled straight wall, cut on the diagonal; the re-entrant corner keeps its corner block standing and becomes a pillar with the two column stumps. Method, four corrections found by measurement and figures: `fort-asset/references/findings-december-2026.md`, section 19. Not tested in game.
+- Not done for the five 45 degree pieces (`angled_joiner` and the four joiners): damaged and destroyed states, falls, tech files. The composition of a corner works for arms of 20 m at a right angle; a pan of 18.28 m with a 22.5 degree mitre has no method yet.
 - **Stepped bastions, 24 Dec 2026: finished with two states, as vanilla** (`refait_marche.sh`, `marche_destr.py`, `tech_marche.py`, `assemble_marche.sh`). The wall chain runs with `levels = 2` and a height function of its own. Three things learnt on the way: a bite with a flat floor keeps the fallen blocks perched on its lip (give it a chute, 58 degrees here); the cut surface is a 0.7 m grid moved by 0.28 m, so a zone border placed next to a parapet cuts that parapet (the end-piece zones are used in the run of the end pieces only) and the bite is pulled inside the platform notch (0.6 m was enough, measured); an indestructible category does not mean one state (vanilla: `unbreachable_fort_wall` with an intact and a damaged state). Figures in `fort-asset/references/findings-december-2026.md`, section 18.
 
 ##### Rules learnt from 15 to 18 December 2026

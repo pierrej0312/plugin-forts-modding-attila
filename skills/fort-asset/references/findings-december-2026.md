@@ -309,3 +309,51 @@ Decisions of the author that day: the seven angled walls destructible as vanilla
 - Tech (`tech_marche.py`): vanilla platforms, EF lines and smoke kept unchanged; our hard outline (front foot at z -8.9, city side at 10.5 as the kit straight wall), collision prisms, boxes. Every platform point is on a floor at both states except the stair (risers of 0.25 m under a tilted platform, 0.08 to 0.13 m) and the 10 cm of platform under the parapet (z 0.5 to 0.6), as on the kit walls (`scripts/checks/platform_points_on_floor.py`). `[measured]`
 - Category `unbreachable_fort_wall`, as vanilla; 106 and 105 EF lines in the `models_building` rows, no docking line. Installed in `final_mod` and in the two crusader packs on the author's yes (24 Dec, 19 h). **Not seen in TEd, not tested in game.**
 - Known differences: the EF lines of the terrace front are the vanilla ones, so soldiers stand about 1.3 m further from our thinner parapet; our damaged model keeps its floor where vanilla removes the back corner of the terrace (no platform there at that state); the far LODs of the damaged state stay heavy (2 161 and 2 345 triangles); 1.2 % of one texture set of the intact model has no LOD 3 / 4 surface within 0.3 m, not located; fallen blocks rest at y = 0, so they are partly buried where the terrain rises. `[open]`
+
+## 19. The two 90 degree corners of the kit, destructible as vanilla, 24 December 2026
+
+Decision of the author: the seven angled walls destructible as vanilla, the two 90 degree corners first. Both are installed in `final_mod` and in the two crusader packs on his yes (24 Dec, 21 h 40). **Not seen in TEd, not tested in game.** The five 45 degree pieces are not started.
+
+### Vanilla, the seven angled walls (tech files read)
+
+- 3 states on `piece01`, 2 on each end piece, for all seven. Intact state: `hard01` and a `ground_ad` line (type 26). No docking line, no pipe. `[measured]`
+- The destroyed state calls `roman_fort_bridgingcolumn_right` and `roman_fort_bridgingcolumn_left` (not `eastern_`), one at each end, with a full matrix. External corner: left at (0 ; 0), right at (-20 ; 20); internal corner the same. This settles the conflict noted on 14 December. `[measured]`
+- EF lines: 100 to 122 at the intact state (19 on `angled_joiner`), 5 to 70 at the damaged state, none at the destroyed state. Platforms of the destroyed state: 34 to 69 (4 on `angled_joiner`). `[measured]`
+- Ends: `external_corner` piece03 at x -2 .. 0, piece02 at z 18 .. 20; `internal_corner` piece02 at x -20 .. -18, piece03 at z 0 .. 2. `ground_ad` of the internal corner: (-20 ; 25), (5 ; 25), (5 ; 0). `[measured]`
+
+### Method (`scripts/kit2/coin_etats.py`, `tech_coin.py`, `refait_biais.sh`)
+
+The broken states are composed from the compiled files of the kit straight wall, as for the terre-plein corner (20 Dec): one arm is the straight moved, the other the straight turned a quarter, both cut on the diagonal z = x + 20. The intact state is the corner's own model (`kit_biais.py`).
+
+- **Salient corner** (`COIN_KIND=ext`): arm 1 = straight moved by -10 in x; arm 2 = (x, z) -> (-20 + z, 10 - x). Fill of scree in the outer quadrant.
+- **Re-entrant corner** (`COIN_KIND=int`): arm 1 = straight moved to x -20 .. 0 with its face line at z = 20; arm 2 = (x, z) -> (z, 10 - x). Only the battered feet cross. The square behind the corner (x 0 .. 9.3, z 20 .. 29.3) belongs to neither arm: it is cut out of the corner's intact model, closed by two faces of broken masonry, and stands at every state; at the destroyed state the two column stumps of the kit stand against it (the corner becomes a pillar).
+- Four things measured on the way, which the terre-plein corner of 20 Dec very probably has too (not checked on its files):
+  1. A group that only translates (the mound that rises, the base that sinks) was kept whole by one arm and crossed the diagonal. It is now cut on the diagonal: rubble at its final place, the rest at its start place.
+  2. The second fall of a straight wall keeps the two column stumps as fixed meshes, because the column buildings replace them. At the corner end of each arm no column is called: the stumps vanished at the change of state. On the salient corner they now sink under the scree during the fall, with the fallen block of the end piece that rests on them.
+  3. The two mounds do not have the same height on the diagonal (same mound, another place along the wall), and the fill does not taper as the mound does: dark slits. Curtains of rubble close the cut edges.
+  4. The column model already holds the broken end piece: adding the straight's `piece02` / `piece03` `_destruct02` beside it doubles every face (black patches in a Cycles render).
+- Column placement, read in the straight's tech: `right` is the identity at x = -10, `left` a half turn at x = +10; the matrix is written for row vectors (p M + t). `[measured]`
+
+### Figures
+
+| | Salient | Re-entrant | Vanilla (ext / int) |
+|---|---|---|---|
+| Triangles, intact | 642 | 642 | 3 339 / 3 281 |
+| Triangles, damaged / destroyed | 7 988 / 5 843 | 7 874 / 9 079 | not read |
+| Platforms intact / damaged / destroyed | 9 / 15 / 41 | 11 / 16 / 47 | 4 / 3 / 34 and 7 / 4 / 69 |
+| EF lines intact / damaged | 106 / 97 | 118 / 132 | 100 / 12 and 122 / 12 |
+| First fall: meshes / bones | 114 / 47 | 118 / 47 | not read |
+| Second fall: meshes / bones / triangles | 266 / 132 / 24 365 | 312 / 150 / 28 862 | not read |
+
+- No jump in any fall. Last frame of the first fall: 2 meshes 0.7 and 0.9 m from the damaged state (salient), 10 meshes between 0.4 and 1.1 m (re-entrant: fallen blocks cut on the diagonal in the static model, whole in the fall). Last frame of the second fall: only stumps left. `[measured]`
+- Start of the falls against the state before (3 300 rays on each side): 9 rays differ for the first fall of the salient corner (the corner merlons of the intact model), 29 depth and 39 texture for its second; 5, then 3 and 35, for the re-entrant corner. `[measured]`
+- Columns called at (0 ; 0) and (-20 ; 20), `ground_ad` on the vanilla line, for both.
+- `models_building` rows: 211 and 258 EF lines (every EF line of the tech, all pieces and states); two docking lines each. Format of a docking line in the row: name, start x, start z, end x, end z, direction x, direction z (the straight: (10 ; 0) to (-10 ; 0), direction (0 ; -1)). Salient: one per arm up to the tip, as the terre-plein corner. Re-entrant: one per arm stopped 8 m before the corner `[working rule]`, not measured: vanilla has no docking line on its corners.
+
+### Known gaps
+
+- LODs of the broken states are those of the straight wall: identical or nearly (7 988 at every LOD on the salient corner; 7 833 and 9 125 at the farthest on the re-entrant one).
+- `.meta` files (dust, sounds) are the straight's: their volumes are not moved onto the corner.
+- Re-entrant corner: not checked by measurement that the fixed stumps of the second fall coincide with the column models of the destroyed state; the fallen block of each corner-end piece vanishes at the change of state.
+- The platforms of the broken states are planes over irregular rubble, as on the straight wall: the gap to the surface is often more than 6 cm (`platform_points_on_floor.py` is only meaningful on the intact state there).
+- No film of the falls, no textured render.
