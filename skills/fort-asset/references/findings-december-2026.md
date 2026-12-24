@@ -261,3 +261,30 @@ The re-reading of the conversation left four values in conflict. They were read 
 - Second fall (`piece01_destruct02_anim`): 201 frames, 53 bones, all moving, 98 meshes (9 376 triangles). Some bones end far below the ground (lowest at -292 m) and up to 83 m away: pieces sent out of view rather than left on the ground. `[measured]`
 - End pieces: `piece02_destruct01_anim` 199 frames, 3 bones of which 2 move, 7 meshes (523 triangles); `piece03_destruct01_anim` 101 frames, 3 bones of which 2 move, 7 meshes (478 triangles). `[measured]`
 
+## 17. Corner-chain plates and the stone behind them, measured on 24 December 2026
+
+Rule of the author the same day: chain plates stand a little off the wall and are never embedded in it. `[author's decision]` The installed models (`final_mod`, intact state of `piece01`) were read with `scripts/checks/chain_offset.py`: each chain triangle is looked at from 6 cm in front, and the first other surface of the piece is located. 16 pieces carry a chain mesh. Nothing was modified.
+
+- **Precision of stored positions.** Plain half floats: smallest step between distinct coordinates 0.98 mm for 1 to 2 m from the model origin, 1.95 mm for 2 to 4 m, 3.91 mm for 4 to 8 m, 7.81 mm for 8 to 16 m, 15.62 mm for 16 to 32 m (read on `citadelle_t1`, `tower`, `gate_damascus`). `[measured]` Every gap found is a multiple of 3.9 mm.
+- **LOD 0 to 2, share of the chain area by gap:**
+
+| Piece | coplanar (0 mm) | 7.8 mm | 11.7 mm | 15.6 mm | over 18 mm |
+|---|---|---|---|---|---|
+| `citadelle_t1` | **50.1 %** | 0 | 0 | 49.9 % | 0 |
+| `citadelle_t2`, `gate_elbow` | 0 | 50 % | 0 | 50 % | 0 |
+| `gatehouse` | 0 | 25 % | 25 % | 50 % | 0 |
+| `tower`, `tower_end_left`, `tower_end_right` | 0 | 0 | 75 % | 25 % | 0 |
+| `tower_b_corner_with_extension` | 0 | 0 | 50 % | 50 % | 0 |
+| `citadelle_t3` | 0 | 0 | 33 % | 67 % | 0 |
+| `citadelle_t4_minaret` | 0 | 0 | 25 % | 75 % | 0 |
+| `citadelle_m12` | 0 | 0 | 31 % | 56 % | 13 % |
+| `external_corner_terreplein` | 0 | 0 | 56 % | 13 % | 31 % |
+| `citadelle_t6` | 0 | 0 | 0 | 100 % | 0 |
+| `citadelle_p1`, `gateway` | 0 | 0 | 0 | 50 % | 50 % |
+| `gate_damascus` | 0 | 0 | 0 | 40 % | 60 % |
+
+- **`citadelle_t1`:** the coplanar plates are all those of the faces at x = +16.906 m (15.9 m²) and x = -18.906 m (22.5 m²), beyond 16 m from the origin; the faces at z = +15.766 and -15.766 m (38.4 m²) keep 15.6 mm. `[measured]` So the 12 mm asked by the generator was lost in the 15.6 mm grid.
+- **LOD 3 and 4 (same figures on both):** the simplified stone passes in front of the plates on `citadelle_t3` (17.9 % of the chain area, plus 0.3 % coplanar), `citadelle_p1` (14.7 %, plus 1.7 %), `citadelle_t1` (9.7 %, plus 29.6 % coplanar), `gatehouse` (6.9 %), `gate_damascus` (2.8 %, plus 1.9 %). On the eleven other pieces no plate is coplanar with the stone or behind it at any LOD. `[measured]`
+- What the author saw before stating the rule was not described; whether the coplanar faces of `t1` flicker in game was not observed by us. `[open]`
+- Sills, lintels and shutters are asked 2 mm in front of the stone by the generators; that is below the grid beyond 2 m from the origin. Their compiled gap was not measured. `[open]`
+

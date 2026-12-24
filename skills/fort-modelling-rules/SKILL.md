@@ -17,7 +17,7 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 4. **Oblique parts** are built in a local frame, then moved. After moving, force positive volume and verify the normal direction with a check.
 5. **Openings are organised, never random.** Registers, vertical alignment, centred or evenly spread, symmetric. Read `references/openings.md` before placing a single slit.
 6. **Every walkable place is at least 4.0 m wide.** Below that it is unplayable: change the circulation, do not widen a little. See the `fort-tech-file` skill.
-7. **Corner chains on the main outer corners** of every tower-like body, as transparent overlay plates (atlas band P9), and they receive the dirt of the wall under them.
+7. **Corner chains on the main outer corners** of every tower-like body, as transparent overlay plates (atlas band P9); they receive the dirt of the wall under them, and **they stand OFF the wall, never embedded in it** (author, 24 Dec 2026: "pour ne pas avoir de bug elles doivent être décollé un peu du mur et pas incrusté"). The gap must survive the export: at least 16 mm when the plate is less than 16 m from the model origin, at least 32 mm between 16 and 32 m, at every LOD. Check with `scripts/checks/chain_offset.py`. Read `references/uv-atlas.md`.
 8. **UV per atlas zone**, no stretched or repeated texture. Read `references/uv-atlas.md`.
 9. **Dirt on every piece**, baked in 3D. Render sheets always show atlas + dirt. Read `references/dirt.md`.
 10. **Detail budget**: LOD 0 triangle count of the same order as the vanilla equivalent; count at each delivery. Wood only where it is seen.

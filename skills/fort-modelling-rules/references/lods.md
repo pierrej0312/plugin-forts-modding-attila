@@ -25,7 +25,7 @@ It is the last step of every rebuild chain: `refait_mur.sh`, `refait_tour.sh`, `
    Thresholds: texture 1 % at LODs 1 and 2, 3 % at LODs 3 and 4; dirt mask 2 % at every LOD.
 3. If more than 1 % of the LOD 3 surface is more than 30 cm away from LOD 0, LODs 3 and 4 are rebuilt by merging the faces of one plane (10 degrees), without moving a vertex.
 4. A model under 300 faces keeps its LOD 2 as LOD 3 and LOD 4.
-5. A material missing at LOD 3 or 4 is put back from the previous LOD. **Corner-chain overlays included:** they used to vanish at 400 m.
+5. A material missing at LOD 3 or 4 is put back from the previous LOD. **Corner-chain overlays included:** they used to vanish at 400 m. Keeping them is not enough: at LOD 3 and 4 the simplified stone passes in front of the plates on five buildings (up to 17.9 % of the chain area on `citadelle_t3`, measured 24 Dec 2026). The plates must stay off the stone at every LOD (`uv-atlas.md`, corner chains; `scripts/checks/chain_offset.py`).
 6. Several meshes can share one material: group them by material signature and substitute once per group. Substituting per mesh duplicated the meshes exponentially and the run never ended.
 
 ## Audit (re-measure after any change)

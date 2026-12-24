@@ -32,7 +32,7 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.9.4. The first battles on the Jerusalem map took place on 19 to 23 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+Version 0.9.5. The first battles on the Jerusalem map took place on 19 to 23 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
 #### Language (restored in 0.9.3 from 0.7.9)
 
@@ -1311,6 +1311,33 @@ The re-reading of the conversation left four values in conflict. They were read 
 - Second fall (`piece01_destruct02_anim`): 201 frames, 53 bones, all moving, 98 meshes (9 376 triangles). Some bones end far below the ground (lowest at -292 m) and up to 83 m away: pieces sent out of view rather than left on the ground. `[measured]`
 - End pieces: `piece02_destruct01_anim` 199 frames, 3 bones of which 2 move, 7 meshes (523 triangles); `piece03_destruct01_anim` 101 frames, 3 bones of which 2 move, 7 meshes (478 triangles). `[measured]`
 
+##### 17. Corner-chain plates and the stone behind them, measured on 24 December 2026
+
+Rule of the author the same day: chain plates stand a little off the wall and are never embedded in it. `[author's decision]` The installed models (`final_mod`, intact state of `piece01`) were read with `scripts/checks/chain_offset.py`: each chain triangle is looked at from 6 cm in front, and the first other surface of the piece is located. 16 pieces carry a chain mesh. Nothing was modified.
+
+- **Precision of stored positions.** Plain half floats: smallest step between distinct coordinates 0.98 mm for 1 to 2 m from the model origin, 1.95 mm for 2 to 4 m, 3.91 mm for 4 to 8 m, 7.81 mm for 8 to 16 m, 15.62 mm for 16 to 32 m (read on `citadelle_t1`, `tower`, `gate_damascus`). `[measured]` Every gap found is a multiple of 3.9 mm.
+- **LOD 0 to 2, share of the chain area by gap:**
+
+| Piece | coplanar (0 mm) | 7.8 mm | 11.7 mm | 15.6 mm | over 18 mm |
+|---|---|---|---|---|---|
+| `citadelle_t1` | **50.1 %** | 0 | 0 | 49.9 % | 0 |
+| `citadelle_t2`, `gate_elbow` | 0 | 50 % | 0 | 50 % | 0 |
+| `gatehouse` | 0 | 25 % | 25 % | 50 % | 0 |
+| `tower`, `tower_end_left`, `tower_end_right` | 0 | 0 | 75 % | 25 % | 0 |
+| `tower_b_corner_with_extension` | 0 | 0 | 50 % | 50 % | 0 |
+| `citadelle_t3` | 0 | 0 | 33 % | 67 % | 0 |
+| `citadelle_t4_minaret` | 0 | 0 | 25 % | 75 % | 0 |
+| `citadelle_m12` | 0 | 0 | 31 % | 56 % | 13 % |
+| `external_corner_terreplein` | 0 | 0 | 56 % | 13 % | 31 % |
+| `citadelle_t6` | 0 | 0 | 0 | 100 % | 0 |
+| `citadelle_p1`, `gateway` | 0 | 0 | 0 | 50 % | 50 % |
+| `gate_damascus` | 0 | 0 | 0 | 40 % | 60 % |
+
+- **`citadelle_t1`:** the coplanar plates are all those of the faces at x = +16.906 m (15.9 m²) and x = -18.906 m (22.5 m²), beyond 16 m from the origin; the faces at z = +15.766 and -15.766 m (38.4 m²) keep 15.6 mm. `[measured]` So the 12 mm asked by the generator was lost in the 15.6 mm grid.
+- **LOD 3 and 4 (same figures on both):** the simplified stone passes in front of the plates on `citadelle_t3` (17.9 % of the chain area, plus 0.3 % coplanar), `citadelle_p1` (14.7 %, plus 1.7 %), `citadelle_t1` (9.7 %, plus 29.6 % coplanar), `gatehouse` (6.9 %), `gate_damascus` (2.8 %, plus 1.9 %). On the eleven other pieces no plate is coplanar with the stone or behind it at any LOD. `[measured]`
+- What the author saw before stating the rule was not described; whether the coplanar faces of `t1` flicker in game was not observed by us. `[open]`
+- Sills, lintels and shutters are asked 2 mm in front of the stone by the generators; that is below the grid beyond 2 m from the origin. Their compiled gap was not measured. `[open]`
+
 ### Reference: fort-asset/lessons-learnt.md
 
 #### Lessons learnt on the MK1212 Jerusalem kit (3 to 23 December 2026)
@@ -1429,6 +1456,7 @@ Each entry: what was first done or believed → what had to be done, and the rul
 | Seven files that the scripts load by path (`meta_dust.py`, `jerusalem_wall_kit.py`, `kit_final_logic.py`, `indestructibles.py`, `mk1212_dds.py`, `bc1a.py`, `atlas_layout_mk1212.py`) were never committed: the destruction generator could not run from the plugin alone | A reader noticed one; a search of the scripts for files opened by path found the others | Before each release, search the scripts for `/root/`, `spec_from_file_location` and imports of local modules, and check that each target exists in the plugin |
 | The plugin said the 10 vanilla gates have one docking line; the first reading (28 Nov) said two, and a later sentence replaced it without a new measurement | The two readings were set side by side and the table was read again: two lines, one per state of `piece01` | When two measured values disagree, measure again; never let the more recent sentence win by date alone |
 | The plugin called `citadelle_m7` "not destructible" | The installed tech has 3 states and 4 `.anim` files | The state of a building is read on its installed files, not recalled |
+| On 18 Dec the author asked whether the chains of `t1` were "trop superposées / incrusté au mur"; the answer was "not the overlap", from the generator's 12 mm, without reading the compiled model | On 24 Dec he stated the rule himself; the compiled `t1` has half its chain area coplanar with the stone | A value asked of a generator is not the value in the compiled file: positions are stored on a grid (15.6 mm beyond 16 m). When the author proposes a cause, measure it before setting it aside |
 
 ### Reference: fort-asset/open-questions-22-nov-15-dec-2026.md
 
@@ -1871,6 +1899,8 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 
 **0.9.4 (24 Dec):** measurements only, no rule changed by decision. Stair slopes per building, top of `t3`, the texel the arrow slits read, the bones and meshes of the vanilla falls (`findings-december-2026.md`, section 16). Corrected everywhere: the compiled stone atlas carries a 1-bit alpha and its transparent texels decode as black (the statement "compiled without its alpha" was wrong); the masonry fill of band P9 exists only in a `.tga` that was never compiled; "37 to 38 degrees" was the slope of the court stairs, the kit flights are at 30.2 to 34.8. New and open: 54 platform polygons store a normal that differs from their geometry.
 
+**0.9.5 (24 Dec):** rule of the author on corner chains: the plates stand off the wall, never embedded in it. Measured on the installed models: stored positions sit on a grid (7.8 mm between 8 and 16 m from the origin, 15.6 mm between 16 and 32 m), half the chain area of `citadelle_t1` is coplanar with the stone, and at LOD 3 and 4 the simplified stone passes in front of the plates on `t3`, `p1`, `t1`, `gatehouse` and `gate_damascus` (`findings-december-2026.md`, section 17; `uv-atlas.md`). New checks: `scripts/checks/chain_offset.py`, `scripts/checks/platform_normals.py`. Not fixed: no model was changed. Under test in game by the author: ten tech files with recomputed platform normals (test packs of 24 Dec, `final_mod` unchanged).
+
 ### Reference: fort-asset/working-models-layout.md
 
 #### The `working_models` folder (author's layout, 14 December 2026)
@@ -1989,7 +2019,7 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 4. **Oblique parts** are built in a local frame, then moved. After moving, force positive volume and verify the normal direction with a check.
 5. **Openings are organised, never random.** Registers, vertical alignment, centred or evenly spread, symmetric. Read `references/openings.md` before placing a single slit.
 6. **Every walkable place is at least 4.0 m wide.** Below that it is unplayable: change the circulation, do not widen a little. See the `fort-tech-file` skill.
-7. **Corner chains on the main outer corners** of every tower-like body, as transparent overlay plates (atlas band P9), and they receive the dirt of the wall under them.
+7. **Corner chains on the main outer corners** of every tower-like body, as transparent overlay plates (atlas band P9); they receive the dirt of the wall under them, and **they stand OFF the wall, never embedded in it** (author, 24 Dec 2026: "pour ne pas avoir de bug elles doivent être décollé un peu du mur et pas incrusté"). The gap must survive the export: at least 16 mm when the plate is less than 16 m from the model origin, at least 32 mm between 16 and 32 m, at every LOD. Check with `scripts/checks/chain_offset.py`. Read `references/uv-atlas.md`.
 8. **UV per atlas zone**, no stretched or repeated texture. Read `references/uv-atlas.md`.
 9. **Dirt on every piece**, baked in 3D. Render sheets always show atlas + dirt. Read `references/dirt.md`.
 10. **Detail budget**: LOD 0 triangle count of the same order as the vanilla equivalent; count at each delivery. Wood only where it is seen.
@@ -2516,7 +2546,7 @@ It is the last step of every rebuild chain: `refait_mur.sh`, `refait_tour.sh`, `
    Thresholds: texture 1 % at LODs 1 and 2, 3 % at LODs 3 and 4; dirt mask 2 % at every LOD.
 3. If more than 1 % of the LOD 3 surface is more than 30 cm away from LOD 0, LODs 3 and 4 are rebuilt by merging the faces of one plane (10 degrees), without moving a vertex.
 4. A model under 300 faces keeps its LOD 2 as LOD 3 and LOD 4.
-5. A material missing at LOD 3 or 4 is put back from the previous LOD. **Corner-chain overlays included:** they used to vanish at 400 m.
+5. A material missing at LOD 3 or 4 is put back from the previous LOD. **Corner-chain overlays included:** they used to vanish at 400 m. Keeping them is not enough: at LOD 3 and 4 the simplified stone passes in front of the plates on five buildings (up to 17.9 % of the chain area on `citadelle_t3`, measured 24 Dec 2026). The plates must stay off the stone at every LOD (`uv-atlas.md`, corner chains; `scripts/checks/chain_offset.py`).
 6. Several meshes can share one material: group them by material signature and substitute once per group. Substituting per mesh duplicated the meshes exponentially and the run never ended.
 
 ##### Audit (re-measure after any change)
@@ -2754,6 +2784,12 @@ The MK1212 stone atlas is 2048 x 4096 at 100 px per metre. Another city gets its
 ##### Corner chains
 
 - Overlay plates on the edge with an alpha texture (band P9), not stones painted into the stone atlas.
+- **The plates stand OFF the wall, never embedded in it** (author, 24 Dec 2026: "pour ne pas avoir de bug elles doivent être décollé un peu du mur et pas incrusté"). `[author's decision]` A plate in the plane of the stone, or behind it, flickers or disappears.
+  - **The gap is eaten by the export.** The compiled models store positions as plain half floats: the grid is 0.98 mm between 1 and 2 m from the model origin, 1.95 mm (2 to 4 m), 3.9 mm (4 to 8 m), 7.8 mm (8 to 16 m), 15.6 mm (16 to 32 m). A gap smaller than the grid at the place of the plate comes out as 0 or as one step, depending on where the wall falls on the grid. `[measured]`
+  - The generators asked for 12 mm. Measured on the installed models (24 Dec 2026): 7.8 to 23.4 mm on most buildings, but **0 mm on half the chain area of `citadelle_t1`**: its two faces at x = +16.906 and x = -18.906 m are beyond 16 m, where the grid is 15.6 mm, and all their plates are coplanar with the stone; its faces at z = +-15.766 m keep 15.6 mm. This is the tower the author pointed at on 18 Dec ("trop superposées / incrusté au mur ?"). `[measured]`
+  - **Gap to ask for:** at least 16 mm for a plate less than 16 m from the model origin, at least 32 mm between 16 and 32 m (one full grid step more than the grid, so that rounding cannot cancel it) `[working rule]`; or keep the chain faces within 16 m of the origin; or export with the extra precision the add-on offers (scale stored in the fourth half float), which was not tried `[open]`.
+  - **At LOD 3 and 4 the simplified stone must not pass through the plates.** Measured: stone in front of the plate on 17.9 % of the chain area of `citadelle_t3`, 14.7 % of `citadelle_p1`, 9.7 % of `citadelle_t1`, 6.9 % of `gatehouse`, 2.8 % of `gate_damascus`; none on the four kit towers, `t2`, `t4_minaret`, `t6`, `m12`, `gateway`, `gate_elbow`, `external_corner_terreplein`. `[measured]` Simplify the stone with its corner edges locked, or move the plates with the stone.
+  - Check every LOD of every piece with `scripts/checks/chain_offset.py` (it fails when any plate area is coplanar with the stone or behind it). Figures: `fort-asset/references/findings-december-2026.md`, section 17.
 - **On the main outer corners of every tower-like body**: kit towers, gate towers, gatehouse, gateway block, citadel towers. From above the string course to under the brackets.
 - Not on wall ends, door jambs, buttresses or re-entrant corners.
 - At a corner hidden by a brattice or an extension, the chain stops under it or starts above it.
@@ -3423,7 +3459,7 @@ For walls, run `geometry-qa` on the **damaged and destroyed exports** too, not o
 
 Result first, numbers, remaining gaps with the reference, what is stylisation without source, what was approximated, and what was and was not tested in TEd or in game. Before the author tests a map, run the tile checks of the `fort-siege-map` skill. Keep previous versions; new files get a version suffix.
 
-**Before saying an asset is ready, go through `references/defects-seen-by-the-author.md`**: the table of every defect the author found by eye in TEd, on a render or in game (43 rows and 10 found by measurement, 15 to 24 December, with cause, fix, rule and status) and its closing list "Look for these in TEd". A defect of that table seen again is blocking. The defects, remarks and refusals of the first weeks (22 November to 14 December: 150 rows from the author, 58 found by measurement, and 22 patterns that came back more than once) are in `references/defects-seen-by-the-author-22-nov-14-dec.md`: read its section 3 before showing a render.
+**Before saying an asset is ready, go through `references/defects-seen-by-the-author.md`**: the table of every defect the author found by eye in TEd, on a render or in game (44 rows and 10 found by measurement, 15 to 24 December, with cause, fix, rule and status) and its closing list "Look for these in TEd". A defect of that table seen again is blocking. The defects, remarks and refusals of the first weeks (22 November to 14 December: 150 rows from the author, 58 found by measurement, and 22 patterns that came back more than once) are in `references/defects-seen-by-the-author-22-nov-14-dec.md`: read its section 3 before showing a render.
 
 Before writing or trusting a check, read `references/check-pitfalls.md` (checks that were wrong, known non-defects, review protocol).
 
@@ -3794,7 +3830,7 @@ The earlier defects, remarks and refusals (22 November to 14 December 2026, seen
 | 6 | "Beaucoup de problème de texture après le lod1" on the kit and the citadel; "il ne faut pas que ça soit moche de loin" | TEd, 18 Dec 2026 (17 screenshots after the first placement) | The old LOD tool welded by position then collapsed: moved vertices kept the UVs of other faces (10 % of the stone stretched at LOD 1, 16 % at LOD 3; citadel up to 57 % and 77 %) `[measured]` | LOD 1 and 2 without moving any vertex; LOD 3 and 4 with UVs reprojected from LOD 0 (stretched stone 0.7 % and 0.6 %) | Never weld then collapse; softer LODs (97 % and 93 % of the triangles) | fixed `[measured]` |
 | 7 | Models look dark, "melted", from LOD 1; "LOD2 s'affiche très vite" on big buildings seen from far | TEd, 18 Dec 2026 | Vertices welded across sharp edges: the shading was smoothed, 5 500 m² of dark streaks on 152 files; the UVs were right `[measured]` | Final pass `fixlod_rmv2.py`: every LOD corner takes the LOD 0 normal | Audit of every LOD of every model, as the last step of every rebuild | fixed `[measured]` |
 | 8 | Corner chains vanish from 400 m (not seen by the author: a remainder of the LOD rebuild, first accepted by the assistant, refused by the author) | Report of the LOD rebuild, 18 Dec 2026 (no TEd view) | The alpha overlays were dropped at LOD 3 and 4 `[measured]` | Overlays kept at LOD 3 and 4; their detachment from the simplified wall measured (13 cm at worst, on 2 % of the chain area of t1) | A material missing at a LOD is put back from the previous LOD; an overlay triangle is no further from the LOD 3 stone surface than from the LOD 0 one, limit 10 cm | fixed `[measured]`; "not visible at 400 m" is a deduction `[hypothesis]` |
-| 9 | "t1 a un gros problème pour ses chaines d'angle peut être qu'elles sont trop superposées / incrusté au mur ?" (black chains) | TEd, 18 Dec 2026 | Not the overlap, the chains were not too embedded: BOB compiled the stone diffuse in DXT1 (header read), without alpha, so the transparent gaps between the chain blocks came out black; 16 citadel models affected `[measured]` | Overlays cut block by block in UV space (36 opaque blocks of P9, 2 px margin); the black voids of the chain band filled in the stone atlas. Only the diffuse matters for the black; normal, gloss and specular hold harmless values in the same voids and were filled for consistency | Read the header of every compiled `.dds`; no dependence on alpha | not retested: the black stays in game until the author compiles the corrected atlas with BOB |
+| 9 | "t1 a un gros problème pour ses chaines d'angle peut être qu'elles sont trop superposées / incrusté au mur ?" (black chains) | TEd, 18 Dec 2026 | Two causes. (a) The transparent gaps between the chain blocks came out black: the compiled DXT1 atlas turns every transparent texel black and the stone material shows it; 16 citadel models affected `[measured]`. (b) The author's own diagnosis, set aside on 18 Dec without measuring it, was right for `t1`: on the installed model half the chain area (the two faces beyond 16 m from the origin) is coplanar with the stone, the 12 mm gap having vanished in the 15.6 mm grid of the stored positions `[measured, 24 Dec]` | (a) Overlays cut block by block in UV space (36 opaque blocks of P9, 2 px margin): the chain meshes read 0 % of transparent texels on the installed atlas `[measured, 24 Dec]`. The masonry fill of the band was only made in a `.tga` that was never compiled, and would change nothing. (b) Not fixed | Measure the plate-to-stone gap in the compiled model before answering "it is not the overlap"; chains stand off the wall (row 44) | (a) not re-seen by the author since; (b) open: `t1` still has coplanar plates |
 | 10 | "Beaucoup de problèmes avec les fondations, le unwrap est pas proportionnel sur certains models" | TEd, 18 Dec 2026 | 18 m of underground stone laid on zone P8, which is 4.96 m high: squeezed 3.6 times (84 to 100 % of the underground stone stretched; only m6a, m6b, m6c and t1 were right) `[measured]` | Underground stone sliced every 4.96 m and unwrapped in P8 at 100 px/m (`fondations_rmv2.py`); LOD 3 and 4 cut then reprojected | UV area / 3D area = 1 on foundations | fixed `[measured]` |
 | 11 | Kit foundations shallower than those of the citadel | TEd, 18 Dec 2026 | The kit stopped at -2 m, the citadel at -18 m `[measured]` | Kit dug to -18 m (79 files) | -18 m everywhere `[author's decision]` | fixed `[measured]` |
 | 12 | "Tâches noires sur toutes les plateformes c'est surement à cause de gloss_map de la texture floor ?" | TEd, 18 Dec 2026 | The floor gloss_map is made of large blurred blobs with almost white points (17 to 255, mean 128); probable cause, not verified in game `[hypothesis]` | A floor gloss without the bright blobs was built on 18 Dec; the result was not read. Test proposed: a uniform grey gloss | none | not retested. The corrected gloss was delivered as `jerusalem_fort_floor_atlas_gloss_map_sans_taches.tga`, not said to be compiled `[measured]` |
@@ -3829,6 +3865,7 @@ The earlier defects, remarks and refusals (22 November to 14 December 2026, seen
 | 41 | Units do not walk on the vanilla stone bridges (`bridge_stone_1`): they pass under the deck | Game, 21 Dec 2026 | Our own change: `height_map_mesh` had been set to 0 for 4 keys in the Assembly Kit db so that BOB could compile without their missing `.cs2`; the vanilla bridge then no longer stamps the relief, units walk 8 to 13 m under the deck `[measured]` | The kit's own bridges on the relief recipe (see `fort-modelling-rules/references/bridges.md`); the 4 values were not restored | A relief bridge works only if BOB has its `.cs2` and `height_map_mesh` is 1 | fixed for the kit bridges `[in game]`; the vanilla bridge is still off on this map |
 | 42 | Troops can only move on the lowest ground, appear in the valley instead of the city, and the rest of the map looks like mountains | Game, 21 Dec 2026 | 24 % of the playable tile above 30 degrees, merged by BOB into one no-go area around the city `[measured]`; the defender's deployment zone lay entirely on no-go terrain. The mountains at loading are the 25 tiles TEd adds around the map | Go regions enlarged by the author in TEd, map regenerated | The go zone covers the whole walkable area; see `fort-siege-map/references/terrain-zones-ai.md` | fixed `[in game]`; the Lite Building zone was corrected for the same test, which did what is not isolated |
 | 43 | The AI deploys its 120 units in 3 lines across the whole map | Game, 22 Dec 2026 | One deployment point per AI army `[code]`; why three ranks is not known `[open]` | None | Split the units into several armies; approach lines only set place and facing (see `terrain-zones-ai.md`) | open: the author did not say whether the AI attacked or defended |
+| 44 | "pour ne pas avoir de bug elles doivent être décollé un peu du mur et pas incrusté" (corner chains; what he saw that day was not described) | Message of 24 Dec 2026 | Measured the same day on the installed models: plates coplanar with the stone on half the chain area of `citadelle_t1` at every LOD; simplified stone in front of the plates at LOD 3 and 4 on `t3` (17.9 %), `p1` (14.7 %), `t1` (9.7 %), `gatehouse` (6.9 %), `gate_damascus` (2.8 %). The 12 mm asked by the generators is below the 15.6 mm grid of stored positions beyond 16 m from the origin `[measured]` | Not fixed yet | Chain plates stand off the wall at every LOD: at least 16 mm within 16 m of the origin, 32 mm beyond; `scripts/checks/chain_offset.py` on every compiled piece `[author's decision]` for the rule, `[working rule]` for the figures | open |
 
 ##### 2. Defects of the same kind found by a measurement or an audit, not seen by the author
 
@@ -3866,6 +3903,7 @@ Each line comes from the rows named in brackets.
 - Relief bridges: the map was regenerated after the bridge was placed or moved (32).
 - Ladders and stairs, to watch in a battle because they are not settled: ladders on a ground-level wall, the rubble ramp of m6b, the door walls, the walked stair against the towers, firing lines of ground-level walls during deployment (27, 30, 31, 37, 39).
 - Dirt masks: each building wears its own mask, not that of a neighbour nor one baked before its present UVs (seen on `t1`, `t2`, `p1`, 15 Dec 2026). Kerbs on the court side: continuous, meeting in an L, no stub that sticks out, no hole (`massif` / `m10`, `p1` / `m12`, 15 Dec 2026).
+- Corner chains: from close and from far (LOD 3 starts around 400 m), on every face of the tower. A chain that flickers, looks sunk in the wall or vanishes on one face only is a plate in the plane of the stone or behind it; the faces farthest from the centre of the building are the ones at risk.
 
 ## Skill: fort-siege-map
 
@@ -4880,7 +4918,7 @@ You are the geometry inspector. The author's standard: "geometry must be clean".
 - Ray casting from outside on a grid: faces hit from behind (location and normal of each hit).
 - Loose parts: connected components; any component not touching the body, any component thinner than 0.3 m, any slab left by a cut (underside closer than 0.6 m below a break face).
 - Negative or zero volumes among boolean operands if the build log lists them.
-- Coplanar overlapping faces; z-fighting pairs (two faces of different pieces closer than 2 cm and parallel). Known and accepted, to be listed apart: corner-chain overlays 12 mm in front of the stone, sills, lintels and shutters 2 mm in front of it `[working rule]`. Whether these distances flicker from afar is not verified in game.
+- Coplanar overlapping faces; z-fighting pairs (two faces of different pieces closer than 2 cm and parallel). To be listed apart: corner-chain overlays, which must stand OFF the stone and never be embedded in it (author, 24 Dec 2026). "12 mm in front" is what the generators asked for, not what the compiled model holds: positions are stored on a grid of 7.8 mm between 8 and 16 m from the origin and 15.6 mm between 16 and 32 m, and half the chain area of `citadelle_t1` came out coplanar with the stone `[measured]`. Run `scripts/checks/chain_offset.py` on the compiled `.rigid_model_v2` of every piece, every LOD: any chain area coplanar with the stone or behind it is blocking. Sills, lintels and shutters are 2 mm in front of the stone in the generators `[working rule]`: that is below the grid beyond 2 m from the origin, so their compiled gap must be measured the same way; not measured yet `[open]`.
 - Gaps: timber not touching what carries it, covering not closed against a wall, daylight above door leaves (ray through the passage above the leaves).
 - Voids visible from outside: a corridor whose end wall is visible, a large black face seen from above.
 - Triangle count per piece and material, compared with the vanilla equivalent; LOD levels present or missing.
