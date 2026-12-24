@@ -131,3 +131,13 @@ The same PC folder holds 152 `.py` files; about 90 file names are not in the plu
 `rmv2_format` (imported by `clean/roundtrip.py`, `kit2/etats.py`, `tech/kit_destr_logic.py`) is not a script of ours: it is a module of the Blender add-on `io_scene_rmv2` 1.22.4 (the author keeps the archive as `attila modding/reference/_rmv2_addon.tgz`). Put the add-on's folder on the Python path before running these three. `shapely` (`kit2/cit_coin.py`, `kit2/tech_cit_bloc.py`) and `minidump` (`pack_map/dumpctx.py`) are pip packages.
 
 Check added to the release routine: every file a script opens or loads by path must exist in the plugin (search the scripts for `/root/` and for `spec_from_file_location`).
+
+## 0.9.9 (24 December 2026): stepped bastions
+
+- `kit2/refait_marche.sh <marche_up|marche_down> [nobuild]`: builder, dirt, chain dirt, export, LODs, texture names, -18 m foundations, LOD fix, into `lot_marche/<key>`.
+- `kit2/marche_destr.py` (`KIT=marche_up|marche_down`, arguments `piece01` and / or `bouts`): damaged state, fall and end pieces with the wall chain at `levels = 2`. Needs `/root/w/eastern_fort_straight/game_files` (archive `reference/_efs.tgz` on the author's PC) and `meta_dust.py` on the path.
+- `kit2/tech_marche.py <lot folder>`: tech built on the vanilla tech of the same building (expects it in `marche24/van/`); writes `listes_db_<kit>.json` beside the lot folder.
+- `kit2/assemble_marche.sh <kit>`: copies the damaged files into the lot, then LODs, texture names, foundations and LOD fix on the new static models.
+- `kit2/vue_rmv2.py -- <out prefix> "<views>" file...`: clay views of compiled models, break faces in brown.
+- `checks/platform_points_on_floor.py -- <tech> <state index> <1> file...`: every platform point of one state against the LOD 0 of the given models.
+Paths inside these scripts are those of the machine they were written on.

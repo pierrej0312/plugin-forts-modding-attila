@@ -120,7 +120,7 @@ def bout(x0, x1, base):
         return body, (lambda bm: [])
     return b
 P1 = piece('piece01', b01, (15.0, 25.0)); P2 = piece('piece02', bout(E, L, WY), (15.0,)); P3 = piece('piece03', bout(-L, -E, H), (25.0,))
-n = C.chains('piece01', MA, [((S * XB, YF), S, 1, 2.8), ((-S * L, YF), -S, 1, 2.8)], H - 0.25); print('chains: faces', n)          # corner chains on the two front corners of the bastion, from the string course to the cornice
+n = C.chains('piece01', MA, [((S * XB, YF), S, 1, 2.8), ((-S * L, YF), -S, 1, 2.8)], H - 0.25, EPS=0.015625)          # 24 Dec (author: plates stand off the wall): 15.6 mm = whole steps of the half-float grid at 7 and 10 m (3.9 and 7.8 mm); 12 mm came out as 11.7; print('chains: faces', n)          # corner chains on the two front corners of the bastion, from the string course to the cornice
 for m in list(bpy.data.materials):
     if m.name.startswith('role_'): bpy.data.materials.remove(m)
 for o in list(bpy.data.objects):
