@@ -32,7 +32,7 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.9.6. The first battles on the Jerusalem map took place on 19 to 23 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+Version 0.9.7. The first battles on the Jerusalem map took place on 19 to 23 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
 #### Language (restored in 0.9.3 from 0.7.9)
 
@@ -1902,6 +1902,8 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 
 **0.9.5 (24 Dec):** rule of the author on corner chains: the plates stand off the wall, never embedded in it. Measured on the installed models: stored positions sit on a grid (7.8 mm between 8 and 16 m from the origin, 15.6 mm between 16 and 32 m), half the chain area of `citadelle_t1` is coplanar with the stone, and at LOD 3 and 4 the simplified stone passes in front of the plates on `t3`, `p1`, `t1`, `gatehouse` and `gate_damascus` (`findings-december-2026.md`, section 17; `uv-atlas.md`). New checks: `scripts/checks/chain_offset.py`, `scripts/checks/platform_normals.py`. 0.9.6 adds `scripts/checks/chain_push.py` and the test copies of five models with the plates moved off the stone (`working_models/_TEST_chaines_decollees_24dec`). Not fixed: no installed model was changed. Under test in game by the author: ten tech files with recomputed platform normals (test packs of 24 Dec, `final_mod` unchanged).
 
+**0.9.7 (24 Dec):** the author asked whether a gatehouse with a drawbridge is possible. Reading of the vanilla gate files and open questions in `fort-modelling-rules/references/doors.md` (last section) and `fort-siege-map/references/open-questions.md` (A11). Nothing built, nothing tried.
+
 ### Reference: fort-asset/working-models-layout.md
 
 #### The `working_models` folder (author's layout, 14 December 2026)
@@ -2451,6 +2453,19 @@ The ram needs flat, straight ground up to the leaves. The threshold of the gate 
 - **No slit between the closed leaves** (author's decision). The shared leaves had a 4 mm gap at x = 0 (visible daylight line). The inner-edge vertices of both leaves sit at x = 0. The generator is corrected (`gh2_porte.py`, gap 0; `gh2_porte_v1_fente_4mm.py` is the old one); keep the scripted check on any gate: the smallest |x| of the leaves mesh is 0.
 - **Gate bodies and towers have no destruction state; only the leaves do**, with one clip for every gate of the kit because they share passage and leaves. The script of that day, `vantaux_casses.py`, is replaced by `vantaux_vanilla.py` and `vantaux_etats.py` (vanilla curves, 9 December).
 - Tests that hold for any leaf animation: the open leaf ends at larger z than at rest (a swing with the wrong sign opens it toward the attacker); |x| of the open leaf against the half width of the passage; when rendering frames, every helper copy of the final pose is hidden, or it shows in frame 0. (The pivot and the 100 degree swing of the original line concern the dropped animation.)
+
+##### A gatehouse with a drawbridge: what the game offers (question of the author, 24 Dec 2026)
+
+Nothing here was built or tried. It is the reading of the vanilla gate files against what a drawbridge needs.
+
+- **A deck that swings.** The leaves piece (`piece02`) is animated by bones: opening and closing clips of 115 frames with 2 bones turning 94 degrees, and two destruction clips. A deck turning about a horizontal axis is the same kind of clip. `[measured]` for the format; a horizontal axis was never seen in game `[open]`.
+- **A clip that differs from vanilla is accepted for the destruction.** Our leaves turn 88 degrees and not 94, and our `gate_closed_destruct_anim` has 36 bones against 19 in vanilla; the ram broke our gate in a battle without a crash (23 Dec). `[in game]` Whether our leaves were seen opening and closing for friendly troops was not reported. `[open]`
+- **Blocking the way when it is up.** The tech of `piece02` holds, in each state, one `gates` element with two collision meshes, `collision3d_gate_closed` (vanilla: a box 9 m wide, 8.5 m high, 0.5 m thick across the passage, z 1.5 to 2.0) and `collision3d_gate_ajar` (two boxes along the open leaves, z 2.0 to 6.5), and hard lines `gate_closed_hard01` (the bar across) and `gate_ajar_hard01` / `hard02` (along the open leaves). The game swaps the closed set for the ajar set. `[measured]` on `eastern_fort_gateway_e`.
+- **No walkable surface is tied to open or closed.** `piece02` has no platform and no pipe in either state; platforms belong to a destruction state of a piece, not to the open or closed position of the gate. `[measured]` on that one vanilla file. So the ground under the deck has to exist all the time. Our bridges only work in game as relief (`bridges.md`), that is raised terrain: with the deck up, a causeway would show where the void should be. No way is known to make a surface walkable only while the gate is open. `[hypothesis]`
+- **The ram.** It docks on the line 1 m in front of the leaves and needs flat, straight ground up to them. If the raised deck is the door, the ram crosses the place of the ditch to reach it. `[working rule]`
+- **What looks feasible:** a fixed bridge in relief, and a moving deck that is the leaf of the gate: down, it lies on the fixed bridge and units pass; up, it closes the gate and the `gate_closed` bar blocks the way; broken by the ram, it falls with a destruction clip. **What is not expected:** an open, impassable ditch under the raised deck. `[hypothesis]`
+- **First test, without any modelling:** in a test copy of the gateway tech, move the `gate_closed` hard line and its collision mesh a few metres forward, and watch in a battle where units stop while the gate is closed and where the ram docks. If the game follows, the bar could sit at the outer end of the bridge and cut the access to it while the deck is up. `[open]`
+- Also unknown: how the siege AI treats such a gate (the author says the AI only breaks outer gates; no test of ours). `[open]`
 
 ### Reference: fort-modelling-rules/geometry.md
 
@@ -4225,6 +4240,9 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 - Does the game accept a gate without a leaves piece (category `gate`, as `citadelle_p1`)? No in-game result on `p1`. Declaring a tunnel block as such a gate would make it stop being an indestructible wall for the game. [open]
 - `ground_ad` across a passage: on a block of a wall category it "probably amounts to drawing a wall across the passage" (the game inserts the wall lines of wall-category buildings into the walkable ground); a vanilla GATE has such a line. The WCE doc does not say precisely what the game does with these lines. [hypothesis]
 - Is the `ground_ad` of the ground-level corner right as a 3-point polyline (-19.5 ; 20) -> (-19.5 ; 0.5) -> (0 ; 0.5)? The `ground_ad` of vanilla `eastern_fort_external_corner` was not read. Settled by: reading it. [open]
+- Drawbridge (author, 24 Dec 2026): does the game accept the `gate_closed` hard line and collision mesh of the leaves piece away from the leaves, for instance at the outer end of a bridge? Never tried; test described in `fort-modelling-rules/references/doors.md`. [open]
+- Does a gate clip whose bones turn about a horizontal axis (a deck that lifts) play like the vanilla leaves? The format is the same; never seen in game. [open]
+- Can a surface be walkable only while a gate is open? Nothing in the vanilla gateway tech allows it (no platform on the leaves piece in either state). [hypothesis]
 
 ###### A12. Hard outlines, collision, camera
 

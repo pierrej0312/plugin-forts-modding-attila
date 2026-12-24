@@ -114,6 +114,9 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 - Does the game accept a gate without a leaves piece (category `gate`, as `citadelle_p1`)? No in-game result on `p1`. Declaring a tunnel block as such a gate would make it stop being an indestructible wall for the game. [open]
 - `ground_ad` across a passage: on a block of a wall category it "probably amounts to drawing a wall across the passage" (the game inserts the wall lines of wall-category buildings into the walkable ground); a vanilla GATE has such a line. The WCE doc does not say precisely what the game does with these lines. [hypothesis]
 - Is the `ground_ad` of the ground-level corner right as a 3-point polyline (-19.5 ; 20) -> (-19.5 ; 0.5) -> (0 ; 0.5)? The `ground_ad` of vanilla `eastern_fort_external_corner` was not read. Settled by: reading it. [open]
+- Drawbridge (author, 24 Dec 2026): does the game accept the `gate_closed` hard line and collision mesh of the leaves piece away from the leaves, for instance at the outer end of a bridge? Never tried; test described in `fort-modelling-rules/references/doors.md`. [open]
+- Does a gate clip whose bones turn about a horizontal axis (a deck that lifts) play like the vanilla leaves? The format is the same; never seen in game. [open]
+- Can a surface be walkable only while a gate is open? Nothing in the vanilla gateway tech allows it (no platform on the leaves piece in either state). [hypothesis]
 
 ### A12. Hard outlines, collision, camera
 
