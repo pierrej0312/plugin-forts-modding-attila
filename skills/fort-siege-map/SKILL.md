@@ -25,7 +25,7 @@ The map belongs to the author: he edits it in TEd and compiles it with "save as 
 - Vanilla walls never turn at a joint, only inside a piece. A change of direction is one custom piece that contains the elbow (`cit_coude.py` is the reference), with kit ends (platform corners at z 0.5 / 3 / 9) on both sides.
 - **Room for the ram in front of a gate: no threshold is known.** Failing case [in game]: a gateway opening on a closed pocket 17 to 22 m wide, its axis hitting a building 25 m ahead, the terrain dropping 6 m; the ram stopped and never moved again. Working case [in game, no crash; the author did not report on the pivoting]: the passage of the leaves starts 11.7 m from the face of the wall that returns beside it, i.e. 9.7 m of free ground beyond the 2 m base. The ground is flat at gate level under the gate and on the approach.
 - **0.69 m is the smallest gap between two hard outlines seen working** (gateway / tower); the author closes such a gap with a no-go zone and decor in TEd. Decimal coordinates alone did not crash a wall (m6b has them, at exactly 90 degrees).
-- A custom piece takes every detail of the kit wall from its first version (copings, slits, string course, cornices, gargoyles, 0.2 m kerb). A plain-volume first version is refused.
+- A custom piece takes every detail of the kit wall from its first version (copings, slits, string course, cornices, gargoyles, 0.2 m kerb). A plain-volume first version of a piece is refused (a whole layout may be studied in plain volumes first).
 
 ## 3. Hard outlines act in plan
 
@@ -86,6 +86,7 @@ Then copy the BOB pack (`assembly_kit/retail/data/<name of the saved battlefield
 
 ## References (re-reading of the session of 15 to 24 December 2026, every statement with its evidence)
 
+- `references/campaign-tile.md` : how a custom tile becomes a campaign siege map (`tile_upgrades.xml`, `main_attila_map`, tile edges, horizon, target cities, the author's decisions on tiles). Nothing in it was tried in game.
 - `references/tools-ted-bob-wce.md` : what TEd, BOB and WCE read and write, their failures and workarounds, layers, packs and db tables, reading a crash report.
 - `references/terrain-zones-ai.md` : tile heights, go / no-go / lite zones, wall zones, fort perimeter, deployment, capture points, siege AI and AI deployment, placing gates, room for the ram, what needs a regeneration.
 - `references/open-questions.md` : every open question and untested hypothesis, map side and asset side, with the test that would settle it. **Read it before presenting anything as known.**

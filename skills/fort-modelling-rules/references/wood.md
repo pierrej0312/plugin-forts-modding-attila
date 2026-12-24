@@ -13,3 +13,7 @@ Wood atlas: 1024 x 1024 at 200 px per metre. B1 planks, B2 beams (four rows of 0
 - Build timber in the local frame of an oblique wall, then move it, like oblique stone.
 - Checks: no EF line within 30 cm of a timber; nothing within 2 m above a platform.
 - Budget: wood is a second material. The first corner-tower walkway cost 1 194 triangles; the guardhouse roof that replaced it costs 368.
+
+## Wood in broken states (measured on the Jerusalem walls, 5 Dec) (restored in 0.9.3 from 0.7.9)
+
+- An object counts as timber when it has no stone material and at least 3 islands with volume (smallest bounding dimension over 2 cm), whatever its face count. Flat planes (walkway floor, step tops) are always cut by the breach.

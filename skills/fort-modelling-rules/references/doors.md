@@ -3,7 +3,7 @@
 Leaves atlas: 2048 x 1024 at 113.8 px per metre. Script: `gh2_porte.py`; `vantaux_ref.py` extracts the validated leaves once so every gate reuses them.
 
 - All gates of the kit share the same passage (9 x 8.5 m) and the same leaves.
-- **V1 = the whole door seen from outside**, laid once over both leaves; **V2 = the whole door seen from the city**; V3 = edges. Never keep vanilla UVs: each leaf showed the whole texture.
+- **V1 = the whole door seen from outside**, laid once over both leaves (1024 x 968 px for 9.0 x 8.5 m, joint at x = 512); **V2 = the whole door seen from the city**; V3 = edges. The leaves have a straight top: no arch is painted. `[measured]` Never keep vanilla UVs: each leaf showed the whole texture.
 - Two leaves of 4.5 x 8.5 m, 0.5 m thick, simple boxes.
 - **Diagonal braces are real tilted planks**, UV rotated with the plank.
 - **Closing bar modelled**, the most protruding piece on the city side, held by four cramps, in its own vertex group.
@@ -27,7 +27,7 @@ Tools: `vanilla_anim_analyse.py` (measures and films any animated model), `vanil
 
 Measured on vanilla: `gate_closed` / `gate_open` 1 mesh, 132 triangles, one LOD, open = 94 degrees; `gate_opening_anim` / `gate_closing_anim` 115 frames, 2 bones; `gate_open_destruct_anim` 7 frames, 2 bones (the open leaves swing 8-9 degrees towards shut, peak at frame 3, and come back); `destruct02_gate_open` 164 triangles (open leaves with a small notch). The .meta files hold SOUND_BUILDING events and EFFECT points.
 
-`vantaux_etats.py` writes all of them with our leaves (curves in `vanilla_gate_open_close.json`, dumped by `vanilla_gate_open_close_dump.py`). Set `KD.DUR = (frames - 1) / FPS` before each animated export so the length equals vanilla (167, 115, 115, 7). Choices waiting for the author: open angle 88 degrees instead of 94 (vanilla curves scaled); the bar is whole when shut and cut in the middle, each half riding its leaf, as soon as the gate opens. Not done: .meta files, installation, tech check, in-game test.
+`vantaux_etats.py` writes all of them with our leaves (curves in `vanilla_gate_open_close.json`, dumped by `vanilla_gate_open_close_dump.py`). Set `KD.DUR = (frames - 1) / FPS` before each animated export so the length equals vanilla (167, 115, 115, 7). Choices confirmed by the author on 14 Dec 2026: open angle 88 degrees instead of 94 (vanilla curves scaled; at 94 the tip of our thicker leaf would be 0.31 m inside the passage wall `[measured]`); the bar is whole when shut and cut in the middle, each half riding its leaf, as soon as the gate opens; a notch of 0.3 m x 1 m at about 3 m high on each leaf in the broken open state (the vanilla notch was not read). `[author's decision]` The `.meta` files and the tech were fitted the same day (`meta_vantaux.py`, `tech_vantaux.py`).
 
 ## Leaves broken by a ram (physics)
 
@@ -68,8 +68,12 @@ Rule of the author (8 Dec 2026): the ram breaks the door in the middle, the leav
 - Cost measured on the gateway: 36 meshes / 36 bones, 676 triangles for the fall model (144 triangles and 3 bones for the previous hand-made version).
 - **In game (23 Dec 2026): the leaves of the gateway break under the ram without a crash**, at 0 degrees and at 135 degrees on whole coordinates. Our leaves carry the file names of the vanilla gate and the vanilla structure in the tech. Not measured: which vanilla state and animation slot the game plays.
 
-To do: game files of the leaves piece (closed, open, opening, closing, broken) are still vanilla; decide what the bar does when the door opens normally; "broken door" state.
-
 ## Ground in front of a gate
 
-The ram needs flat, straight ground up to the leaves. The model's threshold is at terrain level; the ground comes from the battle map, not from the building. A bent-entrance barbican may be more historical but blocks the ram's straight line: it is a gameplay decision for the author.
+The ram needs flat, straight ground up to the leaves. The threshold of the gate passage is at terrain level; the ground comes from the battle map, not from the building. (The floor of a small ground door of a tower is 3 cm above y = 0, so that it is not coplanar with the terrain `[measured]`; flicker not seen in game.) A bent-entrance barbican may be more historical but blocks the ram's straight line. For the Damascus gate the author refused it (5 Dec 2026, « ça va empêcher le bélier d'approcher »; the behaviour of the ram is not tested). For another gate, ask him again, with this precedent.
+
+## Broken leaves and the closed-door slit (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+- **No slit between the closed leaves** (author's decision). The shared leaves had a 4 mm gap at x = 0 (visible daylight line). The inner-edge vertices of both leaves sit at x = 0. The generator is corrected (`gh2_porte.py`, gap 0; `gh2_porte_v1_fente_4mm.py` is the old one); keep the scripted check on any gate: the smallest |x| of the leaves mesh is 0.
+- **Gate bodies and towers have no destruction state; only the leaves do**, with one clip for every gate of the kit because they share passage and leaves. The script of that day, `vantaux_casses.py`, is replaced by `vantaux_vanilla.py` and `vantaux_etats.py` (vanilla curves, 9 December).
+- Tests that hold for any leaf animation: the open leaf ends at larger z than at rest (a swing with the wrong sign opens it toward the attacker); |x| of the open leaf against the half width of the passage; when rendering frames, every helper copy of the final pose is hidden, or it shows in frame 0. (The pivot and the 100 degree swing of the original line concern the dropped animation.)

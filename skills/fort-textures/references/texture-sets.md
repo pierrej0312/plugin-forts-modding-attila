@@ -13,11 +13,11 @@ Also referenced by our own exported walls: `fort_eastern_walkway_diffuse` (walkw
 
 So the set per material is **diffuse, normal, specular, gloss_map**. A dirt map, a dirt mask and a mask are referenced by the stone material. Roughness and metalness maps were not found in these materials.
 
-Not verified: the role of the `mask` file, how the shader combines dirt map and dirt mask, which DDS compression each map expects, whether the gloss map is read from one channel or all. Measure on vanilla files or test in game before stating any of these.
+Read in the vanilla stone files (`fort-asset/references/findings-22-30-november-2026.md`, section 8): diffuse DXT1; normal DXT5 packed R 255, G = Y, B 0, A = X, **DirectX direction**; specular and gloss DXT1, 256 x 512 for a 2048 x 4096 diffuse; gloss with two channels (R mean 105, G mean 50, B 0) `[measured]`. Not verified: the role of the `mask` file, how the shader combines dirt map and dirt mask, the role of the G channel of the gloss. Measure on vanilla files or test in game before stating any of these.
 
 ## MK1212 Jerusalem kit, state of the sets
 
-Only diffuse maps exist so far, all provisional or to be finished by the author:
+State of 4 December 2026, kept as a record: sets with six maps exist since (`fort-asset/references/findings-december-2026.md`, section 1; check the installed files). The atlas names in this table were replaced on 5 December by the author's own names, `jerusalem_fort_*` (list in `fort-textures/SKILL.md`, "Texture names") `[author's decision]`; the corner chains read the stone atlas. Stone, floor and wood already had their normal, specular and gloss maps in the author's Assembly Kit `Textures` folder on 5 December `[measured]`. Look there before naming or listing anything as missing.
 
 | Atlas | Present | Missing |
 |---|---|---|
@@ -37,12 +37,12 @@ The exported test models still point at the vanilla texture paths. Repointing th
 Recorded cases:
 
 - The roofed guardhouse of the corner tower uses the wood atlas for its plank roof. A tiled or lead roof would need a new zone or atlas.
-- The Damascus gate lacks alternating jamb courses (ablaq) and round medallions: both need new stone zones before they can be modelled.
-- Door walls have no door leaves yet; the leaves atlas covers 4.5 x 8.5 m gate leaves, not 2 m doors.
+- The Damascus gate has its round and octagonal medallions in relief, without new texture. Its alternating jamb courses (ablaq) are 3 cm relief bands that barely read: a real contrast needs a dark stone zone in the stone atlas. `[seen in TEd]` (render)
+- The two landing doors of the door walls have two plank leaves of 1.0 m each (5 Dec 2026), on the wood atlas: the leaves atlas covers 4.5 x 8.5 m gate leaves, not 2 m doors.
 
 ## Checks of 18 December 2026
 
-- **What BOB writes.** BOB compiled the stone diffuse in **DXT1**, so it has no alpha; dirt masks must be DXT5. Read the header of every compiled `.dds` before trusting a transparency.
+- **What BOB writes.** BOB compiled the stone diffuse in **DXT1** without its alpha; dirt masks must be DXT5. Read the header of every compiled `.dds` before trusting a transparency.
 - **Which textures still need BOB.** Compare dates: a `.tga` in `Textures/a_traiter/corrige_pour_bob` that is newer than its `.dds` in `final_mod` is still to compile. Dirt masks are written directly (`masks_dds.py`, DXT5 with mipmaps: 12 levels at 2048 x 1024; masks first written without mipmaps on 19 Dec 2026 had to be redone). On 17 Dec 2026 BOB also compiled them with an equivalent result (DXT5, 2048 x 1024, correlation 0.998 to 0.999), so either route works.
 - **Every texture a model calls must exist.** List every texture path cited by the installed models and look for it in `final_mod/RigidModels/Buildings/Textures`, then in the game packs (`packidx.py`, read only).
   - Vanilla names are fine: `models2.pack` has `greek_fort_test_dirtmap`, `greek_forts_together_large_dirtmask`, `test_white` and `temp_barbarian_fort_grass_*`.

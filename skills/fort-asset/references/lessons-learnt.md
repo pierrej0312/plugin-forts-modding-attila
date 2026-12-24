@@ -105,3 +105,13 @@ Each entry: what was first done or believed → what had to be done, and the rul
 - "BOB traces only the outer contour of a no-go area [in game]": it is a reading of the WCE doc.
 - "`citadelle_m10b` has 4 EF lines with no platform": a false alarm of a check that tests the middle of the line.
 - Rule: an evidence tag is copied from the source of the statement, never chosen while writing the rule. When writing rules from memory of a long session, re-read the passage first.
+
+## What the re-reading of 22 November - 15 December showed (0.9.3)
+
+| What went wrong | How it was found | Rule kept |
+|---|---|---|
+| The 0.8.0 commit merged the installed 0.7.30 line with the GitHub 0.7.9 line and dropped 105 lines of rules (language, tower and gate tech audits, 8-waypoint pipes, city side of gates, slit between closed leaves, wood in broken states); the commit message did not say so | Two readers of the conversation looked for rules of 5-6 December and found them only in the git history | After a merge, compare every rule file with BOTH parents and account for each removed line in the commit message |
+| Seven files that the scripts load by path (`meta_dust.py`, `jerusalem_wall_kit.py`, `kit_final_logic.py`, `indestructibles.py`, `mk1212_dds.py`, `bc1a.py`, `atlas_layout_mk1212.py`) were never committed: the destruction generator could not run from the plugin alone | A reader noticed one; a search of the scripts for files opened by path found the others | Before each release, search the scripts for `/root/`, `spec_from_file_location` and imports of local modules, and check that each target exists in the plugin |
+| The plugin said the 10 vanilla gates have one docking line; the first reading (28 Nov) said two, and a later sentence replaced it without a new measurement | The two readings were set side by side and the table was read again: two lines, one per state of `piece01` | When two measured values disagree, measure again; never let the more recent sentence win by date alone |
+| The plugin called `citadelle_m7` "not destructible" | The installed tech has 3 states and 4 `.anim` files | The state of a building is read on its installed files, not recalled |
+

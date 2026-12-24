@@ -21,7 +21,7 @@ Each firing slit matches one arrow emitter of the tech file and the reverse. Whe
 
 - Slits of towers, gatehouses, brattices and niches are **recessed 35 to 45 cm and darkened**. The tone is brown-black, not raw black, to suggest the inside of the tower.
 - Small slits of rampart merlons are **real through holes**, not darkened.
-- Do not add a black patch to the atlas. The back face of the recess has its UV folded onto transparent pixels of the chain band (their colour is black and the stone material ignores alpha); the dirt mask adds about 60 percent dirt, which gives the brown. Not verified in game: it holds only if the DDS export keeps that black under the alpha.
+- Do not add a black patch to the atlas. The back face of the recess has its UV folded onto transparent pixels of the chain band (their colour is black and the stone material ignores alpha; since 18 December these texels are filled with masonry, `uv-atlas.md`, so what the slits read now is to be checked: not re-measured `[open]`); the dirt mask adds about 60 percent dirt, which gives the brown. Not verified in game: it holds only if the DDS export keeps that black under the alpha.
 - A slit never crosses a string course or a cornice.
 
 ## Doors and stairs seen through openings

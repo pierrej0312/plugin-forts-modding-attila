@@ -25,3 +25,7 @@ Between 19 and 23 December part of the work ran in a cloud workspace that was re
 Not recovered, because never written as a script: `anim_video.py` (`SOL_PLAT`, `DEMI`) and `audit_jonctions.py` (poses of 19 Dec) were not looked for in the turns before 1001; `kit2/tech_cit_rampe.py` still writes the ground-platform ramp that failed in game (the working recipe is in `kit2/oneoff/t1283_*`).
 
 Rule kept in `lessons-learnt.md`: every script that produced an installed file is copied to the author's PC and committed here the same day.
+
+## 24 December 2026 (0.9.3): files that plugin scripts load and that were never committed
+
+Found by searching the scripts for files opened by path: `tech/meta_dust.py`, `tech/jerusalem_wall_kit.py`, `tech/kit_final_logic.py`, `tech/indestructibles.py`, `atlas/mk1212_dds.py`, `atlas/bc1a.py`, `atlas/atlas_layout_mk1212.py`. All seven were on the author's PC (`working_models/docs/scripts`, copies of 28 Nov - 4 Dec 2026) and are now here, byte for byte; they compile and were not run. The callers still look for the first two in `/root/w/`. `rmv2_format` is a module of the Blender add-on `io_scene_rmv2`. `ef_sol.py`, named by a restored rule of 5 Dec, is in neither place. Details in `README.md`, section 0.9.3.

@@ -112,3 +112,22 @@ Scripts copied as they ran on 18 December (same absolute paths as before; read b
 - **Map and crash helpers (`pack_map/`):** `dumpctx.py` (registers and strings of a crash dump), `desas.py` / `desas2.py` (disassembly around an address), `techdump.py`, `geo7.py` / `carte7.py` (compiled tile: buildings, outlines, plan), `plan_porte.py`.
 - **`kit2/oneoff/`:** the hand corrections of installed files, kept as records.
 
+
+## 0.9.3 (24 December 2026): dependencies found on the author's PC
+
+Re-reading the first weeks of the work (22 Nov - 15 Dec) showed that several scripts of the plugin load files that were never committed. They were found in the author's folder `working_models/docs/scripts` (a copy of the scripts of 28 Nov - 4 Dec 2026) and copied here byte for byte. **They compile; none was run from the plugin.**
+
+| File | Needed by | Note |
+|---|---|---|
+| `tech/meta_dust.py` | `kit_destruction.py`, `tech/kit_destruction.py`, `kit2/colonnes2.py`, `kit2/meta_vantaux.py`, three archived generators | reads and writes the animation `.meta` (dust zone, sounds, `EFFECT` entries): `parse`, `patch`, `remap_effects`, `retime`. The callers still load it from `/root/w/meta_dust.py`: change that path to the plugin's folder before running them |
+| `tech/jerusalem_wall_kit.py` | `kit_destruction.py`, `tech/kit_destruction.py` (they execute its source) | Blender generator of the first straight wall (intact state, 5 LODs), version 2 of 29 Nov. Same remark on the `/root/w/` path |
+| `atlas/mk1212_dds.py` | the texture chain (Photoshop PNG / TGA to the `.dds` formats read on `eastern_fort_*`) | needs `numpy`, `PIL`, `etcpak`, and `scipy` for one option |
+| `atlas/bc1a.py`, `atlas/atlas_layout_mk1212.py` | `atlas/mk1212_dds.py` | the layout also exists as `atlas/atlas_layout_mk1212.json` |
+| `tech/kit_final_logic.py` | `tech/kit_destr_logic_murs.py` (`solid_under`, `area_xz`) | first-kit version of 29 Nov |
+| `tech/indestructibles.py` | `tech/kit_indestructibles.py` (`traiter`) | on the PC it is named `citadelle_indestructibles.py` (the session file was `cit/destr/indestructibles.py`); copied under the name the caller imports |
+
+The same PC folder holds 152 `.py` files; about 90 file names are not in the plugin. They are the early drafts (plain-volume citadel `citadelle_*.py`, first kit `kit_*.py`, atlas mock-ups, leak checks, vanilla scans `geo/scan_escaliers_vanilla.py`, `atlas/verif_vanilla_convention_normal.py`, `atlas/verif_vanilla_2e_uv_masque.py`). They were not copied: most were replaced by `kit2/`. Look there before rewriting an old check.
+
+`rmv2_format` (imported by `clean/roundtrip.py`, `kit2/etats.py`, `tech/kit_destr_logic.py`) is not a script of ours: it is a module of the Blender add-on `io_scene_rmv2` 1.22.4 (the author keeps the archive as `attila modding/reference/_rmv2_addon.tgz`). Put the add-on's folder on the Python path before running these three. `shapely` (`kit2/cit_coin.py`, `kit2/tech_cit_bloc.py`) and `minidump` (`pack_map/dumpctx.py`) are pip packages.
+
+Check added to the release routine: every file a script opens or loads by path must exist in the plugin (search the scripts for `/root/` and for `spec_from_file_location`).

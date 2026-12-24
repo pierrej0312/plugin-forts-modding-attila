@@ -1,23 +1,23 @@
 # Elements of a building asset
 
-Definitions as given by the mod author. The third column is the state of this plugin's tooling on 2026-12-04.
+Definitions as given by the mod author. The third column was written on 2026-12-04 and corrected for LODs, animation and docking lines since.
 
 | Element | What it is | Our tooling |
 |---|---|---|
-| Geometry | 3D models made of several LOD levels | LOD 0 rebuilt by script; **LOD 1 to 4 not done** |
+| Geometry | 3D models made of several LOD levels | LOD 0 rebuilt by script; LOD 1 to 4 made by `lods_rmv2.py` then `fixlod_rmv2.py` (`fort-modelling-rules/references/lods.md`) |
 | Collision | 3D models not shown in game, the physical representation of the asset | coarse boxes and extruded polygons generated; fine door collision not done |
-| Animation | several 3D models, each with its own animation clip | **not done by this pipeline** (door states are still the vanilla files) |
+| Animation | several 3D models, each with its own animation clip | wall falls simulated (`destruction-physics.md`); door leaves from the vanilla curves (`doors.md`) |
 | Geometry reference | a primitive that refers to an existing asset to include in this one | used by the destroyed wall to call the two bridging-column buildings |
 | Hard | a closed series of lines defining the asset's shape | generated (outline with talus) |
-| Ground_ad | a two-vertex line, a ground-level AI hint | measured absent on vanilla end towers; **not verified** whether and how our generator should emit it |
+| Ground_ad | a two-vertex line, a ground-level AI hint | measured absent on the four vanilla tower types (straight with extension, corner with extension, end left, end right): a tower gets none; on walls and gates see below |
 | Platform | a plane defining where units stand | generated from platform rings; checked against the visible floor |
-| Platform ground | a ground-level plane (`[0,1,0]`) | generated for the low-wall pattern; **never inside a hard outline, and not for a scree ramp** (see below) |
+| Platform ground | "a primitive plane on the ground level which defines how and where unit will pass thru your destroyed asset" (author); flags `[0,1,0]` | generated for the low-wall pattern; **never inside a hard outline, and not for a scree ramp** (see below) |
 | EF line | a line defining unit behaviour at a spot of the platform according to the geometry | generated from platform rings; only the low-wall action is identified by name in our notes, the other action codes are copied from the vanilla pattern |
-| Docking line | a line locating the siege engine used to pass the asset | lives in the `models_building` row, not in the tech; written from a json list at pack time (`packbuild4.py`, `LISTES=`); **every gate needs one or the map crashes at loading** |
-| Region zone | a closed series of lines with a logical purpose | **not handled** |
+| Docking line | a line locating the siege engine used to pass the asset | lives in the `models_building` row, not in the tech; written from a json list at pack time (`packbuild4.py`, `LISTES=`); **every gate needs one or the map crashes at loading** (the 10 vanilla gateways have two, for `piece01_destruct01` and `piece01_destruct02`; ours one, see `fort-reverse-engineering/references/engine-facts.md`) |
+| Region zone | a closed series of lines with a logical purpose (role not known) | **not handled**. Vanilla: `eastern_fort_straight_zone_tech.xml`, `region_zone01` x +-11.5, z 0 to 6.0, `region_zone02` z 6.2 to 9.3, `go_regions` / `no_go_regions` empty |
 | Pipes | an open series of lines defining how a unit climbs the asset (a teleport) | generated, type 30, groups of three, checked against modelled doors |
 | Arrow emitter | a primitive giving the vector a tower arrow is shot from | generated on modelled slits, recess checked |
-| Flag | a UI position (to confirm) | **not handled** |
+| Flag | one marker per tech file, role not documented | written by `kit_fort_logic.py` (`B['flag']`): centre of the tower, 1.3 m above the top. Vanilla: (0 ; 27.2 ; -0.35) on `eastern_fort_tower_c_straight_with_extension`, near the outer face at 18 m on walls |
 
 ## Gate leaves (measured 14 Dec on `eastern_fort_gateway_e` and our three gates)
 
@@ -27,12 +27,12 @@ Definitions as given by the mod author. The third column is the state of this pl
 
 ## Walls turned 45 degrees and stepped bastions (vanilla, measured 14 Dec)
 
-`models2.pack` holds 33 `eastern_fort_*` buildings. The 'angled' walls are turned 45 degrees **in plan**; none follows a slope. Seven of them (angled_joiner, external / internal angled_to_grid and grid_to_angled joiners, external / internal corner): 3 pieces, 3 states, walkway at 15 m, wall 12.5 m deep, two bridging columns called at the destroyed state, 3 006 to 3 353 triangles (351 for the 8.27 m angled_joiner). Ends: (0 ; 0) and (-20 ; 20) for the right angles; 12.93 / 32.93 m for the 45 degree walls. Level change: `straight_stepped_up / _down_10m_square_bastion_a`, 20 m long, walkways at 15 and 25 m joined by one sloped platform 4.0 m wide, 12.0 m long in plan (39.8 degrees), bastion 5 m proud, 2 states only, no column call. Extracts: `_vanilla_angles_et_marches` on the author's PC; plans in project doc 25.
+`models2.pack` holds 33 `eastern_fort_*` buildings. The 'angled' walls are turned 45 degrees **in plan**; none follows a slope. Seven of them (angled_joiner, external / internal angled_to_grid and grid_to_angled joiners, external / internal corner): 3 pieces, 3 states, walkway at 15 m, wall 12.5 m deep, two bridging columns called at the destroyed state, 3 006 to 3 353 triangles (351 for the 8.27 m angled_joiner). Ends: (0 ; 0) and (-20 ; 20) for the right angles; 12.93 / 32.93 m for the 45 degree walls. Two angled walls plus one `angled_joiner` (ends at 7.07 and 12.93) bring the line back onto the 20 m grid. End positions with angles, pan lengths, EF counts: table in `fort-asset/references/findings-5-15-december-2026.md`, section 18. `[measured]` Level change: `straight_stepped_up / _down_10m_square_bastion_a`, 20 m long, walkways at 15 and 25 m joined by one sloped platform 4.0 m wide, 12.0 m long in plan (39.8 degrees), bastion 5 m proud, 2 states only, no column call. Extracts: `_vanilla_angles_et_marches` on the author's PC; plans in project doc 25.
 
 ## Measured facts worth keeping
 
 - Vanilla tower: six type-30 pipes in two groups of three; destroyed vanilla tower keeps its 15 m platforms and loses its six pipes.
-- Vanilla end towers: L-shaped platforms at 15 m, no pipe, no ground_ad line.
+- Vanilla end towers: L-shaped platforms at 15 m, no pipe. None of the four vanilla tower types has a ground_ad line.
 - Vanilla corner tower with extension: joints at x = 0 and z = 20; six pipes entering along the cut-off face, exiting by two tower doors.
 - Vanilla straight wall: joint ends are children of the main piece in the tech file.
 - Narrowest vanilla stair with a real climb: 4.0 m.
@@ -53,7 +53,7 @@ When a solid block stands right behind a destructible wall, the author wants the
 ## Before generating an element we have never generated
 
 Dump two or three vanilla buildings that have it, measure positions and counts, write the convention here, then generate. Do not guess a format or a meaning.
-- Door of a solid block (m12, massif, 13 Dec 2026): five type-30 pipes 0.45 m apart; entries 1.0 m in front of the porch, OUTSIDE the hard outline (as on the rebuilt t1 and t2; the draft had them 0.4 m inside its outline); second and third points on a landing at 11.4 m inside the block; a sloping platform (12 steps, 11.4 to 15 m) leads to the terrace through a well of 5.0 x 1.6 m. The 15 m polygons overlap the landing in plan (two levels), as in the draft. Not tested in game.
+- Door of a solid block (`massif`, `m12`, 13-14 Dec 2026): the module of the kit door wall. Six type-30 pipes in two groups of three; entries 0.5 m apart in front of each door, 1.0 m in front of the face, OUTSIDE the hard outline; second point 0.5 m above the floor and 0.3 m inside the face; the last two points are the kit points, measured from the common axis and from the near edge of the wells. One flat 15 m polygon around a hole of 5.7 x 2.3 m for the two wells on `massif` (5.7 x 2.0 m on the kit wall); near edge of the wells 0.75 m from the face, 4.95 m on `m12` (parapet, 4.0 m of free walkway, kerb). It replaces the draft door (porch, five pipes, landing at 11.4 m). `massif` was changed again on 15 Dec: check its current tech. Not tested in game. `[measured]`
 - A building that keeps the frame of its draft keeps the draft platforms, EF lines and pipes; only what the new model changes is rewritten (`tech_cit_bloc.py`): footprint, collision, entries of the pipes, EF lines whose end no longer stands on a platform.
 
 
@@ -92,6 +92,41 @@ Our ground-level walls first kept the EF lines of the 15 m wall (LowWall 0, cren
 
 - **A stair made of ground platforms stays OUTSIDE the hard outline**, with only narrow strips of outline along its guard rails (as the two side strips of vanilla `stairs_30m`). Inside the outline it is unreachable: that was the state of `stairs_stone`, `stairs_wood`, `stairs_door` and `stairs_door_toit` (`tech_escalier_hors_contour.py`, `tech_porte_escalier_hors_contour.py`).
 - **A stair made of normal platforms** `[0,0,0]` (as the 39.8 degree ramp of the vanilla stepped bastion): its foot edge runs between two consecutive corners of the hard outline; flight, landing and walkway share edges with the same two corners; at least 4.0 m at every junction, not only on the platforms (kit rule; the landing link of the elbow piece was widened from 3.5 to 5.05 m, and the behaviour of the units did NOT change: the width was not the cause of their choice). Reference: `tech_cit_coude.py`, which asserts all of this. The path works **[in game: units walk down it]**.
-- **Units still prefer the towers to go up**, even when they stand at the foot of the stair. Vanilla 15 m walls have no walked way up at all (teleport doors and towers only). No setting known.
+- **Units still prefer the towers to go up**, even when they stand at the foot of the stair. No playable vanilla 15 m wall is known with a walked way up (teleport doors and towers only); the `eastern_display_const_wall_left` / `_right` buildings have one (ground platforms `[0,1,0]`, y 15 to -2.6, 20 to 34 degrees, no pipe) `[measured]`, not checked in a siege. No setting known.
 - **A teleport entry is at ground level and outside the hard outline** (92 of 92 vanilla entries). Door walls whose entries sit on a landing at 7.5 m did not work in game, before and after the stair was taken out of the outline.
 - Vanilla towers and gates get units on their platforms even when everything else is broken; do not take "it works on towers" as proof that the walls are fine.
+
+## Rules from the 5 December audits (towers and gates) (restored in 0.9.3 from 0.7.9)
+
+- **Every modelled arrow slit has an arrow emitter** (brattice slits, low slits and city-side slits included), and no emitter stands where there is no slit. The scripted check must look for both: emitters without a slit and slits without an emitter. (The kit towers have 11 to 14 emitters; the 13 of the audit is the tower of 5 December.)
+- **No EF line inside a tower tunnel**, none on a landing that faces a blank wall, and none within 0.7 m of a pipe exit: filter by zone when the lines are tiled. Vanilla has no EF line inside the footprint of its towers.
+- **Collision reaches the top of the model** (crown, merlons, brattices) and wall-end pieces are full blocks. Measured: vanilla wall-end collision 31.6 m3; a thin-skin copy gave 6.4 to 6.9 m3.
+- **Smoke and torches as vanilla** (author's rule for tower tech): 4 to 8 `action_vfx_fire_smoke_small_loop` per tower, and `vfx_att` assigns every collision face to exactly one of them; `torch_sconce` file references with local X = outward normal, Y = up. The `u` field of a file reference is not understood.
+- After any change of collision, rebuild `vfx_att` (indices pointing at faces that no longer exist were found) and give each piece its own collision node index.
+- Platform edges at a joint are the wall's: z 9.0 on the city side, never on top of the 0.20 m lip.
+- A tech file copied from vanilla describes the vanilla building. When the model is rebuilt, collision, hard outline, oil volume, torch anchors and EF codes must be regenerated from the model.
+
+## Pipes: 8 waypoints like vanilla (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+Read on `eastern_fort_tower_c_straight_with_extension`: outside at ground, threshold, deep in the corridor at ground; three hidden points upstairs at floor + 0.28 m; two exit points. Ours had 4. `kit2/tech_tours3.py` (`huit`) builds them; the three hidden points sit inside the mass between the ground doors and the tunnel. Checks treat only the last two points as exits. "Not verified in game" was written on 5 December; on 23 December units were seen going up by the towers, but not the descent. The entry is at ground level and outside the hard outline (section "Stairs and ramps walked on foot").
+
+## Gates, version 3 (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+- **Emitters come from the model's slit list, not from an older tech file.** The gatehouse kit tech had 14 emitters at positions of a previous design; the model has 20 slits (gatehouse of 5 December, redone on 18 December). Either generate emitters from the list the builder writes (`gh2_info.json`) or from the builder's constants, then run `controle_tech.py` (a recess of 0.2 to 0.8 m in front of every emitter). Vanilla `eastern_fort_gateway_e` has no emitter at all: the one-per-slit rule is the author's.
+- **Sloped platform**: a platform polygon may be a tilted quad (4 vertices from walkway height at the foot to the top height). Give it the same winding as the horizontal platforms and insert the neighbours' vertices on shared edges. Collision under it stays below the plane (stepped boxes). Notes: the firing steps that were the example are dropped; the shared edges must have the SAME two corners (`engine-facts.md`, Platform links); a normal tilted platform of 38.9 degrees was walked down in game on 23 December, 41.5 degrees was never tested.
+- **Firing rows on a raised platform**: copy the standing rows of the straight wall tile (rows at 1.0 and 2.0 m behind the platform's front edge), set their height and their `parent` to the new platform. `ef_sol.py` (not in the plugin on 24 Dec 2026) then checks that every line point stands on a floor. Rebuild the `EFLines` of the `models_building` row afterwards.
+- **piece02 keeps both states** (closed, broken): the generator trims every piece to its intact state; take piece02 back from the kit tech file.
+- Scripts: `tech_gateway2.py`, `tech_damascus3.py`, `tech_gatehouse3.py`. They are no longer "test copies only": `refait_gatehouse.sh` uses `tech_gatehouse3.py` for the delivered file, then `tech_vantaux.py` and `gatehouse_jonction_bouts.py`.
+
+## After the tech review of lot v7 (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+Shared helpers: `scripts/kit2/tech_common.py`.
+
+- **Hard outline, no-go zone and bounding boxes are rebuilt from the model footprint whenever the footprint changes.** The gateway kept the vanilla ones: piers 0.75 m outside, 11.5 m2 of empty ground enclosed, plinth outside.
+- **Every piece is checked, not only piece01**: the gateway brattice (piece05) kept the collision, bbox and smoke of the vanilla oil box.
+- **Platforms share whole edges** in vanilla (0 partial link on four files). `stitch(d)` inserts the missing vertices, in every state since the v9 review; `partial_links(d)` counts what is left. Between two buildings the game links only edges with the same two corners (`engine-facts.md`).
+- **Collision above an arched opening**: stepped boxes from the arch (`drop_steps`, `pointed_steps`, `arch_boxes`), never a slab from the springing (closes the arch) nor nothing (through hole above the leaves).
+- **Wall ends follow the batter** (`end_boxes`, `batter`): the plain end box stood 1.9 m in front of the wall face. The batters were redone on 16 December (straight, battered, straight): check that `batter` follows the new profile.
+- **Smoke anchors and torches on every main piece**, every collision face attached to the nearest anchor (`smoke`, `attach`, `torch`); joint pieces copied from the 20 m wall need their anchor moved to the real joint (`cap_vfx`).
+- **Pipes**: first point 1 m outside the hard outline, second 1 m inside (vanilla); ours were 0.5 m outside and on the edge.
+- **Standing lines (action 3) where there is no lip**: low-wall actions (18 to 21) in front of a crenel that goes down to the floor face nothing.

@@ -26,4 +26,13 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 ## Status
 
-Version 0.8. Nothing has been tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+Version 0.9.3. The first battles on the Jerusalem map took place on 19 to 23 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+
+## Language (restored in 0.9.3 from 0.7.9)
+
+- Talk to the user in the language they write in (English, French, German, Russian, Italian...); with the author, French (his decision). The skills and agents are written in English; that is not a reason to answer in English.
+- Written deliverables (rule documents, audit reports, briefs for texture artists) use the documentation language recorded in `forts-workspace.json` (`doc_language`, asked by `fort-setup`). If it is missing, ask once and record it. A team that shares documents should agree on one language; English is the default for anything shared outside the author's own notes. The author's own documents are in French.
+- Never translate identifiers: building keys, piece names (`piece01_destruct01`), file names, tech-file element names, script names and their options stay as they are.
+- The older pipeline scripts under `scripts/` carry French comments, messages and report keys (they come from the Jerusalem kit); the scripts written after 5 December are in English. When a user does not read French, explain what a script does and translate its report in your answer; do not rename anything in the scripts.
+
+Author decision of 5 Dec 2026: every `.md` and `.py` file of this plugin is written in English (new scripts from now on; the existing French scripts are translated after the gates and final renders: comments, docstrings, messages and report keys, not identifiers; this translation had not been done on 24 December 2026). The author's own rule documents on his PC and in his Project stay in French. With the author, explain and ask in French.

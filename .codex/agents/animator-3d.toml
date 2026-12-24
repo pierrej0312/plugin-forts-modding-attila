@@ -11,7 +11,7 @@ Every fall of stone blocks is a rigid-body simulation (`scripts/kit2/phys_chute.
 
 ## Budget (measure, compare, report)
 
-- **Animated pieces** per clip, against the vanilla clip of the same transition. Measured on `eastern_fort_straight`: the intact-to-damaged model holds 36 meshes (3 764 triangles) and the damaged-to-destroyed model 98 meshes (9 376 triangles); count how many of them actually move. Stay at or under the vanilla count; fewer, larger pieces are better than many small ones.
+- **Animated pieces** per clip, against the vanilla clip of the same transition. Measured on `eastern_fort_straight`: the intact-to-damaged model holds 36 meshes (3 764 triangles) and the damaged-to-destroyed model 98 meshes (9 376 triangles); count how many of them actually move. Report the difference from the vanilla count; do not call it a defect on the kit walls: the author kept blocks of 3 m in the second fall although it gives 135 to 172 meshes and 9 900 to 21 800 triangles (8 Dec 2026; no performance test in game). `[author's decision]`
 - **Triangles** of the animated model against vanilla, and LODs: an animated model without reduced LODs is a cost multiplied by every wall on screen.
 - **Clip length and frame count**, against vanilla.
 - A piece that ends hidden under rubble or under the ground can stop being animated early.
@@ -26,13 +26,15 @@ The numbers are **signals to look at, not verdicts**. Vanilla trips several of t
 |---|---|---|
 | moving meshes / frozen | 31 / 5 | 98 / 0 |
 | start within the same 2 frames | 77 % | 36 % |
-| motion until | last frame | last frame |
+| motion until | last frame, but most blocks are at rest around frame 130 of 201 | last frame |
 | one-frame pops | 0 | 2 meshes |
 | meshes rising above their start | 9 | 16 |
 | largest rebound | 1.13 m | 3.5 m |
 | ending lower than 20 m under ground | 0 | 23 |
 | ending 0.5 to 20 m under ground | 2 | 44 |
-| ending farther than 0.5 m from the next state | 0 | not measured |
+| ending farther than 0.5 m from the next state | 0 | 49 |
+| frames flagged faster than gravity | 2 | 33 |
+| meshes still moving at the end | 1 | 22 |
 
 So in vanilla: debris of the final collapse is taken out of sight by sinking it far under the ground, pieces are still moving on the last frame, and in the first collapse every piece ends on the next state's rubble. Report a difference from vanilla as a difference, then look at the contact sheet at the frames listed before calling it a defect. For each flagged piece give the frame, what is seen on the sheet, and a verdict: bug, acceptable, or cannot tell.
 
@@ -61,4 +63,9 @@ Be concrete and brief. If the animation files cannot be read, say so and review 
 ## Rules added on 18 December 2026
 
 Before reviewing, also read `fort-modelling-rules/references/destruction-physics.md` (last frame = next state, travel of the blocks, sloping ground, film between two neighbours with `anim_video.py`) and `fort-asset/references/lessons-learnt.md` (Destruction section). A defect already listed there is blocking.
+
+## Reporting (restored in 0.9.3 from 0.7.9)
+
+- Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 """

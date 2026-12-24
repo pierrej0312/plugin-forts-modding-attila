@@ -12,7 +12,7 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Check | Threshold | Tool |
 |---|---|---|
 | Non-manifold edges after booleans | 0 | build log |
-| Junctions of the assembly: level steps between two buildings at walkway height, slots between two buildings | 0 unexplained | `audit_jonctions.py`, `audit_jonctions_analyse.py` |
+| Junctions of the assembly: level steps between two buildings at walkway height, slots between two buildings | 0 unexplained; the tool sees neither the alignment of vertical faces, nor the continuity of string courses and cornices, nor the crenel phase: look at these on a render | `audit_jonctions.py`, `audit_jonctions_analyse.py` |
 | No geometry far from the building (vertex beyond 100 m, or below the foundations) | 0 object | `stray_scan.py` |
 | No part of the model hangs in the air (a group of mesh islands that neither touches nor crosses the main body, leaves excepted) | 0 group, or each one explained (a part enclosed in a solid is hidden, not floating) | `floating_groups.py` |
 | Texture scale of stone faces above ground (100 px/m expected on every edge) | no face off by more than 2.5, or each one explained (hidden against a neighbour, buried) | `uv_scale_scan.py` |
@@ -29,12 +29,12 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Emitters with a recess of 0.2 to 0.8 m | all | `controle_tech.py` |
 | Pipes: entry before an open door, exits free | all | `controle_tech.py` |
 | EF lines near timber | none within 30 cm | `verif_s.py` |
-| Walkable width | at least 4.0 m everywhere, **junctions between platforms included** | measure platform rings and shared edges |
+| Walkable width | at least 4.0 m everywhere, **junctions between platforms included**. Not concerned: a door that is only the entry of a pipe (3.08 m on our towers, 2.69 m in vanilla), and a polygon that is one slice of a wider walkway | measure the walkable corridor across the direction of travel, on platform rings and shared edges, not polygon by polygon |
 | Joints with each neighbour of the assembly | shared edges with the same two corners (1.4 cm in plan, 10 cm in height): the expected number, 0 aligned edge left unlinked | assembled plan; WCE Problems > Check platforms |
 | Foot of every stair, ramp and scree platform | edge between two consecutive corners of a hard outline; terrain within the category tolerance | asserts of `tech_cit_coude.py` |
 | Ground platforms inside a hard outline | 0 | point-in-polygon on the tech |
 | EF lines on their `parent` platform | all | `ef_parents.py` (control mode) |
-| `models_building` lists against the tech | EF equal; docking line on every gate and on every wall face meant for siege engines | compare the json list with the tech |
+| `models_building` lists against the tech | EF equal; at least one docking line on every gate (vanilla gateways have two, ours one) and one on every wall face meant for siege engines | compare the json list with the tech |
 | Hard outline against the outlines of every neighbour at the real pose | shared corners or a clear gap; 0 m2 of overlap | plan check, body outlines included |
 | UVs of the exported file, every LOD, triangle by triangle | 0 collapsed, 0 zero-area, stretch listed | `controle_lods_uv_rmv2.py` |
 | Triangles at LOD 0 | same order as the vanilla equivalent | triangle count |
@@ -81,6 +81,6 @@ For walls, run `geometry-qa` on the **damaged and destroyed exports** too, not o
 
 Result first, numbers, remaining gaps with the reference, what is stylisation without source, what was approximated, and what was and was not tested in TEd or in game. Before the author tests a map, run the tile checks of the `fort-siege-map` skill. Keep previous versions; new files get a version suffix.
 
-**Before saying an asset is ready, go through `references/defects-seen-by-the-author.md`**: the table of every defect the author found by eye in TEd, on a render or in game (49 rows, with cause, fix, rule and status) and its closing list "Look for these in TEd". A defect of that table seen again is blocking.
+**Before saying an asset is ready, go through `references/defects-seen-by-the-author.md`**: the table of every defect the author found by eye in TEd, on a render or in game (43 rows and 10 found by measurement, 15 to 24 December, with cause, fix, rule and status) and its closing list "Look for these in TEd". A defect of that table seen again is blocking. The defects, remarks and refusals of the first weeks (22 November to 14 December: 150 rows from the author, 58 found by measurement, and 22 patterns that came back more than once) are in `references/defects-seen-by-the-author-22-nov-14-dec.md`: read its section 3 before showing a render.
 
 Before writing or trusting a check, read `references/check-pitfalls.md` (checks that were wrong, known non-defects, review protocol).

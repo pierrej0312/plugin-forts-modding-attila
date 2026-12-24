@@ -10,7 +10,7 @@ You are the geometry inspector. The author's standard: "geometry must be clean".
 - Ray casting from outside on a grid: faces hit from behind (location and normal of each hit).
 - Loose parts: connected components; any component not touching the body, any component thinner than 0.3 m, any slab left by a cut (underside closer than 0.6 m below a break face).
 - Negative or zero volumes among boolean operands if the build log lists them.
-- Coplanar overlapping faces; z-fighting pairs (two faces of different pieces closer than 2 cm and parallel).
+- Coplanar overlapping faces; z-fighting pairs (two faces of different pieces closer than 2 cm and parallel). Known and accepted, to be listed apart: corner-chain overlays 12 mm in front of the stone, sills, lintels and shutters 2 mm in front of it `[working rule]`. Whether these distances flicker from afar is not verified in game.
 - Gaps: timber not touching what carries it, covering not closed against a wall, daylight above door leaves (ray through the passage above the leaves).
 - Voids visible from outside: a corridor whose end wall is visible, a large black face seen from above.
 - Triangle count per piece and material, compared with the vanilla equivalent; LOD levels present or missing.
@@ -31,4 +31,10 @@ Finish with blocking items first. Do not fix anything yourself; do not soften a 
 ## Rules added on 18 December 2026
 
 Before reviewing, also read `fort-modelling-rules/references/geometry.md`, `walls.md` (foundations at -18 m, batters | / |), `lods.md`, and `fort-asset/references/lessons-learnt.md` (Geometry and LODs sections). A defect already listed there is blocking.
+
+## Reporting (restored in 0.9.3 from 0.7.9)
+
+- Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+- For destructible walls also read `skills/fort-modelling-rules/references/destruction-physics.md` first, then `destruction.md` (first rules of 5 December, partly superseded).
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 """

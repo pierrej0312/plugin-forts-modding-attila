@@ -8,7 +8,7 @@ Distances are the vanilla ones: 100, 200, 400, 500 and 1000 m. `_anim` models ha
 
 - **LOD 1 and 2:** coplanar faces of one UV island are merged (`decime_uv`). No vertex moves, so the UVs stay exact.
 - **LOD 3 and 4:** the input geometry (`LOD3SRC=input`) or a COLLAPSE. Their UVs are reprojected from LOD 0 (`repro_uv`). Edges sharper than 30 degrees are split. `RATIO3=auto`.
-- **Never weld by position and then collapse** (the old `joint()`). The moved vertices carried UVs of other faces: 10 % of stone stretched at LOD 1, 16 % at LOD 3. Welding across sharp edges also smoothed them, which gave large dark streaks (5 500 m² on 152 files). On a render, Damascus, t2 and the massif looked "melted".
+- **Never weld by position and then collapse** (the old `joint()`; collapse had already been dropped on 29 Nov because it broke the silhouettes, and the lesson was lost because it was not written). The moved vertices carried UVs of other faces: 10 % of stone stretched at LOD 1, 16 % at LOD 3. Welding across sharp edges also smoothed them, which gave large dark streaks (5 500 m² on 152 files). On a render, Damascus, t2 and the massif looked "melted".
 
 ## Final pass, always last (`scripts/kit2/fixlod_rmv2.py <in> <out>`)
 

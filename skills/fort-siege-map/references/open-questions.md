@@ -2,6 +2,8 @@
 
 This file lists every open question and every untested hypothesis left by the working session, on the map side and on the asset side, grouped by topic, with what would settle each one when the session said so. It comes from the re-reading of the working session of 15 to 24 December 2026 on the MK1212 Jerusalem map. Every statement ends with its evidence: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in the editor or on a render; `[code]` the game's code as documented by the authors of WCE; `[WCE]` behaviour of the WCE tool itself, read in its source; `[measured]` read in files; `[hypothesis]` deduction, not tested; `[author's decision]`; `[open]` not known. Here almost every line is `[open]` or `[hypothesis]`; a fact quoted inside a line keeps the level given in the two other reference files.
 
+The questions of the first weeks of the work (22 November to 15 December 2026, asset side and campaign tile), each marked open, answered later or in conflict, are in `fort-asset/references/open-questions-22-nov-15-dec-2026.md`.
+
 ## A. Map side
 
 ### A1. TEd and layers
@@ -23,14 +25,14 @@ This file lists every open question and every untested hypothesis left by the wo
 - Why is BOB slow to start? Hypothesis without proof: it walks the whole `raw_data` tree (24 060 files) at each start. [hypothesis]
 - Does BOB accept the Max object names `piece01_destruct01_outline01_hard` / `..._outline02_hard`, and what attribute value do they need? Settled by: the author recompiles a piece named that way and the compiled tech is read. [open]
 - Why does BOB drop `hard02`? Observed on two files, not read in BOB's code. [open]
-- How does BOB handle a tile edge at about -150 m when the surrounding mountain tiles start from 0? No vanilla tile goes below -69 m. [open]
+- How does BOB handle a tile edge at about -150 m when the surrounding mountain tiles start from 0? No vanilla tile goes below -69 m. The WCE doc says that the export brings the tile's own relief back to 0 over the last 64 m of each land edge, on top of the low-frequency relief (`campaign-tile.md`, section 7) `[doc]`. [open]
 - Does BOB trace only the outer contour of a no-go area and ignore its holes? Reading of the WCE doc, not a test. [hypothesis]
 - Does BOB stamp correctly a height-map mesh that is tilted in TEd? "BOB applies the rotation of the building" was stated, then "not verified". [open]
 
 ### A3. WCE
 
 - Does the WCE export ("Launch in game", "Export > To mod pack") work on this map? Every export of the night of 20 to 21 December carried the malformed deployment zones. Settled by: one WCE export retested now that the zones are fixed. [open]
-- What is "Tile > Generate SiegeAI" worth on this map, and how is its result brought back into TEd? [open]
+- What is "Tile > Generate SiegeAI" worth on this map, and how is its result brought back into TEd? It creates the street graph, wall edges, perimeter, deployment zones, `EFP_LOW_WALL` zones on the ramparts and separators; not tested in game by its authors `[doc]`. [open]
 
 ### A4. Packs, db and loading
 
@@ -41,9 +43,12 @@ This file lists every open question and every untested hypothesis left by the wo
 - Were the original (not halved) textures restored once the real cause of the crashes was found? The assistant had offered it; the author disliked the reduction. Not reported. [open]
 - Two textures cited by `arcade-big-2` (`crusader_castle_gloss_map.dds`, `test_white.dds`) are absent from the crusader packs and "should not block the loading". [hypothesis]
 - What exact condition makes a piece pass through the code that reads the first docking line (the crash fixed by giving a docking line to the 4 gates)? [open]
-- Do siege towers and ladders use the `EFLines` / `DockingLines` of the db row in game? [open]
+- Do siege towers and ladders use the `EFLines` / `DockingLines` of the db row in game? The WCE documentation says that ladders and siege towers hook onto the docking line `[code]`, the tutorial of Mr.Jox adds the ram `[doc]`; the db row itself was not isolated by a test. [open]
 - Is removing the db lists of a wall enough for the AI to ignore it while its tech keeps its platform and EF lines? [open]
 - What does the game expect inside `test_mask.dds` and `test_gray.dds`, and how would it use a custom file if it found one? Linked decision left to the author: keep the two files in the packs (they were written there) or leave them out (recommended, since the game does without them). [open]
+- What do TEd and the game do with a placed instance whose building was taken out of the packs? [open]
+- Does the order of the EF list in the `models_building` row matter? The list rebuilt from the tech is the same set as the vanilla one, in another order. [open]
+- "55 EF lines" (tech of the straight wall, read on 19 December) against 63 for the intact state in the vanilla row: to recount per piece. [open]
 
 ### A5. Crashes
 
@@ -62,7 +67,7 @@ This file lists every open question and every untested hypothesis left by the wo
 - Do the 16.5 m free corridor (citadel bridges, 23 December) and the 8 m corridor on a 16 m deck (test bridge, 22 December) measure the same thing? [open]
 - What does the raised terrain look like on the flanks and under the arches of a relief bridge, and what shape does CA give its own mesh there? Settled by: looking at the test bridge in game. [open]
 - "The stamp is added under the model; units walk on terrain raised to 5 cm under the deck": deduction. [hypothesis]
-- Can a narrow or steep stair be stamped in the relief (2 m mesh, about 4 m eaten on each side, 30 degree limit against flights at 37 to 38 degrees)? Probably not; never tried. [hypothesis]
+- Can a narrow or steep stair be stamped in the relief (2 m mesh, about 4 m eaten on each side, 30 degree limit against flights at 37 to 38 degrees, or 30 and 34 as measured on `stairs_stone` and `stairs_wood` on 4 December, not re-measured)? Probably not; never tried. [hypothesis]
 - "A go zone does not lift the hard outline of a building": nothing read says it does; not tested. [hypothesis]
 - A building tilted in TEd (a flat bridge at 15 degrees, a ramp 5 degrees off, a bridge module given an extra tilt or rotation): does the game follow the tilt? Never verified; a platform bridge tilted in TEd was never tested either. [open]
 - The terrain must be flat under the whole citadel (one height, 230): written before any test in TEd. [hypothesis]
@@ -100,7 +105,7 @@ This file lists every open question and every untested hypothesis left by the wo
 - Was the AI attacking or defending when the author saw it in 3 lines? Not answered. [open]
 - Would the AI pick a narrow dead-end wall (platform, EF lines, `fort_wall`, docking line) for ladders or a siege tower? Not verified in game. [hypothesis]
 - `straight_narrow` is still category `fort_wall` with platforms and collision, without EF lines: neither a vanilla display wall (other category) nor a real wall. Open point; the complete option named is category `generic`. [open]
-- Do vanilla siege towers dock on a walkway at 16.8 m (`m10`) instead of 15 m? [open]
+- Do vanilla siege towers dock on a walkway at 16.8 m (`m10`) instead of 15 m? The game's assets are named `siege_tower_15m_*`. [open]
 
 ### A11. Gates, ram, tunnels
 
@@ -144,7 +149,7 @@ This file lists every open question and every untested hypothesis left by the wo
 
 - Redone `m6b` breach ramp (a normal platform over a hard outline in the destroyed state): an experiment, with no vanilla precedent on walls (it leans on the vanilla wooden bridge); not retested. Fallback if it fails: the vanilla low heap crossed at ground level. [hypothesis]
 - The full-height scree of the destroyed ground-level wall spreads sideways at 50 degrees and passes in front of the foot of the two intact neighbours: flagged to the author, not changed. [open]
-- A destructible kit wall (`crusader_jerusalem_fort_straight_arches`) between indestructible citadel buildings (`massif`, `m7`): its bridging columns and destroyed states were not checked against those neighbours. [open]
+- A destructible kit wall (`crusader_jerusalem_fort_straight_arches`) between `massif` (indestructible) and `m7` (destructible, 3 states, measured on 24 December): its bridging columns and destroyed states were not checked against those neighbours. [open]
 - Walkway end pieces placed inside the tunnels of the Damascus gate were never tried in game. [open]
 - Cut faces of a broken door (zone V4 and flat normal): the look in game is not known; the outcome of the fix was not read. [open]
 
@@ -152,6 +157,7 @@ This file lists every open question and every untested hypothesis left by the wo
 
 - Citadel plinths advance up to 0.7 m more than the vanilla wall foot between 4 and 9 m of height: effect on ladders and siege towers not tested in game. [open]
 - Gatehouse as a tower alone overlapping each neighbour by 1.35 m: not tested in game at that date. [open]
+- Is the terrain at the foot of `m7` and `m6b` flat enough for a siege tower? [open]
 
 ### B5. Textures, BOB and dirt
 
@@ -169,12 +175,18 @@ This file lists every open question and every untested hypothesis left by the wo
 - 7 sliver triangles (0.3 m2) measure correct in the `.blend` and stretched in the exported `rigid_model_v2`: a rounding of the UVs at export is suspected, not verified. [hypothesis]
 - Door atlas zone V2 must not show the braces, the bar and the cramps, which are 3D parts (the 4 cross rails are painted in V2): deduction from the model rules, not verified on a render. [hypothesis]
 - Corner chain of the ground-level corner: the pass order is settled in `refait_corner_terreplein.sh` (`retarget_textures.py`, then `chaines_rmv2.py`, then `fixlod_rmv2.py`; see findings-december-2026.md, section 3). Still open: the chain was not looked at again after that order was applied. [open]
+- Were the normal, gloss and specular of the door atlas redone from the new diffuse of 16 December? [open]
+- Was the floor gloss `..._gloss_map_sans_taches.tga` compiled under the real gloss name, and do the black spots go? [open]
 
 ### B6. Bridges
 
 - "A ground platform bordering the foot of a platform bridge gives the ground height at that foot": inferred by the WCE authors from a vanilla bridge that works (`bridge_wood_complete` on `river_crossing/2x2_riv_lb_br_road_bl_tr/aa`, feet about 2.3 units above the terrain), not read in the code; the kit's platform bridge that relied on it was refused in game on 22 December. [hypothesis]
 
+### B7. After the tech review of lot v7 (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+- Questions for the author: roof of `stairs_door_toit` without collision; damaged-state lines of the door walls (20 short lines, no rear-edge lines, vanilla has 3 + 3 long ones); platform front edge 0.1 m inside the parapet on the whole kit; two vanilla lines of the gateway joints that now face nothing. `tech_common.py` has since a function for the parapet (collision face moved from 0.6 to 0.5) and one for the rear lines of the damaged state: check the delivered files before asking again. [open]
+
 ## C. Coverage of the re-reading
 
-- Parts of the session of 16 to 19 December could not be re-read (three stretches). They probably hold the first views of the kit in TEd, the follow-up of the streak recipe, the first ground-level wall seen in TEd and the "db lists" topic. [open]
-- Outcomes started on 18 December and not read: the floor gloss without bright blobs, zone V4 and flat normals on cut door faces, the `m10b` mask transfer. (The gate animations after the cut and the dirt matching are known: nothing had to be re-animated, and the matching was redone on 19 December.) [open]
+- The three stretches of 16 to 19 December first left out have been re-read since: door-leaf textures, an evening of commands without prose (floor gloss, door V4), packs, WCE lines and db lists. The first views of the kit in TEd are not in them, and the streak recipe is only listed there as still open.
+- Outcomes started on 18 December: the floor gloss without bright blobs was sent as `jerusalem_fort_floor_atlas_gloss_map_sans_taches.tga` in `Textures\a_traiter\` (not said to be compiled); the install of the corrected leaf models (zone V4, flat normals) was run that evening, its result is not shown; the `m10b` mask transfer has no visible outcome. (The gate animations after the cut and the dirt matching are known: nothing had to be re-animated, and the matching was redone on 19 December.) [open]

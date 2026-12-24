@@ -23,6 +23,8 @@ The MK1212 stone atlas is 2048 x 4096 at 100 px per metre. Another city gets its
 - Vaults unrolled in P7, courses parallel to the vault axis.
 - U continuous around corners while the V rule is the same; the seam stays at the loop closure.
 - Seams are chosen, not suffered.
+- **No mirrored UV:** UV 1 reads from left to right as seen from outside. A mirrored UV would light the relief of the normal map the wrong way `[hypothesis]`, and it cannot be seen while only the diffuse exists.
+- Each band has an 8 px margin at its top and bottom that is not painted; usable heights P1 2.40 m, P2 1.12, P3 0.48, P4 0.48, P5 2.40, P6 10.08, P7 15.20, P8 4.96. P5 to P8 tile on four sides, P1 to P4 left to right only.
 - No stretched, repeated or wrong-zone texture. If foundation plus talus exceed the P8 height, shift down: the buried foot is squeezed, never the visible top.
 - A model whose UVs are still those of an old model cannot receive the new atlas: rebuild it first, and never show it with the vanilla atlas without saying so.
 
@@ -37,8 +39,8 @@ The MK1212 stone atlas is 2048 x 4096 at 100 px per metre. Another city gets its
 
 ## Rules learnt from 16 to 18 December 2026
 
-- **Corner chains use the stone atlas, band P9**, and not a separate `corners_atlas` (author, 16 Dec). `retarget_textures.py` sends the old names there.
-- **BOB compiles the stone diffuse in DXT1, which has no alpha.** The transparent gaps between chain blocks come out black. 73 % of the band was transparent with a black colour; 1 718 m² of LOD 0 stone faces fell on those gaps.
+- **Corner chains use the stone atlas, band P9**, and not a separate `corners_atlas` (author, 29 Nov, repeated 16 Dec). The courses of the chain and of the tower stone share the same heights (18 courses of 0.50 to 0.62 m on 10.08 m) `[working rule]`. `retarget_textures.py` sends the old names there.
+- **BOB compiled our stone diffuse in DXT1 without its alpha** (another DXT1 atlas of the author does carry a 1-bit alpha, see `fort-reverse-engineering/references/alpha-overlays-and-bob-files.md`; the reason is not known `[open]`). The transparent gaps between chain blocks come out black. 73 % of the band was transparent with a black colour; 1 718 m² of LOD 0 stone faces fell on those gaps.
   - Fill every transparent texel of the band with real masonry, copied from 1 280 rows higher, in the diffuse, normal, gloss and specular maps. Keep the alpha.
   - Cut the chain overlays block by block in UV space (`chaines_rmv2.py`: 36 opaque blocks read in the alpha of the `.tga`, with a 2 px margin). Then nothing depends on the alpha.
 - **Foundations and batters (`FOND_PIED`).** "Fond" faces (zone P8, useful height 4.96 m) are sliced every 4.96 m, measured vertically on the straight part, then **along the slope** on a battered part, with V following that length. Without it, 18 m of foundation was squeezed onto 4.96 m of texture. Check: UV area / 3D area = 1.00.

@@ -26,9 +26,10 @@ Measured on vanilla `eastern_fort_straight` (stone and rubble materials): **diff
 
 - Every map of a set has the same size and the same layout as its diffuse.
 - Never move or resize a zone of an atlas once a model uses it.
+- The top and the bottom of the useful height of a field zone (tower stone, curtain, foundation) are a continuous bed joint: these zones repeat in slices on high walls `[working rule]`.
 - Keep the pixels-per-metre scale of the kit (MK1212: stone 100, wood 200, door leaves 113.8).
 - Break and rubble atlases are used at a fixed world scale (one break image covers 20.48 x 10.24 m, one rubble image 20.48 x 20.48 m).
-- Transparent pixels of overlay bands stay black under the alpha: darkened openings use them.
+- Transparent pixels of overlay bands stay black under the alpha: darkened openings used them. Since 18 December 2026 the transparent texels of the chain band P9 are filled with masonry (`fort-modelling-rules/references/uv-atlas.md`): what the back of the arrow slits reads now was not re-measured `[open]`. Check it before repainting that band.
 - The chain band must contrast with the tower stone, otherwise corner chains do not read from afar.
 - The dirt map must be clearly darker than the stone, otherwise the dirt mask has no visible effect.
 
@@ -46,3 +47,12 @@ Measured on vanilla `eastern_fort_straight` (stone and rubble materials): **diff
 - Then show the result: the whole citadel from the four corners and from above, and the kit pieces side by side, outside face and city face (`kit_cote_a_cote.py`). Frame so that nothing is cut: distance at least 1.08 x the width of the row with a 35 mm lens.
 
 **Every texture is a power of two on both sides** (256, 512, 1024, 2048, 4096; author, 19 Dec 2026). A source image of another size is resized or placed into a power-of-two atlas before it is used. See `references/texture-sets.md`.
+
+## Texture names of the Jerusalem fort kit (author's convention, 5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+The author keeps his source textures as 32-bit `.tga` in the Assembly Kit, `raw_data/art/battle/land/models/architecture/crusader/Textures/`, named `<set>_<map>.tga` (maps: diffuse, normal, gloss_map, specular, plus his working maps). Models point to `rigidmodels/buildings/textures/<set>_<map>.dds`.
+
+- His atlases: `jerusalem_fort_stones_atlas` (2048 x 4096), `jerusalem_fort_floor_atlas` (2048 x 1024), `jerusalem_fort_wood_atlas` (1024 x 1024).
+- By the same pattern, first proposed and now real names called by the models: `jerusalem_fort_breaks_atlas`, `jerusalem_fort_rubble_atlas`, `jerusalem_fort_doors_atlas`, `jerusalem_fort_dirtmap`, and one dirt mask per building `<key>_dirtmask` (a bridging column takes the mask of its wall; DXT5 with mipmaps, grey in RGB and in alpha, like his `jerusalem_citadel_bastion_dirtmask`). `jerusalem_fort_corners_atlas` is dropped: the chains read band P9 of the stone atlas since 16 December (`uv-atlas.md`). Building keys start with `crusader_` since 14 December (`working-models-layout.md`).
+- **Look in the Assembly Kit for the author's own textures before naming anything**: the first retargeting used names of ours (`jerusalem_citadel_*`) that he never used there.
+- `retarget_textures.py` writes these names on the delivery copy and `masks_dds.py` extracts the masks; read every model back afterwards and list diffuse and mask per mesh. `chaines_rmv2.py` runs after it (`check-pitfalls.md`).

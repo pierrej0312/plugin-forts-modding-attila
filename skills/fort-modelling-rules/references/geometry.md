@@ -3,7 +3,7 @@
 ## Accepted and refused
 
 - Nested pieces are accepted (a string course laid on a wall).
-- Refused: broken shapes, flipped faces (invisible in game, so holes), several vertices at the same place inside one piece, a wall cut into parts with no shared vertex, an arch made of loose fragments, a floating slab, a thin blade of stone left by a cut.
+- Refused: broken shapes, flipped faces (taken as invisible in game, so holes: the author says so, not verified on a test), several vertices at the same place inside one piece, a wall cut into parts with no shared vertex, an arch made of loose fragments, a floating slab, a thin blade of stone left by a cut.
 - The reference for cleanliness is the author's own models.
 
 ## How to build
@@ -11,7 +11,7 @@
 - Closed primitives with a role per face (courtine, bossage, parapet, corniche, cordon, dessus, walk, noir, hidden). Union the solids, subtract the voids with the exact boolean solver, then run the common finishing step (`kit2_lib.finish`): cuts at atlas tile limits, roles to UV zones, seams, split of stone and walkway.
 - Vertices welded in the edit file; sharp edges above 30 degrees; seams at UV island borders. Vertex splitting happens only at export.
 - No n-gon at export: the rmv2 exporter computes tangents only on triangles and quads; triangulate at export time.
-- Faces under ground (below -2 m) removed; foundations kept down to -2 m because terrain can slope (first rule; **since 18 Dec 2026 the body of every building goes down to -18 m**, see `walls.md`). Everything below z = 0 goes to the foundation atlas zone and faces are cut at z = 0.
+- Faces under ground (below -2 m) removed; foundations kept down to -2 m because terrain can slope (first rule of the kit; **-18 m on the citadel since 29 Nov 2026 and on every building since 18 Dec**, see `walls.md`). Everything below z = 0 goes to the foundation atlas zone and faces are cut at z = 0.
 - A cut (break surface, cage, stair) never ends on a coordinate already used by another cut: it creates edges shared by three faces.
 - A break surface never passes within 0.5 m of a void (it leaves a floating slab). Check: under each break face, no stone underside closer than 0.6 m.
 - The vault of a gate passage starts behind the door leaves, leaving a solid tympanum above them; otherwise daylight shows over the doors.
@@ -36,7 +36,7 @@
 ## Junctions between buildings (author, 13 Dec 2026: "fait attention aux raccords des differents models")
 
 - **The hard outline of a neighbour is not its face.** It is the foot of its battered base or a buffer, up to 2 m outside the walls. Read the real faces in horizontal sections of the neighbour's MODEL at 1 m (base), 8 m (wall) and 15.6 m (parapet). Two faults came from trusting outlines: a strip of 1.2 x 2.0 m of m12 "given" to p1 (a hole down to the ground), and the north face of massif started 1.6 m beyond the body of t6.
-- A free face does not stop on the face of the neighbour: it runs 1.0 m INTO its body, with parapet, base, string course and cornice. No square end of a base in view.
+- A free face of a CUSTOM block does not stop on the face of the neighbour: it runs 1.0 m INTO its body, with parapet, base, string course and cornice. No square end of a base in view. **A kit module that joins end to end is the other case** `[working rule]` (to confirm with the author): its geometry (batter, crown, cornice), its hard outline and its end platform all stop on the joint line.
 - Everything a unit walks on is at one level across a junction: no kerb between two walkways or between a walkway and a terrace (m1 lost its court kerb against m12).
 - Court faces of buildings that follow each other are in one plane when a stair or another building runs along them (m6c was moved onto the line of the bastion so that stair e1 is straight).
 - After any change of a building, run the junction audit on the whole assembly: `audit_jonctions.py` (height map at 0.15 m and sections per building), `audit_jonctions_analyse.py` (steps between two owners at walkway level, slots narrower than 1.2 m between two buildings), `audit_jonctions_plans.py` (plans per zone). Every inside corner shows as a false slot (m10b / t1 was announced as a slot of 2 m and was not one): read each reported line on the height map, cell by cell, before believing it or announcing it. Cameras placed automatically around a junction end up inside towers: place each view by hand on the open side.

@@ -52,7 +52,7 @@ The reference implementation used for the Jerusalem kit (Blender 4.3 Python).
 | `atlas/` | Layout of the MK1212 stone atlas (zones P1 to P9) |
 | `kit2/archive/` | Earlier versions kept for comparison |
 
-Known debt: these scripts still contain absolute paths of the workstation they were written on and the Jerusalem kit keys. They show how each rule is implemented; they are not yet a parametrised tool. Comments are in French.
+Known debt: these scripts still contain absolute paths of the workstation they were written on and the Jerusalem kit keys. They show how each rule is implemented; they are not yet a parametrised tool. The older scripts have French comments, messages and report keys: the author asked (5 Dec 2026) for them to be translated after the gates and the final renders; identifiers stay (see Languages).
 
 ## Requirements
 
@@ -113,3 +113,9 @@ The `fort-asset` skill then runs the brief gate, the history and gameplay opinio
 ## Contributing
 
 When a model is corrected after feedback, add the rule to the relevant reference file with the date and the example, and update `status.md`. Keep old script versions in `archive/`.
+
+## Languages (restored in 0.9.3 from 0.7.9)
+
+The plugin is written in English and works in any language the assistant speaks: it answers in the language you write in, and writes documents in the language chosen at setup (`doc_language`). The older pipeline scripts under `scripts/` still have French comments, messages and report keys (known debt, like the absolute paths); identifiers are never translated.
+
+Author decision of 5 Dec 2026: every `.md` and `.py` file of this plugin is written in English (new scripts from now on; the existing French scripts are translated after the gates and final renders: comments, docstrings, messages and report keys, not identifiers; this translation had not been done on 24 December 2026). The author's own rule documents on his PC and in his Project stay in French. With the author, explain and ask in French.

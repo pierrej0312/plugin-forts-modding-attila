@@ -79,7 +79,7 @@ This file describes how the three tools behave on the author's PC (what each rea
 
 ### BOB and textures (what BOB itself does)
 
-- BOB needs the `_smoothness` and `_metalness` `.tga` to build `<atlas>_material_map.dds` (stated by the author); it also writes `_roughness.dds`. [hypothesis]
+- BOB merges `_smoothness.tga` and `_metalness.tga` into one `<atlas>_material_map.dds` (line "Convert material map" in `bob.log`; names read in `BOB_Texture.AssemblyKit.dll`); no `.dds` named `_smoothness` or `_metalness` comes out. It also writes `_roughness.dds`: 6 `.dds` per atlas. [measured]
 - No compiled model calls `material_map` or `roughness`, neither ours nor the author's house compiled by BOB: they call diffuse, normal, gloss_map and specular only. These two maps are therefore needed for BOB and are not copied to the pack (`final_mod`). This replaced an earlier statement that smoothness "serves nothing". [measured]
 - In the sets that work (the author's stone, floor, wood, doors, breaks and rubble atlases, and the Christian atlases `walls`, `floors`, `foundation`, `details` used by his working house), `_smoothness` is pixel for pixel the same file as `_roughness`, not its inverse. Both follow the gloss_map (correlation 0.90 to 1.00) but much darker (mean 10 to 31 against 84 to 145). [measured]
 - What BOB expects exactly in smoothness and roughness is not known; since no model calls the material_map, the effect in game "should be nil". [open]
@@ -114,6 +114,8 @@ This file describes how the three tools behave on the author's PC (what each rea
 - Case seen by the author in WCE: no line of either colour at the gatehouse against the kit walls; `p1`-`t2` was not reported either. [seen in TEd]
 - "No line on the gatehouse" was first judged normal (the model is slightly larger than the walls); this was withdrawn on 20 December: it is not normal, it means "not linked". [WCE]
 - WCE also checks hidden layers: 63 of the 70 platform problems came from the layer `walls/citadelle/helper`, hidden in TEd but set to "Export". [measured]
+- First sighting, 19 December (one day before the gatehouse case): the vanilla walls showed a blue line, the kit walls none at all, the citadel models blue lines and also orange ones. [seen in TEd]
+- The first answer given that day (blue = docking lines or passages, orange = arrow emitter directions, to be cured by filling the empty db lists) was a guess and is contradicted by the meaning read in WCE: blue = two platform edges linked, orange = a gap. Whether blue lines appeared on the kit walls after the lists were filled is not reported. [hypothesis]
 
 ### The WCE export
 

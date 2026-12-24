@@ -10,7 +10,7 @@
 ## Stairs on the city side
 
 - **4.0 m of free width per flight, never less.** Survey of all sloped platforms in 786 vanilla tech files: the narrowest real stair is 4.0 m. Our first flights were 3.0 m.
-- No vanilla fort wall has an outside stair from ground to walkway: vanilla goes up through teleport doors and towers. Our stair walls have no vanilla precedent. **In game (23 December): a walked stair works as a path (units come down it) but units choose the towers to go up; the door walls with entries on a landing do not work.** Tech rules: `fort-tech-file/references/tech-elements.md`, 'Stairs and ramps walked on foot'.
+- No vanilla fort wall has an outside stair from ground to walkway: vanilla goes up through teleport doors and towers. The only vanilla precedent known is `eastern_display_const_wall_left` / `_right` (ground platforms from the 15 m walkway down to y -2.6, 20 to 34 degrees), whose use in a playable siege was not checked `[measured]`. **In game (23 December): a walked stair works as a path (units come down it) but units choose the towers to go up; the door walls with entries on a landing do not work.** Tech rules: `fort-tech-file/references/tech-elements.md`, 'Stairs and ramps walked on foot'.
 - The top of each step lies on the slope of the tech platform within half a riser.
 - The walkway lip stops in front of the upper landing, otherwise a 20 cm step blocks the arrival.
 
@@ -52,6 +52,10 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 - **Wood is never cut by the damage boolean.** A timber stays whole or leaves whole, depending on whether its centre is inside the cut volume. An exact boolean on the timber stair of `stairs_wood` (1 153 faces) produced 20 787 wood triangles in the damaged state for 2 306 intact.
 - **Stair landings are walkable places too: at least 4.0 m.** The two landings of the city-side stairs were 3.2 m and 3.3 m while the flights were 4.0 m; found only by measuring every platform polygon of the tech file, not by looking at the flights.
 
+### One final folder per wall, and rules from the 5 December review (restored in 0.9.3 from 0.7.9)
+
+- The main piece, the wall ends and the bridging columns are cut with the same settings (one shared setup function).
+
 ## Angled and corner walls, stepped bastion (14 December 2026, intact state only)
 
 - **The seven vanilla angled / corner walls exist in the kit, solid on the city side** (author: "do the 7, solid walls on the city side"): `kit_biais.py`, keys `jerusalem_fort_angled_joiner`, `external_angled_to_grid_joiner`, `external_grid_to_angled_joiner`, `internal_angled_to_grid_joiner`, `internal_grid_to_angled_joiner`, `external_corner`, `internal_corner` (`KIT=biais_<name>`).
@@ -65,7 +69,7 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 
 ## Rules learnt from 15 to 18 December 2026
 
-- **Foundations go down to -18 m** on every building of the kit and of the citadel, at every LOD (author, 18 Dec). **Only the body of a wall goes down; fallen blocks and rubble stay where they are** (see `destruction-physics.md`).
+- **Foundations go down to -18 m** on every building of the kit and of the citadel, at every LOD (author, citadel 29 Nov, kit 18 Dec), about the height of the wall, because he digs ditches in front. Under the ground the base leans less than the visible batter (29 Nov: 1.5 m over 18 m, against 0.7 m over 2.5 m above ground). **Only the body of a wall goes down; fallen blocks and rubble stay where they are** (see `destruction-physics.md`).
 - **Battered bases are | / |:** straight plinth, battered pan, straight wall, with a string course at the top of the battered pan (author, 16 Dec). Not one continuous slope.
   - Plinths advance about 1.0 to 1.1 m. The hard outline stays in front of the plinth everywhere; siege engines stop at the hard outline. Docking lines are in the `models_building` row (see `engine-facts.md`); the 0.8.0 text said there were none.
   - A batter that is more advanced than vanilla between 4 and 9 m is not tested in game.

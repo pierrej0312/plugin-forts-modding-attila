@@ -5,20 +5,20 @@ description: Rules and tooling for the logic file of a Total War Attila building
 
 # Tech file
 
-The tech file is what makes an asset playable. Generate it **together with the model**, in a `_TEST` copy; never edit the kit's tech in place; nothing is installed without the author's approval.
+The tech file is what makes an asset playable. Generate it **together with the model** (once the layout is approved: during a layout study, volumes come first and no tech is made), in a `_TEST` copy; never edit the kit's tech in place; nothing is installed without the author's approval.
 
 Read `references/tech-elements.md` for the full list of elements and what our generator covers today.
 
 ## Rules
 
-1. **Every platform point falls on a visible floor** (gap 0), and nothing stands within 2 m above a platform. Re-check after each rebuild.
+1. **Every platform point falls on a visible floor** (gap 0; on a stair up to 12.5 cm, because each step crosses the platform slope at its middle `[measured]`), and nothing stands within 2 m above a platform. Re-check after each rebuild.
 2. **Every walkable place is at least 4.0 m wide.** A narrower passage is unplayable: remove its platform and find another circulation (corner tower: the 2 m timber walkway was dropped, the 5 m tunnel does the job). Do not "almost" comply.
 3. **A place that is not for walking gets no platform**, and its collision is raised to cover it.
-4. **Pipes (teleports)**: copy the vanilla grouping (six type-30 pipes in two groups of three for a tower or a door wall). Entry in front of a modelled open door with more than 2 m free behind it; exits on the threshold of a modelled bay, free of obstacles for 2 m. Vertex order: entry far (ground), entry near (0.5 m up), exit a, exit b.
+4. **Pipes (teleports)**: copy the vanilla grouping (six type-30 pipes in two groups of three for a tower or a door wall). Entry in front of a modelled open door with more than 2 m free behind it; exits on the threshold of a modelled bay, free of obstacles for 2 m. Copy the number of points and their order from the closest vanilla pipe `[measured]`: **door wall, 4 points** (`eastern_fort_straight_with_doors_a`): entry far (ground), entry near (0.5 m up), exit a, exit b; **tower, 8 points** (`eastern_fort_tower_c_straight_with_extension`): outside at ground, threshold, end of the corridor at ground, three hidden points upstairs at floor + 0.28 m inside the mass, exit a, exit b. Only the last two are exits. (Vanilla corner tower: 3 points. Vanilla end towers and simple gateway: no pipe.) Our towers, and our gates that have pipes, use 8 points `[author's decision]`; the 4-point pipes of our first towers are obsolete.
 5. **Arrow emitters sit on modelled slits**: one emitter per firing slit, recess of 0.2 to 0.8 m in front of each, normal pointing outward. Moving a slit moves its emitter.
 6. **Hard outline and no-go zone** follow the real footprint, talus included; redo them when a tower grows at the rear or a stair is widened.
-7. **EF lines**: generated from the platform rings; none within 30 cm of timber, none inside a stair well. A walkway edge without a lip has no low-wall line.
-8. **Collision** covers the visible mass, roofs included; say when it is an approximation. When a stair or landing changes size, move the collision with it: collision faces only hold indices and edges, so moving its vertices is safe.
+7. **EF lines**: generated from the platform rings. On a 15 m walkway: a first row 1 m inside the outer platform edge, slots 0.5 m long every metre, actions 19 / 18 / 21 / 20 on a 4 m period in phase with the crenels, then two rows of action 3 one and two metres further in, direction vector 0.38 outward `[measured]`. None inside a tower tunnel (vanilla has none inside the footprint of a tower `[measured]`), none within 0.7 m of a pipe exit (kit margin), none within 30 cm of timber, inside a stair well, on a landing facing a blank wall, or in a court facing a blind wall; rows stop before a corner; no slot astride two polygons `[working rule]`. A walkway edge without a lip has no low-wall line.
+8. **Collision** covers the visible mass, stone roofs included; say when it is an approximation. A timber roof over a walkway: say whether it has a collision; it could block the shots of the defenders (not tested, `[open]`). When a stair or landing changes size, move the collision with it: collision faces only hold indices and edges, so moving its vertices is safe.
 9. **Walls only**: intact, damaged and destroyed states each have their own platforms, lines and collision; recompute them when the breach changes. The destroyed state calls the two bridging-column buildings.
 10. **Platforms go around holes** (stair wells): nobody walks above a void.
 11. **Joints**: two platforms of two buildings are linked only by an edge with the SAME two corners (1.4 cm in plan, 10 cm in height). A kit joint has its corners at z 0.5 / 3 / 9 on x = +-10, no more, no fewer.
@@ -34,7 +34,7 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 
 - `scripts/tech/cs2rw.py` : read and write `.cs2.parsed`.
 - `scripts/tech/kit_fort_logic.py` : generator (`build(key, B)` from platform rings, hard outline, collision boxes and polygons, pipes, emitters).
-- `scripts/kit2/tech_tours2.py`, `tech_damas2.py`, `tech_escalier.py`, `tech_tour.py` : worked examples.
+- `scripts/kit2/tech_tours3.py`, `tech_gateway2.py`, `tech_damascus3.py`, `tech_gatehouse3.py`, `tech_escalier.py` : worked examples (`tech_tours2.py`, `tech_damas2.py`, `tech_tour.py` are older versions with 4-point pipes). Shared helpers: `tech_common.py`.
 - `scripts/kit2/controle_tech.py -- <blend> <tech>` : emitters with recess, pipes free.
 - `scripts/kit2/verif_s.py` : platform points on floor, EF lines against wood.
 - `scripts/van/dump_tech.py` : dump a vanilla tech file to compare.

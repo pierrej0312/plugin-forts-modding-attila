@@ -30,3 +30,7 @@ Never present a reconstruction as fact. Never invent a source, a date or a dimen
 ## Rules added on 18 December 2026
 
 Before reviewing, also read `fort-asset/references/lessons-learnt.md` (How to work with the author). A defect already listed there is blocking.
+
+## Reporting (restored in 0.9.3 from 0.7.9)
+
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
