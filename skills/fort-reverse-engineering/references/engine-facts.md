@@ -71,3 +71,4 @@ Everything here was read in game or Assembly Kit files, or in the game's code as
 ## Map frames (compiled tile and TEd)
 
 See the `fort-siege-map` skill, section 1: TEd X = 2 x tile x, TEd Y = 2 x (1024 - tile z), tile z reversed against the model frame.
+- **Bones of vanilla wall falls** (`.anim` files of `models2.pack`, read on 25 Dec 2026): first fall 8 on `eastern_fort_angled_joiner`, 16 on `eastern_fort_straight`, 29 to 34 on the six other angled and corner walls; second fall 30 on `angled_joiner`, 53 on the straight, 63 to 74 on the four joiners, 67 on the external corner, 100 on the internal corner. No larger count was read; whether the engine has a limit is `[open]`. Ours after 25 Dec: 24 then 74 on the kit straight, 14 then 53 on `angled_joiner`, 47 then 88 on every two-pan piece. `[measured]`

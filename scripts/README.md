@@ -148,3 +148,17 @@ Paths inside these scripts are those of the machine they were written on.
 - `kit2/coin_etats.py <straight compiles folder> <output folder>`: broken states and falls of a corner composed from a straight wall. Environment: `SRC_KEY`, `COIN_KEY`, `COIN_KIND=ext|int`, `COIN_INTACT=<piece01 of the corner's intact model, final key names>` (re-entrant only), `COIN_SINK`. The two kit column folders must sit beside the straight's folder.
 - `kit2/tech_coin.py <straight tech> <output tech>`: tech of the corner from the straight's tech. Environment: `COIN_KIND`, `COIN_ZC` (city side of the hard band, 10.5 for the kit straight), `COIN_ZG` (axis line, 5.0).
 - The docking lines and EF lists of the `models_building` rows were written by hand on the PC at install time (figures in `findings-december-2026.md`, section 19).
+
+## 0.9.11 (25 December 2026): the five 45 degree pieces, the corners redone
+
+Folder `kit2/b45/`. The intact models come from `kit2/refait_biais.sh biais_<name>` then `reorg_un.py` (three files in `working_models/<key>/compiles`).
+
+- `biais_cfg.py`: plan of the seven angled and corner pieces as two arms of the kit straight (`RAW`), and the docking lines of the vanilla rows (`VAN_DOCK`). `python3 biais_cfg.py` prints the frames.
+- `biais_lib.py`: arms, clipping that returns the cut segments, caps of clipped blocks, riser, rubble blend, scree extension, bone merge, writers.
+- `biais_etats.py <name> [<straight compiles folder>]`: damaged and destroyed states, two falls, end pieces and `.meta` files into `out/<name>/` (20 files). `NROT` = turning blocks kept per arm in the second fall (40). The two kit column folders must sit beside the straight's folder.
+- `tech_biais.py <name> <straight tech> <out tech>`: tech of the piece, and `<out tech>.listes.json` (EF and docking lists of the `models_building` row).
+- `assemble45.sh <name>`: the two above, copy into `working_models/<key>/compiles` (24 files), then the checks; log in `out/assemble_<name>.log`.
+- `cmp45.py <frame> <anim model> -- <static>[@deg,tx,tz] ...`: a frame of a fall against static files, without Blender. `controle45.sh <name>` runs it on the six falls of a piece.
+- `plat45.py <name|straight> [tolerance]`: platform points on a floor at the three states (`SANS_COLONNES=1` leaves the columns and broken ends out of the destroyed state).
+- `vues45.sh <name> <cx> <cz> <azimuth> <distance>`: clay sheet of the three states (uses `kit2/vue_rmv2.py`). `video45.py -- <name> <out> <azimuth> <elevation> <distance> [width]`: film of the two falls (workbench); about 7 to 14 minutes per piece on two cores.
+- On the PC, `cmp_fm_pack.py <pack>` (in the home of the device shell, not in this folder): every file of `final_mod` against the pack entry of the same name.

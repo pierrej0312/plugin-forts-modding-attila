@@ -65,8 +65,16 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 - **Stepped bastion** (`kit_marche.py`, `KIT=marche_up` / `marche_down`, keys `jerusalem_fort_straight_stepped_up_10m_square_bastion_a` and `..._down_...`): vanilla footprint and levels (walkways 15 and 25 m, bastion 17 m wide 7 m in front of the face line, stair 12.0 m long for 10 m, 4.0 m clear). 40 risers of 0.25 m, each tread through the vanilla slope.
 - **The wall stone zone of the atlas stops at 15.2 m.** Anything that rises higher (bastion, stair flanks, high city face, the seat cut of a high end piece) takes the tower stone (`bossage`, bands of 10.08 m), with a cornice at 15 m marking the change. A `courtine` or `dessus` face above 15.2 m comes out with no texture height (3 faces on the first build, hidden until the end piece falls).
 - `'down'` is the mirror of `'up'`: mirror the boolean result and flip its normals BEFORE `finish`, and mirror the decor boxes in the callback; corner chains take mirrored corners and signs.
-- **The two 90 degree corners, 24 Dec 2026: finished with three states, as vanilla, and installed** (`refait_biais.sh`, `coin_etats.py`, `tech_coin.py`): broken states composed from the compiled straight wall, cut on the diagonal; the re-entrant corner keeps its corner block standing and becomes a pillar with the two column stumps. Method, four corrections found by measurement and figures: `fort-asset/references/findings-december-2026.md`, section 19. Not tested in game.
-- Not done for the five 45 degree pieces (`angled_joiner` and the four joiners): damaged and destroyed states, falls, tech files. The composition of a corner works for arms of 20 m at a right angle; a pan of 18.28 m with a 22.5 degree mitre has no method yet.
+- **The two 90 degree corners: finished with three states, as vanilla, and installed** (24 Dec, `coin_etats.py`, `tech_coin.py`; redone on 25 Dec with `b45/`, see next line). Broken states composed from the compiled straight wall, cut on the diagonal. Not tested in game.
+- **The five 45 degree pieces: finished with three states and installed (25 Dec)**, with a general composer (`scripts/kit2/b45/`: `biais_cfg.py`, `biais_lib.py`, `biais_etats.py`, `tech_biais.py`, `assemble45.sh <name>`). A piece is two arms of the compiled straight and a cut plane through the bend; `angled_joiner` is the two ends of the straight on a seam. Rules that came out of it, valid for any wall composed from another:
+  - a falling block that crosses the cut is clipped at its start pose and closed, never kept or dropped whole by its centre;
+  - the fallen blocks of the damaged state are the blocks of the fall at its last frame;
+  - the rubble of the two arms is brought to the same height on the cut;
+  - **nothing stands at a bend at the destroyed state**: columns are called at the free ends only, as vanilla; what stood at the bend sinks during the second fall;
+  - **the second fall stays under 100 bones** (the largest vanilla count read, on the internal corner): merge the groups that only sink, attach the smallest blocks to a neighbour;
+  - **the docking lines of a two-pan piece are those of the vanilla row**: one segment of 0.25 m near the middle of each pan, not a line along the pan;
+  - run every check on the kit straight first: its figure is the reference.
+  Method, vanilla readings and figures: `fort-asset/references/findings-december-2026.md`, section 20. Not tested in game.
 - **Stepped bastions, 24 Dec 2026: finished with two states, as vanilla** (`refait_marche.sh`, `marche_destr.py`, `tech_marche.py`, `assemble_marche.sh`). The wall chain runs with `levels = 2` and a height function of its own. Three things learnt on the way: a bite with a flat floor keeps the fallen blocks perched on its lip (give it a chute, 58 degrees here); the cut surface is a 0.7 m grid moved by 0.28 m, so a zone border placed next to a parapet cuts that parapet (the end-piece zones are used in the run of the end pieces only) and the bite is pulled inside the platform notch (0.6 m was enough, measured); an indestructible category does not mean one state (vanilla: `unbreachable_fort_wall` with an intact and a damaged state). Figures in `fort-asset/references/findings-december-2026.md`, section 18.
 
 ## Rules learnt from 15 to 18 December 2026
@@ -81,7 +89,7 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
   - Their end pieces are the last 2 m inside the tunnel, without merlons.
 - **A small fixed block fills a joint between two walls at an angle** (`cit_coin.py`, `tech_cit_coin.py`). It has one platform at 15 m, a prism collision, a hard outline and a nogo. Take its polygon from the walkway tops of the compiled neighbours, widened by 0.4 m.
 - **Ground-level walls:** see `terreplein-walls.md`.
-- **Angled and corner walls:** still intact state only. The destruction chain (`destr2`, `colonnes2`) cuts straight walls only. An L wall (`cit_L`, m10b) keeps its corner whole. A destructible corner needs the chain extended to two pans.
+- **Angled and corner walls:** the destruction chain (`destr2`, `colonnes2`) cuts straight walls only; the seven angled and corner walls of the kit have their broken states composed from the compiled straight (`b45/`). An L wall of the citadel (`cit_L`, m10b) still keeps its corner whole.
 
 ## Elbow piece next to a gate (`gate_elbow`, 23 December 2026)
 

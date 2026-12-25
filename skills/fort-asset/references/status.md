@@ -81,7 +81,7 @@ The scripts in `scripts/` were written on one workstation and still contain abso
   - one dirt band above 40 / 255 on the citadel;
   - floor specular (median 127 vs 37 in vanilla);
   - the timber added to the damaged state is missing from the second fall;
-  - the five 45 degree pieces have no tech and no destruction states (`final_mod_en_attente`); the 2 stepped bastions (two states) and the two 90 degree corners (three states) were finished and installed on 24 Dec, not tested in game.
+  - the 2 stepped bastions (two states), the two 90 degree corners and the five 45 degree pieces (three states) were finished and installed on 24 and 25 Dec, not seen in TEd, not tested in game. `final_mod_en_attente` is empty.
 
 ## Jerusalem status, 19 to 23 December 2026 (version 0.9.0): first tests in game
 
@@ -104,7 +104,8 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 - `citadelle_m10b`: `ef_parents.py` reports 4 EF lines "with no platform under them". **This is a false alarm of the check** (it tests the middle of the line): two 0.5 m lines of the end pieces overhang the edge of their platform by 0.4 m on the joint side. Author's rule: do not add a platform there (it would overlap the neighbour's and break the shared edge); if anything, move the line back and update the db list;
 - two long bridge ramps and the half ramp of 15 degrees untested;
 - the second outline of the two armenian sabats is patched in the delivered tech only, to redo after each BOB compile until the Max objects are renamed;
-- 5 pieces at 45 degrees still without tech (the 2 stepped bastions and the 2 corners at 90 degrees were finished on 24 Dec).
+- Kit straight wall, found on 24 Dec by `b45/cmp45.py`: the walkway floor is missing on about 17 of 20 m at the first frame of its second fall (seen from above only); every piece composed from it inherits this. Not corrected.
+- The terre-plein corner (20 Dec) is still on the first composition method (blocks kept whole across the diagonal, full docking lines).
 
 **Installed:** 77 tech files of the kit and the citadel; packs `crusader_models` (movie) and `crusader_models_mod` (mod) built on request with `packbuild4.py` and read back with `packverif.py`.
 
@@ -127,3 +128,5 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 **0.9.9 (24 Dec):** the two stepped bastions are finished with two states, as vanilla, and installed in `final_mod` and in the two crusader packs on the author's yes; not seen in TEd, not tested in game. Vanilla stepped bastion read again (tech, damaged model, fall). New scripts: `kit2/refait_marche.sh`, `marche_destr.py`, `tech_marche.py`, `assemble_marche.sh`, `vue_rmv2.py`, `checks/platform_points_on_floor.py`. Decision of the author for the next step: the seven angled walls destructible as vanilla (not started; the cut of a 45 degree pan is still to be worked out). See `findings-december-2026.md`, section 18.
 
 **0.9.10 (24 Dec):** the two 90 degree corners of the kit (`external_corner`, `internal_corner`) are finished with three states, as vanilla, and installed in `final_mod` and in the two crusader packs on the author's yes; not seen in TEd, not tested in game. Vanilla angled walls read (3 states, `roman_` columns, `ground_ad`). New scripts: `kit2/coin_etats.py`, `tech_coin.py`, `refait_biais.sh`. The terre-plein corner installed on 20 Dec very probably has two of the defects corrected here (groups crossing the diagonal, corner stumps vanishing at the end of the second fall): not checked, not redone. Next: the five 45 degree pieces. See `findings-december-2026.md`, section 19.
+
+**0.9.11 (25 Dec):** the five 45 degree pieces (`angled_joiner` and the four joiners) are finished with three states and installed in `final_mod` and in the two crusader packs on the author's yes; the two 90 degree corners were redone the same way and replaced on his yes. Not seen in TEd, not tested in game. New general composer `scripts/kit2/b45/` (arms of the compiled straight, clipped and capped blocks, blended rubble, bones merged to 88) and checks without Blender (`cmp45.py`, `plat45.py`), each run first on the kit straight as a reference. Vanilla read: docking lines of two-pan pieces are one 0.25 m segment per pan (in the `models_building` row), second falls have 30 to 100 bones, columns only at the free ends. Correction: the docking lines given to the first corners were a working rule of ours, not vanilla. Found on the installed kit straight: walkway floor missing at the start of its second fall. See `findings-december-2026.md`, section 20.

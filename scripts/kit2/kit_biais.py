@@ -56,6 +56,11 @@ assert area(POLY) > 0, area(POLY)
 def centres(i):
     if i == 0: return [4 * k for k in range(0, 40)]          # kit straight wall: centres 2 + 4k on x -10 .. 10, i.e. a crenel astride each joint, then every 4 m
     return [LEN[i] - 4 * k for k in range(0, 40)]
+def cuts_of(i):
+    # 24 Dec: the broken states of angled_joiner are two windows of the compiled kit straight (its x -10 .. -5.858 and 5.858 .. 10, biais_etats.py): a crenel astride each joint
+    # and the two cut crenels (straight x -6 and 6) side by side in the middle, 1.284 m. The pilot takes the same layout, so the first fall starts from the intact shape.
+    if NP == 1: h = LEN[0] / 2; return [(-0.5, 0.5), (h - 0.642, h + 0.642), (LEN[0] - 0.5, LEN[0] + 0.5)]
+    return sorted((c - 0.5, c + 0.5) for c in centres(i))
 json.dump(dict(poly=POLY, pans=[dict(m=[list(r) for r in MAT[i]], len=LEN[i]) for i in range(NP)], turn=TH, end0=END0, end1=END1, axe=[(p.x, p.y) for p in GP]), open(f'{CF.W}/{CF.KIT}_geo.json', 'w'))
 bpy.ops.wm.open_mainfile(filepath=BASE); sc = bpy.context.scene
 MP = bpy.data.materials['pierre']; MC_ = bpy.data.materials['chemin']
@@ -71,7 +76,7 @@ def merlons(col, cut, i, x0, x1, c0=False, c1=False):
     """c0 / c1: the start / end of the range runs into the corner (solid there, cut by the mitre)"""
     box(col, 'bahut', x0, x1, PI_, OZ, WY - 0.05, SILL, 'parapet')
     lo = max(xs(i, PI_), xs(i, OZ)) + 1.5 if c0 else x0; hi = min(xe(i, PI_), xe(i, OZ)) - 1.5 if c1 else x1
-    cuts = sorted((c - 0.5, c + 0.5) for c in centres(i)); spans = []; x = x0
+    cuts = cuts_of(i); spans = []; x = x0
     for a, c in cuts:
         if c <= x0 or a >= x1: continue
         if (c0 and a < lo - 1e-6) or (c1 and c > hi + 1e-6): continue

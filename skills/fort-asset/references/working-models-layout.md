@@ -91,7 +91,8 @@ working_models\
    - no model folder is without a db line.
 5. **Replaced files** go to `_to_delete/rangement_2026-12-15/remplaces_<date>_<what>` on the PC. Never delete. Append the step to `final_mod/LISEZMOI_final_mod.md`.
 
-- **`final_mod_en_attente`** holds the db lines and masks of buildings that have no tech or no destruction states yet (the five 45 degree pieces; the 2 stepped bastions and the 2 corners at 90 degrees left it on 24 Dec). Put them back into `final_mod` with their models when they are finished.
+- **`final_mod_en_attente`** holds the db lines and masks of buildings that have no tech or no destruction states yet. Empty since 25 Dec 2026 (bastions, corners and 45 degree pieces are in `final_mod`). Put a building's lines and masks back into `final_mod` with its models when they are finished.
+- **Replacing files already in the packs** (`packbuild4.py` with `REPLACE=1 DB=1`): every pack entry that has a file of the same name in `final_mod` is taken from `final_mod`. First compare all of `final_mod` with the pack (25 Dec: 1 283 files, 0 different), then copy the new files, build, and compare the new pack with the old one entry by entry: only the files meant to change, and the db table, may differ.
 - **Never create a folder inside `final_mod/Textures`.** One was created there by mistake and moved to `_to_delete`.
 - **The author compiles with BOB and builds the packs himself.** Do not rebuild them unless he asks.
 - The corrected leaf models of 18 Dec 2026 (`*_piece02*`, except the `gate_open_destruct_anim` files) were sent to the PC and their install was run with a guard: a file on the PC is replaced only when it still has the checksum of the last delivered version, otherwise it is skipped as modified by the author; the old files are saved (`remplaces_18dec_soir`). The commands were run; how many files were replaced is not shown. `[measured]`

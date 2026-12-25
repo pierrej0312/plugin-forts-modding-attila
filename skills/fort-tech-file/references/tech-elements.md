@@ -82,7 +82,7 @@ When a kit wall stands between custom buildings, it keeps its files and its dirt
 - **`ground_ad` (type 26):** at z -2.5, 0.1 m in front of the edge of the top platform. On `eastern_fort_straight` it is at z 5.0, inside the walkway.
 - **EF lines:** 60, actions 1 (20) and 3 (40), every metre, in three rows.
 - **Destroyed state:** 28 platforms on the modelled earth ramp, down to y -1.8 at 13 m outside. It calls `eastern_fort_small_wall_bridgingcolumn_right` at x 0 and `_left` at x 20, turned.
-- **Docking lines:** none in either wall.
+- **Docking lines:** none in either wall. (None in a tech file, ever: they are in the `models_building` row. Vanilla rows read on 25 Dec 2026: a straight wall has its whole face line, start (10 ; 0), end (-10 ; 0), outwards (0 ; -1), the outside on the left of the travel direction; a two-pan piece has one segment of 0.25 m near the middle of each pan. Copy the vanilla row of the same piece: `scripts/kit2/b45/biais_cfg.py`, `VAN_DOCK`.)
 
 Our ground-level wall follows this pattern (`tech_terreplein.py`, see `fort-modelling-rules/references/terreplein-walls.md`). Not tested in game.
 
