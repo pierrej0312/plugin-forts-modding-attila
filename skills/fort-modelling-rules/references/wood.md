@@ -14,9 +14,6 @@ Wood atlas: 1024 x 1024 at 200 px per metre. B1 planks, B2 beams (four rows of 0
 - Checks: no EF line within 30 cm of a timber; nothing within 2 m above a platform.
 - Budget: wood is a second material. The first corner-tower walkway cost 1 194 triangles; the guardhouse roof that replaced it costs 368.
 
-## Wood in broken states (measured on the Jerusalem walls, 5 Dec)
+## Wood in broken states (measured on the Jerusalem walls, 5 Dec) (restored in 0.9.3 from 0.7.9)
 
-- A timber is never cut by a break boolean: it stays whole or leaves whole, by its centre.
 - An object counts as timber when it has no stone material and at least 3 islands with volume (smallest bounding dimension over 2 cm), whatever its face count. Flat planes (walkway floor, step tops) are always cut by the breach.
-- Group faces into timbers by vertex position, not by shared edges: vertices are split at hard edges, so edge-connected islands split one timber into several and a timber astride a limit loses faces.
-- Checking for cut timbers: intact timbers have 8, 10 or 12 triangles (hidden faces removed), so "under 12 triangles" is not a test. Compare the triangle counts of islands with volume against the counts present in the intact model.

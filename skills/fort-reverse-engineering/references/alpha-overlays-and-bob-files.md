@@ -1,11 +1,13 @@
 # Alpha overlays (corner chains) and files written by BOB (measured 5 Dec 2026)
 
+Since 18 December 2026 the corner chains of the kit do NOT use this recipe: they read band P9 of the stone atlas and are cut block by block (`fort-modelling-rules/references/uv-atlas.md`). It stays valid for any other overlay.
+
 Source: the author's own house that works in game (`crusader_jerusalem_christian_hezekiah_house01`) and vanilla forts.
 
 ## A working alpha overlay
 - Compiled model (`..._piece04_destruct01.rigid_model_v2`, corner atlas): material `ship_ambientmap` (raw id 64), int param (0, 1), shader `default_dry`; textures diffuse, normal, gloss map, `test_white`, `test_gray`. In the Blender add-on: `alpha_mode` TRANSPARENT.
 - `.model_statistics` written by BOB: `Alpha = AlphaTest`, `Shader = standard_ambient`. The overlay is alpha tested: a pixel shows or not.
-- Its diffuse is DXT1 with 1-bit alpha, compiled from a 32-bit `.tga` (alpha channel added in Photoshop).
+- Its diffuse is DXT1 with 1-bit alpha (59.7 % of transparent pixels), compiled from a 32-bit `.tga` (alpha channel added in Photoshop). In the author's route the transparency seen in Blender is only a preview; the material attributes were set in 3ds Max with the DirectX shader.
 - Vanilla mixes opaque and alpha meshes in one piece (`eastern_fort_bridgingcolumn_left/right`): an overlay does not need its own piece.
 - To export an overlay from Blender: copy the rmv2 settings of that mesh (`kit2/export_tour.py` does it) and replace the texture paths. Paint the overlay alpha all-or-nothing: soft edges are cut at an unknown threshold.
 

@@ -1,7 +1,8 @@
+import os
 # -*- coding: utf-8 -*-
 """Finition commune des modeles reconstruits (doc 21) : apres les booleens, decoupes, roles, UV par zone d'atlas,
 aretes vives, coutures, separation pierre / chemin. Repris de gh2_main.py (tour-porte) et rendu generique."""
-import bpy, bmesh, math, sys
+import bpy, bmesh, math, sys, os
 import numpy as np
 from mathutils import Vector
 sys.path.insert(0, '/root/w/geo/gh2'); sys.path.insert(0, '/root/w/geo/clean')
@@ -27,6 +28,7 @@ def finish(me, decor_fn=None, z_parapet_refs=(15.0,), bossage_slices=(10.08, 20.
     bm = bmesh.new(); bm.from_mesh(me)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     info = dict(non_manifold_apres_booleens=sum(1 for e in bm.edges if len(e.link_faces) != 2))
+    if os.environ.get('NMDBG'): print('NMDBG', [([tuple(round(c, 3) for c in v.co) for v in e.verts], len(e.link_faces)) for e in bm.edges if len(e.link_faces) != 2][:12])
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.9 and f.calc_center_median().z < -1.99], context='FACES')
     bmesh.ops.dissolve_limit(bm, angle_limit=0.004, use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={'MATERIAL'})
     def role(f): return ROLES[f.material_index]
@@ -38,6 +40,35 @@ def finish(me, decor_fn=None, z_parapet_refs=(15.0,), bossage_slices=(10.08, 20.
         bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-4, plane_co=co, plane_no=no, clear_inner=False, clear_outer=False)
     bisect([f for f in bm.faces if not horiz(f) and role(f) not in ('voute', 'noir')], (0, 0, 0), (0, 0, 1))
     for z in bossage_slices: bisect([f for f in bm.faces if role(f) == 'bossage' and not horiz(f)], (0, 0, z), (0, 0, 1))
+    # 16 Dec evening (author): plinth + batter of t1 and the m6 in the foundations zone (P8, 4.96 m tall), unfolded without stretch.
+    # FOND_PIED = heights where a batter starts above a vertical plinth (comma list). The P8 coordinate s is measured along the profile:
+    # s = z on a vertical face, s = zj + (z - zj) / sin(slope) on a batter starting at zj (zj = the largest listed height not above the face).
+    # Faces are cut where s crosses a multiple of 4.96 and each slice is mapped on the whole zone. Without FOND_PIED nothing changes.
+    FPIED = sorted(float(x) for x in os.environ.get('FOND_PIED', '').split(',') if x.strip())
+    def fond_zj(f):
+        zmin = min(v.co.z for v in f.verts); c = [z for z in FPIED if z <= zmin + 1e-3]; return max(c) if c else 0.0
+    def fond_sin(f): return 1.0 if abs(f.normal.z) < 0.05 else math.sqrt(max(1e-6, 1 - f.normal.z ** 2))
+    def fond_s(f, z):
+        if abs(f.normal.z) < 0.05: return z
+        zj = fond_zj(f); return zj + (z - zj) / fond_sin(f)
+    if FPIED:
+        for f0 in [f for f in bm.faces if (role(f) == 'fond' or max(v.co.z for v in f.verts) <= 0.001) and not horiz(f)]:
+            if not f0.is_valid: continue
+            zs = [v.co.z for v in f0.verts]; s0, s1 = fond_s(f0, min(zs)), fond_s(f0, max(zs)); vert = abs(f0.normal.z) < 0.05; zj = fond_zj(f0); sn = fond_sin(f0)
+            cur = [f0]
+            for k in range(math.floor(s0 / 4.96) + 1, math.ceil(s1 / 4.96)):
+                zc = 4.96 * k if vert else zj + (4.96 * k - zj) * sn
+                before = set(bm.faces); bisect(cur, (0, 0, zc), (0, 0, 1)); cur = [g for g in bm.faces if g not in before or g in cur]
+    # 14 Dec (striped faces, doc 23w): a vertical face with the role 'dessus' has no texture height (end face left by a 'siege' cut): it is wall stone.
+    # The 'courtine' zone stops at 15.2 m: a courtine face (or a face declared hidden, 'x', which is unfolded as courtine) that rises higher is cut at the walkway level and its upper part becomes 'parapet'.
+    for f in bm.faces:
+        if role(f) == 'dessus' and abs(f.normal.z) < 0.3: f.material_index = ROLES.index('courtine')
+    zs_ = [z for z in z_parapet_refs if z <= 15.2 + 1e-6]
+    if zs_ and os.environ.get('COURTINE_HAUTE', '1') == '1':
+        zc = max(zs_)
+        bisect([f for f in bm.faces if role(f) in ('courtine', 'x') and not horiz(f) and max(v.co.z for v in f.verts) > 15.2 + 1e-3 and min(v.co.z for v in f.verts) < zc - 1e-3], (0, 0, zc), (0, 0, 1))
+        for f in bm.faces:
+            if role(f) in ('courtine', 'x') and not horiz(f) and min(v.co.z for v in f.verts) >= zc - 1e-4 and max(v.co.z for v in f.verts) > 15.2 + 1e-3: f.material_index = ROLES.index('parapet')
     for f in [f for f in bm.faces if horiz(f) and role(f) not in ('walk', 'noir', 'voute')]:
         if not f.is_valid: continue
         co = np.array([v.co[:] for v in f.verts]); ex = co.max(0) - co.min(0)
@@ -112,12 +143,25 @@ def finish(me, decor_fn=None, z_parapet_refs=(15.0,), bossage_slices=(10.08, 20.
         pts = sorted({(round(c[cr], 4), round(c[2], 4)) for c in co}); s = [0.0]
         for a, b in zip(pts[:-1], pts[1:]): s.append(s[-1] + math.dist(a, b))
         sm = dict(zip(pts, s))
+        # 14 Dec (doc 23w): a vault whose axis is oblique in plan (tunnel of t2, bay on an oblique face) was unfolded along x or y and came out distorted.
+        # Its axis is the horizontal direction the normals are perpendicular to; when that is x or y nothing changes.
+        hn = np.array([[g.normal.x * g.calc_area() ** 0.5, g.normal.y * g.calc_area() ** 0.5] for g in comp]); ev, evec = np.linalg.eigh(hn.T @ hn); tx, ty = evec[:, 0]
+        if os.environ.get('VOUTE_OBLIQUE', '1') == '1' and max(abs(tx), abs(ty)) < 0.9995 and ev[0] < 1e-4 * max(ev.sum(), 1e-9):      # one axis only: two vaults that cross (corner tower) keep the old unfolding
+            if tx < 0: tx, ty = -tx, -ty
+            prof = sorted({(round(float(-c[0] * ty + c[1] * tx), 3), round(float(c[2]), 3)) for c in co}); cl = [prof[0]]
+            for q in prof[1:]:
+                if math.dist(q, cl[-1]) > 2e-3: cl.append(q)
+            s2 = [0.0]
+            for q0, q1 in zip(cl[:-1], cl[1:]): s2.append(s2[-1] + math.dist(q0, q1))
+            for g in comp: VS[g] = ('obl', (tx, ty), (cl, s2))
+            continue
         for g in comp: VS[g] = (ax, cr, sm)
     def sfond(f, p, zmax):
         return p.z + 2.0 if (zmax <= 0.001 or abs(f.normal.z) < 0.05) else 2.0 + p.z / math.sqrt(max(1e-6, 1 - f.normal.z ** 2))
     # la zone P8 fait 4,96 m : si fondation + talus sont plus longs, on decale vers le bas (le pied enterre est ecrase, pas le haut visible)
     smax = max([sfond(f, v.co, max(w.co.z for w in f.verts)) for f in bm.faces if RF[f] == 'fond' for v in f.verts] or [0.0])
     FOFF = max(0.0, smax - 4.96); info['decalage_fond_m'] = round(FOFF, 3)
+    FK_ = {}
     for f in bm.faces:
         r = RF[f]; zs = [v.co.z for v in f.verts]; zmin, zmax = min(zs), max(zs)
         if f[fix]: continue
@@ -126,12 +170,18 @@ def finish(me, decor_fn=None, z_parapet_refs=(15.0,), bossage_slices=(10.08, 20.
             if r == 'noir': l[uvl].uv = DARK; continue
             if r == 'walk': l[uvl].uv = (p.x / 20.48, p.y / 10.24); continue
             if r == 'voute':
+                if VS[f][0] == 'obl':
+                    (tx, ty), (cl, s2) = VS[f][1], VS[f][2]; q = (-p.x * ty + p.y * tx, p.z); i_ = min(range(len(cl)), key=lambda i: (cl[i][0] - q[0]) ** 2 + (cl[i][1] - q[1]) ** 2)
+                    l[uvl].uv = ((p.x * tx + p.y * ty) / 20.48, vpx(3320 - s2[i_] * 100)); continue
                 ax, cr, sm = VS[f]; l[uvl].uv = (p[ax] / 20.48, vpx(3320 - sm[(round(p[cr], 4), round(p.z, 4))] * 100)); continue
             if r == 'dessus':
                 co = np.array([v.co[:] for v in f.verts]); ex = co.max(0) - co.min(0); a = 0 if ex[0] >= ex[1] else 1; b = 1 - a
                 l[uvl].uv = (p[a] / 20.48, vpx(760 - (p[b] - co[:, b].min()) * 100)); continue
             u = ((T_[f].dot(p) + C_[f]) if f in C_ else p.x) / 20.48
-            if r == 'fond':
+            if r == 'fond' and FPIED:
+                if f not in FK_: zc_ = sum(v.co.z for v in f.verts) / len(f.verts); FK_[f] = math.floor(fond_s(f, zc_) / 4.96)
+                l[uvl].uv = (u, vpx(3832 - (fond_s(f, p.z) - 4.96 * FK_[f]) * 100))
+            elif r == 'fond':
                 l[uvl].uv = (u, vpx(3832 - max(0.0, sfond(f, p, zmax) - FOFF) * 100))
             elif r == 'bossage':
                 k = math.floor(((zmin + zmax) / 2) / 10.08); l[uvl].uv = (u, vpx(1784 - (p.z - 10.08 * k) * 100))

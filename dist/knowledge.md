@@ -21,9 +21,9 @@ This repository is a skill pack for building fortification assets (walls, towers
 2. The game folder, the Assembly Kit and WCE are read only. Work on copies in the work folder. Install nothing into game files without the author's approval.
 3. Never overwrite a file the author edited; deliver a new version with a suffix and keep the old one.
 4. Measure vanilla before designing (`skills/fort-reverse-engineering`).
-5. Openings in registers, aligned and symmetric; every walkable place at least 4.0 m wide; corner chains on main outer corners; dirt on every piece; towers and gates indestructible.
+5. Openings in registers, aligned and symmetric; every walkable place at least 4.0 m wide; corner chains on main outer corners; dirt on every piece; towers and gates indestructible; every destruction animation is a rigid-body simulation, never hand-written trajectories, and its last frame is the next state; a battered base runs into the body of its neighbour; foundations at -18 m; LODs keep the LOD 0 UVs (`fixlod_rmv2.py` last).
 6. History, playability and stylisation are three separate opinions; the author decides.
-7. Every correction from the author or another dev becomes a written rule the same day, in the relevant `references/` file and in the mod's docs.
+7. Every correction from the author or another dev becomes a written rule the same day **in this plugin** (the relevant `references/` file): the plugin is the reference for rules. The mod's docs keep the journal: the author's decision with its date, the measures of each lot, what is left to do.
 8. The final deliverable is a pack working folder, not a render.
 
 #### Tool names
@@ -32,14 +32,16 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.6. Nothing has been tested in game. See `skills/fort-asset/references/status.md` for what the pipeline does not do yet (LODs, rmv2 export, door animations, docking lines, final pack folder).
+Version 0.9.12. The first battles on the Jerusalem map took place on 19 to 23 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
-#### Language
+#### Language (restored in 0.9.3 from 0.7.9)
 
-- Talk to the user in the language they write in (English, French, German, Russian, Italian...). The skills and agents are written in English; that is not a reason to answer in English.
-- Written deliverables (rule documents, audit reports, briefs for texture artists) use the documentation language recorded in `forts-workspace.json` (`doc_language`). If it is missing, ask once and record it. A team that shares documents should agree on one language; English is the default for anything shared outside the author's own notes.
+- Talk to the user in the language they write in (English, French, German, Russian, Italian...); with the author, French (his decision). The skills and agents are written in English; that is not a reason to answer in English.
+- Written deliverables (rule documents, audit reports, briefs for texture artists) use the documentation language recorded in `forts-workspace.json` (`doc_language`, asked by `fort-setup`). If it is missing, ask once and record it. A team that shares documents should agree on one language; English is the default for anything shared outside the author's own notes. The author's own documents are in French.
 - Never translate identifiers: building keys, piece names (`piece01_destruct01`), file names, tech-file element names, script names and their options stay as they are.
-- The pipeline scripts under `scripts/` carry French comments, messages and report keys (they come from the Jerusalem kit). When a user does not read French, explain what a script does and translate its report in your answer; do not rename anything in the scripts.
+- The older pipeline scripts under `scripts/` carry French comments, messages and report keys (they come from the Jerusalem kit); the scripts written after 5 December are in English. When a user does not read French, explain what a script does and translate its report in your answer; do not rename anything in the scripts.
+
+Author decision of 5 Dec 2026: every `.md` and `.py` file of this plugin is written in English (new scripts from now on; the existing French scripts are translated after the gates and final renders: comments, docstrings, messages and report keys, not identifiers; this translation had not been done on 24 December 2026). The author's own rule documents on his PC and in his Project stay in French. With the author, explain and ask in French.
 
 ## Skill: fort-setup
 
@@ -77,9 +79,10 @@ For each tool, test that it runs and record its path and version. If one is miss
 
 | Tool | Needed for | Check |
 |---|---|---|
-| Blender 4.3 | building, baking dirt, rendering | run it headless with `--version`; delivered `.blend` files are 4.3 |
+| Blender 4.3 | building, baking dirt, rendering | run it headless with `--version`; delivered `.blend` files are 4.3: a file saved by Blender 5 crashes 4.3. Convert by saving in 4.5 LTS, then in 4.3, engine `BLENDER_EEVEE_NEXT`; the first bytes must read `BLENDER-v403` |
 | Python 3 with numpy and Pillow | scripts outside Blender, render sheets | import test |
-| rmv2 import/export add-on for Blender | reading vanilla models, exporting ours | import test inside Blender's Python; not bundled with the plugin |
+| rmv2 import/export add-on for Blender | reading vanilla models, exporting ours (`.rigid_model_v2`, `.anim`; it writes neither `_tech.cs2.parsed` nor `.cs2`: the tech is written by `scripts/tech/cs2rw.py`) | import test inside Blender's Python; not bundled with the plugin |
+| WCE (read only) | checking platforms and tiles | compiled `wce.exe`, folder copied out of `Program Files`, RPFM schemas installed (Help > Update Manager); its source is not needed |
 | A pack tool able to read Attila packs | extracting vanilla files, building the mod pack | ask which one the user uses and where |
 | An image editor | atlases and textures are painted by the author | nothing to check |
 
@@ -107,6 +110,7 @@ Do not move the user's existing files into this layout without asking. Record th
 ```json
 {
   "mod": "", "key_prefix": "",
+  "doc_language": "",
   "game_dir": "", "data_dir": "", "assembly_kit_dir": "",
   "work_dir": "",
   "research_dir": "", "atlas_dirs": [], "texture_dirs": [],
@@ -123,9 +127,9 @@ Leave a value empty rather than guessing it, and list the empty ones in the repo
 
 State what was found, what was created, what is missing and blocks which step (no Assembly Kit: no TEd test; no pack tool: no vanilla extraction; no atlases: renders without textures). Then offer the next step: start a research dossier for a city, or brief a first asset.
 
-#### Language
+#### Language (restored in 0.9.3 from 0.7.9)
 
-Ask which language the written deliverables should use (rule documents, audit reports, texture briefs) and record it as `doc_language` in `forts-workspace.json`. Conversation always follows the language the user writes in. Identifiers, file names and script options are never translated. The scripts under `scripts/` have French comments and report keys: explain and translate them in the answer for users who do not read French.
+Ask which language the written deliverables should use (rule documents, audit reports, texture briefs) and record it as `doc_language` in `forts-workspace.json`. Conversation always follows the language the user writes in. Identifiers, file names and script options are never translated. The older scripts under `scripts/` have French comments and report keys: explain and translate them in the answer for users who do not read French.
 
 ## Skill: fort-asset
 
@@ -155,22 +159,28 @@ Run the steps in order. Do not skip a gate.
 3. **Reverse engineering.** Load the `fort-reverse-engineering` skill. Find the closest vanilla building, extract and measure it (pieces, joints, platforms, pipes, emitters, triangle count per LOD). Reuse vanilla conventions unless the author decided otherwise.
 4. **Model.** Load `fort-modelling-rules`. Build by closed volumes and exact booleans, then openings, UV by atlas zone, corner chains, doors, dirt mask.
 4 bis. **Textures.** Load `fort-textures`: check that every atlas the asset uses has its whole set of maps, decide whether the asset needs a new zone or atlas, and put what is missing in `textures_to_work/` with a brief. A provisional texture is allowed on render sheets if labelled.
-5. **Tech file.** Load `fort-tech-file`. Generate the tech file together with the model, never afterwards: platforms, pipes, EF lines, emitters, hard outline, collision, and for walls the destruction states.
-6. **QA gate.** Load `fort-qa` and run the scripted checks, then launch `geometry-qa`, `uv-texture-qa`, `tech-qa` and `art-director` in parallel on the result. For anything animated (wall collapses, joint ends, door leaves) also launch `animator-3d`: animations must be cheap (no more animated pieces than the vanilla clip) and good to watch (weight, staggered starts, no pop). Fix and re-run until every blocking item passes.
-7. **Deliver.** Render sheet (atlas + dirt, compared with the reference face by face), `.blend` (Blender 4.3), test tech file, and the pack folder described in `references/pack-folder.md`. State what was not tested in game and list remaining gaps with the reference.
+5. **Tech file.** Load `fort-tech-file`. Generate the tech file together with the model, never afterwards (exception: the layout study of a whole site, done in plain volumes and approved before any tech): platforms, pipes, EF lines, emitters, hard outline, collision, and for walls the destruction states.
+6. **QA gate.** Load `fort-qa` and run the scripted checks, then launch `geometry-qa`, `uv-texture-qa`, `tech-qa` and `art-director` in parallel on the result. For anything animated (wall collapses, joint ends, door leaves) also launch `animator-3d`: animations must be cheap (count the animated pieces against the vanilla clip and report the difference; on the kit walls the author kept blocks of 3 m in the second fall, so a higher count there is his decision, see `agents/animator-3d.md`) and good to watch (weight, staggered starts, no pop). Fix and re-run until every blocking item passes.
+7. **Deliver.** Render sheet (atlas + dirt, compared with the reference face by face), `.blend` (Blender 4.3), test tech file, and the pack folder described in `references/pack-folder.md`. On the author's PC everything goes into the `working_models` tree described in `references/working-models-layout.md` (key naming, per-model folders, Textures, final_mod, db rows). State what was not tested in game and list remaining gaps with the reference.
 8. **Write the rule.** Every correction the author or another dev asks for becomes a rule in the project docs the same day.
 
 #### Reporting
 
 Lead with the result. Give numbers (triangles vs vanilla, platform points on floor, emitters with recess, passage widths). List what differs from the reference instead of letting the user discover it. Keep old versions; deliver new files with a version suffix.
 
-#### Current limits of the pipeline (v0.1)
+9. **Place and test.** Before the author tests in game, load `fort-siege-map`: positions in TEd values, gates on the grid, outlines of the neighbours, zones, and the checks on the compiled tile. A bridge follows `fort-modelling-rules/references/bridges.md`.
 
-Read `references/status.md` before promising anything: LODs, rmv2 export, door animations, docking lines and in-game tests are not done yet, and the scripts still contain paths of the machine they were written on.
+#### Current limits of the pipeline
 
-Read `references/delivery-gate.md` for the working method with the author, the final renders required before anything enters his pack, and the content of the final pack folder.
+Read the four findings files in date order: `references/findings-22-30-november-2026.md` (vanilla formats, wall, gate, tower and collapse in numbers, texture formats, joints, first decisions of the author), `references/findings-30-november-5-december-2026.md` (wall destruction and rubble mounds, very high walls, vanilla breach, tower and gate audits), `references/findings-5-15-december-2026.md` (city side of gates, leaves, citadel towers and walls, simulated falls, junctions) and `references/findings-december-2026.md` (facts about textures and BOB, dirt, LODs, doors, columns, junctions, destruction, tech and db rows, with their evidence) and `references/status.md` (last section first) before promising anything: it lists what was seen working in game, what failed and what is open. Open questions of the first weeks, each marked open, answered later or in conflict: `references/open-questions-22-nov-15-dec-2026.md`. The scripts still contain paths of the machine they were written on.
 
-Answer in the language the user writes in; write documents in the `doc_language` of `forts-workspace.json` (see fort-setup).
+Read `references/delivery-gate.md` for the working method with the author, the final renders required before anything enters his pack, and the content of the final pack folder. Read `references/working-models-layout.md` for where everything goes on the author's PC and how a rebuilt building is installed.
+
+Read `references/lessons-learnt.md` before starting any new asset: the mistakes already made on the Jerusalem kit, what had to be done instead, and the rule each one produced.
+
+#### Language (restored in 0.9.3 from 0.7.9)
+
+Answer in the language the user writes in; write documents in the `doc_language` of `forts-workspace.json` (asked by `fort-setup`).
 
 ### Reference: fort-asset/delivery-gate.md
 
@@ -187,14 +197,1645 @@ Answer in the language the user writes in; write documents in the `doc_language`
 A final render of every asset, with atlas and dirt:
 - front and back of the intact state;
 - inside of the tunnel (towers, gates);
-- walls: contact sheet of the collapse to the damaged state, and of the collapse to the destroyed state;
-- gates: the broken door leaves (gate bodies and towers have no destruction state).
+- walls: film of the two falls (first, then second, at real speed) besides the contact sheets; a wall with arcades is shown from the court side too (asked by the author on 7 Dec 2026, not worded as a standing rule);
+- gates: the broken door leaves, and the film of the leaves broken by the ram (asked by the author on 8 Dec 2026) (gate bodies and towers have no destruction state).
 
 ##### Final folder for the pack
 - one folder per asset with its models, clips and tech file;
 - the `.dds` textures the models point to (check every path exists, including overlay diffuse, normal and gloss map);
 - the two data files per building, as in the author's Assembly Kit: `bob_building_<key>_battlefield_buildings.xml` and `bob_building_<key>_models_building.xml` (to be confirmed by the author);
-- not produced by our direct export: `<key>.agf`, `<key>_tech.agf`, `.model_statistics` (written by BOB). Whether the pack needs them is not verified.
+- not produced by our direct export: `<key>.agf`, `<key>_tech.agf`, `.model_statistics` (written by BOB). The vanilla packs `models`, `models2` and `models3` contain none `[measured]`, so the pack should not need them `[hypothesis]`.
+
+### Reference: fort-asset/findings-22-30-november-2026.md
+
+#### Findings of 22 to 30 November 2026 (first weeks of the kit)
+
+This file holds the facts, vanilla measurements, method lessons and standing decisions of the first weeks of work on the MK1212 Jerusalem kit: vanilla file formats, the first walls, the gateway, the Damascus gate, the gatehouse, the first towers, the citadel in plain volumes, the first destruction and texture tooling. It comes from the re-reading of the working conversation of 22 to 30 November 2026. What concerns the campaign map and the tiles is in `skills/fort-siege-map/references/campaign-tile.md`. **Nothing in it was tested in game: only a line tagged `[in game]` would have been seen by the author in a battle, and there is none.** The layouts, counts and states of that period were replaced later and are left out; a line that gives the state of an asset says "as of <date>": check the current files. Evidence tags: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in the editor or on a render (in this period: renders only); `[code]` the game's code as documented by the authors of WCE; `[WCE]` behaviour of the WCE tool itself, read in its source; `[measured]` read in files; `[doc]` read in a guide or a tool's documentation, not tried by us; `[web]` historical or web research; `[hypothesis]` deduction not proven; `[author's decision]`; `[working rule]` a choice of the assistant that the author did not state; `[open]` not settled.
+
+##### 1. Vanilla fort families
+
+- Pieces with a tech file, per family: `sassanid_fort` 35, `eastern_fort` 33, `roman_fort` 19, `barbarian_fort` 15, `western_fort` 14 (small walls only), `egyptian_fort` 8, `persian_fort` 6 (with round towers), `greek_fort` 4. `[measured]`
+- A complete 15 m family holds: straight, internal and external corner, angled joiners, stepped up and down with bastion, `straight_with_doors_a`, solid squared bastion, `tower_b` corner, `tower_c` straight, end towers left and right, `gateway_e`, bridging columns. `[measured]`
+- The 8 m version adds: curves of 20 m and 60 m radius, curved bastion, kink left and right, step up and down, endcaps. `[measured]`
+- `eastern_fort` exists in a 15 m and an 8 m version: it is the reference family for the crusader kit. `[working rule]`
+- Frames differ between families: `barbarian_fort_straight` (8 m) runs from x 0 to 20, outside on -z, ground at y 0, mesh buried to y -2; the 15 m walls are centred, x -10 to 10; the Gondor walls of The Dawnless Days run from x -10.5 to 10.5. `[doc]`
+- On stepped pieces the steps are only visual: the surface units walk on is a slope. `[doc]`
+- Vanilla walls (read on the `eastern_fort` corners and joiners) turn only by 45 or 90 degrees, always inside a piece, each walkway end squared to the wall that arrives there. Corner pieces have their origin on one end (x 0), not in the centre. Any other angle has no vanilla precedent. `[measured]`
+- Slopes: vanilla ramps climb at 27 degrees and stepped bastions at 40. `[measured]`
+- A 15 m climb in one flight over 13 m would be 49 degrees, judged too steep: two flights with a landing. "Too steep above 40" is not a proven limit (`global_ground_large_ramp` has 47.3 degrees). `[working rule]`
+
+##### 2. The vanilla 15 m wall, `eastern_fort_straight`
+
+- Frame: x -10 to 10. Hard outline and no-go from z -2.0 (outer face) to 10.5. Walkway at y 15.0, z 0.5 to 9.0, so 8.5 m wide. End pieces x 8 to 10 and -10 to -8. Top of the parapet at y 16.8. Collision z -2 to 9.5. `ground_ad` at z 5.0. `[measured]`
+- Intact state: 4 platforms, 11 `action_vfx_fire_smoke_small_loop` nodes. `[measured]`
+- EF lines of the intact state: 55 on `piece01` and 4 on each end piece. Action 3 (Overflow) 38 lines, actions 18 to 21 (crenels) 4 each, action 0 (LowWall) 1. `[measured]`
+- Position of these rows: crenel lines at z 1.5, one per metre, actions in the cycle 19 / 18 / 21 / 20; Overflow at z 2.5 and 3.5, lines 0.5 m long, one every metre; two Overflow rows at z 6.5 and 7.5; one long LowWall line at z 8.5, on the inner edge. The outer rows look outwards, the inner ones towards the court. `[measured]`
+- The rows at z 6.5 and 7.5 are described once as lines of 0.5 m every metre and once as continuous lines: see the vanilla file before copying them. `[open]`
+- Lines whose ends fall off the platform at an oblique cut are dropped. `[working rule]`
+- Damaged state: 5 platforms, 62 EF lines (21 of action 0, 41 of action 3), 1 `soft` element. The end pieces have no EF line once broken. `[measured]`
+- Destroyed state: 24 rubble platforms, y -2 to 3.5, and 2 references (the bridging columns). `[measured]`
+- In the damaged state only the front strip falls: the parapet and the front of the walkway become rubble that can be walked, 1 to 11 m in front of the wall. The back of the walkway (z 3 to 9) stays. The breach of the destroyed state is a rubble ramp about 3 m high. `[measured]`
+- Region zones, file `eastern_fort_straight_zone_tech.xml`: `region_zone01` x +-11.5, z 0 to 6.0; `region_zone02` z 6.2 to 9.3; `go_regions` and `no_go_regions` empty. The bands run 1.5 m past each end of the 20 m piece. Their role was not stated. `[measured]`
+- `eastern_fort_straight_with_doors_a`: the pipes start on the ground at z 13 on the city side and end on the walkway at y 15, z 6 to 8. The hard outline is widened to z 12 between x -5.8 and 5.8; the two ends of the piece stay those of the straight wall. `[measured]`
+- `eastern_display_const_wall_left` and `_right` link the 15 m walkway to the ground on foot: ground platforms `[0,1,0]` that start on the walkway of `eastern_fort` (y 15, z 0.6 to 8.1) and go down to y -2.6 in slopes of 20 to 34 degrees, with no pipe. Whether the game uses these "display" buildings in a playable siege was not checked, and their hard outline was not described. `[measured]`
+- The earth bank of the vanilla 8 m walls is climbed on foot from the ground: seen in game by the authors of WCE, not by the author. `[doc]`
+- The game's siege towers are made for 15 m walls (assets `siege_tower_15m_*`). `[measured]`
+- That is the reason for keeping the kit walkway at 15 m. `[hypothesis]`
+
+##### 3. The vanilla gates
+
+- The three 15 m gates (`eastern_fort_gateway_e`, `roman_fort_gateway_e`, `sassanid_fort_gateway_e`) have the same pieces and the same logical dimensions: 20 m wide like the straight wall, passage 9.0 x 8.5 m, walkway at 15 m, an oil piece. `[measured]`
+- The gates of the low walls (`eastern_fort_small_wall_gateway_a`, `sassanid_fort_small_wall_gateway_a`, `western_fort_small_wall_gateway_a`, `barbarian_fort_gateway_a`) are 40 m wide, passage 9.3 x 5.4 m, walkway at 8 m; only the western and barbarian ones have the oil piece. `[measured]`
+- Pieces of `eastern_fort_gateway_e`: `piece01` masonry; `piece02` leaves; `piece03` and `piece04` the walkway ends (they are `piece02` and `piece03` on a wall); `piece05` the oil box. `[measured]`
+- `piece01` has 2 states, two type-5 outlines (x -10 to -4.5 and 4.5 to 10, running to z 12.2 on the city side), `ground_ad` at z 1.75, 4 platforms at 15 m, 55 EF lines like the straight wall, 4 `torch_sconce` references and 3 effects. `[measured]`
+- There is no pipe at all in a vanilla gate: units do not reach the walkway through it. Towers and `_with_doors_a` walls do that. `[measured]`
+- In the broken state the "closed" collision of the gate takes the shape of the "open" one, so a broken gate is a free passage. `[measured]`
+- The ground outlines continue on each side of the passage on the city side: x 4.5 to 5.25, up to z 12.15, about 2.5 m beyond the wall. The model has masonry at the same place (x 4.5 to about 5.8, up to z 12.4, 11.6 m high). `[measured]`
+- Do not remove or shrink that masonry while keeping the vanilla logic: units would bump into invisible walls. `[hypothesis]`
+- Oil: `piece05` has a collision named `..._collision3d_boiling_oil`, a box overhanging the gate (x +-6.4, y 9.8 to 14.4, z -0.3 to 2). The game data has a key `settlement_boiling_oil_enabled`, a projectile `boiling_oil` and rules `boiling_oil_flow_duration` and `boiling_oil_flow_distance_multiplier`. `[measured]`
+- That the engine finds this piece by its name and pours oil from it is a supposition. Our gateway puts a stone brattice on `piece05` and keeps the vanilla collision, which stands further back than the brattice. `[hypothesis]`
+- `piece05` has no `_anim` file in vanilla: a check that asks for one clip per piece reports a false defect. `[measured]`
+- No vanilla piece is known that is a gate passage without leaves (stated without a listed survey). `[hypothesis]`
+
+###### What can be changed on a gate (judgement of the assistant on 28 November 2026, not tested)
+
+- Low risk: the look of the masonry in the same envelope; the look of the leaves with 2 bones and the same states; a brattice in place of the oil box with the same collision name; the number of torches; an arch that only LOOKS higher than 8.5 m. `[hypothesis]`
+- To test first: another opening clip; a portcullis (no vanilla gate has one, and an "ajar" collision that rises was never seen); pipes inside a gate. `[hypothesis]`
+- High risk: a passage other than 9 m (outlines, collisions, ram docking line and siege AI must change together); a gate tower in one building; a bent entrance. `[hypothesis]`
+- Probably breaks the gate: removing `piece02`, or renaming `gate_closed`, `gate_ajar` or the type-19 outlines. `[hypothesis]`
+- Two options for a passage without leaves: declare the building as a wall with a passage on the ground, or keep the gate logic with invisible leaves that are always open (fallback, never tried) `[hypothesis]`. The first one has worked since: the tunnel of the massif, declared in a wall category, is walked since 22 December `[in game]`. Whether the game accepts a building of category `gate` without a leaves piece is still `[open]`.
+
+##### 4. The vanilla towers
+
+- In `roman_fort_tower_c_straight_with_extension` and its Sassanid equivalent the tower stands at the front and the walkway passes BEHIND it in the open: platforms at y 15 from z 5.55 to 9, a strip of 3.45 m. Nothing above 15 m is playable, although the boxes rise to 25.9 m and 30.8 m. `[measured]`
+- `eastern_fort_tower_c` has eight arrow emitters at 21.1 m, 4.8 m under the top, in the intact state only. Its table category is `fort_tower`, its `gun_type` `att_tower_stone`. `[measured]`
+- One flag marker per tech file. On `eastern_fort_tower_c_straight_with_extension` it is at the top (0 ; 27.2 ; -0.35); on walls near the outer face at 18 m. Its role is not documented. `[measured]`
+- Our generator places the flag at the centre of the tower, 1.3 m above the top. `[working rule]`
+
+##### 5. Tech file, db rows and formats
+
+- Collision face in a `.cs2.parsed` of version 13: 81 bytes = i32 index, u8 0, 3 x u32 vertices, 3 edges x (u32 vertex 1, u32 vertex 2, i32 face, i32 edge number 0 / 1 / 2, i32 neighbouring face or -1), i32 0. Normals point outwards, (b - a) x (c - a) in the game frame. Read on `eastern_fort_straight` and `eastern_fort_gateway_e`. `[measured]`
+- The Attila Toolkit's specification of `.cs2.parsed` has errors: it says 77 bytes for that face while its own table adds up to 81; there is no `hit_points_threshold` in a state; a reserved u32 stands before `file_refs` and another after the EF lines; the effects come in the order vfx, vfx2, attachments, attachments 2. `[measured]`
+- Vanilla platforms are convex polygons wound clockwise seen from above (signed area in (x, z) negative). `[measured]`
+- Cut a non-convex floor into convex parts, and add a vertex wherever a neighbour has one. `[working rule]`
+- `cs2rw.py` does not reproduce every vanilla tech byte for byte; one file it cannot read is `giant_ballista` (version 8). Do not rewrite a vanilla tech without the read-back. `[measured]`
+- `battlefield_buildings`, row of `eastern_fort_straight`: `fort_wall`, `hit_points` 1250, `ignition_threshold` 1250, `can_burn` 0, `burn_rate` 1, `collision_3d` 1, `destruct_thresholds` 0.8, `audio_material` stone, `fortwall_penetration_chance` 0. `[measured]`
+- `battlefield_buildings`, row of the vanilla gate: category `gate`, `hit_points` 1250, `ignition_threshold` 1250, `can_burn` 0, `burn_rate` 10, `destruct_thresholds` EMPTY, stone. `[measured]`
+- The column `visible_in_public_ted` of `battlefield_buildings` exists; it must be 1 for the building to appear in the list of the editor. `[hypothesis]`
+- Docking lines by type of vanilla piece: one along the outer face of a straight wall, a polyline of short lines on a curve, none on stepped (level change) pieces. `[doc]`
+- Docking lines of the gates: each of the 10 vanilla gateways has TWO, `DockingLine_piece01_destruct01_line01` and `DockingLine_piece01_destruct02_line01`, with the same values, (0.126 ; 0.5) -> (-0.126 ; 0.5), direction (0 ; -1), 0.252 m long. On `eastern_fort_gateway_e` every piece (01 to 05) has two states, so this is one line per state of `piece01`. Our four gates have one line and their `piece01` has one state (read on 24 Dec 2026 in the vanilla table, the vanilla tech and the installed tech files). `[measured]` The map loads and a ram breaks our gate with that one line. `[in game]`
+- Ladders and siege towers hook onto the docking line (WCE documentation). `[code]`
+- The ram hooks onto it too (tutorial of Mr.Jox). `[doc]`
+- Signature of a bad joint: with joints shifted by 0.2 to 1.2 units, or turned by about 1 degree, ladders and siege towers dock, but units do not pass from the ladder or tower onto the wall, nor from one piece to the next. Seen in game by the authors of WCE, not by the author. `[doc]`
+- The game drops the `EFFECT`, `VOLUMETRIC_EFFECT` and `SOUND_TRIGGER` entries of the `.meta` of a normal, standing piece; only `SOUND_BUILDING` is kept. Torches put there do not burn; the fires of Attila go through `burning_entity*`. Only a binary patch would change that. The `.meta` of a collapse (dust, sounds) is another case and is played. Read by the authors of WCE in the disassembly; they saw in game on 7 November 2026 that the torches do not burn. `[code]`
+- When the game skips a destruction state (0 to 2) it plays `destruct01_anim`, then `destruct02_anim`. `[code]`
+- First frame of a collapse clip = the intact piece, last frame = the ruins of the next state: an assumption of WCE that agrees with the method of Mr.Jox. `[hypothesis]`
+- Most vanilla houses have no collapse (WCE documentation). `[doc]`
+
+###### `.anim` files of buildings
+
+- Collapse clip of the vanilla `roman_fort_straight`: 36 blocks for 16 bones, 20 images per second, 10 s (WCE documentation). `[doc]`
+- Version 5: u32 5, u32 0, fps f32, skeleton name (`building`), duration f32, bone count, bones (name + parent -1), translation table and rotation table (i32 per bone), translation count, rotation count, frame count, then per frame float3 translations and 4 x int16 quaternions (/ 32767). No static frame. File sizes match exactly. `[measured]`
+- Clips of the vanilla wall: 16 pieces in the first fall, 53 in the second, 3 per end piece; 201, 201, 199 and 101 frames at 20 images per second. Vanilla clips therefore do NOT all have the same length. `[measured]`
+- Some debris of the second fall end at y -292: they sink under the ground to disappear. `[measured]`
+
+###### `.meta` files of a fall
+
+- Version 2: header u32 version, u32 count. Each entry: u16 + name, u32 version, f32 start, f32 end, u16. `[measured]`
+- `VOLUMETRIC_EFFECT` = u16 + effect name, then 20 floats, of which numbers 7 to 9 are the centre and 10 to 12 the size of the dust box. Effect: `destruction_vfx_area_dust_light` for the first fall, `destruction_vfx_area_dust_heavy` for the second. `[measured]`
+- `SOUND_BUILDING` = u32 sound id, then 4 floats, the first three being the position. `[measured]`
+- `*_destructNN.meta` holds one `VOLUMETRIC_EFFECT`; the `_anim.meta` has the same effect plus `SOUND_BUILDING` events (14 and 16 on `piece01`, 3 on the ends). The `destruct01` ones of the end pieces are empty (8 bytes). `[measured]`
+- The dust box of the vanilla file fits a 20 m wall: resize it for a wider piece and spread the sounds. The sounds are timed on the vanilla blocks: a copied file is not in step with our fall. `[working rule]`
+
+##### 6. The vanilla wall collapse in numbers (`eastern_fort_straight`)
+
+- First fall: the blocks land about 4 m outwards and stay at the foot of the wall. No heap rises; the rubble comes with the damaged state. The 4 m is a horizontal distance taken when a block passes under 3 m. `[measured]`
+- Second fall: 53 moving blocks collapse on the spot (mean sideways drift nil); the base of the wall sinks 9.2 m from 2 s on; a mound rises about 3.5 m from the ground in 3.7 s; on the last frame 24 blocks lie on the ground and 16 are buried. `[measured]`
+- Damaged state: front face broken down to about 9 m, rubble on the broken top and on the front face too, walkway kept behind at 15 m; 4 walking surfaces on the rubble; 5 fire smoke points. `[measured]`
+- Destroyed state: mound 2.4 to 3.2 m high, about 24 m wide and 34 m deep; 24 walking surfaces on the rubble, y -2 to 3.5; 7 fire smoke points. `[measured]`
+
+##### 7. LODs of vanilla
+
+- On 22 pieces of `roman_fort_*`, median number of vertices against LOD 1: 0.81 / 0.51 / 0.16 / 0.05 for LOD 2 to 5 (minimum 0.60 / 0.37 / 0.09 / 0.01, maximum 1.0 / 1.0 / 0.91 / 0.27). The last LOD sometimes drops sub-objects (5 meshes to 3). `[measured]`
+- On 29 November 2026 automatic edge collapse had already been tried and dropped for the citadel because it broke the silhouettes. The replacement was: merge coplanar faces and remove small detached parts (slits, brackets and imposts first, merlons at the last two levels). The lesson was not written down and was paid for again on 18 December: write a rule the day it is learnt. `[measured]`
+
+##### 8. Textures: vanilla formats
+
+- `eastern_fort_stonewall_atlas`: diffuse 2048 x 4096 DXT1; normal 2048 x 4096 DXT5; specular and gloss only 256 x 512 DXT1, dark and nearly uniform, i.e. one eighth of the size of the diffuse. We chose one quarter. `[measured]`
+- The shared vanilla dirt mask is 2048 x 512 and its dirt is read in its alpha; the repeated dirt map is 1024 x 1024. The outer face of the wall spans u 0 to 1 over 20 m, about 100 px per metre. `[measured]`
+- Vanilla building normal maps are stored R = 255, G = Y, B = 0, A = X. `[measured]`
+- They follow the **DirectX** convention: green points to the bottom of the image. Method: the relief rebuilt from the normal map was compared with the dark joints of the diffuse; correlation +0.35 as DirectX, -0.08 as OpenGL, same result on two zones. `[measured]`
+- From a commercial PBR set take the `normal_directx` file. Our own `.dds` were not tested in game. `[working rule]`
+- A normal map in the OpenGL direction shows its joints in relief instead of hollow. `[hypothesis]`
+- The vanilla gloss map uses two channels: R mean 105, G mean 50, B = 0. G is about 0.48 x R (median) without being a plain copy of it; its role is not known. `[measured]`
+- The vanilla stone specular map is grey, mean 36 / 255 (stone that shines little). `[measured]`
+- From a PBR set: gloss = inverted roughness; the exact curve is not verified. `[hypothesis]`
+- DDS header of the vanilla maps: flags 0xA1007, caps 0x401008, full mip chain (13 levels for 2048 x 4096), plus the flag 0x80000000 on the normal map only. `[measured]`
+- Material 63 has two float parameters, 0 and 1: 2.0 / 4.0 on the stone, 2.0 / 1.0 on the walkway. They equal the size of the diffuse divided by 1024. The documentation of the add-on (`FORMATS.md`) calls them "UV scale X, Y"; their exact role is not verified. `[measured]`
+- The same rule was applied to our atlases (wood 1.0 / 1.0). `[working rule]`
+- Vanilla dirt mask: the second UV set is a unique unwrap, and each piece has its own cell in a mask shared by several buildings (`greek_forts_together_large_dirtmask`, 2048 x 512; on `eastern_fort_straight` the stone has u 0 to 0.125 and v 0 to 1, the walkway v 0.365 to 0.479). Density 10.7 px per metre. `[measured]`
+- The islands fall exactly on the streaks under the crenels, the shadow under the cornice and the grime of the foot: the mask is a bake, black = dirty, white = clean (read from the picture, not from the game). `[measured]`
+- Vanilla rubble meshes have no dirt slot. On the same model without `_anim` the second UV runs outside 0..1 (u up to +-281). `[measured]`
+
+###### Alpha on vanilla buildings
+
+- Scan of every `_destruct01` model of the packs `models`, `models2` and `models3`: no building uses a decal material (71, 72, 77). `[measured]`
+- Alpha mode 1 (int parameter 0) is on 694 sub-meshes of the `_destruct01` models of 976 vanilla buildings (count of 29 November 2026); the count of 28 November, by material, gave 635 of material 68, 23 of material 63 and 20 of material 64. Material 68 is by far the usual carrier. `[measured]`
+- The real cut-outs (ivy, plants, `western_alpha`, `sassanid_domestic_alpha`, `egyptian_domestic_alpha`) are DXT1 with 1-bit transparency, 56 to 64 % of transparent blocks, mostly on material 68. `[measured]`
+- Mode 1 is also set on opaque stone atlases of `greek_fort_*` with material 63, without effect. The walls of `eastern_fort` are in mode 0. No vanilla model combines material 63, mode 1 and texels that are really transparent. `[measured]`
+- Give transparent texels the colour of the nearest stone, never black, and threshold the alpha at 50 % at each mip. This was known on 29 November, was lost, and the black corner chains of 18 December came from black under the transparent texels. `[working rule]` Measured on 24 Dec 2026: this rule cannot work with the DXT1 files as compiled, because a transparent texel decodes as black whatever colour the `.tga` stored (`fort-asset/references/findings-december-2026.md`, section 16); it only helps formats that keep the colour under the alpha. `[measured]`
+- Method proposed for impacts, plaster and soot: an overlay sub-mesh 1 to 2 cm in front of the wall, material 68, alpha mode 1, with its own atlas. `[hypothesis]`
+
+##### 9. The stone atlas: layout and unwrap
+
+- The author wants a dedicated and well-built stone atlas, laid out from bottom to top so that it fits a cube unwrap, with enough textures and a specular map for variation; and transparent textures for impacts or plaster ("un atlas dédié mais bien contruit (toujours de bas en haut (ça correspond au unwrap cub)) avec assez de textures cquand même (specular pour variation)"; "des impacts ou enduit"). `[author's decision]`
+- He wants atlas templates (patterns, layout, exact sizes and zones) before he paints in Photoshop ("je veux des images (patterns, layout) pour pouvoir créer sur photoshop en respectant les dimensions et zones"). `[author's decision]`
+- Each band of the stone atlas has an 8 px margin at its top and at its bottom that must not be painted: the converter fills it by repeating the band (fields) or copying the edge (strips), otherwise lines show in the mipmaps. `[working rule]`
+- Usable heights: P1 2.40 m, P2 1.12, P3 0.48, P4 0.48, P5 2.40, P6 10.08, P7 15.20, P8 4.96. `[measured]`
+- Fields (P5 to P8) tile on four sides; strips (P1 to P4) tile left to right only. `[working rule]`
+- Do not paint the shape of the merlons in P1: the geometry makes it. `[working rule]`
+- UV 1 reads from left to right as seen from outside, never mirrored: with a mirrored UV the relief of the normal map is lit in the opposite direction. The mirror cannot be seen while only the diffuse exists. `[hypothesis]`
+- The kit unwrap clamps the height inside an atlas band. With a clamp of 0.5 px the faces above the band all took its last row of texels, and on the placeholder atlas they looked like a hole. The clamp was set to 4 px; it hides the symptom only, tall towers need a real unwrap. `[measured]`
+- Corner chains: the author likes staggered corner stones on the towers, as a transparent overlay, in the RESERVE band at the bottom of the stone atlas ("j'aime bien avoir les pierre en quinquence qui font l'angle des murs comme fortification avec un overlay"). The decision dates from 29 November 2026. `[author's decision]`
+- The courses of the chain and of the tower stone share the same heights (18 courses of 0.50 to 0.62 m on 10.08 m), so that the joints meet. `[working rule]`
+
+##### 10. Walls: standing decisions and rules
+
+- The template of the kit wall is the vanilla `eastern_fort_straight`: walkway at 15 m and 8.5 m wide ("comme eastern_fort oui"). `[author's decision]`
+- **Never trade the 8.5 m walkway for the historical thickness of a wall.** A 2.5 m walkway was refused ("pas assez large pour que les unités se placent et puissent combattre sur les murs"). A thin wall also reads as too high, at the same height. `[author's decision]`
+- Wall types asked for: straight with arches; parts with stairs to go up; a plain part with neither. `[author's decision]`
+- He prefers real stairs to teleport doors, in two flights with a half-way landing, with stone AND wood as two options. `[author's decision]`
+- Variants asked for on the walkway: a plank roof on posts; a stone stair to half height with an arched door and a teleport; both together. The half-height teleport failed in game later (22-23 December, see `tech-elements.md`). `[author's decision]`
+- A variant (hoardings, for example) is a separate piece with its timber in the model and the logic of the bare wall. `[author's decision]`
+- A new variant keeps ALL the details of the validated model (copings, slits, string course, cornice, gargoyles): the author refused a plainer one ("je trouve qu'on a perdu les détails des géométries originales"). `[author's decision]` Rule drawn from it: a simplification is proposed, never applied without his word. `[working rule]`
+- Fine detail goes through the normal map; geometry is spent where the silhouette counts. `[working rule]`
+- When there is room, a stair is wider than the 4.0 m minimum ("on peut élargir l'escalier ? on a la place"). `[author's decision]`
+- The width he then accepted on tower T6 is 8.5 m, the width of the walkway, so that a formation climbs without narrowing. `[working rule]`
+- **Arcaded walls** (kit and citadel alike): wide and few arches, with real wall between them. `[author's decision]`
+- Values accepted by the author: opening 5.5 m, about 9 m from arch to arch, never less than 2 m of wall; a 20 m module has 2 arches, 4.5 m of wall between them and 2.25 m at each end, so the spacing stays regular from piece to piece. `[working rule]`
+- The wall between two arches uses the curtain stone, not the pier stone (which read as separate panels). An arch cannot exceed about 6.3 m while it springs at 8 m and stays under the slab at 14.2 m. An arch never falls on a bend of the wall. A wall with a stair against it stays solid there. `[working rule]`
+- The citadel walls m4, m7, m10 and m3b were to become arcaded walls with their details and merlons kept ("remplace m4, m7, m10, m3b par les remparts avec voutes et garder les détails avec merlons"), as of 29 November 2026; m3b was not found as arcaded: check the current files. `[author's decision]`
+- Two surfaces at the same height flicker (seen on renders by the assistant): the top of the masonry is lowered 2 cm under the walkway surface. `[working rule]`
+
+###### Foundations
+
+- The foundations go to about the depth of the height of the wall (-18 m, against 16.8 m at the parapet) because the author will dig ditches in the terrain in front of the citadel ("n'oubli pas qu'en fasse on aura des fossé"; "encore plus, quasi l'équivalent de la hauteur"). Decided on the citadel on 29 November 2026, after -12 m was refused; extended to the kit on 18 December. `[author's decision]`
+- **Two slopes:** the visible batter keeps its angle; the part under the ground leans less ("fondations en dessous du sol, moins inclinées"). Same rule on walls and towers. `[author's decision]`
+- Values accepted on T6: 0.7 m over 2.5 m above the ground, 1.5 m over 18 m below. `[working rule]`
+- A battered base is one continuous mitred ring: offset the outline with mitres, one vertex per vertex in the same order. Never one batter per face (holes at each corner), never pairing by nearest vertex (wrong at re-entrant corners). The author wants no break at the corners. `[author's decision]`
+- Every face of a block goes to the same depth. One face left at -2 m among faces at -18 m opens the block from below: check the lowest point face by face (a check of the lowest point of the building passes), and look at one render without ground. `[measured]`
+
+##### 11. Joints between pieces
+
+- The game imposes no width for a gate and has no anchor point. `[code]`
+- For pieces in a straight line with the same rotation, the distance between two centres is width A / 2 + width B / 2 (arithmetic, not a measure). Examples with 20 m walls: a 40 m gate has its neighbours at +-30 and +-50, a 60 m gate at +-40 and +-60; a 30 m gate gives +-25 and +-45 and breaks the 20 m grid. The 40 m gatehouse and the 60 m Damascus gate of that time were cut to their towers on 18 December: use the current widths. `[working rule]`
+- A piece must be playable and above all placeable: it sticks to the walls ("ça doit être jouable et surtout plaçable ( se colle aux murs)"). `[author's decision]`
+- **Join two pieces on the middle line of the wall, not on the local origin.** In the kit z = 0 is the outer face and the middle line of the 9.4 m thick wall is z = 4.6. A neighbour attached to the origin of the gate is 4.6 m off. Compute every point of a junction in the local frame of the gate. `[measured]`
+- The porch of the kit gateway stands about 2.4 m proud of its wall (as of 29 November 2026, check the current files): what meets the gate from outside aims knowingly at the front corner of the porch or at the wall face. `[measured]`
+- No break may be visible where a wall meets a gate, even when the bend is inside the wall piece, 3 m from the joint ("toujours le même problème il ne doit pas y avoir de cassures la jointure doit être droite"). Accepted solution: both faces of the gate run on in straight lines, and a solid block further on takes up the change of direction. It is a rule of look for the citadel, not a ban on elbow pieces. `[author's decision]`
+- A re-entrant hollow between neighbouring buildings is filled by a solid block level with the walkway ("je ne suis pas fan du creux, ce serait mieux de remplir creux?"). `[author's decision]`
+- The kerbs and parapets of the walls that border such a block are removed on that side, so that nothing stands in the middle of the platform. `[working rule]`
+- A wall lands whole on ONE face of a tower: its full section (9.4 m) falls on a single face, at least 0.3 m from the corners; otherwise move the axis of the wall or change the tower. `[working rule]`
+- Nothing stands in front of the exit of a gate. `[author's decision]`
+- At a joint of a kit module that must snap, the geometry (batter, crown and cornice included), the hard outline and the end platform all stop on the joint line, and nothing sticks out. `[working rule]`
+- A building whose model starts above the ground of its own frame (the first minaret started at 19 m) stands right only if the building under it is posed on the same ground level. `[hypothesis]`
+
+###### How WCE and TEd snap pieces
+
+- WCE Tile tool, "snap to points" on: a piece dragged within 4 m of the end of another snaps to it if both keys contain `_fort_` and each end has a small platform of 2 m along the wall by about 2.5 m across (2.2 to 2.8 accepted), at walkway level, on the outer side, in a piece other than `piece01`. `[WCE]`
+- The joint is the side of that platform furthest from the body. The dragged piece turns to face the other, outer faces on the same side, walkway heights aligned. Without such ends WCE uses the x extent of the building. Neither the geometry nor the hard outline is used (`wce_tile_editor/src/tile_document/walls.rs`, `snap_piece`; `wce_walls/src/logic.rs`, `ends`). `[WCE]`
+- Replayed on our files, 1 014 pairs of the kit fall exactly; never tried in WCE itself. `[measured]`
+- WCE's procedural walls draw a wall between two buildings placed by hand from a base piece (curves, mitred corners, sloped steps, welded platforms, EF lines, collision, stairs) and check it with `wall_tech_check` (gaps, stacked platforms, lines off their platform). `[doc]`
+- They attach with a magnet at 8 m and an attachment at 0.5 m. The end used is the x extent of the platforms of the intact state, or the bounding box when the two differ by more than 0.5 m. Only keys that contain `_fort_` and do not start with `wce_` serve as anchors. `[WCE]`
+- The generated wall starts from a list of vanilla bases hard-coded in WCE: our kit cannot be the wall drawn without changing WCE, and WCE is not to be touched ("il ne faut pas toucher à wce"). Walls are therefore placed by typed coordinates. `[author's decision]`
+- The author wants the pieces to stick to each other in TEd when dragged, like `fort_straight`. `[author's decision]`
+- `TEd.AssemblyKit.exe` only holds generic snap modes (`SF_SNAP_TO_GRID`, `ANGLE`, `EDGES`, `VERTICES`, `snap_facing`), no text such as joint, attach or socket; `snap_mode` is empty in `Ted.xml`. On five `eastern_fort` pieces the visible geometry, `hard01` and the end platforms all stop on the same line (straight x +-10; corners x 0 and z 20), so vanilla cannot tell which one TEd uses. `[measured]`
+
+##### 12. Gates of the kit
+
+- The standard gateway follows the style of the Jaffa gate. Special gates (Damascus) are separate pieces. `[author's decision]`
+- A gate may be higher than the walls ("ce type de gateway m'intéresse (plus haut que les murs)"). `[author's decision]`
+- The aim of measuring vanilla gates first is also to find where we can differ without breaking the game ("voir là où on peut faire differement sans casser le jeu"). `[author's decision]`
+- **Gates inside the enclosure have no leaves** (p1 and p2 of the citadel): according to the author the AI does not know how to break a gate that stands inside the enclosure ("des gateway sans porte (IA ne sais pas casser porte interieur enceinte)"). He gives it as known; no test is described. `[author's decision]`
+- City side of the gateway: the two return walls are 11.6 m high and joined by a segmental arch (springing 8.5 m, rise 1.6 m), as of 28 November 2026; check the current files. `[working rule]`
+- A gate passage is vaulted over its whole depth; nothing of the inside of the building may show ("il faut un plafond en arche, arcade sur toute la profondeur"). `[author's decision]`
+- A string course or band never crosses an arch: it stops at the edge of the archivolt. `[author's decision]`
+- The gatehouse tower protrudes in front of the wall and behind it, the walkway crosses it in a vaulted passage, and its rear is as detailed as its front. `[author's decision]`
+- Damascus gate: the two towers stand well in front of the wall; the machicolation is on the corner that faces the gate and covers two faces of the tower; it is at the same height as the one above the gate. `[author's decision]`
+- A teleport door is open and followed by a corridor, at the bottom and at the top, so that units appear inside the tower and the player does not see them pop; the ground entries are on each side of the gate ("pour ne pas voir le pop des unités"). The dead-end shape of these corridors was refused later: the reason stays, not the shape. `[author's decision]`
+
+##### 13. Towers and brattices
+
+- Tower of the city wall: it covers the whole thickness of the wall, protrudes in front and behind, and the walkway goes through it by a vaulted passage. The vanilla layout, half tower and half open walkway, is not wanted ("moi je préfère tour qui pend entiereté épaisseur mur avec passage vouté pour laisser unités aller de l'autre coté, traverser tour et tour dépasse devant et derriere l'épaisseur du mur"). `[author's decision]`
+- Towers of the citadel, as of 29 November 2026 (check the current files): complete towers, not cut into a landing and a terrace, one storey higher (T2) or two (T1), no stair to the top, crossed by ONE vaulted passage at walkway level with no crossing nor side corridor inside ("pas de croisements dans la tour"). `[author's decision]`
+- A corner tower may be a plain tower that only shoots, its top not reachable, with the walkway passing behind it ("ça peut être une simple tour qui tire des fleches", said of T3; T4 "pas obligé d'accéder au sommet"), as of 29 November 2026. Whether the rebuilt towers kept this is to check. `[author's decision]`
+- Values then chosen by the assistant: storey 5 m; passage 5 m wide, springing 3.5 m above the walkway. `[working rule]`
+- Tops of t2, t3 and t4, as of 29 November 2026: a court open to the inside, whose walls are arcaded on the inside, with the wall on the side of the enclosure removed ("une sorte de cour où les mur du sommet de la tour sont voutés à l'interieur et le mur côté interieur de l'enceinte est enlevé"). t2: floor 25 m, wall tops 30 m; t3 and t4: floor 19 m, tops 24 m. Since 6 December the court of t2 is decor only (`cit_t2.py`). `[author's decision]`
+- The bastion (m6a, m6b, m6c) is one solid block with its top at 15 m, meant to take units and defensive artillery, as of 29 November 2026 (check the current files). Whether Attila lets artillery stand there is not known. `[author's decision]`
+- m12 is one solid block that joins m1 and whose end is hexagonal; there is no separate hexagonal tower (as of 29 November 2026, check the current files). `[author's decision]`
+- **A brattice on a corner is aligned with the two faces and wraps the corner**, its back buried in the masonry; never a box set diagonally, whose back shows. `[author's decision]`
+- A brattice stays thin: 1.6 m of projection was refused, 0.8 m accepted. `[author's decision]`
+- **A brattice grows downwards:** to make it taller keep its top fixed under the terrace and lower its bottom ("plus on aggrandit plus on les descend"). Accepted on T6: 3.0 m high, top 0.7 m under the terrace; corbels and slits follow. `[author's decision]`
+- Brattices stand on the corners AND in the middle of the outer faces, at the same height. `[author's decision]`
+- No brattice in the middle of a face when an arriving wall covers that middle. `[working rule]`
+
+##### 14. The citadel as a whole
+
+- The citadel is a set of separate fort buildings, each with its own key, health and states: with one single model one could not break just one part ("si un seul model en jeu alors on ne peut pas casse juste une tour"). Keys approved on 29 November 2026: `jerusalem_citadel_fort_<part>`. Towers became indestructible later; the reason still holds for the walls. `[author's decision]`
+- The citadel may be simplified ("elle peut être simplifiée"). `[author's decision]`
+- It is wanted in its present state (Mamluk 1310, Ottoman 1537-1541), with the minaret as a separate optional piece (decision of 28-29 November 2026). `[author's decision]` The installed kit has a single building `t4_minaret` `[measured]`: whether the minaret can still be left out is `[open]`.
+- Look accepted for the minaret: square base, wide shaft, thinner upper part, dome, no balcony, centred on T4. Its dimensions are not sourced. `[author's decision]`
+- Game walls are 9.4 m thick with their batter, against about 3 m in reality (estimate without a source): at true scale the two walls that arrive on a small tower cover its whole faces. The plan of the citadel mock-up was enlarged 1.35 times for that reason (about 150 x 190 m instead of 110 x 140 m), as of 28-29 November 2026. `[working rule]` The author was asked about this scale in every reply for a while and never answered: tacitly followed, not approved. `[open]`
+- Legend of the author's plan: red = tower, blue = wall, violet = impassable ("impraticable (mur avec rempart niveau sol)"), orange = gate, green = stairs. `[author's decision]`
+
+##### 15. Destruction
+
+- A kit piece keeps its own look in every state: each wall type has its own damaged and destroyed states and clips, on the model of the vanilla behaviour (the top falls, a heap rises from the ground, dust, and a hump that units have to climb over: "une sorte de bosse que les unités devront enjamber"). A variant never turns into the plain vanilla wall when it is hit. `[author's decision]`
+- Check that goes with it: no state file of ours is identical to a vanilla file (compare file fingerprints). `[measured]`
+- After a change of shape everything that depends on it is made again, animations included ("il faudra de nouveau tout regénérer y compris animation de destruction"). `[author's decision]`
+
+##### 16. Making and checking models
+
+- The author's Blender is 4.3. Since Blender 5.0 the file header is new (`BLENDER17-01v0503`) and 4.3 crashes on opening. Blender 4.5 LTS reads the new format and writes the old one: re-save in 4.5, then in 4.3. Set the render engine to `BLENDER_EEVEE_NEXT` (the 5.x name does not exist in 4.x). Check: the first bytes of the file read `BLENDER-v403`. 19 files were converted this way, 1 775 objects identical. `[measured]`
+- `recalc_face_normals` turns the open surfaces of a passage (vault, lunette, walls) towards the masonry: invisible from inside, so one sees through them. The generator imposes the direction of such faces, and each is checked on the exported file. `[measured]`
+- A bay cut out of a pier block runs 5 cm past both faces. Bays that ended within a few millionths of a metre of the face became closed holes and the front face covered the arches. The script stops when a hole is left. `[measured]`
+- A 2D polygon difference (shapely: tower footprint minus stair) can leave a there-and-back edge, a spike; a parapet generated along the outline then crosses the opening. Remove 180 degree returns and double points from every polygon before generating parapets, kerbs, batters or platforms, and test that none is left. `[measured]`
+- Review renders show ALL the pieces of a building, and three modules end to end. The parapet of `piece01` stops 2 m before each end; the last 2 m are `piece02` and `piece03` with their own parapet, so a preview of `piece01` alone looks like a defect. `[measured]`
+- Before the second fix of the same joint, draw the plan view with the axes: four fixes in a row (29 November) treated the symptom, and the cause was found only on that drawing. `[working rule]`
+- Cell Fracture is no longer shipped with Blender since 4.2: do not count on it (asserted, no source given). `[hypothesis]`
+- The rmv2 add-on lost 69 of 1 773 triangles of one sub-mesh of the vanilla `piece01_destruct02` on import then export; "probably degenerate", not checked. `[measured]`
+- A logic test may copy `destruct01` into `destruct02`, in model and in tech: the wall then does not collapse. Never played. `[hypothesis]`
+
+##### 17. Tools and the older 3ds Max way
+
+- The rmv2 Blender add-on writes `.rigid_model_v2` (with LODs and pieces tied to bones) and `.anim`. It writes neither `_tech.cs2.parsed` nor `.cs2`. The add-on that would (`total_war_cs2_addon`) is quoted by the Toolkit and WCE docs and was not found. The kit writes its tech with `cs2rw.py`. `[measured]`
+- WCE is used from its compiled folder (`wce.exe` in `wce-0.0.2-nightly.20261108-windows-x64`), copied out of `Program Files`, with the RPFM schemas installed (Help > Update Manager). The README of the source code (cargo) is not needed. `[measured]`
+- The author's `empire.retail.dll` has the PE timestamp 0x69CE1786 (Steam 1.6.0), the build described by `attila_engine_map.md` and by the Toolkit notes: their addresses apply on his PC. The GOG version differs and a game update would break them. More than half of the ~8 270 names of that map rest on one clue only. `[measured]`
+- The author's own chain for one house: district, atlas, concept art, modules, Blender (1 to 2 days), unwrap, LODs, FBX, 3ds Max 2014 (destruction, names, shader), CS2, BOB, pack folder and db rows, TEd. What takes him most time is imagining the districts ("ce qui me prend le plus de temps c'est imaginer les quartiers que je cible"). `[author's decision]`
+- Movie pack for TEd, mod pack for the game (Mr.Jox): to see an asset in TEd, a separate pack of type movie that holds ONLY the db tables; for the game, all the files in a pack of type mod; remove the movie pack afterwards, because it crashes the launcher. WCE's documentation confirms that a movie pack of buildings left in `data` causes crashes at launch. `[doc]`
+- Object names of a 3ds Max scene (Mr.Jox 2017): `pieceNN_destructNN_lodNN`; `_collision3d` (options `_gate_ajar`, `_gate_closed`); `building_pieceNN_destructNN_anim`, the SAME name for all the fragments of a piece; `_file:<name>`; `_hardNN`; `_ground_ad`; `_platformNN`; `_platform_ground`; `EFline_piece.._destruct.._lineNN`; `DockingLine_...`; `region_zoneNN`; `_pipe_wall_doorNN`; `_arrow_emitterNN`; `flag` (one per asset). `[doc]`
+- In that chain: EF lines have unique ids per state, and one bad line makes the conversion fail; there is no docking line at the last state; `rigid_material` = `ship_ambientmap`. `[doc]`
+- Each Max object carries an Attribute Holder with 20 attributes: `metadata_versionNO`, `rigid_TYPE`, `class_TYPE` (DISPLAY or TECH), `piece_INFO`, `destruct_ID`, `graphics_OPTION`, `class_rigidINFO`, `assigned_object`, `rigid_OBJECT` and 11 booleans. `[doc]`
+- The 2015 tutorial of Mr.Jox is obsolete by its author's own words; Krn3ll's wall guide is for Rome 1 and does not apply. `[doc]`
+
+###### Animated flags and cloth
+
+- The author wants animated flags on his buildings ("j'aurais aimé faire aussi des drapeaux animés sur mes batiments"). `[author's decision]`
+- The model format has simulated cloth (a simulation mesh, material 60, that drives a displayed mesh, material 58; seen on ship sails) and per-vertex wind (material 29). `[measured]`
+- Every building model of the installed packs whose name contains banner, flag, cloth or sail is static (material 64 or 68, 17 vertices for the vanilla banners): no cloth, no wind, no animation. `[measured]`
+- The Assembly Kit holds CA's source scenes of simulated sails: `raw_data\art\battle\naval\models\ships\attila_dromon_large` (`dromon_sails_assembly_kit.max`, `sails_dromon_large_*.CS2`, objects `sim_...`, `display_...`, `rope_mesh_...`, `sphere_collider_...`). `[measured]`
+- So cloth does go through CS2 and BOB for ships. Nothing read says that it works on a BUILDING. `[hypothesis]`
+- Fallbacks named for a flag: the wind material of the vegetation, or a `_looped_anim`. `[hypothesis]`
+
+##### 18. History behind the designs
+
+- City wall of a crusader town (Boas 2001): rubble faces roughly squared, 2.5 to 3.25 m thick; forewall about 9.5 m in front, about 3 m thick; ditch 14 to 19 m wide, at least 7 m deep; square towers with arrow slits, 14 to 35 m; most gates with a bent entrance. No merlon, crenel, machicolation or hoarding is mentioned. `[web]`
+- So the shape of merlons and crenels in the kit is a game choice. `[hypothesis]`
+- Wall of Jerusalem in 1212: the excavated Ayyubid tower measures 23 x 23 m, with a central pillar, four cross-vaulted bays, 5 to 6 embrasures in three of its four walls, and stones with drafted margins and bosses; the medieval curtain near Zion Gate is 3.25 m thick, against 8.5 m of walkway in the game (read through search extracts only). `[web]`
+- Not found: the height of the curtain and the shape of the merlons and parapet in 1212. `[open]`
+- Approach kept: the frame of the game, dressed with the Ayyubid look. `[working rule]`
+- Continuous machicolations on corbels are Mamluk, so not for 1212; box brattices are attested at the citadel of Damascus (1203-1216). `[web]`
+- Citadel of Jerusalem: today's look is mostly Mamluk (rebuilt 1310), and the monumental east gate is Suleiman's. The state of 1212 is little known. `[web]`
+- The cylindrical minaret was added between 1635 and 1655 (Wikipedia, "Tower of David"), after the period of the mod: that is why it was planned as an optional piece (it is now part of the building `t4_minaret`, see section 14). `[web]`
+- Damascus gate: Ottoman (1537-1538). No published dimension was found for it or for the citadel: the proportions are estimated from photos and from the Roberts lithograph. `[web]`
+- Hoardings: no evidence found for the Levant. `[web]`
+- How the real tower terraces were reached is not documented: the stairs are a gameplay choice. `[web]`
+- The set of *Kingdom of Heaven* is a source of mood, not of history, and is not copied exactly because the mod is public. `[working rule]`
+
+##### 19. Working with the author
+
+- Look at EVERYTHING the existing tools can do before proposing a method; no invented solution ("ne m'invente pas encore des solutions foireuses avec un process de merde"). `[author's decision]`
+- What interests him in reverse engineering: automating changes, and mods that add features and interesting gameplay. `[author's decision]`
+- Research and methods are kept as `.md` files, one per topic, in his `attila modding` folder. `[author's decision]`
+- Establish from sources what a piece looked like before building it ("il faut qu'on sache exactement à quoi ça doit ressembler selon ce qu'on peut trouver sur internet"). `[author's decision]`
+- A question mark in his message is a question: answer it before building. On "option 2 ?" five variants were built, and he refused their section at the next message. `[working rule]`
+- He prefers to decide at once on a reasoned recommendation rather than have two versions built to compare ("oui je préfère trancher tout de suite 3 mètres"; the value itself is now 4.0 m). `[author's decision]`
+- He corrects by drawing on the render, and the drawing is the instruction ("je ne comprend pas pourquoi tu ne continue simplement pas comme la ligne verte"). Say in one line what each stroke is taken to mean, apply it as drawn, and report any deviation with its reason. `[working rule]`
+- Read the marked area of his picture before naming the element: a "sorte de toit en bois" was built as hoardings. `[working rule]`
+- For a stair, ask from where to where it goes before building it. `[working rule]`
+- The plan of a real monument is traced over the scaled plan he supplies (scale bar, north), and he corrects the trace before any geometry. A plan drawn from a text description was refused at once. `[working rule]`
+- Do not model a real monument from a generic shape: get a picture of the real one first (the minaret took three corrections in a row). `[working rule]`
+- For a whole layout: plain volumes first, then tower by tower; logic and packs only once the layout is approved ("ok on ne peut pas plutôt continuer dans les models ?"). The first tech files were thrown away by the layout changes. This concerns a LAYOUT; a delivered piece in plain volumes stays refused. `[author's decision]`
+- He checks claims against vanilla himself and expects a measured comparison ("regarde l'animation du rampart vanilla"; "9A CORRESPOND BIEN AU VANILLA ?"). "Done" had been said of walls that still used vanilla states. `[author's decision]`
+
+##### 20. Campaign gameplay and scripting (outside the fort kit)
+
+- Wish of the author: western commanderies whose small armies fight INSIDE a besieged city ("pouvoir aider dans un siege et pas renfort en dehors des murs"); crusaders who rest in the castles of the kingdom; conquests handed over to the kingdom. `[author's decision]`
+- Garrison units given by a building go through the tables `building_level_armed_citizenry_junctions` and `armed_citizenry_units_to_unit_groups_junctions`. `[measured]`
+- This is the way proposed for the commanderies. `[hypothesis]`
+- Lua names present in the DLL: `create_force`, `transfer_region_to_faction` (MK1212 uses it to hand over Jerusalem), `force_make_vassal`, `teleport_to`, `join_garrison`, `apply_effect_bundle_to_region`. Not found: `force_grant_military_access`, `force_alliance`, `force_military_alliance`, `grant_unit_to_character`, `add_building_to_settlement`. `[measured]`
+- Siege events in the DLL (heuristic extraction): `BattleUnitAttacksWalls`, `BattleUnitUsingWall`, `BattleUnitDestroysBuilding`, `CharacterBesiegesSettlement`. `[measured]`
+- Lua pitfalls (Toolkit notes): an unknown event name never fires and says nothing; an argument of the wrong type poisons the event and the game crashes later elsewhere; the game's `string.find` refuses a 4th argument; numbers are 4-byte floats, so integers above 16 777 216 lose precision; only booleans, numbers and strings can be saved; no `pcall` in listeners. `[doc]`
+
+### Reference: fort-asset/findings-30-november-5-december-2026.md
+
+#### Findings of 30 November to 5 December 2026
+
+This file holds the facts, measurements, rules, method lessons and author's decisions of the early work on the Jerusalem kit (destruction of walls and rubble mounds, very high walls, vanilla breach, tower types, audits of the gateway, the gatehouse and the Damascus gate, tech audits of towers and gates, language rules, first versions of the plugin) that were not yet written in the plugin, or only in part. It comes from the re-reading of the working conversation, 30 November to 5 December 2026. The defects of the same period are kept in a separate table. Evidence tags, at the end of each statement: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in the editor or on a render; `[code]` the game's code as documented by the authors of WCE; `[WCE]` behaviour of the WCE tool itself; `[measured]` read in files; `[doc]` read in a guide, not tried; `[web]` historical or web research; `[hypothesis]` deduction not proven; `[author's decision]`; `[working rule]` a choice of the assistant that the author did not state; `[open]` not settled. **Nothing in this file was tested in game unless a line is tagged `[in game]`.** The models of that period were rebuilt since: a figure about one of OUR models is a state on its date, check the current files.
+
+##### 1. Working with the author
+
+- The rule "towers and gates are indestructible" (one state, leaves still breakable, only walls destructible) was applied from 1 Dec 2026 and stated by the author on 4 Dec: « les tours deviennent indestructibles ». `[author's decision]` The assistant wrote on 1 Dec that it comes from a validated instruction of the other developers of the mod, not from modelling convenience; the message that carries that instruction was not found in the turns re-read. The header of the script that applied the rule, `scripts/tech/indestructibles.py` (written on 1 Dec 2026, found on the author's PC on 24 Dec), quotes it: "We are removing the destruction animation from gates and watch towers. It'll still exist for walls." (request of the developers of 1 Dec 2026), with the frame "validated by the user": kit and citadel, leaves (`piece02`) still breakable with the ram, one intact state, arrow emitters kept. `[measured]` That header also says the bastion and the minaret were NOT concerned and stayed destructible; on 24 Dec 2026 the installed `citadelle_bastion` and `citadelle_t4_minaret` have one state, so this changed later (when was not looked for). `[measured]`
+- Two wishes to hold together in every design: « il y a toujours un entre deux entre respect histoire et fantasy, imaginaire, triple A ». The author wants a balance that also leans on fantasy, not strict history (4 Dec 2026). `[author's decision]`
+- The way the game works is respected, and within its constraints new solutions are looked for: « tout le fonctionnement du jeu doit être respecté et voir si on peu innover selon contraintes du jeu » (4 Dec 2026). `[author's decision]`
+- A known leftover is not accepted because it is small. On three small leftovers of the towers (roof 17.5 mm off the gable stone, decor edges merged with body edges, sliver triangles in the top floor) he answered « Oui il faut améliorer, trouver des solutions et détails pour rendre ça plus réaliste et triple a » (5 Dec 2026). `[author's decision]`
+- A listed leftover therefore stays on the correction list until the author accepts it. `[working rule]`
+- After a rework of the model or its UVs, he asks whether the playable layer still holds: « les eflines, docking etc... sont toujours présentes pour que ça soit jouable en jeu ? », and whether the rampart floor (walls and tunnel) still matches (1 to 4 Dec 2026). `[author's decision]`
+- A pure model or UV rework is therefore reported with a line on the state of the tech file (EF lines, docking, platforms on the floor). `[working rule]`
+- Before a document of rules is closed, go through his corrections one by one: when he checked the first version, nine points were missing (3 Dec 2026). `[working rule]`
+- A comparison panel that shows an OLD state on purpose says so in words on the picture. The label "T1, variante UV v1" was not enough: the author read the panel as a UV error. `[hypothesis]`
+- A remark that names one example (« parfois », "sometimes") is not answered by explaining that example: look for the other cases. `[hypothesis]`
+- After a push of the plugin to git, the copy installed in Claude is brought up to date before the work goes on: « d'abord met à  jour le plugin sur claude ». The assistant cannot install it: it sends the packaged `.plugin` file and the author accepts it. The two copies had drifted apart (repository 0.6.2, last file sent 0.6.1). One occasion, 4-5 Dec 2026. `[author's decision]`
+- A conversation reaches a PC only through the desktop app running on that PC with the folder added. A cold test of the plugin in a fresh conversation was given up because the files were on the author's desktop PC and he was on another machine: « tant pis on s'en occupe ici ». `[author's decision]`
+- With Windows "Switch user", the author's session staying open in the background, reading and writing his folders still worked: tested once, one read and one write (5 Dec 2026). `[measured]`
+- Logging off should cut that access, and sleep may do so. Not tested. Generation, checks and renders go on in the cloud; only the copy to the PC waits. `[hypothesis]`
+
+###### Language
+
+- Every `.md` and `.py` file of the plugin is in English; with the author, explain and ask in French: « tous les fichiers md et py devraient être écrit en anglais puis quand moi je l'utilise tu expliques et pose des questions en français ». `[author's decision]`
+- The author's own documents (PC and Project) stay in French: « La docs sur mon PC en français et le plugin en anglais ». `[author's decision]`
+- The older French scripts are to be translated after the gates and the final renders. `[author's decision]`
+- That translation covers comments, messages and report keys, not variable and function names. `[working rule]`
+- Colleagues may write in English, German, Russian or Italian: answer in their language. Never translate building keys, piece names or file names. `[working rule]`
+
+##### 2. Vanilla wall `eastern_fort_straight`, state by state
+
+###### Triangles
+
+- LOD 0: intact 1 107 triangles, damaged 4 173, destroyed 3 430. `[measured]`
+- Damaged state, LOD 0 to 4: 4 173 / 2 949 / 1 430 / 372 / 47 triangles. `[measured]`
+- `eastern_fort_tower_end_left` and `eastern_fort_tower_end_right`: 4 337 triangles each at LOD 0. `eastern_fort_gateway_e` main piece: 1 667. `[measured]`
+
+###### Damaged state
+
+- The bottom of the breach is at 9.0 to 9.5 m in the centre (x -2 to 2) and at 11.0 to 11.75 m under the end pieces (|x| 7.5 to 9.5), whose base is at 11.0 m: a bowl, deep in the centre and rising to the base of the ends. `[measured]`
+- Near the ends the breach is 3.3 to 4 m deep. In the centre it is reported to go through the wall while the walkway on the city side is reported kept at 15 m over the whole length: the two are not reconciled, re-measure before relying on either. `[measured]`
+- The end pieces `piece02` / `piece03` are only the upper band of the outer face: |x| 7.9 to 10 (2.1 m wide), y 11.0 to 16.8, a slice of stone 0.84 m thick plus the walkway slab as far as z 3.0. This is why an end piece floats when the breach goes below 11 m next to it. `[measured]`
+- Broken state of an end piece: a stump of rubble and broken masonry between y 10.9 and 16.0. `[measured]`
+- Look of the debris: stepped stones and torn courses on the edge of the breach; at the foot, recognisable pieces of wall that carry the WALL texture, not blocks covered with break texture on every side, and not a smooth heap with cubes; the end pieces have debris of their own. Read by the assistant on a render of the vanilla model. `[hypothesis]`
+- "Stepped stones" is not a recipe: regular steps built from it were refused by the author (« un effet escalier pas naturel »). The kept break surface is irregular facets. `[author's decision]`
+- 5 platforms in the damaged state, 4 of them on rubble; 24 in the destroyed state. `[measured]`
+- The two end pieces have neither platform nor EF line in the damaged state. `[measured]`
+
+###### Destroyed state
+
+- One bumpy mound 3.4 m high spread over 34 m of depth. Almost no wall face is left: 63 triangles, below 0.8 m. `[measured]`
+- The mound is a single mass, with no separate block on it (read by the assistant on a render of the vanilla model): « Le vanilla n'en a pas, sa butte est une seule masse bosselée. » `[hypothesis]`
+
+###### Falls
+
+- First fall (201 frames): the bulk of the blocks is at rest around frame 130; only a few slide until the end. A clip that is still at its end is not a defect in itself, although some motion exists until the last frame. `[measured]`
+- First fall: 15 blocks, of which 13 end resting on the ground and 2 on top; no heap rises. (Read again on 24 Dec 2026: 16 bones, 15 moving, and 31 of the 36 meshes ride a moving bone; "15 blocks" counts bones and "31" counts meshes. See `fort-asset/references/findings-december-2026.md`, section 16.) `[measured]`
+- Second fall: the base sinks 9.17 m between frames 39 and 54, and the mound rises 3.5 m at constant speed from frame 0 to frame 73. One script comment gives frame 60 for the end of the sinking: re-read the `.anim` before relying on 54. `[measured]`
+- Second fall: 51 blocks; 23 stay on the ground, 17 sink partly, 11 sink deep. `[measured]`
+- Sounds run from 0.06 to 7.79 s in the first fall and from 0.04 to 5.06 s in the second. `[measured]`
+
+###### Smoke
+
+- The wall smoke is the effect `action_vfx_fire_smoke_small_loop`, in the `vfx` list of each state: 5 in the damaged state, 7 in the destroyed state. `[measured]`
+- `vfx_att` is a partition of the collision faces of the state: each face belongs to exactly one emitter, the nearest one (checked on 124 of 124, 32 of 32 and 20 of 20 faces). Adding or removing collision faces means rebuilding the partition. `[measured]`
+
+##### 3. Destroyed walls: mounds, way through, breaks
+
+###### Rubble mounds
+
+- A mound looks smooth and never shows a cut edge: « faire aussi attention que les bosses de gravas n'aient pas une géométrie coupé mais plutôt smooth et jamaisde coupure visible » (30 Nov 2026). `[author's decision]`
+- How it was applied: smooth shading on rubble and flat faces on masonry; the edges of the mound buried in the ground; the breach rubble sunk into the break surface. `[working rule]`
+- An ordinary mound stays compact in front of the wall, because the terrain may slope down there and its far end would hang above the ground: « l'amplitude de ground (la bosse de gravas) ne doit pas trop s'étaler sinon, si on a un terrain en pente devant le ground, le tas va être surélevé par rapport au sol » (30 Nov 2026, said about the citadel). `[author's decision]`
+- Compact version he chose for the citadel on 30 Nov 2026: crest 3.4 m, 2 m at the foot of the wall, 28 degrees down, edge buried at -2.3 m about 7.5 m from the wall; on the ditch side a steep skirt, not walkable, goes below -18 m so that nothing floats. `[author's decision]`
+- That compact mound holds while the terrain drops by no more than about 2 m within the first 8 m in front of the wall. `[hypothesis]`
+- The compact rule is for ordinary mounds. The scree ramp of `m6b` (7 Dec 2026) is higher and wider on purpose, and the ground-level wall is high on purpose; they follow their own rules (`destruction-physics.md`, `terreplein-walls.md`). `[hypothesis]`
+
+###### The way through
+
+- A destroyed wall is crossed: units go up the mound, over the crest and down inside: « il y a une bosse de gravas avec ground pour marché dessus mais ça doit monter et descendre pour aller à l'intérieur de l'enceinte », and the same for the different versions of the city walls. `[author's decision]`
+- Conditions used for the rubble platforms: ONE group linked by shared edges, starting under the ground outside (y -0.2 to -1.2), rising to the crest (1.7 to 3.0 m on the kit of 30 Nov 2026) and going back under the ground inside (y -0.3 to -2.1), with no hole on cuts across the wall. `[measured]`
+- Slope of these platforms: at most 30 degrees, which is the maximum read on the destroyed `eastern_fort_straight`. It is a target taken from that model, not a limit of the engine. `[measured]`
+- A platform triangle that is too steep is softened by moving its corners, not deleted, so that the path stays linked. `[working rule]`
+- Debris that stands above the rubble platforms: 0.3 to 0.7 m in vanilla. Ours stood 0.5 to 1.8 m above them, and 2.9 m on `stairs_stone`, as of 30 Nov 2026 (check the current files). `[measured]`
+- Units would be seen passing through debris that stands above the platform. `[hypothesis]`
+
+###### Cutting a break
+
+- Do not cut a break with an exact boolean on the open skin of a finished model: it leaves shreds of stone, and black holes at the top of the breach. `[measured]`
+- First way: subtract the break while the closed volumes are being assembled. `[working rule]`
+- Second way, for a rebuilt wall that is already an open skin (underside removed, walkway in another object): weld, close the openings with temporary faces of a marker material, cut, then delete those faces. Leave the walkway out of it: it is a flat plane. `[working rule]`
+- The boolean loses the flat normals of the intact model and leaves smoothed faces, seen as gradients on the walls. Set every masonry piece that comes out of a boolean back to flat faces, in addition to restoring its orientation. `[measured]`
+- The break UVs are projected from the TRUE face normal. With a null normal the projection gives stretched bands. `[measured]`
+- The broken end pieces are cut with the same surface as the main piece, and the break rises towards the neighbour inside the end piece. The author accepted the result: « C'est beaucoup mieux ». `[seen in TEd]`
+- On a broken body, the corner chains stop under the break at the height the break really has at that place, not at a fixed height (a preview cut them at 15.4 m). Of little use while bodies with chains are indestructible. `[hypothesis]`
+
+###### Showing a destroyed wall
+
+- Render the destroyed state between two intact neighbours, with its broken ends AND its two bridging columns. Alone, a destroyed wall looked acceptable; in place it showed ends hanging at 11 m, the flat end faces of the neighbours and a mound too low. `[working rule]`
+- Both combinations (ends intact, ends broken) must look right, because it is not known when the game switches `piece02` / `piece03` to their broken state, nor what becomes of them once `piece01` is destroyed. `[open]`
+- Large fallen blocks may stay at the foot of the damaged wall, on top of the heap: asked whether they suited him before the other walls were regenerated, the author answered « OK passe à la suite alors » without commenting on the look. `[author's decision]`
+- A building posed on top of another does not fall with it: a minaret made as a separate building on tower T4 would have stayed in the air if T4 were destroyed, so it was merged into a variant of T4. Moot for towers now; still to be kept in mind for anything placed on a destructible wall. `[hypothesis]`
+
+##### 4. Vanilla towers and gates
+
+###### Corner tower and end towers
+
+- `eastern_fort_tower_b_corner_with_extension`: the tower is 13 x 13 m at the outer corner. The inner corner is filled by an extension with a cut-off face from (0 ; 12.5) to (-7.5 ; 20), walkable at 15 m. `[measured]`
+- Same building: 6 pipes in 2 groups of 3; exits at 15 m by two doors of the tower, one towards each wall; the end `piece03` is at the joint x = 0, the end `piece02` at the joint z = 20. `[measured]`
+- The vanilla corner tower offers a terrace 10.1 m wide plus a second path between its two walls. `[measured]`
+- `eastern_fort_tower_end_left`: 2 pieces only, `piece01` and one end (`piece02`); box x -5.6 to 10; its wall is on the positive x side. `[measured]`
+- Vanilla ground doors of towers are 2.69 m wide. `[measured]`
+
+###### Gateway `eastern_fort_gateway_e`
+
+- 63 EF lines of six action types, 6 platforms, one gate collision. `[measured]`
+- No arrow emitter at all (the vanilla towers compared have 8). `[measured]`
+- "One emitter per slit" is therefore probably a rule of this mod and not a vanilla one. `[hypothesis]`
+- No pipe. Our simple gateway follows it and has none (4 Dec 2026): "units climb through every tower" does not apply to the simple gateway. `[measured]`
+- Our gateway has 5 pieces: `piece01` stone and walkway, `piece02` leaves, `piece03` / `piece04` ends, `piece05` the brattice above the porch, which takes the slot of the vanilla oil box. `[measured]`
+
+###### Doors of the vanilla door wall
+
+- On `eastern_fort_straight_with_doors_a` each stair well has a stone kerb 0.2 m high, open on one side, and a pit only 0.7 m deep with steps in it. `[measured]`
+- That wall is not known to have door leaves: the only wood in the model is one horizontal piece of 8 faces. The earlier statement that vanilla has leaves there was withdrawn. `[measured]`
+
+##### 5. Our towers
+
+- The corner tower has one path where vanilla has two: its elbow tunnel is the only way between its two walls (18.7 m, one turn, 5.00 m wide, 4.0 m of clear height at the elbow), as of 5 Dec 2026. `[measured]`
+- Two separate stair cages do not fit in the corner tower: the mass between tunnel and city is 6.9 x 6.8 m. Hence one common landing of 2.8 x 2.8 m for the two exits. Two cages would need a wider tower. `[measured]`
+- The author answered « ok pour les tours » to the version with the common landing, without naming that point. `[author's decision]`
+- Decor is clipped at the joint planes on the corner tower too: on 5 Dec 2026 cornice and string course stood 8.5 cm beyond them, roof and rafters up to 35 cm. `[measured]`
+- When the platforms of a timber floor were made (corner tower v3, dropped since), they stood 0.25 m back from the railings, and the collision was a 0.3 m slab under the floor. Never tested. `[working rule]`
+
+##### 6. Our gates
+
+###### Gateway
+
+- The top of the forward block goes down to walkway level (15 m) and is walkable up to its front parapet; crenellated front with a return on each side (L-shaped battlement); no wall parapet behind the block (5 Dec 2026). `[author's decision]`
+- Built that way: the front platform and its three firing rows moved 2.5 m forward; 132 platform points of 132 on the floor. `[measured]`
+- On the sides of that terrace, standing lines (action 3) are used, because the exact meaning of the front crenel actions is not known: « j'ai utilisé le type de ligne « debout » et non le type des créneaux de front, dont je ne connais pas la signification exacte ». `[working rule]`
+
+###### Gatehouse
+
+- The gatehouse has one teleport passage on each side of the gate opening (5 Dec 2026; the gatehouse became a tower alone on 18 Dec, check the current files). `[author's decision]`
+- In the gate tunnel of the gatehouse of 3 Dec 2026 there is neither a modelled floor nor a platform: units walk on the terrain, and the terrain is what one sees. Its terrace at 24 m has a visible floor but no platform: nobody goes up there, only the arrow emitters act. Check the current files. `[measured]`
+- When the stone of a gate is rebuilt, its leaves, end pieces and chains are rebuilt with it. On the gatehouse they were not: daylight above the closed leaves (0.43 m at the sides, 5.31 m in the middle), crenels 2 m out of phase at both joints, string course stopping 2 m before the joint, 0 of 14 emitters on a slit (5 Dec 2026). `[measured]`
+
+###### Damascus gate
+
+- No barbican in front of the gate: « Bof ça va empêcher le bélier d'approcher je préfère pas rajouter ça » (5 Dec 2026, after a render with and without a schematic barbican). The ground in front of the gate stays clear. `[author's decision]`
+- With a side entrance the ram would have to turn inside the court to reach the leaves. Not tested. `[hypothesis]`
+- What stood there in the 13th century was a Crusader outwork, not a bridge: a forward structure opening to the east, joined to the Roman central portal by an L-shaped walled court, destroyed in 1219/20 by al-Mu'azzam 'Isa. The medieval entrance was at a lower level than the Ottoman gate (sources read: Wikipedia citing Boas; a page of the Israel Antiquities Authority). `[web]`
+- No source was found for or against a ditch at that place. `[open]`
+- Proportions against the photo, as of 4 Dec 2026: the arch takes about one third of the width of the central wall, against more than two thirds in our model; the turrets sit at the parapet, ours hang between 15 and 20 m. The ratios are estimates read on a photo. Whether to redo the centre was asked twice and not answered; on 6 Dec the author refused to lower the facade, because it must look like the real gate. `[hypothesis]`
+
+###### Closed leaves
+
+- No slit between the closed leaves: a gap of 4 mm between them is a defect. `[author's decision]`
+
+##### 7. City-side finish and doors of the door walls (5 December 2026)
+
+- The author agreed to these finishes for the city side of the door walls: door leaves, a cornice under the walkway edge, a coping on the stair and landing parapet, and a relieving arch over the doors. Their dimensions, below, were chosen by the assistant. `[author's decision]`
+- The two landing doors of `stairs_door` have two plank leaves of 1.0 m each, open at 90 degrees against the jambs so that the passage stays free; no collision, no animation. They use the wood atlas. `[working rule]`
+- The leaf is as high as the springing of the arch, because « un vantail cintré ne peut pas s'ouvrir contre un couloir voûté ». `[working rule]`
+- Cornice: y 14.75 to 15.0, projection 0.15 m, same profile as outside. `[working rule]`
+- Coping: 8 cm thick, 4 cm of overhang. `[working rule]`
+- One single flat relieving arch over both doors, because only 0.7 m separates them: span 5.0 m, rise 0.8 m, voussoirs 0.3 m. `[working rule]`
+
+##### 8. Tech file
+
+###### Pipes (teleports)
+
+- Vanilla pipes have 8 points on the straight tower (`eastern_fort_tower_c_straight_with_extension`), 3 on the corner tower, and none on the two end towers. `[measured]`
+- The 8 points of the straight tower: outside at ground, threshold, end of the corridor at ground; three hidden points upstairs at floor + 0.28 m; two exit points: « dehors, seuil, fond du couloir, trois points cachés à l'étage, deux points de sortie ». `[measured]`
+- Our pipes had 4 points on all four towers; the author chose 8, as in vanilla. `[author's decision]` They were rebuilt with `tech_tours3.py`, function `huit`; that the game accepts our trace was not verified at that date (5 Dec 2026).
+- Vanilla puts the exits outside the tower. Ours came out inside the tunnel, 0.5 m from its wall, and on `tower_end_right` the six pipes came out 0.75 m from the closed wall, facing it, as of 5 Dec 2026 (check the current files). `[measured]`
+
+###### EF lines
+
+- Vanilla has no EF line inside the footprint of a tower, and our corner tower had none. Our three straight towers had 24 (`tower`) and 22 (each end tower) facing the tunnel wall at 0.5 m on 5 Dec 2026: no EF line inside a tower tunnel. `[measured]`
+- No EF line passes through a pipe exit: on `tower` one line at z 6.50 ran exactly through the six exits (0.00 m, kit margin 0.7 m). `[measured]`
+
+###### Emitters
+
+- One emitter per modelled slit gives 13 or 14 per kit tower, against 8 on the vanilla tower compared; the author keeps 13. `[author's decision]`
+
+###### Smoke and torches
+
+- Towers and gates of the kit carry smoke and torches like vanilla (5 Dec 2026). `[author's decision]`
+- The main piece of the vanilla towers has 4 to 8 smoke effects (`vfx`) and up to 5 torches (`file_refs`). `[measured]`
+- The `u` field of a torch file reference runs from 296 to 303 in vanilla. Its meaning is not understood. `[open]`
+- Check to make on every piece: each vfx lies on its own piece, and each face index of `vfx_att` points to a collision face that exists. On our corner tower the vfx of the end pieces lay 10 m outside their piece and 10 indices pointed at faces that do not exist (5 Dec 2026). `[measured]`
+
+###### Collision and platforms
+
+- Three places to check on the collision of a tower: the top floor and merlons, the brattices, and the joint end pieces. On 5 Dec 2026 ours stopped at 24.0 m under a floor at 25.0 m and merlons at 26.5 m, the brattices stuck out of it by 1.10 m, and the end pieces held 6.4 to 6.9 m³ of collision against 31.6 m³ in vanilla. `[measured]`
+- The front edge of the walkway platforms is at z 0.50, as in vanilla, while the inner face of our tower parapet is at z 0.60: 10 cm of platform lie in the parapet. A check "n of n platform points on the floor" can fail there on a position that is vanilla's. `[measured]`
+- At a joint the platform of the corner tower does not climb on the 20 cm city-side ledge: z 9.0 and x -11.0, not z 9.3 and x -10.7 (0.30 m of mismatch at both joints on 5 Dec 2026). `[measured]`
+- None of the four vanilla tower types compared (straight with extension, corner with extension, end left, end right) has a `ground_ad`. `[measured]`
+- The parapet-side posts of a roofed wall stand on the platform and have no collision, as in the older model: units would walk through them. Read in the tech file, not seen in game. `[hypothesis]`
+
+###### Platform ground
+
+- "Platform ground" as the author defined it, in English: "a primitive plane on the ground level which defines how and where unit will pass thru your destroyed asset". `[author's decision]`
+
+###### The 4.0 m rule, two limits
+
+- A door that is only the entry of a pipe is not a passage of 4.0 m: the ground doors of our towers, 3.08 m wide (vanilla 2.69 m), were judged correct. The reason is a reading of the audit table, not a sentence of the author. `[working rule]`
+- Width is measured on the walkable corridor, across the direction of travel, not on a platform polygon: a 2 m slice of a wider walkway is not a narrow passage. `[working rule]`
+
+###### Gate state
+
+- The tech of a gate WITH LEAVES has the "broken gate" state on its leaves piece: "one state" is true of the body of a gate, not of `piece02`. Vanilla, the gateway, the gatehouse and the older Damascus file have it; the test tech of the Damascus gate had lost it on 5 Dec 2026. A gate without leaves (`citadelle_p1`) has no `piece02`. `[measured]` What the game does when a ram breaks a gate without that state is not known. `[open]`
+
+##### 9. `.meta` files
+
+- A vanilla building with two levels (`eastern_fort_gateway_e`, `eastern_fort_tower_c`) has `piece01_destruct01.meta` and `piece01_destruct01_anim.meta` but no `piece01_destruct02.meta`; a building with three levels also has the `destruct02` ones. `[measured]`
+- The vanilla simple gate has no animation for `piece05`: a pack check that reports it missing gives a false alarm. `[measured]`
+- The `.meta` of the vanilla tower (`eastern_fort_tower_c_straight_with_extension`) holds 15 EFFECT entries: smoke at the windows and the door, event `capture`. `[measured]`
+- Layout of an EFFECT entry: u32 version (5), f32 start, f32 end, three strings with a u16 length (event, effect name, `false`), 3 f32 position, 4 f32 quaternion, i32 (-1), f32 (1.0). `[measured]`
+
+##### 10. Textures, atlas and UV
+
+###### Sizes and densities
+
+- Among the 297 diffuse maps of `rigidmodels/buildings/textures` in models, models2 and models3, the largest is 4096 x 4096 (one file, `sassanid_palace_of_ctesiphon`); the seven fort stone atlases are 2048 x 4096; vanilla break and rubble are 1024 x 1024; none is 8192. `[measured]`
+- Vanilla texel densities: fort stone 100 px/m, break about 90, rubble 80 to 300 depending on the piece, gate leaves 57 (512 px for 9 m). `[measured]`
+- Each additional material on a model (timber, chain overlay) costs one draw call: add timber only where it is seen. The effect in game is not measured. `[hypothesis]`
+
+###### Very high walls
+
+- The atlas must serve very high walls: « il faut assez de hauteur de texture parce qu'on estr suceptible d'avoir de très hauts murs » (30 Nov 2026). `[author's decision]`
+- A bigger image does not solve it: at 100 px/m a 4096 px image covers 40.96 m, 4096 x 4096 adds width and not height, and the highest face was 47 m. The field zones repeat in slices instead. `[hypothesis]`
+- Each slice of a field zone gets a random horizontal shift, so that the repetition does not show. Whether the present generators apply the shift was not checked. `[working rule]`
+- For the painter: the top and the bottom of the useful height of a field zone are a continuous bed joint, otherwise the seam between two slices shows: « le haut et le bas de ces zones doivent être un joint d'assise continu ». `[working rule]`
+
+###### Break and rubble
+
+- Break and rubble have their own images because they repeat in U and in V, which a piece of an atlas cannot do. `[hypothesis]`
+- The composition of the wall core (rubble stone and mortar) has no source for Jerusalem: it is a stylisation, « un choix de jeu ». `[working rule]`
+
+###### Unwrapping
+
+- The author's own method in Blender: Mark Seam for a clean split, then unwrap together the parts that belong together (lightmap pack, Follow Active Quads). `[author's decision]`
+- A curved arch becomes a straight line of stones: « on veut un arc -> ligne droite de pierres comme ça se sont les pierres qui sont inclinées en fonction de l'arc ». A cube unwrap gives an arc in the texture, which is wrong for stone. It needs shared vertices and an arch in one piece. `[author's decision]`
+
+###### Leaves atlas
+
+- As of 3 Dec 2026 the staircase diagonal is painted in zone V2 of the leaves atlas: no UV can straighten it. It was covered by six modelled tilted planks; the painted diagonals are still under them (check the current atlas). `[measured]`
+
+###### Overlay plates and offsets
+
+- Corner-chain overlay: 12 mm in front of the stone on 5 Dec 2026 (20 mm before). Not closer, for fear of flicker from afar, which cannot be verified outside the game. Since 18 Dec the chains are cut block by block in band P9 (`uv-atlas.md`): check the distance on the current files. `[working rule]`
+- Sills, lintels and shutters stop 2 mm in front of the stone and 5 mm away from the edges of their recess, so that no face is coplanar with the back of the recess. `[working rule]`
+
+###### Overlay atlas
+
+- As of 3 Dec 2026, in the overlay atlas (`calques`) the crack zone was empty (1 % painted), the soot zone almost empty (6 %) and the reserve empty; no model used them. Check the current file before counting on these zones. `[measured]`
+
+###### Alpha
+
+- A DXT1 texture CAN carry a 1-bit alpha that works in game: the author's corner atlas `crusader_christian_atlas_corner_diffuse.dds` is DXT1 with 59.7 % of transparent pixels. "DXT1 has no alpha" is not true of the format, and not of the compiled stone atlas either: read block by block on 24 Dec 2026, it carries a 1-bit alpha and its transparent texels decode as black (`fort-asset/references/findings-december-2026.md`, section 16). `[measured]`
+- The house that uses that atlas works in game, as reported by the author on 5 Dec 2026 (« hezekiah houses qui fonctionnent en jeu »). `[in game]`
+- The author's route for alpha: alpha channel added in Photoshop, saved as `.tga`; in Blender the transparency is only a preview; the material attributes were set in 3ds Max: « avant je devais passer par 3dsmax avec le shader directx pour ajouter des attributs de matériaux ». This is his description of his own method. `[doc]`
+
+##### 11. Dirt
+
+- Mean tint, between 1 and 3 Dec 2026: dirt map 140 / 124 / 101 against stone 176 / 162 / 142. Too close: darkening the mask alone did not make the dirt visible; the dirt map multiplied by 0.4 in the render did. `[measured]`
+- Before saying that a dirt seam between a wall and its end piece is fixed, measure the mask on both sides of the joint: the end piece was at 241 against 152 on the wall (255 = clean), because the cornice that makes the streaks stopped at 18 m; with the cornice extended virtually it came to 163. `[measured]`
+
+##### 12. Models, exports, slits
+
+- Never hand the author a re-imported game export as a file to edit. The game format splits a vertex wherever the normal or the UV differs, so a re-imported `.rigid_model_v2` shows 2 to 8 points at the same place. Measured: gatehouse 13 506 vertices for 4 056 positions, tower 6 164 / 1 728, T1 3 300 / 1 118, m4 2 157 / 756; only 8 to 76 of them are true duplicates. Give the welded source. `[measured]`
+- The rmv2 exporter splits a welded mesh with sharp edges and seams correctly, so the welded source is exported as it is. Round trip on the gatehouse: 17 997 corners compared, same UVs and normals. `[measured]`
+- In that round trip 74 triangles came back cut along the other diagonal; their UVs were not compared. `[measured]`
+- In an `_anim` model the vertices are stored relative to their bone: add the translation of frame 0 of that bone (read in the `.anim`) before comparing with the intact model or projecting UVs. `[measured]`
+- Slits of towers and gates, those of the brattices included, are black and recessed: « les meutrières au murs de la tour gatehouse + celles des machicoulis doivent être noires et renfoncées pour donner cette impression de trou dans murs ». `[author's decision]`
+- A black patch in the stone atlas for the slits was refused by the author: « non détecte où sont les meurtrières et applique noirceur ». The slits are found on the model and darkened there. `[author's decision]`
+
+##### 13. LODs
+
+- Rule of 5 Dec 2026: vanilla figures, except LOD 1 and LOD 2, which stay richer because « le jeu a tendance à montrer un modèle léger trop tôt ». The LODs were rebuilt on 18 Dec by another method (`lods.md`). `[author's decision]`
+
+##### 14. Lessons on checks
+
+- A check must be able to fail: the tower report said "0 unexplained open edges"; redone on `tower` it gave 36 open edges, 24 of them exposed (5 Dec 2026). `[measured]`
+
+### Reference: fort-asset/findings-5-15-december-2026.md
+
+#### Asset-side findings of 5 to 15 December 2026
+
+This file holds the facts, measurements, working rules and decisions of the author stated between 5 and 15 December 2026 (city side of the gates, gate leaves, citadel towers and walls, simulated falls, junctions, kit plan, pilots of the angled walls and stepped bastion, first BOB runs, tidy-up of `working_models`) that were not, or only partly, written in the plugin. It comes from the re-reading of the working conversation. Later work changed some assets: a line that describes an asset says "as of <date>" and must be checked against the current files; `findings-december-2026.md` (15-24 December) wins where the two differ. Evidence tags, at the end of each statement: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in the editor or on a render; `[code]` the game's code as documented by the authors of WCE; `[WCE]` behaviour of the WCE tool itself, read in its source; `[measured]` read in files; `[doc]` read in a guide, not tried by us; `[web]` historical or web research; `[hypothesis]` deduction not proven; `[author's decision]`; `[working rule]` a choice of the assistant that the author did not state; `[open]` not settled. **Nothing in this file was tested in game unless it is tagged `[in game]`; no statement here has that tag.**
+
+##### 1. Method and work with the author
+
+- For the citadel the level of detail is fixed on one pilot tower (`t3`) before any other building is touched. The draft was made for the plan and the play, so every model is reworked with the kit rules: "il y aura surement des détails et corrections à faire pour rendre les models réalistes et beaux" (6 Dec 2026). `[author's decision]`
+- The list of remaining defects of a lot is corrected before new models are started: "Oui corrige et après on passe aux autres models" (5 Dec 2026). `[author's decision]`
+- The wall of the Damascus gate was not lowered to solve a gameplay problem: "je veux garder l'aspect de damascus gate pour qu'il ressemble au vrai" (6 Dec 2026). `[author's decision]` The general form, the look of a real monument comes before a gameplay addition, is a reading of that sentence. `[hypothesis]`
+- Measure before offering an option to the author. For `m6a` "destructible" was offered before the wall had been measured, he chose it, and the kit breach then turned out not to fit; the option had to be withdrawn. `[working rule]`
+- Read every reference image for its volumes before asking or modelling: number of volumes, relative heights, position of each element, paired details. The author asked for it on `t4` ("regardes bien les images", "analyse toutes les images"). `[author's decision]`
+- "La tour n'est pas complète" (`t4`, 6 Dec 2026) meant missing volumes, not missing detail. `[hypothesis]`
+- The author asks for a logic plan drawn from the tech files (outlines, platforms by height, EF lines, pipes, emitters) to check a set of buildings, and he draws on it: "me ressortir ici le plan de la citadelle (le dernier) pour que je vérifie (passages, arrow emiters, eflines, etc...)". Script: `cit_plan_logique.py`. `[author's decision]`
+- When a layout has been missed, give him that plan to draw on. `[hypothesis]`
+- Reading his sketch: read the colours by pixel against the plan scale, repeat his legend with the values understood, name every ambiguous line, before building. `[working rule]`
+- On the plan he traces the HARD OUTLINE, which includes the batter: his `t4` came out 2.1 m further west and 1.75 m further south than the body of the tower. Say so before building. `[measured]`
+- On the citadel the author counts heights from the walkway (ramparts + N m), with the walkway at 15 m. Walls +10 = 25 m, platform +9 = 24 m, machicolations of `t4_minaret` "remparts + 4 mètres, 2m de hauteur" = 19 to 21 m (raised the same day to 3.5 m high, 19 to 22.5 m; their style was fixed on 7 Dec 2026). The conversion is the assistant's and was not contradicted. `[hypothesis]`
+- A trial that changes only the model must say so for the function the author cares about: he believed the teleports to the ramparts were lost ("on a perdu les accès téléportation vers ramparts") while the tech file had not been touched. The reports did say "no tech file" and he still read it as a loss: name the function itself (here, the teleports still work as before). `[hypothesis]`
+- The author asked twice to see destruction animations as videos: every citadel and kit wall (first fall, then second fall, at real speed), then the gate leaves broken by the ram ("visualiser en vidéo"), 7-8 Dec 2026. `[author's decision]`
+- Fifteen videos sent in small packets over several messages were not all seen by the author, and one had never been sent. They were sent again in one message, numbered 01 to 15, with one zip holding all of them: send a set of deliverables that way. `[hypothesis]`
+- The hours written in a note are read on the clock, not estimated: estimated hours were 10 to 30 minutes ahead (6 Dec 2026). `[working rule]`
+
+##### 2. Towers: shape, openings, top
+
+- A tower must not carry too many arrow slits: "Attention de ne pas avoir trop de archeres" (6 Dec 2026). `[author's decision]`
+- Reference counts: 13 or 14 emitters on the kit towers, 8 on the vanilla towers. `[measured]`
+- The citadel towers were therefore cut to 13-14 firing points, brattices included (one row of slits plus the brattices); `t1` had 39 slits, `t2` 27, `t3` 20. The author gave no number. A slit removed from the model is also removed from the emitter list. `[working rule]`
+- The top of `t3` is a full flat crenellated terrace, not a ring around a sunken court, with a block 4 to 5 m higher on one corner (decor, not walkable) and brattices on corbels: "Terrasse et tourelle d'angle [...] un bloc de 4 à 5 m de plus sur un coin (décor, non praticable) et des bretèches sur corbeaux" (6 Dec 2026). The terrace was to be at 24 m. A state noted later the same day describes `t3` with a playable court at 15 m and only its wall tops at 24 m: check the current files. `[author's decision]`
+- That shape was chosen as the closest to the model and the lithograph of his `Inspi` folder. No historical source was checked for the 13th century: the images show the present state and the 19th century. `[hypothesis]`
+- As of 6 Dec 2026 (`t1`, `t4_minaret` changed later: check the current files): the tops of `t1` (30 m), `t2` (court at 25 m) and `t3` (wall tops at 24 m) are decor without platform; `t3` keeps a playable court at walkway level (15 m). `[author's decision]`
+- At the same date only `t6` had a playable terrace (20 m), reached by a walked stair, and `t4_minaret` had no platform, no EF line and no pipe at all. `[measured]`
+- A decor stair on a tower top is decided tower by tower. On `t1` the author asked for one ("porte à 3 mètres sous le sol du sommet de la tour + escalier en L vers sol", in the middle of the width, one third from the rear); on `t3` he had it removed the same day. `[author's decision]`
+- When such a stair is removed, also remove its arch, its door and its collision wedge, and extend the platform and the collision over the place it occupied. `[working rule]`
+- A stair, even a decorative one, does not end against a wall: "l'escalier en haut de la tour donne sur un mur donc soit on l'enlève soit on le tourne et qu'il donne sur la cour" (`t2`, 6 Dec 2026). `[author's decision]`
+- The minaret of the present citadel dates from 1635-1655 (Ottoman) and the nearby mosque from 1310-1311: it did not exist in the mod's period. It is kept as a landmark, at the author's request. `[web]`
+
+##### 3. Tower tunnels, doors and stairs
+
+- Every tower tunnel keeps the kit section: 5 m wide, drop arch, springing at 18 m. One wide vault (9.85 m) over two mouths offset by 5 m was refused on `t2`: "Le tunnel a l'air beaucoup plus grand que les tours de la ville". `[author's decision]`
+- When the two mouths are not aligned, turn the tunnel instead of widening it. `t1`: 14.4 degrees for an 8.07 m offset; a 5 m oblique tunnel measures 5.16 m on the face. `[measured]`
+- Measure the walkway of BOTH neighbours before fixing the axis of a tunnel. On `t2` the walkways of `p1` and `m3a` were offset by 4.85 m and had only 3.65 m in common: a straight 5 m tunnel overshot the kerb of `p1` by 0.95 m and bit 0.4 m into the parapet of `m3a`. `[measured]`
+- For `t2` the author chose an oblique tunnel 5 m wide with its mouths centred on the two walkways (14.1 degrees, 5.16 m on the faces). He refused an oblique one at 7 degrees with 0.5 m margins and a straight tunnel narrowed to 3.65 m. His verdict: "Ok parfait". `[author's decision]`
+- On `t2` the three exits were moved to the east wall of the tunnel, because on the west side the south stair cage (4.6 m deep) no longer fits in the tower. `[author's decision]`
+- On `t2` the south mouth is 0.2 m off the middle so that the joint tile stays clear of the jamb. `[working rule]`
+- The rule "two ground doors, six pipes" has exceptions in the citadel. As of 6 Dec 2026 (check the current files): `t1` one door (3 pipes), `t2` three doors (9 pipes), `t3`, `t6` and `t4_minaret` none. `[measured]`
+- No teleport on `t3`, and the ground door of `t1` beside the joint with `m12`, are the author's choices. `[author's decision]`
+- `t1` has only one door because 5.6 m of face are free north of `m12`, and a second door on the north face would cross the corridor of the first. `[measured]`
+- Before filling a walkway, check what opens onto it: a full-width flight of steps would have walled up two tunnel mouths. `[measured]`
+- Tower ground doors have two wooden leaves, open at 90 degrees against the reveals: "Oui c'est déjà bien mais à voir si c'est suffisant" (5 Dec 2026). `[author's decision]`
+- Those leaves are 1.5 m long, so that they end before the first step, and set 2 cm off the reveal (flush would be the same plane). `[measured]`
+- The floor of a ground door is 3 cm above y = 0; at y = 0 it is coplanar with the terrain (flicker not seen in game). `[measured]`
+- The joint tile at the foot of a stair inside a tower is flat, like all kit tiles, behind a flat 2 m landing. The draft tile of `t6` sloped from 15 to 16.2 m; made flat, its stair became 38.4 degrees instead of 31. Submitted to the author, no answer. `[working rule]`
+- Each step crosses the platform slope at its middle, so a sampled point may be up to 12.5 cm off the step without being a defect. The tolerance is quoted from project doc 21. `[working rule]`
+- The masonry guard wall of a stone stair (1 m high, 0.3 m thick on `e2`) stands on the open side OUTSIDE the free width of the flight; the footprint and the hard outline are therefore wider than the passage (0.3 m more than the draft on `e2`, whose free passage is 6.0 m). `[working rule]`
+
+##### 4. Gates, city side
+
+- No gate has a projecting portal ("arcade") on its city side: the passage opens flush in the rear wall (kit: z 9.3) with its archivolt only. It applies to the Damascus gate, the gateway and the leafless gateway of the citadel: "c'est beaucoup mieux donc je ne veux pas l'arcade à l'arrière également pour gateway et gateway sans portes (pour la citadelle)" (6 Dec 2026). `[author's decision]`
+- When such a portal is removed, its collision, outline notch, bounding box and torches go with it. `[working rule]`
+- A large plain face on the city or court side is not left smooth: "les tours à l'arrière manquent d'éléments ou de formes pour que ça ne fasse pas tout lisse", then "comme des baie géminée fenetre emmurées" (6 Dec 2026). `[author's decision]`
+- Set validated on the Damascus gate ("c'est beaucoup mieux"): walled-up twin windows above the ground doors (relieving arch of 3 m, two lights of 1 m recessed 0.30 m and filled with stone, frame and sill), a cornice at walkway level (14.75 to 15 m), the low string course continued, three stone spouts under the crown. `[author's decision]`
+- On the rear wall of the kit gateway, `p1` and `p2`: one walled-up twin window each side of the passage (the author answered "Oui"). `[author's decision]`
+- Those windows are 2.3 m wide instead of the 3 m of the Damascus gate, because only 2.7 m are free there. `[measured]`
+- The same motif was used on the court face of `t1`, with blind pointed bays at ground level where the face is free. `[working rule]`
+- A decor piece is placed from the plane of the wall it touches, not from an overhang that exists on other faces only: six stone spouts floated 0.25 m in front of the rear wall of the Damascus gate. `[measured]`
+- State of the gates as of 6 Dec 2026 (check the current files): gateway with a walkable terrace, blind octagonal oculi (radius 0.45, 0.15 deep) and 9 emitters; Damascus gate with medallions, flat court, 27 emitters and 12 pipes. `[measured]`
+- Gatehouse as of 6 Dec 2026: one ground door per pier on the city side, one exit in the wall of the walkway tunnel, 20 emitters. It was cut to the tower alone on 18 Dec: check the current files. `[measured]`
+- The vanilla gateway has no arrow emitter at all; one emitter per slit on our gates is our own rule. `[measured]`
+- Alternating jamb courses (ablaq) were modelled as 3 cm relief bands; on the render the assistant found that they barely read, and proposed a dark stone zone in the stone atlas for a real contrast (asked to the author four times, not answered as of 6 Dec 2026). `[working rule]` The round and octagonal medallions are done in relief, without new texture. `[measured]`
+
+##### 5. Gates without leaves
+
+- The inner gates `p1` and `p2` have no leaves and their passage stays open, because, according to the author, "l'IA du jeu ne peux détruire que les portes extérieures" (6 Dec 2026). `[author's decision]`
+- The AI limit itself is only the author's statement: no test and no source was cited. `[hypothesis]`
+- A leafless gate has no `piece02` at all in its tech: remove its closed-gate collision, its 3 type-19 lines and its 3 no-go rings. The draft of `p1` had kept `piece02` with no model: "une porte invisible mais fermée". `[measured]`
+- The solid panel above the passage (left over from the tympanum of the leaves) stays on the leafless gates: "Non ça tu peux laisse". `[author's decision]`
+
+##### 6. Gate leaves
+
+- The inner edges of the two closed leaves both lie at x = 0; a 4 mm gap showed a line of daylight. Check on any gate: the smallest |x| of the leaves mesh is 0. `[measured]`
+- The author confirmed three choices on 14 Dec 2026 ("Oui pour les 3"): open angle 88 degrees (vanilla 94); bar whole when shut and cut in the middle, each half riding its leaf, when the gate opens; a notch of 0.3 m x 1 m at about 3 m high on each leaf in the broken open state. The exact shape of the vanilla notch was not read. `[author's decision]`
+- Reason for 88 degrees: at 94 the tip of our thicker leaf would be 0.31 m inside the passage wall. The passage half width is 4.50 m, measured by ray casts over the whole depth and height of the three gates. `[measured]`
+- Vanilla has 8 `.meta` files for `piece02`. Six hold sounds only (1 to 3 `SOUND_BUILDING` each, at 0.01 to 0.27 s). `[measured]`
+- `piece02_destruct01_gate_closed.meta` has 14 fire points: the 7 on the outer side (z 1.0) are kept, the 7 on the city side (z 2.26 to 2.51, inside or against our leaf) are moved back 0.28 m. `[measured]`
+- `piece02_destruct01_gate_open.meta` has 10 fire points at x +-3.77, inside our thicker open leaves: they are put 0.25 m in front of each leaf face (x +-3.35 to +-3.44). The effect points of the tech itself were kept: they fall on our leaves. `[measured]`
+- Closed-gate destruction copied from vanilla, gateway: 54 meshes, 36 bones and 893 triangles against 29 meshes, 19 bones and 856 triangles in vanilla. The pieces could be grouped back to the 17 vanilla trajectories (not done). `[measured]`
+- Our broken pieces are cut by planes (blocks with cut corners), not the modelled splinters of vanilla. `[measured]`
+
+##### 7. Citadel: what is destructible
+
+- `m1`, `m3b` and `m6a` are indestructible (one state per piece), 6 Dec 2026: "Ok m3b indestructible". `[author's decision]` The installed files agree: one state on every piece and no `.anim` (read on 24 Dec 2026). A list written by the assistant on 8 Dec that counts `m1` and `m3b` among the destructible walls is wrong. `[measured]`
+- `m3a` is indestructible; `m6c`, the bastion and `e2` have one state only (8 Dec 2026: "m3a : destructible ou non ? indestructible"; "m6c, bastion, e2 : un seul état (indestructibles), tu confirmes ? oui"). `[author's decision]`
+- Length test for a destructible wall: a kit breach lies between the two bridging columns, which take 4.2 m each, 8.4 m for the two, at the ground. A wall is a candidate only if its free straight part leaves room beyond that. Free parts measured: `m1` 5.01 m on the court side and 9.71 m outside, oblique end; `m6a` 6.95 m and 7.44 m, the rest being the corner block; `m6c` 6.0 m and 7.5 m. `[hypothesis]`
+- `m3a` (13.15 m) could take a breach of about 4.75 m at the ground (passage rule: at least 4.0 m). It was first made indestructible on a wrong figure (8.4 m per column); the author then confirmed "indestructible" on 8 Dec. `[measured]`
+- The author plans second walls 10 to 15 m in front of the citadel walls and 15 m lower, destructible too and also turning into ramps: "devant , 10 ou 15 mètres plus loin on aura des seconds murs 15 mètres plus bas en altitude" (6 Dec 2026). It is his reason for a steep scree with a short footprint. `[author's decision]`
+
+##### 8. Walls and junctions
+
+- A defect at a junction between a destructible wall and a one-state block is fixed on the one-state block. Touching a destructible wall means redoing its three states, its two falls (never the same twice, so to validate again on film) and its two bridging columns; a block needs only model, LODs, mask and final files. Applied to the kerb stub between `m10` and `massif`, fixed on `massif`. `[working rule]`
+- Crenels of a wall whose length is not a kit multiple: on `m3a` (13.15 m) the kit phase left 7.5 cm of merlon at each end, so the crenels were shifted (centres at 0.425 + 4k) until no sliver of merlon remained and no EF slot straddled a piece boundary. `[measured]`
+- A custom wall takes the crenel phase of the neighbour it continues (`m3b` pan A on `m3a`; `m6a` and `m6c` on `m6b`). `[working rule]`
+- Arcaded wall `straight_arches`: two open bays of 5.5 m per 20 m module, piers of 4.5 m with half a pier at each end so that the spacing stays regular from module to module; 3.25 m of curtain behind the bays; springing 8.0 m, crown 12.76 m, under the walkway slab. `[measured]`
+- The author wanted the two stair wells of `massif` "plus décalés du bord du mur" (13 Dec 2026). `[author's decision]`
+- Distances of a well from the wall face: 0.75 m on the kit door wall and on `massif` since lot v40 (0.43 m in v39); 4.95 m on `m12` (parapet 0.7 + 4.0 m of free walkway + kerb 0.25), a choice of the assistant. `[measured]`
+- Stepped bastion pilot (14 Dec 2026), three choices submitted and not answered: tower stone above 15 m, battered base at 0 m, smooth flank without batter facing the high wall. `[working rule]`
+
+##### 9. Modelling
+
+- Decor strips, door frames and arch rings are closed at both ends; open underneath, they are seen from below at every door frame. `[measured]`
+- An open single quad keeps the facing given by its builder and is skipped by a global normal recalculation, which cannot know which side is outside (stone flashing had been turned inward). `[hypothesis]`
+- A parapet with no crenel at all is one block from the walkway to the merlon top: a low wall plus a merlon of exactly the same footprint breaks the boolean (stub of `m6c` towards `m7`). `[measured]`
+- Old decor is measured on the old model and checked against the openings added since: the upper medallion of the old model fell on a new slit and was moved onto the slit axis. `[measured]`
+- A decor placed by a fixed offset can pass the end of its face: on `t2` the last gargoyle of the south face, at x 16.0, stood beyond the west face (15.76) and hung in the air at 29.8 m (0.26 x 0.60 x 0.20 m); moved to x 14.5. `[measured]`
+- The 3ds Max "Attribute Holder" attributes (`piece_INFO`, `destruct_ID`, `lod01`, `collision3d`...) are used by BOB to name and sort what it compiles. A direct export carries the same information in the result: piece and state in the file name, the 5 LODs inside each file, the collision in the tech. `[hypothesis]`
+
+##### 10. Tech file: firing lines and platforms
+
+- EF pattern of the 15 m kit wall, measured on `jerusalem_fort_straight`: a first row 1 m inside the outer platform edge, slots 0.5 m long every metre, actions 19 / 18 / 21 / 20 on a 4 m period in phase with the crenels (18 and 21 at the two sides of a crenel); then two rows of action 3, one and two metres further in; direction vector of length 0.38 pointing outward. `[measured]`
+- On a wall in several pans the rows stop before the corners so that they do not cross. Each line lies on one polygon, its parent: a slot astride two platform polygons is dropped, and platform polygons are split on a slot boundary. `[working rule]`
+- On a stub with a solid parapet the first row is 19 / 20 / 19. `[working rule]`
+- The playable terrace of `t6` reuses this pattern on its three outer parapets and takes the kit parapet so that the period fits: 158 lines as of 6 Dec 2026 (212 in the draft, on a 2.2 m merlon period). No lines on the rear parapet nor on the stair. `[working rule]`
+- No EF line in a tunnel, on a landing that faces a blank wall, or in a court facing a blind wall. Where a crenel goes down to the floor, use standing lines (action 3): the low-wall actions 18 to 21 face nothing there. `[working rule]`
+- On the rebuilt `m12` and `massif` (13 Dec 2026) 14 and 11 EF lines had their two ends on different polygons and knowingly kept the parent polygon of the draft. After the court face of `m12` moved back 2.0 m (15 Dec) it had 149 lines instead of 151, and 14 straddling two polygons. Check the current files. `[measured]`
+- The arrow emitter stands 0.1 m behind the wall face, behind its slit, pointing outward (convention of our scripts, in the headers of `tech_cit_t1.py` and `tech_cit_t6.py`). `[working rule]`
+- The slopes of walked surfaces in vanilla: ground `stairs` 26.7 degrees with flags (0, 1, 0); 41.6 degrees on rubble; 47.3 degrees on `global_ground_large_ramp`. Kit: tower stairs 33.7, wall stairs 34.8. No in-game limit is known. `[measured]`
+
+##### 11. Tech file: pipes and doors
+
+- Pipes of towers and gates have 8 waypoints: outside at ground, threshold, deep in the corridor, three hidden points upstairs, two exits. Pipes of door walls have 4, as vanilla `eastern_fort_straight_with_doors_a`. `[measured]`
+- Every vanilla passage read starts from the ground; none was seen linking two high levels (sample size not stated). Whether the game accepts one is unknown. `[measured]`
+- Doors of `massif` (lot v40) and `m12` (lots v41 / v42), 13-14 Dec 2026: the module of the kit door wall, which replaces the single draft door (porch, five pipes, landing at 11.4 m). Six type-30 pipes in two groups of three; entries 0.5 m apart in front of each door, 1.0 m in front of the face, outside the hard outline; second point 0.5 m above the floor and 0.3 m inside the face; the last two points are the kit points, measured from the common axis and from the near edge of the wells. `[measured]`
+- With that module the landing polygon is removed and the sloped polygon becomes a flat one at 15 m. The hole of the two wells is 5.7 x 2.3 m on `massif` (5.7 x 2.0 m on the kit wall). The hard outline of `massif` had 12 points (no porch) at that date; the block was changed again on 15 Dec: check the current files. `[measured]`
+- On `t2` the ground doors are on the west and the exits on the east wall, so the hidden segment of each pipe crosses the tunnel in plan at 15.28 m. The last two hidden points stand behind the east wall, inside the stair cage, so that men come out through the bay. `[measured]`
+
+##### 12. Tech file: outlines, collision, effects
+
+- Collision above an arched opening is made of stepped boxes that follow the arch: never a slab from the springing (it closes the arch), never nothing (a through hole above the leaves). `[measured]`
+- Collision at wall ends follows the batter: the plain end box stood 1.9 m in front of the wall face. `[measured]`
+- Vanilla towers have 4 to 8 smoke loops. `[measured]`
+- Every main piece gets smoke anchors and torches, and every collision face is attached to one anchor. The anchors of joint pieces copied from the 20 m wall are moved to the real joint. `[working rule]`
+- `piece02` of a gate keeps both its states when a generator trims every piece to its intact state. `[measured]`
+- The hard outline of the kit straight wall overhangs its court face by 1.2 m (the rubble zone). When the wall stands against a solid block, that outline lies on the footprint of the block (`m6b` against the bastion). `[measured]`
+- After the faces of `m12` and `massif` were run 1.0 m into `t6` / `t1` and 0.5 m into `p1`, their hard outlines followed the model and overlapped the neighbours by 0.5 to 1.0 m; lot v43 added 0.5 m of the `massif` neck into `p2` (14 Dec 2026, check the current files). `[measured]`
+- No joint end piece is given towards a neighbour that has no platform (`m6a` towards `t4_minaret`). `[working rule]`
+- When the court face of `m12` went back 2.0 m, its 6 smoke points copied from the draft were not moved, and the 6 passage entries were kept 1.0 m in front of the face (15 Dec 2026). `[measured]`
+
+##### 13. Falls and rubble
+
+- The author keeps blocks of 3 m in the second fall of the kit walls: "on peut rester à 3m" (8 Dec 2026), although blocks of about 4 m (about forty per wall) were offered to come back towards vanilla. `[author's decision]`
+- Cost of that choice on the nine kit walls: second falls of 135 to 172 animated meshes against 98 in vanilla, 9 900 to 21 800 triangles against 9 376; first falls of 51 to 81 meshes against 36, 3 248 to 7 627 triangles against 3 764. No performance test in game. `[measured]`
+- The generator caps the grid of blocks: at most 80 cells per fall (`blocs_max`) and 2 layers in the thickness (`nz_max`); the cells grow by 1.08 per step, up to 3 times the asked size, until they fit. Without the cap the 36.7 m wall `m4` cut at 3 m gave 240 cells for the second fall; with it `m4` got blocks of 4 to 5 m. `m6b` keeps `nz_max` 4 and `blocs_max` 400. Setting in `scripts/tech/kit_destruction.py`. `[measured]`
+- Blocks of the first fall that stay on the walkway join the simulated blocks of the second fall (7 blocks on `m6b`); they no longer follow a written path. `[measured]`
+- Vanilla `eastern_fort_straight` (201 frames, `anim_frames.py`), first fall / second fall: meshes ending farther than 0.5 m from the next state 0 / 49; frames flagged faster than gravity 2 / 33; meshes still moving at the end 1 / 22; meshes ending more than 0.5 m under the ground 2 / 67. `[measured]`
+- A wall with arcades is shown from the court side as well as from outside, on the sheets and on the films; otherwise the collapse of the arcades is not seen. `[hypothesis]`
+- Scree of `m6b`, first shape: a flat ramp at 40 degrees whose foot lay 8.5 m in front of the wall face, with gaps between the rubble and the stumps. Refused: "ça ne fait pas très réaliste, un éboulement s'étale et donc pas de trous sur les côtés la pente doit être raide" (6 Dec 2026). `[author's decision]`
+- Scree of `m6b`, second shape (6 Dec 2026, shown to the author, not explicitly approved; units did not climb its ramp in game on 22 Dec and the ramp was redone on 23 Dec: for the current recipe see "Scree ramp" in `fort-tech-file/references/tech-elements.md`): 47 degrees; foot 4.5 m in front of the wall face, 2.5 m beyond the foot of the neighbours' battered base; still 4.8 m high at the wall face; full height over the whole breach and into the stumps of the columns, up to 1 m from each end of the wall; then 50 degrees sideways, overflowing by about 4 m over the foot of the neighbouring walls; rubble relief on the whole slope except the last metres, so that the arrival on the block is level. `[measured]`
+- Joint pieces: on 6 walls out of 8 the static joint carries 0.15 m of cornice that the joint clip does not have, so it vanishes when the fall starts; same defect on the arcaded wall (6 Dec 2026; `narrow` not measured). `[measured]`
+
+##### 14. LODs
+
+- Very small pieces and oblique ends do not bear reduction. `m1` (225 triangles, oblique end) at a ratio of 0.55: 573 back-face rays out of 640 000 at the oblique end, so LOD 1 and 2 = LOD 0 and LOD 3 has 203 triangles (option `RATIOS=1,1,1,1,1` of `lods_rmv2.py`). `m6a` (corner wall, 542 triangles) at LOD 3: 374 back-face rays out of 1 155 625 at 0.4, 7 at 0.6. The LOD method was replaced on 18 Dec 2026 (see `fort-modelling-rules/references/lods.md`). `[measured]`
+- With the edge-collapse method the author's targets for far LODs (LOD 3 at 9 %, LOD 4 at 1.2 % of LOD 0) could not be held: holes reopened under 25 % (40 % for the gateway porch, 45 % for thin arches), and LOD 4 was a copy of LOD 3. According to the assistant, the author accepted the last tower LOD until the in-game test. The method was replaced on 18 Dec 2026 (see `fort-modelling-rules/references/lods.md`). `[measured]`
+
+##### 15. Textures: names, BOB, materials
+
+- Texture names follow the sets the author made himself in the Assembly Kit: `jerusalem_fort_stones_atlas` (with an s), `jerusalem_fort_floor_atlas`, `jerusalem_fort_wood_atlas` (5 Dec 2026). `[author's decision]` The other names were chosen by the assistant on the same pattern: `jerusalem_fort_breaks_atlas`, `jerusalem_fort_rubble_atlas`, `jerusalem_fort_doors_atlas`, `jerusalem_fort_dirtmap`, `<key>_dirtmask`. One passage says the author accepted them on 5 Dec, another that `breaks`, `rubble`, `doors`, `corners` and `dirtmap` were still not confirmed on 14 Dec; they are used as settled since. `_corners_atlas` was abandoned on 16 Dec. `[working rule]`
+- Sources are 32-bit `.tga` in `raw_data/art/battle/land/models/architecture/crusader/Textures/`; models point to `rigidmodels/buildings/textures/<set>_<map>.dds`. `[measured]`
+- Look for the author's own textures in that folder before naming anything; the folder is read, never written. `[working rule]`
+- BOB recognises by name `_normal.tga` (special normal treatment), `_gloss_map.tga`, `_smoothness.tga` with `_metalness.tga`, and also `_mask1/2/3.tga`, `_colormask.tga`, `_factionmask.tga`, `_displacement.tga`, `_level.tga`, `_gloss.tga` (not used by the kit). Read in the strings of `BOB_Texture.AssemblyKit.dll`. `[measured]`
+- `_diffuse`, `_specular`, `_roughness`, `dirtmap` and `dirtmask` are not in that list: BOB compiles them all the same, as ordinary textures. A `.tga` with a misspelt suffix (`_rooughness.tga`) came out as a `.dds` of the same name. `[measured]`
+- BOB merges `_smoothness.tga` and `_metalness.tga` into one `<atlas>_material_map.dds` (line "Convert material map" in `bob.log`); no `.dds` named `_smoothness` or `_metalness` comes out. Output per atlas: 6 `.dds` (diffuse, normal, gloss_map, specular, material_map, roughness), 18 for the three atlases. `[measured]`
+- In the BOB run of 14 Dec 2026 the three `_normal` maps came out in DXT5 and every other map (diffuse, gloss_map, specular, material_map, roughness) in DXT1, all with their full mip chain. Only headers and dates were checked, not the images. `[measured]`
+- The vanilla model packs hold no `_material_map` nor `_roughness` texture, and none of the author's 472 models calls `_material_map`, `_roughness`, `_metalness` or `_reflectivity`. BOB converts every `.tga` of the folder, but a model names only four maps per atlas. `[measured]`
+- The author's house compiled by BOB from 3ds Max (opaque, shader `default_dry`) has the `rigid_material` `ship_ambientmap`: diffuse, normal, specular, gloss, `test_mask`, plus an ambient-occlusion slot filled with `test_white`, and no dirt slot. `[measured]`
+- Our walls and towers use `tiled_dirtmap`, the material of the vanilla ramparts: same shader, same four maps, `test_mask`, no ambient-occlusion slot, dirt map plus building dirt mask. The difference is intended: with `ship_ambientmap` there is no slot for the dirt. `[measured]`
+- The vanilla packs `models`, `models2` and `models3` contain no `.agf` and no `.model_statistics`, while the author's pack contains some; both are plain text files. `[measured]`
+- The game should therefore not need them. `[hypothesis]`
+
+##### 16. Blender views and what is not a defect
+
+- The `.blend` files read `working_models\Textures`, a copy of the author's Assembly Kit `.tga`, by relative path. If he repaints a `.tga` in the Assembly Kit the blends do not see it until the copy is redone: compare the copy with the Assembly Kit by date and size. He was offered a direct absolute link and kept the copy ("Non ça me va"). `[author's decision]`
+- The black stains on the walkway floors in the Cycles views come from the author's floor normal map at full strength under a low sun; rendered without it the paving is clean. The stains themselves are not painted in the game files `[measured]`; what the game does with this normal map is not known `[open]`.
+- The normal map stays at full strength in the blends (15 Dec 2026). `[author's decision]`
+- Not a defect: on the sheet of one building alone, large dark or brown faces are the faces glued to a neighbour, hidden once the citadel is assembled (foot of `t1` and `t2`, city side of `t4_minaret` against the bastion, bastion, `m1`, `m6b`, `m6c`, `m3a`, `t3`). `[measured]`
+- Not a defect: the light / dark checkerboard look of towers in large blocks is in the author's stone texture; checked by rendering the diffuse alone. `[measured]`
+- Black "teeth" at tower corners in a Blender view are back faces rendered by the review material; make back faces transparent there. Whether the game culls them is not verified. `[measured]`
+- A defect found on one building is then checked on every model, kit included, and on the final files: "il va falloir aussi vérifier les murs, tours, portes (hors citadelle donc kit) ?" (15 Dec 2026). `[author's decision]`
+
+##### 17. db rows and data files
+
+- Column order of `battlefield_buildings` (`TWaD_battlefield_buildings.xml`): `key, category, model, audio_material, hit_points, gun_type, onscreen_name, ignition_threshold, radar_icon, visible_in_public_ted, fortwall_penetration_chance, collision_3d, destruct_thresholds, joiner, auxiliary, burn_rate, height_map_mesh, can_burn, visibility_mode, blood_pack_model_override_folder`. `[measured]`
+- Vanilla `eastern_fort` rows, common values: `audio_material` `stone`, `collision_3d` true, `visible_in_public_ted` true, `fortwall_penetration_chance` 0, `joiner` false, `height_map_mesh` false, `visibility_mode` `basic`. `[measured]`
+- Vanilla `eastern_fort` straight, door, angled and corner walls: category `fort_wall`, 1250 hit points, `destruct_thresholds` 0.8, `ignition_threshold` 1250, `can_burn` false, `burn_rate` 1, `onscreen_name` `fort_wall`. Bridging columns: the same with `auxiliary` true. `[measured]`
+- Vanilla stepped bastions and solid bastion: `unbreachable_fort_wall`, 1250 hit points, no destruct threshold. Towers: `fort_tower`, `gun_type` `att_tower_stone`, `ignition_threshold` 1750, `onscreen_name` `fort_tower`. Gates: `gate`, `burn_rate` 10, `onscreen_name` `gate`. `[measured]`
+- The author's houses: `generic`, `wood`, 500 hit points, `onscreen_name` `building`, `ignition_threshold` 300, `can_burn` true, `burn_rate` 1.0. `[measured]` These values do not suit ramparts: according to the assistant, the category is what tells the game that a building is a wall, a tower or a gate. `[hypothesis]`
+- The 4th field of a `models_building` row is an integer, 1 on the author's rows; its name is not in the Assembly Kit definition (`TWaD_models_building.xml`). `[measured]`
+- `display_path` is the folder under which the building is shown in the editor (the author's houses: `Crusader/Jerusalem/houses/christian/`). `[measured]`
+- In the author's `bob_building_<key>_models_building.xml` the field `cs2_file` points to a `.cs2` exported from 3ds Max; a directly exported building has none. `[measured]`
+
+##### 18. Vanilla references measured
+
+- The seven vanilla angled / corner walls (from `models2.pack`, 14 Dec 2026): wall from z -2 to 10.5 (12.5 m), top at 16.8 m; 4 to 7 platform polygons per building at the intact state, cut as a fan at the elbow; two bridging columns called at the destroyed state, one at each end. `[measured]`
+- Ends (column position and angle), pans and EF lines of these seven walls: `[measured]`
+
+| `eastern_fort_...` | First end | Second end | Pans | EF lines |
+|---|---|---|---|---|
+| `angled_joiner` | (-7.07 ; 7.07) at 135 | (-12.93 ; 12.93) at -45 | 8.27 m | 19 |
+| `external_angled_to_grid_joiner` | (0 ; 0) at 180 | (-32.93 ; 12.93) at -45 | 17.88 + 16.25 m | 103 |
+| `external_grid_to_angled_joiner` | (0 ; 0) at -90 | (12.93 ; -32.93) at 135 | 17.96 + 16.17 m | 105 |
+| `internal_angled_to_grid_joiner` | (0 ; 0) at 90 | (-12.93 ; 32.93) at -45 | 22.0 + 20.40 m | 115 |
+| `internal_grid_to_angled_joiner` | (0 ; 0) at 0 | (32.93 ; -12.93) at 135 | 22.04 + 20.33 m | 115 |
+| `external_corner` | (0 ; 0) at 180 | (-20 ; 20) at -90 | two branches of 15 m | 100 |
+| `internal_corner` | (0 ; 0) at 90 | (-20 ; 20) at 0 | two branches of 25 m | 122 |
+
+- Two angled walls plus one `angled_joiner` (ends at 7.07 and 12.93) bring the line back onto the 20 m grid. `[measured]`
+- Vanilla stepped bastions: bastion to z -7 on 17 m of width, top at 26.8 m; 3 pieces, the low end piece with a platform at 15 m and the high end piece at 25 m; 2 942 triangles (up) and 2 845 (down), 57 and 56 EF lines. `[measured]`
+- `global_ground_large_ramp` has platforms at 47.3 degrees that rise 10 m in one piece and covers 19 m of height in several polygons. No vanilla polygon at that slope is higher than 10 m (survey of 786 vanilla tech files). `[measured]`
+- The small walls `barbarian_fort_straight` and `eastern_fort_small_wall_straight` and their bridging columns have sloped platforms: a destroyed state is walked there. `[measured]`
+
+##### 19. What the checks do not see
+
+- `audit_jonctions.py` measures only levels and slots seen from above. It does not check the alignment of vertical faces between neighbours (the `m6c` / bastion misalignment was seen by the author, not by the tool), the continuity of string courses and cornices, nor the crenel phase from one building to the next. `[hypothesis]`
+- The UV review in the assembled scene (97 faces flagged, 24 reached from outside, 73 flush against a neighbour) does not count a face hidden by a neighbouring wall that becomes visible again when that wall falls. `[hypothesis]`
+- `floating_groups.py` does not report a thin part still attached at one end: the 0.77 m coping lips of the gateway end pieces were found by reading faces. `[measured]`
+- `anim_depart.py` was run on `m4`, `m10`, `m10b`, `m6b`, `m7` and the 9 kit walls (2 falls each), not on the columns nor on the broken ends (9 Dec 2026). `m1` and `m3b` were listed as not run too, but their installed files have one state and no `.anim`: there is no fall to check. `[measured]`
+- Rotation sense of a map editor: a pose table gives for each building its origin, its angle and the position in the assembly of its local points (10 ; 0) and (0 ; 10); placing one building and looking where the two points land gives the sense for all. The question itself was settled later by the yaw formula of `fort-siege-map/SKILL.md`, section 1. `[hypothesis]`
+
+### Reference: fort-asset/findings-december-2026.md
+
+#### Asset-side findings of December 2026
+
+This file holds the facts about the assets themselves (models, textures and what BOB does to them, dirt, LODs, corner chains, foundations, doors, bridging columns, junctions, destruction, tech files and db rows, ground-level walls, stairs and breaches, bridges, vanilla references) and the author's standing decisions on the kit and the citadel, that were stated during the work and not yet written in the plugin. The defects the author saw, with cause, fix and status, are in `skills/fort-qa/references/defects-seen-by-the-author.md` and are not repeated here. It comes from the re-reading of the working session of 15-24 December 2026. Evidence tags, at the end of each statement: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in the editor or on a render; `[code]` the game's code as documented by the authors of WCE; `[WCE]` behaviour of the WCE tool itself, read in its source; `[measured]` read in files; `[hypothesis]` deduction not proven; `[author's decision]`; `[web]` historical or web research; `[working rule]` a choice of the assistant that the author did not state; `[open]` not settled.
+
+##### 1. Textures and BOB
+
+- The compiled models call four maps per material: diffuse, normal, gloss_map, specular. No compiled model calls `material_map` or `roughness`, neither ours nor the author's house compiled by BOB. `[measured]`
+- BOB merges `_smoothness.tga` and `_metalness.tga` into `<atlas>_material_map.dds` (read in `bob.log` and in BOB's DLL, 15 Dec 2026); BOB also writes `_roughness.dds`. These maps are therefore needed for BOB, not for the pack: `_material_map.dds` and `_roughness.dds` are not copied to `final_mod`. This replaces the earlier statement that smoothness "serves nothing". `[measured]`
+- In the sets that work (the author's atlases stone, floor, wood, doors, breaks, rubble, and the Christian atlases `walls`, `floors`, `foundation`, `details` used by his working house), `_smoothness` is pixel for pixel the same file as `_roughness`, not its inverse. Both follow the gloss_map (correlation 0.90 to 1.00) but are much darker (mean 10 to 31 against 84 to 145). What BOB expects exactly is not known. `[measured]`
+- Every map of a set gets the same size, the same resize and the same seam correction, so that they stay aligned. Two `_smoothness` maps had been left at 1774 x 887 and 1254 x 1254 while the five other maps of the same atlases were 2048 x 1024 and 2048 x 2048; what BOB does with two different sizes when it combines smoothness and metalness is not known. `[measured]`
+- `breaks`, `rubble` and the dirt map repeat on the models and must tile. A texture tiles when the mean difference between its left and right columns (and between its top and bottom rows) is about the same as between two neighbouring pixels. The author's first files were about twice as strong at the border (for example 10.9 against 7.5), which shows as seams. `[measured]`
+- Seam correction used: cross-fade over a quarter of the size, then resize on a 3 x 3 tiling, applied identically to the six maps of a set; the normals are renormalised afterwards. `[measured]`
+- `test_white.dds` is a real file of `models2.pack` (`rigidmodels\buildings\textures\`). `test_mask.dds` and `test_gray.dds` exist in none of the base packs (`models`, `models2`, `models3`, `data`, `boot`, `charlemagne`, `slavs`, `blood`) at that path, nor in the author's `crusader_models.pack` (only ship versions exist); on the author's PC they were found only in the packs of other mods. `[measured]`
+- Vanilla building models still reference `test_mask` 31 645 times and `test_gray` 7 466 times in `models2.pack`; the author's pack references them 472 and 95 times. In our kit all 66 buildings call `test_mask.dds` and 14 call `test_gray.dds`. `[measured]`
+- The author's pack references the two files (472 and 95 times) and his house `hezekiah_house01` works in game without them: no custom version is needed. `[in game]`
+- Both files were nevertheless written into the two packs, as 16 x 16 textures with the values found in the other mods: `test_gray` grey 128 in DXT1, `test_mask` red with alpha 1/255 in DXT5. How the game uses them when it finds them is not known. `[measured]`
+- A BOB run can stop half-way with no error and no warning: one run announced 83 actions and did 36 (the dirt masks up to `straight_stairs_door`), the log stops there and none of the expected `.dds` was in `working_data`. The next run did 83 of 83 in 11 minutes. `[measured]`
+- After each compile, count in `bob.log` the actions done against the actions announced, and check that every expected `.dds` is in `working_data\RigidModels\Buildings\Textures`; an empty `bob_error.log` would not have caught the stopped run. `[measured]`
+- A diffuse made outside BOB would be written in DXT1 with its mipmaps. `[measured]`
+- BOB compiled the stone diffuse in DXT1, without alpha (header read): nothing in the stone atlas may depend on alpha. `[measured]`
+- 7 sliver triangles (0.3 m²) left after the fixes of 23 Dec 2026 measure correct in the `.blend` and stretched in the exported `rigid_model_v2`: the UV check is made on the exported file. A rounding of the UVs at export is suspected, not verified. `[measured]`
+- The floor gloss without stains was sent to the PC on 18 Dec 2026 as `jerusalem_fort_floor_atlas_gloss_map_sans_taches.tga`, in `working_models\Textures\a_traiter\`. It is a source for BOB and its suffix `_sans_taches` means that it does not replace the real gloss source by itself: it has to be renamed. Whether it was compiled is not reported. `[measured]`
+
+##### 2. Dirt
+
+- The dirt map is one colour map only: the models call `jerusalem_fort_dirtmap.dds` (7 165 references), with no suffix and no normal, gloss or specular for the dirt. `[measured]`
+- Its source must be named exactly `<name>_dirtmap.tga` for BOB and come out as `<name>_dirtmap.dds`; with `_diffuse` in the name the models do not find it. `[measured]`
+- The door leaves of the three gates still call the vanilla `greek_fort_test_dirtmap.dds` (303 references). `[measured]`
+- The author's dirt map has a mean colour of 92 / 75 / 55 (76 / 60 / 53 in his final version) against 196 / 170 / 136 for the stone; the old trial map (147 / 129 / 97) was too close to the stone. `[measured]`
+- The author's dirt map goes to BOB as it is `[author's decision]`. Requirements stated for it in the session: no direction (no runs, no lines: the mask gives the shape of the streaks), no large repeating motif, tiling in both directions. `[measured]`
+- Since 17 Dec 2026 the `.blend` files no longer darken the dirt map: the multiply of 0.42 / 0.38 / 0.33 that was applied to the old trial map is set to 1. The real blend in the game is still not verified. `[measured]`
+- On 17 Dec 2026 BOB compiled the dirt masks from their `.tga`. Compared with our own `.dds` they have the same size (2048 x 1024), the same format (DXT5) and the same orientation (correlation 0.998 to 0.999, no flipped mask). 37 masks of `final_mod` were replaced by BOB's. `[measured]`
+- The installed dirt masks are DXT5 with 12 mipmaps (2048 wide). Masks first written without mipmaps on 19 Dec 2026 were redone with them. `[measured]`
+- The kit's dirt unwrap gives about 3.5 times more mask texels per metre horizontally than vertically: 33.6 / 9.2 px/m on citadel e1, 22.6 / 6.5 px/m on the elbow piece. A bigger piece on the same 2048 x 1024 mask has blurrier streaks. `[measured]`
+- The ground mesh of a ground-level wall (material 86, `terrain_blend`) gets no dirt, pieces that fall included, as in vanilla. This was stated as vanilla practice, with no measurement shown. `[hypothesis]`
+- Reference values of the mean dirt gap at the joints, on 255: 4.6 to 8.8 at the joints of the kit wall put in the citadel; 5.2 with no point above 40 over 237 junction bands on 16 Dec; 23.4 before and 10.5 after the matching of 18 Dec, with 12 joints still above 40; 21.8 before and 5.7 after the matching of 19 Dec, with no band above 40. `[measured]`
+- A small filling block bakes much cleaner than its neighbours (95 to 150 apart on 255) and has to be made to follow them. `[measured]`
+- When a kit wall is used inside the citadel its dirt mask stays unchanged: it is the dirt of the custom neighbours that adapts to it. `[author's decision]`
+
+##### 3. LODs and corner chains
+
+- When the corner-chain overlays are kept at LOD 3 and 4, measure that each overlay triangle is no further from the LOD 3 stone surface than from the LOD 0 one, with a limit of 10 cm. On the 16 models with chains the worst case was t1: 2 % of the chain area lifted by 13 cm. `[measured]`
+- That 13 cm on 2 % of the chains does not show at 400 m was judged, not seen. `[hypothesis]`
+- To remove the black of the chains only the diffuse of the stone atlas needs recompiling: in the voids of the chain band the normal, gloss and specular hold harmless values (they were filled too, for consistency). Checked on a render with the atlas without alpha, not in game: the black stays in game until the author compiles the corrected atlas with BOB. `[measured]`
+- The black chains of t1 did not come from chains sunk too far into the wall. `[measured]`
+- On the ground-level corner (20 Dec 2026) the chain was not cut because `chaines_rmv2.py` ran before `retarget_textures.py`: before the retargeting it does not recognise the chain and cuts nothing. Order to keep, as in `scripts/kit2/refait_corner_terreplein.sh` (lines 11 to 13 of the copy in the plugin, read on 24 Dec 2026; not from the re-reading of the session): `retarget_textures.py`, then `chaines_rmv2.py`, then `fixlod_rmv2.py`. `[measured]`
+
+##### 4. Foundations and battered bases
+
+- The kit has the same foundation depth as the citadel, -18 m, since 18 Dec 2026; it replaces the -2 m at which the kit stopped (79 files dug). `[author's decision]`
+- Citadel towers `t2`, `t4_minaret` and `t6` have no high battered base, only a low plinth like `t3`: 0.6 m out, up to 2.5 m (16 Dec 2026). `[author's decision]`
+- Only `t1`, the older tower, has a high base: straight to 10 m, battered from 10 to 15 m. The top of its batter sits at the level of the rampart platform and tunnel floor, not higher. `[author's decision]`
+- `m6a`, `m6b`, `m6c`: straight to 7 m, battered from 7 to 10 m, except the stub of `m6c` aligned with `m7`, which keeps the low 2.5 m foot. These values replace two earlier versions (a continuous slope up to 9 m and 11 m; then straight to 9 m with a batter from 9 to 11 m for t1, 7 to 9 m for m6, and a plinth 2 m out). `[author's decision]`
+- The citadel plinth advances 1.0 to 1.1 m and is straight up to 7 m. Against the vanilla foot (section 13) it is less advanced at ground level (1.1 m against 2.0 m) and up to 0.7 m more advanced between 4 and 9 m. The effect on ladders and siege towers was not tested in game. `[measured]`
+
+##### 5. Doors
+
+- On the gate leaves the diagonal braces, the locking bar and the cramps are real 3D parts; the 4 cross rails are painted in zone V2 (at y 76, 349, 621, 889 of the atlas). Braces, bar and cramps must not be painted in V2, or they appear twice. This is deduced from the model rules and measured on the atlas, not verified on a render; it replaces the earlier wording that listed the cross rails among the modelled parts. `[measured]`
+- Zone V3 must look like a straight plank seen from the front, with the grain along its length, not end grain. `[hypothesis]`
+- The four edges of a leaf read band V3 over the 0.5 m thickness. Braces and bar read only the middle of V3 (atlas rows 977 to 1015); the two rims (rows 968 to 976 and 1016 to 1024) serve the edges only. `[measured]`
+- The edges of a leaf (its 0.5 m thickness, zone V3) stay wood: no iron rim there. `[author's decision]` (That this line concerns the thickness only is a reading `[hypothesis]`.) The two FACES (zones V1 and V2) do carry a painted forged-iron frame of about 15 cm on their four sides. `[author's decision]`
+- A diagonal brace works in compression: it starts at the bottom on the hinge (pivot) side and rises to the top on the joint side, mirrored on the two leaves. `[author's decision]`
+- The generator `gh2_porte.py` lays the braces in the same sense on both leaves, so those of the left leaf were upside down on the three gates. `kit2/miroir_echarpes.py` mirrors them in the three `*_sale.blend`; it must be run again after any regeneration of the leaves, then the 12 `piece02` files of each gate are rebuilt. `[measured]`
+- An image generator given the four-zone door template produced four material swatches, not a door (the author saw it on the generated image). Method kept: ask for four separate images and assemble the 2048 x 1024 atlas by script, with the joints at x = 512 and x = 1536. `[hypothesis]`
+- The gate animations concern the leaves only: their debris stay within |x| ≤ 6.14 m of the axis. When the gatehouse lost its side walls (removed parts start at 8 m) and the Damascus gate was cut at its towers (removed parts start at 26 m), nothing had to be re-animated. Before changing a gate, check whether the change reaches the debris zone of the leaves. `[measured]`
+- Our gate leaves carry exactly the file names of the vanilla gate (`..._piece02_destruct01_gate_closed_destruct_anim`, `..._piece02_destruct02_gate_closed`), the leaf block of the tech has the vanilla structure for the intact and the broken state, and the animation has the same format as the breach animation of m6b. `[measured]`
+- The gate breaks under the ram without a crash, at 0 degrees before and at 135 degrees on 23 Dec 2026. `[in game]`
+- Outer face of each leaf (zone V1): a painted forged-iron frame about 15 cm wide (about 17 px) on the FOUR edges (top, bottom, outer edge, and along the central joint: two bands side by side with the joint visible between them), with reinforced corner plates, horizontal bands of about 20 cm that reach the frame, and large domed nails. The same frame is painted on the city face (zone V2), whose horizontals are the 4 cross rails. "je trouve que ça manque d'armature en métal sur les contours de la porte pour faire vraies portes du moyen age" (16 Dec 2026; accepted on the render, not seen in game). `[author's decision]`
+- The leaves of the three gates (gateway, gatehouse, Damascus) are identical rectangles of 4.5 x 8.5 m with a straight top (measured in the `.blend` files): no arch is painted, and a four-sided frame is cut nowhere. The first texture template wrongly drew an arch. Zone V1 (1024 x 968 px) is the closed door of 9.0 x 8.5 m, about 114 px per metre, with the joint at x = 512 (511 to 513 on the delivered images). `[measured]`
+- The 4 cross rails painted in V2 are each about 28 px (25 cm) high, over the whole width of each leaf and cut at the joint, centred at y = 76, 349, 621, 889; each 3D brace runs from one rail to the next. On the delivered image the nail rows are at y = 76, 348, 621, 888: measure them on every new V2 image, because without the rails the braces hang in the void. `[measured]`
+- Zones V3 and V4 are strips of 1024 x 56 px that repeat along their length: they must join left to right. The source did not and was made tileable (gap at the seam 12 down to 4.5, about the gap between two neighbouring pixels). `[measured]`
+- V3 was cut from the author's plank image; V4 from the most detailed band of the splintered-wood quarter of his first trial image. As long as V3 held the trial plank, the 3D braces and the bar were clearly lighter than the leaves. `[measured]`
+- When the diffuse of the door atlas changes, its normal, gloss and specular are redone from the new diffuse. After the new diffuse of 16 Dec 2026 the three maps were still the trial ones, with the old drawing (painted braces, planks at other places): in game that would give a relief that does not match the colour. `[hypothesis]`
+- An image generator asked for a new door "covered with nailed iron plates" returned a plain rusty metal sheet with no plates, nails, joint or leaves. What worked, for V1 then V2: send the author's nearly-right image back and ask to MODIFY it, keeping framing, size, planks, colour and the joint at x = 512. `[hypothesis]`
+- History of the leaves: Mamluk doors are a wooden support with nailed metal plates or bands covering all or part of the surface, the simplest type being bands fixed by horizontal rows of nails (a Leiden study, which sees the tradition already under Fatimids, Zengids and Ayyubids). The leaves of the present Jaffa gate are iron-plated wood but Ottoman (1538): no direct proof for the 13th century. `[web]`
+- Strap hinges ending in a flower are a European look that these sources do not describe: none is painted on the faces. Pivots in the threshold instead of hinges were not confirmed by any source found. `[web]`
+- Not modelled on the leaves: the rounded pivot post (the leaves already turn on their outer edge) and a small wicket door cut in one leaf (extra geometry and one more destruction state for a detail the player hardly sees). `[working rule]`
+
+##### 6. Bridging columns
+
+- A bridging column has no dirt mask of its own: it calls the dirt mask of its wall (`bridgingcolumn_arches_left/right` call `straight_arches_dirtmask.dds`; `citadelle_bridgingcolumn_m6b_*` call `citadelle_m6b_dirtmask.dds`) and the same atlases as the walls. 28 column folders were read, 18 of the kit and 10 of the citadel. Whether the dirt of a column joins the dirt of its wall was not checked. `[measured]`
+- A bridging column has no `_tech.cs2.parsed`, which is normal (28 column folders read, 18 of the kit and 10 of the citadel): a check "every building has a tech file" must treat the columns apart. `[measured]` Exception, read in `scripts/kit2/tech_terreplein.py` and not in the re-reading of the session: the two columns of the ground-level wall get a tech file, for their scree platforms.
+- In a destruction film the columns stand at ± the half length of the wall (14 m for m7), not at ±10 m: give `DEMI=<half length>`. `[measured]`
+- The bridging columns of a kit wall used in the citadel must be in the pack with it. `[hypothesis]`
+
+##### 7. Junctions between buildings
+
+- The gatehouse is the tower alone on the 20 m module (x -10 to +10), connectable to the straight walls, without shrinking the tower. As built on 18 Dec 2026 it is 22.7 m wide (x ±11.35): the tower overlaps each neighbour by 1.35 m, and the hard outlines are the tower alone (±11.6). These values replace the planned 22.4 m and 1.2 m. Not tested in game. `[measured]`
+- A gate with its own wall stubs cannot be joined to a straight wall: the stubs occupy the place of the neighbour. `[seen in TEd]`
+- The Damascus gate stops at the faces of its towers (x ±28; brattices and batter reach ±28.6; hard outlines at ±28.6). The walkway end pieces (piece03 / piece04) are the last 2 m inside the tunnels, without merlons; end pieces inside tunnels had never been tried in game on 18 Dec 2026. `[measured]`
+- A gate module that can be placed on a diagonal must leave room for the inclined joiner: placed at 45 degrees with its 2 m wall ends, the Damascus gate left none. `[seen in TEd]`
+- A kit wall is placed straight, on a grid line. The neighbouring custom blocks (m6c, bastion, e1) are trimmed to meet it. No kit wall is posed obliquely and joined by filler corner blocks (19 Dec 2026; it replaces the 10 degree line of 18 Dec and its two corner blocks). `[author's decision]`
+- A straight wall re-aimed between two fixed neighbours leaves a wedge at one end (3 to 4 m) and an overlap at the other (20 m²). `[measured]`
+- After any pose change, refresh every tool that reads poses before measuring: the junction audit, the per-texel dirt caches and the neighbour lists used for baking. `audit_jonctions.py` took the first `POSE['p2']` line of `cit_ensemble.py`, not the last, and audited the old layout without any warning. `[measured]`
+- In WCE two aligned edges at 0 cm that do not have the same two corners get neither a blue line nor an orange one, and are not linked: this was the case of the gatehouse against the kit walls on 20 Dec 2026 (p1-t2 was not reported either). Only a blue line proves a joint. `[WCE]`
+- Two steps were left as known on 19 Dec 2026: 12 cm between the bastion and e1 over 8.8 m, and 15.0 m against 15.2 m between the massif and the arcaded wall. `[measured]`
+
+##### 8. Destruction states and falls
+
+- When the intact shape of a destructible wall changes, its falls are redone: when the base of `m6b` changed, both destruction animations and the two bridging columns were recomputed. `[author's decision]`
+- The chain that was rerun for m6b: `export_s`, `destr2`, `colonnes2`, `bouts2`, `assemble_murs`, `post_lot`, the LODs, the tech; then `anim_controle.py` (no jump). `[measured]`
+- A destruction film of a wall that stands on flat ground is made with `SOL_PLAT=1`. Without it the film tool puts the wall on the sloping ground of the ground-level wall, which uncovers buried rubble before the fall. `[measured]`
+- The full-height scree spreads sideways at 50 degrees. On the destroyed ground-level wall it passes in front of the foot of the two intact neighbours (same setting as m6b, much more visible there); not changed. `[measured]`
+- The breach of m6b plays in game without a crash, with the wall on decimal coordinates (TEd 493.383 ; 230 ; 939.683) and turned at exactly 90 degrees. It is a wall, not a gate: this proves nothing for gate leaves. `[in game]`
+- The relief recipe (`height_map_mesh`) cannot serve for anything that changes during the battle, such as the rubble ramp of a destroyed state: the stamped relief is frozen when the map is compiled. `[hypothesis]`
+- The kit wall `crusader_jerusalem_fort_straight_arches` (20 m module, 3 states, with its bridging columns) replaces the custom gate `p2` between `massif`, which is not destructible, and `m7`, which is (3 states and 4 `.anim` files, read on the installed files on 24 Dec 2026 `[measured]`). Whether its columns and its destroyed states fit against those neighbours was not checked. `[author's decision]`
+
+##### 9. Tech file and db rows of a building
+
+- For the game a unit can stand wherever there is a platform and EF lines; the width of the wall does not decide. `[hypothesis]`
+- On 20 Dec 2026 `straight_narrow` had a platform of 16 x 2.5 m at 15 m, 40 EF lines at the intact state, no stair, no pipe, no joint, category `fort_wall` and a docking line. `[measured]`
+- With such a tech and such a row the AI could pick the narrow wall for ladders or a siege tower and land attackers on a dead end. Not verified in game. `[hypothesis]`
+- Vanilla `sassanid_fort_straight_display` has 0 EF line in the db and 0 in its tech, and a category that is not `fort_wall`. `[measured]`
+- State of `straight_narrow` on 21 Dec 2026: its 56 EF lines were removed from its tech in the three states, its db list is empty; its platforms, its collision and the category `fort_wall` were kept. It is therefore neither a vanilla display wall nor a real fort wall. This replaces the state of 20 Dec, where only the db lists had been removed. `[author's decision]`
+- With 6 `straight_narrow` on the map (category `fort_wall`, empty db list, 56 EF lines in the tech) the game got past the wall-preparation step and crashed only later, at the garrison: that mismatch did not crash. `[hypothesis]`
+- The complete way to make a wall pure decor is the category `generic` (as the houses), with no platform and no EF line, at the price of the fort-wall destruction settings (`weak_wall`, `ai_breachable`). Stated without a measure shown. `[hypothesis]`
+- In vanilla, 764 tech files of 766 have the same EF lines as their `models_building` row: the same lines on both sides, or none on either. `[measured]`
+- A real fort wall has its lines in the db: 125 for `eastern_fort_straight`. `[measured]`
+- Vanilla rows with EF lines and WITHOUT a docking line, by category: gates 0 of 10, fort walls 4 of 87, unbreachable fort walls 9 of 22, towers 10 of 24. `[measured]`
+- Docking lines in the kit: every straight wall has one over its whole length (20 m); the ground-level corner has one per face; the decorative narrow wall, the towers and the unbreachable citadel walls have none; `citadelle_m10b` (`fort_wall`, destructible) has none. `[measured]`
+- The map loaded with these rows as they are, after a docking line was added to the 4 gates only. `[in game]`
+- The 194 older rows of the author's `models_building` table all have empty EF and docking lists. This is not a model to follow: empty lists were later found to crash on gates. `[measured]`
+- Our `battlefield_buildings` table has the format of the game's: version 19, 20 fields. `models_building` is version 3. `[measured]`
+- The db category `bridge` alone makes a building a bridge for the game; besides the 1.0 m tolerance between the ground and the platform (0.1 m otherwise) it gives a reduced path cost. `[code]`
+- An EF line may overhang its platform at a joint. On `citadelle_m10b` two EF lines of the end piece (0.5 m long) overhang the edge of their platform by 0.4 m on the joint side: their start is on the right platform and the rest lies over the neighbour's. It is not "a line without a platform". `[measured]`
+- Never add a platform on a shared edge to cover such a line: it would overlap the neighbour's platform and break the shared edge. Correct the line, not the platform; if the line is moved back, update its coordinates in the db list too. `[author's decision]`
+- `ef_parents.py` tests the middle of the line, which falls 8 to 15 cm beyond the edge in that case: it reported the lines of m10b wrongly. `[measured]`
+- The collision is what projectiles hit; the hard outline is what blocks units. A hole in the collision (2 x 2 m at the foot of the outer corner of the ground-level corner) is not a hole for units when the outline covers it. Stated without a measure or a source. `[hypothesis]`
+- Whether arrows pass through or under a building depends on its 3D collision, not on its hard outline: with a collision limited to the upper part, low shots pass under; to let arrows through a dome, remove the collision, not the outline. Not observed in game. `[hypothesis]`
+- After the author's own Max export the two market domes keep only a collision block of about 2 m at 11.3 m. `[measured]`
+- BOB makes the no-go ring from the hard object: in the tech the ring repeats the rectangle of the hard outline, and after `piece01_destruct01_hard01` was removed in 3ds Max and the building recompiled, the tech of the two domes had neither hard line nor no-go ring (only the collision and the model). When a tech is patched by hand, remove both. `[measured]`
+- A raw `.CS2` exported from Max with the objects `piece01_destruct01_hard01` and `piece01_destruct01_hard02` compiles to a tech with `hard01` only. Observed on two files, not read in BOB's code. `[measured]`
+- The Max names proposed for several outlines are `piece01_destruct01_outline01_hard` and `piece01_destruct01_outline02_hard`. It is not verified that BOB accepts them at compile, nor what attribute value they need: the author's kit holds no raw `.CS2` of a vanilla gate or aqueduct. This replaces the first advice "two Max objects `hard01` and `hard02`". `[hypothesis]`
+- A second outline added by hand in the tech also needs its own no-go polygon, and is lost at each recompile. `[measured]`
+- A whole building compiled without hard outline nor no-go ring, with a collision that reaches the ground (`rich_house16`: collision from the ground to 11.4 m on 12 x 7 m), will be walked through by units. Removing the outline is right only for something troops pass under, whose collision starts several metres up. The question was put to the author and not answered. `[hypothesis]`
+- A `ground_ad` line across a passage is what a vanilla GATE has: `eastern_fort_gateway_e` (category `gate`) has a platform at 15 m over its passage, a `ground_ad` line across the passage, no collision below 8.5 m, a door piece (closed, ajar) and outlines named `outline01_hard` / `outline02_hard`, handled by a code path of their own. `[measured]`
+- According to the WCE documentation the game inserts into the walkable ground the "wall lines" of buildings of a wall category. `[code]`
+- On a vanilla wall that line lies inside the hard outline, so it has no effect on free ground; put across the tunnel of a block classed `unbreachable_fort_wall` it probably amounts to drawing a wall across the passage. The documentation does not say precisely what the game does with these lines. The rule "no `ground_ad` across a passage" is therefore tied to the wall category, not to passages in general. `[hypothesis]`
+- A block with an open tunnel could be declared category `gate` with no leaves piece, as `citadelle_p1` already is; there is no in-game result on a leafless gate. A `gate` category makes the block stop being an indestructible wall for the game, and a real gate with leaves can be rammed and is treated by the AI as an entrance to take. `[hypothesis]` According to the author (28 Nov) this does not hold for a gate INSIDE the enclosure, which the AI does not know how to break: the inner gates p1 and p2 have no leaves for that reason (his knowledge, not a test). `[author's decision]`
+- The kit gatehouse, a building of category `gate`, has both teleport doors and platforms `[measured]`; that they can therefore stay on a tunnel block declared `gate` is a deduction, not tested. `[hypothesis]`
+- The kit towers are complete: the 9 kit towers have `gun_type` `att_tower_stone` and category `fort_tower` like the 28 vanilla stone towers, and 11 to 14 arrow emitters in their tech (8 on the vanilla end tower). `[measured]`
+- On a custom piece whose foot is bitten by the front buttress of the neighbouring gateway (3.1 m deep, 0.65 m from the end of the gateway), the docking line stops 2 m before that buttress. Not tested in game separately. `[measured]`
+- The line generator emits firing lines on a branch of walkway only above 3 m of length: a stub of 0.5 m carries none, and no line is placed past the end of the parapet. Once the branch of the elbow piece was lengthened it got its crenel and its lines (66 instead of 48). `[measured]`
+- rpfm, the library WCE reads tech files with, accepts only the pipe types 1, 2, 3, 8, 9, 10, 11, 13, 14, 30, 32 to 35 and 38, and the EF line types 0 to 27. A tech outside these values cannot be read by WCE. All kit and citadel tech files passed. `[WCE]`
+- A building with no tech file cannot be placed nor walked in TEd: this is the reason given for keeping the 9 unfinished buildings (7 angled walls, 2 stepped bastions) out of `final_mod`. Asserted, not tested. `[hypothesis]`
+- A change of a building's hard outline requires regenerating the map (TEd "save as battlefield", then BOB); a change of other logic of the tech does not, because that logic is read from the models pack at battle time: the packs are rebuilt and TEd and the game restarted. Consistent with the massif tunnel working after a pack-only change, but never tested in isolation, and on 23 Dec 2026 it was stated as not known; the map was re-exported after every change of the elbow piece. `[hypothesis]`
+- A new key takes the db rows of its kit sibling, which also decides where it shows in TEd: the ground-level wall and its two bridging columns got 3 rows in each of the two tables, copied from the kit straight wall and its columns, and so appear under `Crusader/Jerusalem/fort`. `[measured]`
+- Before installing a wall derived from another, read two things in the files: its tech names its OWN two columns (`bridgingcolumn_terreplein_left` / `_right`, not those of the kit), and every model of the wall and of its columns calls the dirt mask of that wall only. `[measured]`
+- On 19 Dec 2026 the tech of the kit `fort_straight` was identical to that of vanilla `eastern_fort_straight` (EF lines, platforms, hard outline, no-go zone), and neither holds a docking line. The difference with vanilla was in the `models_building` row only: both lists were empty on our 69 keys at that date. `[measured]`
+
+##### 10. Ground-level walls
+
+- On vanilla `eastern_fort_small_wall_straight` every vertex of the ground meshes (material 86, `terrain_blend`) has vertex colour (1, 1, 1) and alpha 0; the `damaged_soil` meshes have alpha 1, or 0 to 1 at their edges. `[measured]`
+- The vertex alpha is read as the weight of the mesh's own texture against the terrain painted in TEd. Not confirmed. `[hypothesis]`
+- In the tech of the ground-level wall the ground platforms are cut in z: 15 m up to z 4.6; a slope from 15 to 14.7 m over 0.4 m (z 4.6 to 5.0) to pass the retaining step; 14.7 m up to z 9.3; then the ramp, lowered by 0.3 m. Whether units cross the 0.3 m step is not verified. `[measured]`
+- The 0.3 m of the retaining step was taken from the vanilla low wall, whose steps are 0.3 and 0.5 m. `[author's decision]`
+- Since v4 the ground and the court ramp are top faces only, with nothing underneath: the terrain of the map must fill under the ramp, otherwise the court face of the wall shows below it. Since v2 the ramp ends at 10.7 m (z 18.3), which replaces the 11 m of v1. Not tested in TEd. `[hypothesis]`
+- The destroyed scree and its platforms are fitted to an outside ground that goes down to -6 m at 15 m in front of the wall. On another slope the scree floats or is buried a little, and its platforms with it; platforms that go down to -6 m are buried under a higher terrain. Nothing tested in game. `[hypothesis]`
+- Distance between the docking line and the edge of the walk: 0.1 m on vanilla `eastern_fort_small_wall_straight`, 0.5 m on the vanilla 15 m wall, 2.6 m on our ground-level wall before 22 Dec 2026 (line at z -2.1; x -22.1 on the corner). Where the vanilla values were read is not stated. `[measured]`
+- Since 22 Dec 2026 the docking line is on the wall face (z 0; x -20 on the corner), 0.5 m from the walk. Because the face is battered, the ladder feet visually cross the bottom of the talus, by up to 2 m. Whether ladders are climbed after the change is not reported. `[measured]`
+- The WCE documentation reports that units do not climb when the platforms of two neighbouring walls do not meet exactly. `[code]`
+- The junctions between the ground-level walls were measured exact (0.000 m). `[measured]`
+- Units stand and line up on the ground platforms `[0,1,0]` of the ground-level walls, which lie above flat terrain. `[in game]`
+- Known residuals of the ground-level corner, left as they are on 20 Dec 2026: the destroyed bank tops at 14.85 m against an intact ground at 14.7 m; LOD 3 and 4 lower the end of the ramp by 0.26 m; the dust and sound positions of its `.meta` were copied from the straight without being moved; the scree of the outer quadrant has no collision. `[measured]`
+
+##### 11. Stairs, ramps and breaches
+
+- The vanilla destroyed wall has only a low mound (3.5 m at most; the wall measured is not named, and the vanilla low wall of section 13 is another case, an 8 m wall that leaves a mound of about 6 m): troops cross the breach at ground level, they do not climb to the walkway. `[measured]`
+- Vanilla walls have no hard outline in their destroyed state. The redone ramp of m6b (a normal platform over an outline) leans on the vanilla wooden bridge, which has a platform above its outline: it is an experiment. Fallback if it fails: the vanilla low heap crossed at ground level. `[hypothesis]`
+- Two results seen in game on ground platforms `[0,1,0]` laid above flat terrain: units stand and line up on the ground-level walls, and did not climb the rubble ramp of m6b (0 to 15 m) `[in game]`. That the two are the same kind of platform is the assistant's own reading; if it holds, "a ground platform above flat terrain cannot work" is not true in general. `[hypothesis]`
+- For the door walls (small ramp, then teleport door) the cause of the failure is not isolated: the ramp, or the entry at 7.5 m. `[hypothesis]`
+- Vanilla stairs made of ground platforms (`stairs_30m`) are only known on terrain that already rises. Remark made in the session, with no measurement shown. `[hypothesis]`
+- Stamping a stair into the relief, as the bridge decks, is doubtful and was never tried: the relief mesh is 2 m, the slope contours of BOB ate about 4 m on each side of a 16 m deck so nothing may remain of a 4.7 m stair, and BOB blocks slopes above 30 degrees while the kit flights are at 37 to 38 degrees (30 and 34 degrees measured on `stairs_stone` and `stairs_wood` on 4 Dec; not re-measured). `[hypothesis]`
+- The author suggests that the masonry of a stair continues below z 0, in case the ground is not perfectly flat against the stair. It is right for the look (no void when the ground is uneven); it was not recorded as a decision. `[hypothesis]`
+- Whether units take a stair does not depend on that masonry: the game compares the terrain with the edge of the platform, within 1 m. `[code]`
+- On the map the foot of the only `straight_stairs_stone`, at TEd (265 ; 654), is buried by 1.2 to 2.9 m. `[measured]`
+- With the landing of the elbow piece joined to the walkway over 3.5 m, then over 5.05 m, units went up by the towers in both cases, and walked down the stair. The 3.5 m link breached the 4 m rule of the kit but is not shown to be what turned the units away; this replaces the wording "a 3.5 m link was refused by the units". `[in game]`
+- A unit standing at the foot of the stair still went to a tower: the idea that the game takes the shorter path (a tower costs almost no distance, the stair flight is 24 m) is contradicted. `[in game]`
+- The reverse-engineering notes of WCE were searched and say nothing about the cost of a passage by teleport (pipe): the rule by which the game chooses a tower door over a walked stair is not known. `[open]`
+
+##### 12. Bridges
+
+- The vanilla `bridge_stone_1` has no platform and no outline: it works by its relief only. Its raw `.cs2` is missing from the author's Assembly Kit (no `global/bridges` folder), so its `height_map_mesh` was set to 0 on 21 Dec 2026 to let BOB compile; since then it does not stamp its relief on maps compiled with this kit, and the value cannot go back to 1 while the raw `.cs2` is missing. `[measured]`
+- On the three vanilla stone bridges of the map the terrain was 8.4 to 12.7 m under the deck. `[measured]`
+- Units walked on the terrain under those decks, sank into the deck and did not cross near the citadel. `[in game]`
+- Ways out named for a vanilla stone bridge: have Steam verify the Assembly Kit files (at the risk of overwriting the author's changes), sculpt the terrain under the bridge, or build our own bridge. `[hypothesis]`
+- In a relief bridge the height-map mesh is added under the model and does not replace it: the deck of the model stays visible with its paving, BOB raises the terrain to 5 cm under it and units walk on that terrain. `[hypothesis]`
+- The raised terrain may show on the sides and under the arch, where the model does not hide it. The vanilla mesh could not be compared (its `.cs2` is missing), so the shape CA uses at the edges and under the arches is unknown; no in-game answer was read. `[hypothesis]`
+- The map is regenerated in full (TEd "save as battlefield", then BOB) every time a relief bridge is placed or moved, because BOB stamps the relief. `[hypothesis]`
+- "Ground platforms as the ground": when a ground platform borders a foot of a platform bridge, the ground height at that foot would be that of the ground platform, not of the terrain. It is inferred from a vanilla bridge that works (on the tile `river_crossing/2x2_riv_lb_br_road_bl_tr/aa` the feet of `bridge_wood_complete` are about 2.3 units above the terrain), not read in the code. The kit's platform bridge relied on it for its laying margin, and that bridge was refused in game on 22 Dec 2026. `[hypothesis]`
+- BOB applies the rotation of the building when it stamps the relief, so a tilted relief bridge should work; a bridge tilted in TEd, or a ramp module given an extra tilt or rotation on top of its own slope, was never verified. On the map a flat bridge kept a 15 degree tilt and a ramp was about 5 degrees off. `[hypothesis]`
+- Use a fixed-ramp module posed flat instead of a flat module tilted in TEd. A ramp rises towards local +z; turn the bridge by 180 degrees for the other direction. `[hypothesis]`
+- A bridge has a small access ramp at each foot, so that it need not always be laid flush with the ground. `[author's decision]`
+- These ramps stay small, so that several sloped modules can be joined foot to foot, edge to edge, to rebuild the bridge of the citadel of Aleppo. `[author's decision]`
+- The bridge is made of modules, not of one whole bridge, and its supporting arches are much taller (+30 m). `[author's decision]`
+- If vanilla rocks (`attila_rock_01/03/04/05/06`) must stay under a deck for the look, the alternative to removing them is to pose copies of these models without a hard outline. Offered, not built, not tested: the author chose to remove the rocks. `[hypothesis]`
+
+##### 13. Vanilla references measured
+
+- Foot of the vanilla wall, ray-cast on the compiled `eastern_fort_straight`, distance in front of the wall face by height: 2.02 m at 0.5 m; 1.21 m at 2 m; 0.67 m at 4 m; 0.41 m at 6 m; 0.14 m at 8 m; 0.01 m at 9 m. `[measured]`
+- Vanilla low wall `eastern_fort_small_wall_straight`, intact: 4.7 m of flat top, then a ramp down 4 m over 9 m; the top platform is 4.7 m deep and then goes down in steps of 0.3 and 0.5 m, made as small slopes. Its ramps go up to about 35 degrees. `[measured]`
+- Vanilla low wall, destroyed: the 8 m wall becomes a mound of about 6 m with slopes of 25 to 35 degrees; the earth ramp starts at 6.06 m at z 7.35 and reaches -1.84 m at 12.9 m in front; the small grass ramp on the city side stays in the destroyed state (y 5.5 to 4, z 7.3 to 11.6). `[measured]`
+- Vanilla stairs: `stairs` has no platform at all, it is decor laid on the terrain and units follow the ground under it. `stairs_30m`, `stairs_doubleheight_30m` and `platform_staircase` have real walkable platforms. `[measured]`
+- `stairs_30m`: 4 ground platforms, 2 side strips of outline, db category `ground_platform`, slope 26.7 degrees. `[measured]`
+- Vanilla bridges without platform: `bridge_stone_1` has no platform and no outline (relief only); `bridge_wood_1`, `bridge_wood_1_end` and `bridge_wood_2_end` have no platform and a hard outline `hard01`: they are obstacles, decor jetties, not walked. `[measured]`
+- `bridge_wood_complete`: 3 normal platforms and 2 ground platforms, `hard01` with 8 corners, no EF line; its ground platforms dip under the terrain beyond the feet (3.6 m over 6 m, no mesh; end ramps of 1 m over 2 m). `[measured]`
+- `pontoon` and `road_planks`: ground platforms laid flat on the terrain. `[measured]`
+- The stone bridge, the wooden jetties and `bridge_wood_complete` are in the db category `bridge`. `[measured]`
+
+##### 14. The author's standing decisions on the kit and the citadel
+
+- Kit walls are used inside the citadel where they fit, "sans devoir encore créer un model custom"; the neighbours' dirt adapts to the kit wall. `[author's decision]`
+- Citadel layout of 19 Dec 2026: m7 is straight, 28 m long (`half` 14), on the grid with the arcaded kit wall; the corner blocks `coin_m7_sud` and `coin_m7_nord` and their db rows are removed (66 buildings left). `[author's decision]`
+- The single custom piece (wall, elbow and walked stair) replaces the door wall only on the side of the city next to the citadel. The door-wall models stay in the kit and on the rest of the map. `[author's decision]`
+- Nothing replaces the old gate there, no solid wall: the passage stays open. `[author's decision]`
+- A gap left in the enclosure between two outlines that must not touch (0.69 m between the gateway and t6) is closed by the author in TEd with a no-go zone and decor, not by a model. `[author's decision]`
+- The gateway next to the citadel stands at TEd (482 ; 230 ; 1075), rotation 135, with the passage of its leaves 11.7 m from the face of the returning wall (9.7 m of free ground beyond the 2 m base). The room a ram needs to pivot is not known. `[author's decision]`
+
+##### 15. States of the installed buildings and docking lines of the gates, measured on 24 December 2026
+
+Read on the installed files (`working_models/final_mod/RigidModels/Buildings`, tech files read with `scripts/tech/cs2rw.py`), on the vanilla `models_building` table extracted on 19 December, on the author's reference copy of the vanilla gateway tech, and on the json lists used to build the packs.
+
+###### States
+- Destructible walls (piece01 with 3 states, piece02 and piece03 with 2, 4 `.anim` files): kit `straight`, `straight_arches`, `straight_hourds`, `straight_narrow`, `straight_stairs_door`, `straight_stairs_door_toit`, `straight_stairs_stone`, `straight_stairs_wood`, `straight_terreplein`, `straight_toit`, `external_corner_terreplein`; citadel `citadelle_straight`, `citadelle_m4`, `citadelle_m6b`, `citadelle_m7`, `citadelle_m10`; `citadelle_m10b` has the same states but 3 `.anim` files instead of 4. `[measured]`
+- One state on every piece, no `.anim`: citadel `m1`, `m3a`, `m3b`, `m6a`, `m6c`, `m12`, `bastion`, `e1`, `e2`, `massif`, `p1`, `t1`, `t2`, `t3`, `t4_minaret`, `t6`; kit `tower`, `tower_b_corner_with_extension`, `tower_end_left`, `tower_end_right`, `gate_elbow`, the six bridges. `[measured]`
+- Gates: `gateway` (pieces 01, 04, 03, 05 one state; piece02 = leaves, 2 states, 4 `.anim`), `gatehouse` and `gate_damascus` (pieces 01, 04, 03 one state; piece02 2 states, 4 `.anim`), `citadelle_p1` (pieces 01, 04, 03, 05, one state each, no piece02: no leaves). `[measured]`
+- Every bridging column (kit and citadel): one piece, 2 states, 1 `.anim`. `[measured]`
+So `m7` IS destructible; `m1` and `m3b` are not.
+
+###### Docking lines of the gates
+- The 10 vanilla gateways (`<culture>_fort_gateway_e`, `barbarian_fort_gateway_a`, the three `*_fort_small_wall_gateway_a`) each have TWO docking lines: `DockingLine_piece01_destruct01_line01` and `DockingLine_piece01_destruct02_line01`, both (0.126 ; 0.5) -> (-0.126 ; 0.5), direction (0 ; -1), 0.252 m long. Two cinematic gateways have none. `[measured]`
+- Our gates (`gateway`, `gatehouse`, `gate_damascus`, `citadelle_p1`) have ONE, `DockingLine_piece01_destruct01_line01`, same values; their piece01 has one state. `gate_elbow` has one long line. `[measured]`
+- Vanilla `eastern_fort_gateway_e` tech (reference copy `attila modding/reference/eastern_fort_gateway_e/game_files`): every piece (01, 04, 03, 05, 02) has TWO states, `destruct01` and `destruct02`. So the table carries one docking line per state of piece01: two in vanilla, one for our gates whose piece01 has one state. `[measured]` The map loads and a ram breaks our gate with one line `[in game]`.
+- `eastern_fort_straight`: 1 docking line (destruct01 only) although its piece01 has several states; `eastern_fort_tower_c_straight_with_extension`: 2 lines, both named `piece01_destruct01` (line01, line02), on its two wall ends. `[measured]`
+
+##### 16. Four conflicts settled by measurement on 24 December 2026
+
+The re-reading of the conversation left four values in conflict. They were read the same day on the installed files (`working_models/final_mod`, the author's `reference` copies of vanilla files, the compiled textures), with `scripts/tech/cs2rw.py` for the tech files and the readers of the add-on `io_scene_rmv2` 1.22.4 (`rmv2_format`, `anim_format`) for models and clips. Nothing was modified and nothing was tested in game.
+
+###### Slope of the stairs
+- Computed from the geometry of the sloped platforms (rise / run): `straight_stairs_stone` and `straight_stairs_wood` 30.2 degrees (0 to 7.5 m over 12.9 m, 4.0 m wide) then 33.8 degrees (7.5 to 15 m over 11.2 m, 4.3 m wide); `straight_stairs_door` and `straight_stairs_door_toit` 34.8 degrees (0 to 7.5 m over 10.8 m, 4.0 m wide); `citadelle_e1` 36.0 degrees (0 to 15 m over 20.65 m, 8.4 m wide); `citadelle_e2` 39.5 degrees (0 to 15 m over 18.22 m, 6.0 m wide); `gate_elbow` 38.9 degrees (0 to 15 m over 18.6 m, 5.0 m wide); `citadelle_t6` one platform at 38.4 degrees between 15 and 20 m. `[measured]`
+- So the figures of 4 December (30 and 34) and of 5-15 December (34.8) were right, and "37 to 38 degrees for the kit flights" (22-23 December) described the court stairs. Every stair is above the 30 degrees that BOB blocks on the relief. `[measured]`
+- **Stored normals.** A platform polygon stores a normal. On 54 of the 946 platform polygons of the installed tech files it differs from the geometry by more than 1 degree: the stair flights of the four `straight_stairs_*` walls in the intact and damaged states (28.7 and 30.6 degrees stored against 30.2, 33.8 and 34.8), one platform of `citadelle_t6` (stored flat, geometry 38.4 degrees), and 11 to 16 polygons of the destroyed state of `citadelle_m4`, `m7` and `m10b`. The three vanilla tech files read (`eastern_fort_straight`, `eastern_fort_gateway_e`, `eastern_fort_tower_c_straight_with_extension`, 75 polygons) have none. `[measured]` Whether the game uses the stored normal or recomputes it is not known, and no observed defect is tied to it: `e1`, `e2` and `gate_elbow`, which units do not climb willingly either, have exact normals. `[open]`
+- Counted with a finer threshold: 113 polygons differ by more than 0.05 degree (the 54 above, plus 59 between 0.05 and 1 degree in the rubble of `citadelle_m4`, `m7`, `m10`, `m10b` and `m6b`); the vanilla files stay within 0.004 degree, and their stored normal is the unit Newell normal of the polygon with y >= 0. The stale values repeat from one wall to the next (the same stored slopes on `m4`, `m7` and `m10b`, 28.7 degrees on the four stair walls): they look like normals kept from a source geometry that was then resized. `[measured]` for the figures, `[hypothesis]` for the cause.
+- Test copies with exact normals, nothing else changed (same size, every other field identical on re-reading), are in `working_models/_TEST_normales_plateformes_24dec` for the ten buildings; they were put in the two crusader packs of `data` on 24 December (10 h 40) and, on the author's yes, installed in `final_mod` the same day (14 h 15; former files in `working_models/_to_delete/final_mod_remplaces_24dec_normales_chaines`). The copies in `<key>/compiles` still hold the former normals. What the author saw in game on the stairs, the `t6` ramp and the rubble was not described: no effect in game is recorded. `[open]` Tool: `scripts/checks/platform_normals.py` (report, or `--fix <folder>` to write a corrected copy; it refuses to write over its input). `[measured]`
+
+###### Top of `t3`
+- Platforms: 6 polygons, all at 15.00 m, 162 m² in all; no pipe, no EF line, 14 arrow emitters. Model: 225 m² of horizontal faces at 15.0 m, 150 m² at 24.0 m (undersides included, no platform there), then a block with horizontal faces at 28.5 m (62 m²) and a top at 30.0 m. `[measured]`
+- So both descriptions of 6 December hold together: a full flat terrace at 24 m with a higher corner block, as decor, and a playable floor at walkway level (15 m).
+
+###### What the arrow slits read as black
+- The back faces of every slit recess are folded onto one UV point, (U 0.4844 ; V 0.9473) as stored in the model file, V counted from the top of the image, that is in band P9 (the bottom sixteenth of the image): 142 triangles on the kit `tower`, 153 on `tower_b_corner_with_extension`, 157 on `citadelle_t3`, 154 on `citadelle_t1`, 299 on `gate_damascus`, each about 18 to 36 m². `[measured]`
+- That texel is black and transparent, (0, 0, 0, 0), in the three compiled diffuse files: the pack source in `final_mod` (1024 x 2048, 20 Dec), its backup before reduction (2048 x 4096, 14 Dec) and the file in `working_data` that TEd reads (17 Dec, byte for byte the same as the backup). In all three, 47.3 % of band P9 is transparent and black, and nothing is transparent outside P9. `[measured]`
+- **The compiled stone atlas carries a 1-bit alpha.** Read block by block in the `working_data` file: 15 982 blocks of band P9 are in 3-colour mode and use index 3 (the transparent value); 1 244 of them also hold stone colours, which an encoder without alpha would not produce; and the 14 801 texels that are transparent AND bright in the source `.tga` come out black and transparent. A transparent texel of the `.tga` therefore comes out black whatever colour was painted under it. `[measured]` This contradicts the statement kept since 18 December that the atlas was compiled "without its alpha, transparent texels keep their stored colour". What was seen that day (black between the chain blocks) fits an opaque stone material that does not test the alpha. `[hypothesis]`
+- The `.tga` of 18 December that fills the transparent texels of P9 with masonry (`working_models/Textures/a_traiter/corrige_pour_bob`: colour (187, 160, 134) under the slit point, alpha still 0) was never compiled: no compiled file holds that colour. `[measured]` Compiled the same way it would give black again at those texels, since their alpha is 0. `[hypothesis]`
+- Share of the LOD 0 surface that reads a transparent texel: chain meshes 0 % (`tower`, `citadelle_t3`); stone mesh 110 m² of 3 969 m² on `tower` (2.8 %), 22 m² of 4 573 m² on `citadelle_t3` (0.5 %), 0 on `straight`. `[measured]` On the tower only 18 m² of those 110 m² are slit recesses within 1.6 m of an emitter; what the other 92 m² are (door and tunnel recesses were meant to be dark) was not looked at. `[open]`
+
+###### Pieces of the first vanilla fall
+- `eastern_fort_straight_piece01_destruct01_anim`: clip version 5, 20 images per second, 201 frames, 10.0 s; 16 bones, of which 15 move (the root stays still); the model has 36 meshes (3 764 triangles), 31 on moving bones (2 246 triangles) and 5 on the still bone. "15 blocks", "16 pieces" and "31 moving meshes" are three counts of the same clip. `[measured]`
+- Moving bones, first to last frame: median horizontal travel 5.9 m (5.85 m outwards along -z), maximum 10.0 m; median drop 12.0 m. `[measured]`
+- Second fall (`piece01_destruct02_anim`): 201 frames, 53 bones, all moving, 98 meshes (9 376 triangles). Some bones end far below the ground (lowest at -292 m) and up to 83 m away: pieces sent out of view rather than left on the ground. `[measured]`
+- End pieces: `piece02_destruct01_anim` 199 frames, 3 bones of which 2 move, 7 meshes (523 triangles); `piece03_destruct01_anim` 101 frames, 3 bones of which 2 move, 7 meshes (478 triangles). `[measured]`
+
+##### 17. Corner-chain plates and the stone behind them, measured on 24 December 2026
+
+Rule of the author the same day: chain plates stand a little off the wall and are never embedded in it. `[author's decision]` The installed models (`final_mod`, intact state of `piece01`) were read with `scripts/checks/chain_offset.py`: each chain triangle is looked at from 6 cm in front, and the first other surface of the piece is located. 16 pieces carry a chain mesh. Nothing was modified.
+
+- **Precision of stored positions.** Plain half floats: smallest step between distinct coordinates 0.98 mm for 1 to 2 m from the model origin, 1.95 mm for 2 to 4 m, 3.91 mm for 4 to 8 m, 7.81 mm for 8 to 16 m, 15.62 mm for 16 to 32 m (read on `citadelle_t1`, `tower`, `gate_damascus`). `[measured]` Every gap found is a multiple of 3.9 mm.
+- **LOD 0 to 2, share of the chain area by gap:**
+
+| Piece | coplanar (0 mm) | 7.8 mm | 11.7 mm | 15.6 mm | over 18 mm |
+|---|---|---|---|---|---|
+| `citadelle_t1` | **50.1 %** | 0 | 0 | 49.9 % | 0 |
+| `citadelle_t2`, `gate_elbow` | 0 | 50 % | 0 | 50 % | 0 |
+| `gatehouse` | 0 | 25 % | 25 % | 50 % | 0 |
+| `tower`, `tower_end_left`, `tower_end_right` | 0 | 0 | 75 % | 25 % | 0 |
+| `tower_b_corner_with_extension` | 0 | 0 | 50 % | 50 % | 0 |
+| `citadelle_t3` | 0 | 0 | 33 % | 67 % | 0 |
+| `citadelle_t4_minaret` | 0 | 0 | 25 % | 75 % | 0 |
+| `citadelle_m12` | 0 | 0 | 31 % | 56 % | 13 % |
+| `external_corner_terreplein` | 0 | 0 | 56 % | 13 % | 31 % |
+| `citadelle_t6` | 0 | 0 | 0 | 100 % | 0 |
+| `citadelle_p1`, `gateway` | 0 | 0 | 0 | 50 % | 50 % |
+| `gate_damascus` | 0 | 0 | 0 | 40 % | 60 % |
+
+- **`citadelle_t1`:** the coplanar plates are all those of the faces at x = +16.906 m (15.9 m²) and x = -18.906 m (22.5 m²), beyond 16 m from the origin; the faces at z = +15.766 and -15.766 m (38.4 m²) keep 15.6 mm. `[measured]` So the 12 mm asked by the generator was lost in the 15.6 mm grid.
+- **LOD 3 and 4 (same figures on both):** the simplified stone passes in front of the plates on `citadelle_t3` (17.9 % of the chain area, plus 0.3 % coplanar), `citadelle_p1` (14.7 %, plus 1.7 %), `citadelle_t1` (9.7 %, plus 29.6 % coplanar), `gatehouse` (6.9 %), `gate_damascus` (2.8 %, plus 1.9 %). On the eleven other pieces no plate is coplanar with the stone or behind it at any LOD. `[measured]`
+- What the author saw before stating the rule was not described; whether the coplanar faces of `t1` flicker in game was not observed by us. `[open]`
+- **Test copies** of the five models (`working_models/_TEST_chaines_decollees_24dec`, made with `scripts/checks/chain_push.py`; put in the two crusader packs of `data` on 24 December at 13 h 20 and, on the author's yes, installed in `final_mod` at 14 h 15, former files in `working_models/_to_delete/final_mod_remplaces_24dec_normales_chaines`; what the author saw in game near and far was not described, so no result in game is recorded `[open]`): LOD 0 to 2, no plate in the plane of the stone or behind it, smallest gap 15.6 mm; moves: `t1` two faces by 31.2 mm, `gate_damascus` two faces by 15.6 mm, `gatehouse` 3.9 and 7.8 mm, `t3` one face by 3.9 mm, `p1` none. LOD 3 and 4: plates moved by 7.8 to 78.1 mm; `t1` and `gate_damascus` clean; simplified stone still in front on about 1.5 % of the chain area of `gatehouse`, 0.4 % of `t3`, 0.3 % of `p1`; string courses and corbels that cross the chains at LOD 0 (1 to 2 % of their area) still do. Chain area stretched at the corners by 7 to 10 % at LOD 3 and 4, 2.5 % at LOD 0 on `t1`, under 1 % elsewhere. File sizes unchanged; every other mesh byte for byte identical; UV, normals, colours and faces of the chain meshes identical. `[measured]`
+- Sills, lintels and shutters are asked 2 mm in front of the stone by the generators; that is below the grid beyond 2 m from the origin. Their compiled gap was not measured. `[open]`
+
+##### 18. Stepped bastions: vanilla read again and ours finished, 24 December 2026
+
+Decisions of the author that day: the seven angled walls destructible as vanilla; the two stepped bastions with **two states, as vanilla**; bastions first; shape, tower stone above 15 m, battered base at 0 m, smooth high flank and a bite open to the sky for the damaged state all accepted. `[author's decision]`
+
+###### Vanilla `eastern_fort_straight_stepped_up_10m_square_bastion_a` (tech and models)
+
+- 3 pieces, 2 states each. `piece01`: 9 platform polygons at the intact state (terrace at 25 m on x -5 .. 8, z -5 .. 4.5; high walkway x 6.2 .. 10; stair, one tilted polygon x -5.78 .. 6.2, z 5 .. 9, normal (-0.641, 0.768, 0); low walkway x -10 .. -5.78), 9 at the damaged state: the terrace loses a notch at its front edge (x -1.16 .. 5.97, z -5 .. -2.8) and a corner at the back on the low side. `[measured]`
+- Hard outline and no-go ring identical in both states; one line only (`hard01`, at y = 5), no `ground_ad`. No pipe, no docking line, no file reference, no arrow emitter. EF lines: 57 then 45 on `piece01`, 4 on the low end piece. `[measured]`
+- `piece02` is the low end (platform x -10 .. -8, z 0.5 .. 3 at 15 m), `piece03` the high end (x 8 .. 10 at 25 m); both lose their platform and their parapet at their second state (top of the box at 15.0 and 25.0). `[measured]`
+- The `stepped_down` tech is not the plain mirror of `stepped_up`: 7 platform polygons at the intact state and 56 EF lines, and the 4 EF lines of the end pieces are on the high end. Use each building's own vanilla tech as the base. `[measured]`
+- Files: 20 plus a `zone_tech.xml`; no `piece01_destruct02.meta` (a two-state building has no fall after its last state). Fall of `piece01`: 21 bones, 167 frames at 20 per second, 48 meshes, 7 106 triangles. Damaged model: 5 953 triangles at LOD 0, a hole blown in the upper front and low-flank corner of a hollow shell, a few blocks at the foot on the low side. `[measured]`
+- Foot: the model goes down to -2.5 m; between 0.6 and 3 m it has vertices only on the low side (base mouldings there, plain faces on the high side). `[measured]`
+
+###### Ours
+
+- Intact rebuilt with the chain plates at 15.6 mm (`EPS=0.015625` in `kit_marche.py`): 1 206 and 1 208 triangles, 5 LODs, -18 m. Chains: 15.6 mm at LOD 0 to 2, smallest 11.0 and 7.6 mm at LOD 3 and 4, nothing coplanar or behind. `[measured]`
+- Damaged state and falls with the wall chain run at `levels = 2` (`marche_destr.py`): the bite is the vanilla notch pulled 0.6 m inside on its three inner sides, its floor a chute of 58 degrees towards the front face; 6 blocks fall. 2 408 and 2 357 triangles. Fall: 18 meshes, 7 bones, 201 frames, no jump, every mesh within 0.10 m of the next state on the last frame, frame 0 identical to the intact state (0 of 3 300 rays on each side). `[measured]`
+- Tech (`tech_marche.py`): vanilla platforms, EF lines and smoke kept unchanged; our hard outline (front foot at z -8.9, city side at 10.5 as the kit straight wall), collision prisms, boxes. Every platform point is on a floor at both states except the stair (risers of 0.25 m under a tilted platform, 0.08 to 0.13 m) and the 10 cm of platform under the parapet (z 0.5 to 0.6), as on the kit walls (`scripts/checks/platform_points_on_floor.py`). `[measured]`
+- Category `unbreachable_fort_wall`, as vanilla; 106 and 105 EF lines in the `models_building` rows, no docking line. Installed in `final_mod` and in the two crusader packs on the author's yes (24 Dec, 19 h). **Not seen in TEd, not tested in game.**
+- Known differences: the EF lines of the terrace front are the vanilla ones, so soldiers stand about 1.3 m further from our thinner parapet; our damaged model keeps its floor where vanilla removes the back corner of the terrace (no platform there at that state); the far LODs of the damaged state stay heavy (2 161 and 2 345 triangles); 1.2 % of one texture set of the intact model has no LOD 3 / 4 surface within 0.3 m, not located; fallen blocks rest at y = 0, so they are partly buried where the terrain rises. `[open]`
+
+##### 19. The two 90 degree corners of the kit, destructible as vanilla, 24 December 2026
+
+Decision of the author: the seven angled walls destructible as vanilla, the two 90 degree corners first. Both are installed in `final_mod` and in the two crusader packs on his yes (24 Dec, 21 h 40). **Not seen in TEd, not tested in game.** Both corners were redone on 25 December with the composer of the 45 degree pieces and replaced in `final_mod` and the packs: section 20 gives what changed; the figures below are those of the first version.
+
+###### Vanilla, the seven angled walls (tech files read)
+
+- 3 states on `piece01`, 2 on each end piece, for all seven. Intact state: `hard01` and a `ground_ad` line (type 26). No docking line, no pipe. `[measured]`
+- The destroyed state calls `roman_fort_bridgingcolumn_right` and `roman_fort_bridgingcolumn_left` (not `eastern_`), one at each end, with a full matrix. External corner: left at (0 ; 0), right at (-20 ; 20); internal corner the same. This settles the conflict noted on 14 December. `[measured]`
+- EF lines: 100 to 122 at the intact state (19 on `angled_joiner`), 5 to 70 at the damaged state, none at the destroyed state. Platforms of the destroyed state: 34 to 69 (4 on `angled_joiner`). `[measured]`
+- Ends: `external_corner` piece03 at x -2 .. 0, piece02 at z 18 .. 20; `internal_corner` piece02 at x -20 .. -18, piece03 at z 0 .. 2. `ground_ad` of the internal corner: (-20 ; 25), (5 ; 25), (5 ; 0). `[measured]`
+
+###### Method (`scripts/kit2/coin_etats.py`, `tech_coin.py`, `refait_biais.sh`)
+
+The broken states are composed from the compiled files of the kit straight wall, as for the terre-plein corner (20 Dec): one arm is the straight moved, the other the straight turned a quarter, both cut on the diagonal z = x + 20. The intact state is the corner's own model (`kit_biais.py`).
+
+- **Salient corner** (`COIN_KIND=ext`): arm 1 = straight moved by -10 in x; arm 2 = (x, z) -> (-20 + z, 10 - x). Fill of scree in the outer quadrant.
+- **Re-entrant corner** (`COIN_KIND=int`): arm 1 = straight moved to x -20 .. 0 with its face line at z = 20; arm 2 = (x, z) -> (z, 10 - x). Only the battered feet cross. The square behind the corner (x 0 .. 9.3, z 20 .. 29.3) belongs to neither arm: it is cut out of the corner's intact model, closed by two faces of broken masonry, and stands at every state; at the destroyed state the two column stumps of the kit stand against it (the corner becomes a pillar).
+- Four things measured on the way, which the terre-plein corner of 20 Dec very probably has too (not checked on its files):
+  1. A group that only translates (the mound that rises, the base that sinks) was kept whole by one arm and crossed the diagonal. It is now cut on the diagonal: rubble at its final place, the rest at its start place.
+  2. The second fall of a straight wall keeps the two column stumps as fixed meshes, because the column buildings replace them. At the corner end of each arm no column is called: the stumps vanished at the change of state. On the salient corner they now sink under the scree during the fall, with the fallen block of the end piece that rests on them.
+  3. The two mounds do not have the same height on the diagonal (same mound, another place along the wall), and the fill does not taper as the mound does: dark slits. Curtains of rubble close the cut edges.
+  4. The column model already holds the broken end piece: adding the straight's `piece02` / `piece03` `_destruct02` beside it doubles every face (black patches in a Cycles render).
+- Column placement, read in the straight's tech: `right` is the identity at x = -10, `left` a half turn at x = +10; the matrix is written for row vectors (p M + t). `[measured]`
+
+###### Figures
+
+| | Salient | Re-entrant | Vanilla (ext / int) |
+|---|---|---|---|
+| Triangles, intact | 642 | 642 | 3 339 / 3 281 |
+| Triangles, damaged / destroyed | 7 988 / 5 843 | 7 874 / 9 079 | not read |
+| Platforms intact / damaged / destroyed | 9 / 15 / 41 | 11 / 16 / 47 | 4 / 3 / 34 and 7 / 4 / 69 |
+| EF lines intact / damaged | 106 / 97 | 118 / 132 | 100 / 12 and 122 / 12 |
+| First fall: meshes / bones | 114 / 47 | 118 / 47 | not read |
+| Second fall: meshes / bones / triangles | 266 / 132 / 24 365 | 312 / 150 / 28 862 | not read |
+
+- No jump in any fall. Last frame of the first fall: 2 meshes 0.7 and 0.9 m from the damaged state (salient), 10 meshes between 0.4 and 1.1 m (re-entrant: fallen blocks cut on the diagonal in the static model, whole in the fall). Last frame of the second fall: only stumps left. `[measured]`
+- Start of the falls against the state before (3 300 rays on each side): 9 rays differ for the first fall of the salient corner (the corner merlons of the intact model), 29 depth and 39 texture for its second; 5, then 3 and 35, for the re-entrant corner. `[measured]`
+- Columns called at (0 ; 0) and (-20 ; 20), `ground_ad` on the vanilla line, for both.
+- `models_building` rows: 211 and 258 EF lines (every EF line of the tech, all pieces and states); two docking lines each. Format of a docking line in the row: name, start x, start z, end x, end z, direction x, direction z (the straight: (10 ; 0) to (-10 ; 0), direction (0 ; -1)). Salient: one per arm up to the tip, as the terre-plein corner. Re-entrant: one per arm stopped 8 m before the corner `[working rule]`. **Corrected on 25 Dec:** "vanilla has no docking line on its corners" was read in the tech, where docking lines never are; the vanilla `models_building` rows do have them, and they are not these (section 20).
+
+###### Known gaps
+
+- LODs of the broken states are those of the straight wall: identical or nearly (7 988 at every LOD on the salient corner; 7 833 and 9 125 at the farthest on the re-entrant one).
+- `.meta` files (dust, sounds) are the straight's: their volumes are not moved onto the corner.
+- Re-entrant corner: not checked by measurement that the fixed stumps of the second fall coincide with the column models of the destroyed state; the fallen block of each corner-end piece vanishes at the change of state.
+- The platforms of the broken states are planes over irregular rubble, as on the straight wall: the gap to the surface is often more than 6 cm (`platform_points_on_floor.py` is only meaningful on the intact state there).
+- No film of the falls, no textured render.
+
+##### 20. The five 45 degree pieces, and the two corners redone, 24 and 25 December 2026
+
+Author: "Les 45deg" (24 Dec, 22 h 03). The five pieces are installed in `final_mod` and in the two crusader packs on his yes (25 Dec, 1 h 13); the two 90 degree corners, redone the same way, replaced the first version on his yes (25 Dec, 2 h 22). **Nothing seen in TEd, nothing tested in game.**
+
+###### Vanilla read for this work
+
+- Tech of the five pieces (`models2.pack`): the destroyed state calls the `roman_` columns **at the two free ends only**, nothing at the bend; 44 to 59 scree platforms (4 on `angled_joiner`); no hard line at the destroyed state (two short ones at the ends of `external_angled_to_grid_joiner`); the hard line of the damaged state is wider outwards than the intact one. `[measured]`
+- Column frames: `right` sits at the end that is local x -10 of a straight wall laid on the pan, in the wall's frame; `left` at local x +10, half a turn. The pan at 45 degrees always has its local x along (0.7071 ; -0.7071) and its city side along (0.7071 ; 0.7071). `[measured]`
+- The direction of the `ground_ad` line is not tied to the columns: it runs from the left column's end to the right one's on three pieces, the other way on the straight and two pieces. `[measured]`
+- **Docking lines are in the `models_building` row** (`data.pack`), never in the tech. The straight has its whole face line; `angled_joiner` its whole pan less 0.17 m at each end. **Every two-pan piece has ONE segment of 0.25 m per pan, near the middle of the pan** (the four joiners, the external corner). The internal corner has the whole line of its pan on z = 20 and one 0.25 m segment on the other; why is not known `[open]`. `[measured]`
+- **Bones of the vanilla second falls:** `angled_joiner` 30, straight 53, joiners 63 to 74, external corner 67, internal corner 100 (the largest read). First falls: 8 (`angled_joiner`), 16 (straight), 29 to 34 (the six others). Whether the engine has a limit is not known `[open]`. `[measured]`
+- Vanilla destroyed `angled_joiner`: its 4 platforms are a ridge 0.28 m wide across the wall, between the two columns. The kit columns have a hard quad of 4.02 m each: on our 8.28 m piece they leave 0.24 m. A destroyed `angled_joiner` is passable only once its columns have fallen, in vanilla and in the kit. `[measured]`
+
+###### Method (`scripts/kit2/b45/`)
+
+All five are composed from the compiled kit straight, like the corners: a real run of the destruction chain on a short wall would not leave, fixed in the second fall, the stumps that the kit columns then replace.
+
+- `biais_cfg.py`: each piece as two ARMS of the straight (angle, free end, which end of the straight is the free end) and a cut plane through the bend, normal to the sum of the two travel directions. `angled_joiner` is two windows of the straight (its x -10 .. -5.858 and 5.858 .. 10) on a seam in the middle. The two corners are in the same table since 25 Dec.
+- `biais_lib.py`, `biais_etats.py`: what is new against `coin_etats.py`:
+  1. **A falling block that crosses the cut is clipped at its start pose and its cut closed** with a fan of break faces. The corners kept such a block whole or dropped it by its centre: holes in the first frame.
+  2. **The fallen blocks of the damaged state are the blocks of the first fall, baked at its last frame**, not the straight's static blocks cut again. End of the first fall against the damaged state: 0.2 to 0.6 % of cells differ (first corners: 1.1 and 1.2 %; the kit straight itself: 0.8 %).
+  3. A riser of break faces on the cut plane between the top envelopes of the two arms' standing masonry, inside the depth of the wall.
+  4. **The rubble of the two arms is brought to the same height on the cut** (their mean, fading over 3 m; normals turned to the vertical on the cut). Before: a step of 0.4 to 2.5 m hidden by a curtain.
+  5. At a bend, what neither arm covers comes from the intact pilot: a wedge per arm (beyond the arm's end plane, on its side of the mitre), standing at the intact and damaged states. In the second fall the wedges, the two stumps at the bend and the blocks of the bend's end pieces sink under the scree. **Nothing stands at a bend at the destroyed state**, as vanilla. The re-entrant corner of 24 Dec kept a pillar and two columns there: gone in its second version.
+  6. The scree is continued past the end of an arm with the profile it has where the scree platforms end (x 8 or -10), with a relief, then mitred.
+  7. **The second fall of a two-pan piece is brought from about 150 bones to 88**: the groups that only sink become one per arm, the smallest turning blocks are attached to their nearest neighbour until 40 remain per arm (`merge_moving`).
+- `tech_biais.py`: platforms of each arm cut on the mitre, continued to it by a quad past every platform edge on the arm's end; EF lines cut on the mitre, each attached to the platform under its middle; hard line and no-go as the mitred footprint; `ground_ad` on the axis; columns at the free ends; docking lines copied from the vanilla row of the same piece.
+- Intact model of `angled_joiner` changed (`kit_biais.py`, `cuts_of`): a crenel astride each joint and one crenel of 1.284 m in the middle, the layout the two windows of the straight give.
+- `.meta` files: every dust volume and sound moved to its arm (never seen or heard in game).
+
+###### Checks without Blender, and the kit straight as the reference
+
+- `cmp45.py`: any frame of a fall against static files, five parallel projections on a 0.5 m grid; `plat45.py`: platform points against the highest surface, three states; `controle45.sh`, `assemble45.sh`. **Each check was first run on the kit straight itself**, which gives the figure to compare with.
+
+| | Kit straight | angled_joiner | Re-entrant joiners | Salient joiners | Corners v2 (ext / int) |
+|---|---|---|---|---|---|
+| Triangles intact / damaged / destroyed | 354 / 3 999 / 2 460 | 194 / 2 454 / 2 191 | 642 / 8 490 to 8 528 / 6 454 to 6 530 | 642 / 8 355 to 8 477 / 5 707 to 5 723 | 642 / 8 396 / 6 078 and 642 / 8 452 / 7 827 |
+| Bones, first / second fall | 24 / 74 | 14 / 53 | 47 / 88 | 47 / 88 | 47 / 88 |
+| Platforms per state | 4 / 7 / 23 | 7 / 5 / 15 | 13 / 19 / 51 or 52 | 9 or 10 / 15 or 16 / 47 or 50 | 9 / 15 / 45 and 14 / 19 / 52 |
+| EF lines of piece01, intact / damaged | 55 / 62 | 22 / 29 | 116 / 130 | 107 / 110 | 106 / 97 and 118 / 132 |
+| Platform points on a floor, intact, at 0.12 m | 97.8 % | 98.0 % | 98.0 % | 97.6 % | 97.1 / 98.1 % |
+| Same, damaged, at 0.6 m | 89.1 % | 98.8 % | 89.3 to 89.6 % | 87.5 to 87.6 % | 85.9 / 92.1 % |
+| Same, destroyed, at 0.6 m | 74.9 % | 69.5 % | 75.3 to 77.3 % | 74.7 to 74.8 % | 75.7 / 77.0 % |
+| First fall, start against intact (cells that differ) | 3.7 % | 2.6 % | 3.4 to 3.6 % | 3.3 to 3.6 % | 3.6 / 3.6 % |
+| First fall, end against damaged | 0.8 % | 0.2 % | 0.4 to 0.5 % | 0.6 % | 0.9 / 0.4 % |
+| Second fall, start against damaged | 10.1 % | 8.7 % | 10.7 to 11.3 % | 11.4 to 11.5 % | 11.8 / 11.2 % |
+
+- Hard line corners, `ground_ad` and column places fall on the vanilla points for all seven pieces (`angled_joiner`: the four hard corners are vanilla's to the centimetre). `[measured]`
+
+###### Found on the kit straight by these checks (installed, not changed)
+
+- **At the first frame of its second fall the walkway floor is missing on about 17 of its 20 m**: 19.5 m2 of floor instead of about 120; the top blocks have no top face. 355 cells of 4 905 differ, all seen from above. Every composed piece inherits it. `[measured]`
+- Its scree platforms (6 m triangles) are within 0.6 m of the rubble for 75 % of their points only, and stop at x = 8 (nothing on the last 2 m, under the left column). `[measured]`
+
+###### Known gaps
+
+- LODs of the broken states nearly identical from one level to the next, as on the straight.
+- Near a bend the top of the broken wall is the straight's (a 0.5 m crenel at the end of the 20 m pan), not the pilot's: a small change of shape at the impact.
+- EF lines near a bend follow the crenels of the straight, not the pilot's.
+- The scree added at the bend is smoother than the mound (seen on the city side of the destroyed re-entrant corner).
+- The terre-plein corner (20 Dec) is still on the first method.
+- Films exist for `angled_joiner` and `internal_angled_to_grid_joiner` only; no textured render.
+
+##### 21. First battle with the new pieces: crash on fire lists, rams and gate passages, 26 December 2026
+
+- Map regenerated with the kit pieces in place of the vanilla ones (5 `angled_joiner`, 3 `external_grid_to_angled_joiner`, 2 `internal_angled_to_grid_joiner`, 1 `internal_corner`, 6 + 4 stepped bastions, 5 `straight_stairs_door`): same position, rotation and height as the vanilla piece each replaced; walkway edges shared with both neighbours (8.5 m) except at the ends of sections. [measured on the compiled tile]
+- Crash a few seconds after the assault order: see `fort-tech-file/references/tech-elements.md`, "Fire emitters and their face lists". Three tech files corrected, installed in `final_mod` and both packs; no crash since. [in game]
+- Rams not moving towards `gatehouse` and `gate_damascus`: see the same file, "Passage in front of the gate leaves". Corrected; every gate destroyed by rams. [in game]
+- Checked and found sound that day: db rows of the 223 kit keys of the map, files of every replaced piece in the pack, docking lines (equal to the roman vanilla rows), 796 collision meshes.
+- `gate_damascus` is 56 m long on its diagonal. On the 10 m grid, an `angled_joiner` at TEd (780 ; 1480) and an `external_grid_to_angled_joiner` at (860 ; 1540) end 24.14 m from its centre: each overlaps the gate by 3.86 m, and the gate shares no walkway edge with anything (before them: a 4.43 m hole to the straight at 780 ; 1480). Not corrected; shortened variants proposed, not built.
+- The author reported crashes as attacker before these pieces were on the map; no dump of those exists, their cause is not known.
+- Not reported yet: siege towers on the 45 degree pieces, corners and bastions; destruction of the new pieces.
+
+### Reference: fort-asset/lessons-learnt.md
+
+#### Lessons learnt on the MK1212 Jerusalem kit (3 to 23 December 2026)
+
+Each entry: what was first done or believed → what had to be done, and the rule kept. Read it before building anything new: every line cost the author at least one iteration.
+
+##### How to work with the author
+
+| First approach | What was right | Rule |
+|---|---|---|
+| A demo on the plain straight wall | The gatehouse: it has corner chains and arcades that are hard to unwrap | Demonstrate on the hardest model |
+| Guess his style | He edits one model himself to show the change | Read his edits and write the rules before touching the others |
+| Choose between variants in words | t4: render variants A and B, then ask again | Show images of the options for any visual choice |
+| Ask several things in prose | One batch of numbered questions with a recommendation | Use the question tool, one batch |
+| Excel with decimal points, columns x, y, z | Columns x, z, y, r with a decimal comma | Placement tables in his format |
+| Rebuild packs, compile textures | "BOB and packs, I do them" | Deliver files; never build his packs unless he asks |
+| Delete old files | Move them to `_to_delete/<date>_<what>` | Never delete on his PC |
+| Generic answers about game behaviour | Measure vanilla or his own compiled models first | Never invent; say what is not tested in game |
+| md and py files in French | Plugin files in English; talk to the author in French | Language rule |
+| Read his word literally ("massif") | It meant the solid block behind the m6 walls, the bastion | Ask what a word designates when two buildings could match |
+
+##### Geometry and junctions
+- Face-by-face construction gave 3.3 vertices per point and flipped faces. Closed volumes and exact booleans give one watertight body.
+- About a hundred merlons in one union broke the boolean elsewhere. Add them after the booleans, as decor.
+- A building placed in several places (p1 / p2) does not adapt; its neighbours do.
+- A wall at a 45-degree angle against a straight wall was not what vanilla does: vanilla makes one building containing the elbow.
+- Junction defects (kerb stubs, a 1 m return, a wedge crack) were seen by the author on the assembly. Audit every junction on the assembled scene (`audit_jonctions.py`), not model by model.
+- **Vertices moved by index:** only one vertex of each decor moved and the cornice twisted. Mark vertices by identity, never by index.
+- **A tunnel proposed in plan without measuring the neighbour** ran 2.4 m into t6. Measure the free length on the neighbour's model first.
+
+##### UV, textures, chains
+- Unwrap by facade projection mixed merlons and wall in one island. Unwrap per atlas zone; arches as straight strips.
+- Break and rubble textures were tiled every 2 to 4 m and read as plain beige. Respect the atlas scale of 100 px/m.
+- Corner chains pointed to a separate atlas; they belong to the stone atlas band P9.
+- **BOB's DXT1 lost the alpha of the chains**, so the gaps came out black. Fill the gaps with real masonry, cut the overlays per block, and read the header of the compiled `.dds`.
+- An 18 m foundation squeezed onto 4.96 m of texture. Slice the "fond" zone every 4.96 m along the slope (`FOND_PIED`).
+- Renders shown with vanilla atlases without saying so. Always use his atlases, or say which ones are shown.
+- Generated source images (1774 x 887, 1254 x 1254) sat next to the atlases. A texture for the game is a power of two on both sides; resize or place the image in a power-of-two atlas first.
+
+##### Dirt
+- A façade projection put dirt in blocks between merlons. Use the 3D bake: AO, overhang streaks, washed band, foot.
+- End pieces without dirt showed a clean seam. Every piece is baked, the end pieces included, and baked with its neighbours.
+- The `.dds` was made from the image packed in the blend. Make it from the matched `.png`.
+- `.tga` files written by ImageMagick came out upside down; mask alpha was full. Write them with PIL, put the grey in the alpha, and compare each `.tga` with its `.dds`.
+- Position caches were not rebuilt after a building moved, so the dirt of its old place came with it.
+- `raccord.py` was killed for lack of memory and the shell script copied half-made masks. Process by slices, and stop the script on any failure.
+
+##### LODs
+- Welding by position then collapsing moved UVs and smoothed sharp edges: dark streaks, "melted" buildings. Use repro mode, then `fixlod_rmv2.py` last.
+- Break faces with an alpha material were dropped after LOD 2 as if they were overlays, which opened holes. Check the LODs of every state, not only the intact one.
+- Chain overlays vanished at 400 m. Missing materials are put back from the previous LOD.
+- `fixlod` hung: substituting per mesh duplicated meshes exponentially. Substitute once per material group.
+
+##### Destruction and animation
+- Hand-written trajectories looked fake ("ça tombe tout droit"). Every fall is a rigid-body simulation, timber included.
+- **The second fall did not start from the damaged state:** stray open faces made the exact boolean invert. Remove stray islands, check that kept + removed = cut volume, and run `anim_depart.py`.
+- **Checks were done on in-memory matrices instead of the delivered files.** Read back the delivered model and clip (`anim_readback.py`, `anim_controle.py`). Measure the delivered folder, which comes from the `colonnes2` run, not from `destr2`.
+- **Timber vanished at the end of the first fall:** it was absent from the damaged state. Every mesh in view on the last frame must exist in the next state.
+- **The foundation pass dragged fallen blocks to -18 m.** Exclude blocks and rubble from it.
+- **Blocks stuck in the breach of a battered wall ("elastic"):** the numbers passed, the film did not. Check the travel median and watch the film between two neighbours.
+- **The scree relief was centred 0.55 m under its platform:** noise centred on 0 minus 0.5. Centre the relief on the platform.
+- **A slab carried by a block jumped 2.75 m in one frame;** the safety tests followed only the centre. Also test the largest move of a corner of the block's box.
+- **The simulation does not give the same fall twice.** Re-validate the film after every re-run.
+- **Towers were given destruction states by mistake.** Towers and gates are indestructible; only walls and door leaves break.
+
+##### Scripts and checks
+- **A check script called without its output argument overwrote the model** (2-byte files). Every script refuses an output path of the wrong type.
+- **A wrong check gave false defects** ("timber fragment = fewer than 12 triangles"). Read `fort-qa/references/check-pitfalls.md` before trusting a check.
+- **Shell:** a one-line `for` loop failed. Write loops over several lines; never `rm` a variable path.
+- **Generators:** keep a dated backup before each change (`*_v_avant_<what>.py`).
+
+##### First tests in game (19 to 23 December)
+
+| First belief or action | What was right | Rule |
+|---|---|---|
+| "There are no docking lines" (measured on tech files only) | They are in the `models_building` row; a gate without one crashes the loading | Read the db row of the vanilla sibling, not only its tech |
+| The map crashes for lack of memory: reduce the textures | Four other causes, the last one the missing docking line of the gates | Read the crash address and the code around it before changing 139 files |
+| The EF lines of the ground-level wall were blamed, then cleared | The `parent` index of the lines was wrong | Say which diagnosis was wrong when it is |
+| Walls cannot be manned: "the terrain is no-go" | Every wall was inside the Lite Building zone | Compare the failing map with one that works (Acre), attribute by attribute |
+| A bridge with platforms, from rules read in the code | Units refused it; the relief recipe of the vanilla bridge works | A rule read in the code is not a test. Copy the vanilla asset that works first |
+| Bridges still fail: look at the bridge | Vanilla rocks with hard outlines under the decks | A hard outline acts in plan; list every outline crossing the path |
+| A scree ramp and court stairs as ground platforms inside the outline | Unreachable | Ground platforms stay outside the outline; ramps to a walkway are normal platforms |
+| Aligned platform edges "touch", so they are linked | Linked only with the same two corners | Check joints with the rule of the game (1.4 cm), on the assembled plan |
+| Tile coordinates given as TEd coordinates, twice | TEd = 2 x tile, z reversed | Convert a building the author placed and compare before sending a position |
+| Gate posed at 121.17 degrees, decimals, 1 mm from a tower: "the far end touches nothing" | The check skipped the 8-point body outlines; crash when the ram broke the gate | Check a pose against every outline of every neighbour; gates on the grid |
+| The gate crash: look at the destruction animation | "On n'avait pas de crash avec la meme animation avant" | What changed since it last worked comes first |
+| Three wall zones overlapping | Firing lines lost once the battle started | One wall, one zone |
+| A custom piece delivered as plain volumes | "C'est vraiment basique" | Kit details from the first version |
+| LODs and UVs "fine" without a separate UV check | Three UV defects found when the author asked | Run the UV check on the exported file before saying it is done |
+| Working scripts kept only in the cloud workspace | The workspace was rebuilt; seven scripts had to be rewritten | Every script that produced an installed file is copied to the PC and to this repository the same day |
+| A stale doc said the bridge scripts were "in the repository, not committed" | They were gone | Commit, or say plainly that nothing is saved |
+
+- Before a pack is replaced: TEd, WCE, the game and the launcher are closed (Windows refuses the move otherwise).
+- The author's vocabulary: "massif gateway" is the citadel massif with the tunnel, not the kit gateway.
+- A reply about a failed test ends with one discriminating question, not with three hypotheses.
+
+##### 19 Dec 2026 — straight citadel walls (block written that day, lost with the workspace, restored from the transcript)
+- A kit wall placed at an angle to its neighbours needs filler corner blocks, and these never look clean (dirt, cornice, walkway breaks). Place kit walls straight on the grid and trim the neighbouring custom blocks to meet them instead.
+- After any pose change, refresh every tool that reads poses: junction audit, per-texel dirt caches, neighbour lists for baking. A tool that stops at the first pose line silently audits the old layout.
+- A neighbour baked against an oblique wall keeps a stair-stepped dark band (the oblique edge rasterised in texels): re-bake both sides after the move.
+- Destruction film: put a citadel wall on flat ground; a sloped ground shows buried rubble as a heap before the fall starts.
+
+##### Statements of 0.9.0 that went further than the evidence (corrected in 0.9.2)
+- "The WCE export crashes on this map": every export of that night carried the malformed deployment zones; WCE was never retried.
+- "At least 10 m clear for the ram": no threshold is known; only one failing and one working case were measured.
+- "A 3.5 m link was refused by the units": widening it to 5.05 m changed nothing.
+- "BOB traces only the outer contour of a no-go area [in game]": it is a reading of the WCE doc.
+- "`citadelle_m10b` has 4 EF lines with no platform": a false alarm of a check that tests the middle of the line.
+- Rule: an evidence tag is copied from the source of the statement, never chosen while writing the rule. When writing rules from memory of a long session, re-read the passage first.
+
+##### What the re-reading of 22 November - 15 December showed (0.9.3)
+
+| What went wrong | How it was found | Rule kept |
+|---|---|---|
+| The 0.8.0 commit merged the installed 0.7.30 line with the GitHub 0.7.9 line and dropped 105 lines of rules (language, tower and gate tech audits, 8-waypoint pipes, city side of gates, slit between closed leaves, wood in broken states); the commit message did not say so | Two readers of the conversation looked for rules of 5-6 December and found them only in the git history | After a merge, compare every rule file with BOTH parents and account for each removed line in the commit message |
+| Seven files that the scripts load by path (`meta_dust.py`, `jerusalem_wall_kit.py`, `kit_final_logic.py`, `indestructibles.py`, `mk1212_dds.py`, `bc1a.py`, `atlas_layout_mk1212.py`) were never committed: the destruction generator could not run from the plugin alone | A reader noticed one; a search of the scripts for files opened by path found the others | Before each release, search the scripts for `/root/`, `spec_from_file_location` and imports of local modules, and check that each target exists in the plugin |
+| The plugin said the 10 vanilla gates have one docking line; the first reading (28 Nov) said two, and a later sentence replaced it without a new measurement | The two readings were set side by side and the table was read again: two lines, one per state of `piece01` | When two measured values disagree, measure again; never let the more recent sentence win by date alone |
+| The plugin called `citadelle_m7` "not destructible" | The installed tech has 3 states and 4 `.anim` files | The state of a building is read on its installed files, not recalled |
+| On 18 Dec the author asked whether the chains of `t1` were "trop superposées / incrusté au mur"; the answer was "not the overlap", from the generator's 12 mm, without reading the compiled model | On 24 Dec he stated the rule himself; the compiled `t1` has half its chain area coplanar with the stone | A value asked of a generator is not the value in the compiled file: positions are stored on a grid (15.6 mm beyond 16 m). When the author proposes a cause, measure it before setting it aside |
+| `lod_audit.py` was called with a model as its first argument; that argument is the output JSON, and both `piece01` models of the stepped bastions were overwritten with `{}` (24 Dec) | The header says `-- <out.json> <file> ...`; the files were re-exported and gave the same counts | Read the usage line of a script before the first call on real files; a check should never be handed a deliverable as its first argument |
+| The cumulative EF / docking list file of 19 to 21 Dec was about to be given to `packbuild4.py` for a pack that had later changes (24 Dec) | `packbuild4.py` re-fills the lists of every row whose key is in the JSON; a JSON with the two new keys only leaves the other rows alone | Give the pack builder only the keys that change |
+| A destroyed corner showed black patches on the render; three guesses (open cut planes, bad normals, shadow) before a probe (24 Dec) | Rays cast through the patch hit two coincident meshes each time: the column model and the straight's broken end piece held the same faces | When a render shows something wrong, cast a ray and read what it hits before changing the model |
+| "Oui" was the author's answer to a question offering two different next steps (24 Dec) | Taken as the first option, the one that installs nothing, and said so at the top of the reply | Do not put two actions in one yes-or-no question; if it happens, take the reading that changes nothing outside the work folder and say which one was taken |
+| The first corners got docking lines from a rule of ours ("one line per arm", "stop 8 m before a re-entrant corner"), with the note "vanilla has no docking line on its corners" (24 Dec) | Docking lines are in the `models_building` row, never in the tech; the vanilla rows give one 0.25 m segment near the middle of each pan (25 Dec) | "Vanilla has none" is only true of the file that was read. Before writing a working rule, read the vanilla value where the game keeps it |
+| The second falls of the first corners had 132 and 150 bones; nobody had counted the vanilla ones (24 Dec) | Vanilla: 30 on `angled_joiner`, 53 on the straight, 63 to 74 on the joiners, 100 at most | Count meshes, bones and triangles against the vanilla file of the same piece before delivering a fall (the rule was already in destruction-physics.md) |
+| A new check of the falls gave 10 % of differing cells on a composed piece; it looked like a defect of the composition (24 Dec) | Run on the kit straight itself, the same check gave 10.1 %: its own second fall starts without the walkway floor on 17 of 20 m | Run a new check on the reference object first; a figure means something only beside the reference's |
+| The fallen blocks of a damaged state were first taken from the straight's static model and cut again on the mitre; the fall's own blocks were cut at their start pose: the two did not match at the change of state | Baking the fall's blocks at its last frame gives the damaged state its blocks: 0.2 to 0.6 % of cells differ instead of 5 % | What a state shows after a fall is taken from the last frame of that fall, not rebuilt another way |
+| The stepped bastions kept the fire lists (`vfx_att`) of the vanilla tech while their collision mesh was rebuilt smaller (24 Dec); the game crashed a few seconds into every assault once they stood on the map (26 Dec) | A list number is a face of the collision mesh; beyond the face count the game reads outside the mesh | Run `vfxcheck.py all` before every pack; rebuild the lists with the collision mesh |
+| The crash left no report and the first static checks found nothing (26 Dec) | The Windows event gave module and offset; ProcDump (`procdump -e -w attila.exe <folder>`) gave a dump; the disassembly at the offset showed 88-byte faces and lists of u16, which pointed to `vfx_att` | When the game leaves no trace: Event Viewer for the offset, ProcDump for the dump, `scripts/pack_map/mdmp.py` to read registers and stack, objdump on the dll |
+| I gave a `procdump.exe` command as if the tool were on the PC (26 Dec) | It is not part of Windows | Give the download and the full path with any tool that is not installed |
+| Two gates had a 9 m passage between hard outlines, 3.5 and 7.1 m deep; rams did not move (26 Dec) | Vanilla and our working gateway leave 10.2 to 10.5 m | Compare the hard outline in front of the leaves with a gate where the ram works before delivering a gate |
+
+### Reference: fort-asset/open-questions-22-nov-15-dec-2026.md
+
+#### Open questions, 22 November to 15 December 2026
+
+This file lists the questions raised between 22 November and 15 December 2026 and never answered in that period (a few come from 16 to 19 December and are dated). The later ones, and the ones about the map, are in `skills/fort-siege-map/references/open-questions.md`. It comes from the re-reading of the working conversation. Each question was then searched for in the skills and agents of the plugin and in the measurements made on the installed files on 24 December 2026.
+
+Each bullet says what is known and, when the re-reading gives it, what would settle the question. It ends with one of three outcomes: `[open]` no answer found; `[answered later: <file>, <the answer>]`; `[conflict]` two values or two statements exist and nobody re-measured. A bullet marked `[open]` can hold a partial answer: only what is written is known. File names without a path are in the `references/` folders of the skills. "F14" and the like are rows of `skills/fort-qa/references/defects-seen-by-the-author-22-nov-14-dec.md`.
+
+##### 1. Campaign tile
+
+Background: `campaign-tile.md`. Nothing on the campaign side was tried in game.
+
+- Does an explicit tile (`explicit_tiles.txt`) win over the city tile that the automatic placement puts there, and does it then go through `tile_upgrades.xml`? Vanilla uses the file for Hadrian's Wall; Custom cities beta ships its own `tile_map.tiles`. Settled by: in WCE's Terrain tool, `assembly_kit\jerusalem` at origin (1210, 988), "refill", check that it replaces `eastern_city_b\minor` at Jerusalem only, then a siege in campaign. [open]
+- Are free variation names such as `crusader_medium` accepted in `tile_upgrades.xml`? Guess from the variation `large` of Custom cities. Settled by: one row and a siege in campaign. [open]
+- Which `tile_upgrades.xml` is loaded with the author's mod list? MK1212 ships none. Settled by: listing every pack of his list that holds this path. [open]
+- Is the sub-culture of each MK1212 faction as read (`att_sub_cult_roman_east` for Jerusalem, Antioch, Hospitallers, Latin Empire, Nicaea, Armenia, etc.)? Heuristic reading of `factions_tables`. Settled by: opening the table in RPFM. [open]
+- Can a city change its tile by faction or by date (Jerusalem walled in 1212-1219, then without walls)? Not in the verified rules; another mechanism would be needed. [open]
+- Is a variation "dismantled walls" wanted for Jerusalem? Asked on 28 November, no answer read. [open]
+- Does the pack exported by WCE's Terrain tool (`terrain_main_attila_map.pack`) work in game? Never tested, even by its author. Settled by: one export without any change, launched in campaign. [open]
+- How visible is the change of all the campaign battles after a re-export of `main_attila_map` (about 72 % match with the game's file)? A deduction, not looked at. [open]
+- What does the game draw where neither the tile nor its neighbours cover the ground (outfield, "far maps")? Not known, even by the authors of WCE. [open]
+- Stand-alone battle: does replacing its `lf_heights.tif` by the part of the campaign one around Jerusalem give the right horizon? Settled by: one export and a look in game. [open]
+- Does the game really turn a tile marked `random_rotatable='true'`, and was the flag changed to `false` on the author's Jerusalem tile (advised on 28 November, no answer read)? Settled by: reading the tile sheet; two sieges of the same tile with the flag on. [open]
+- Do the `Escalation 1/2/3` layers and their trigger in `campaign_variables` work on a custom tile? From the guide only. [open]
+- What does the engine accept for a city on water (Venice): canals, bridges, water depth, landing inside the city, unit paths? Settled by: a small test tile, before any modelling. [open]
+- Is there a maximum number of regions or settlements? The author believes there is a quota that The Dawnless Days met. Measured: 186 settlements in vanilla and MK1212; 156 regions in the startpos of The Dawnless Days, 206 on its map. Settled by: asking the TDD team, Da Modding Den, Agora. [open]
+- How can Krak, Kerak, Masyaf and Malta be played: stand-alone battle, tile of a nearby settlement (Homs), castle tile at its real place in the campaign battle terrain (open-field battles at its foot), or new regions (`map_data.esf`, new startpos)? No option tested. [open]
+- Does Malta stay in the scope? The Hospitallers settle there in the 16th century only (stated without a source). Asked, not answered. [open]
+- Does an army created by script during a siege (`create_force`) fight inside the city or beside it? Settled by: one scripted siege. [open]
+
+##### 2. Placement and joints
+
+- What does TEd snap on: edges and vertices of the geometry, the hard outline, or something else? Only generic modes in `TEd.AssemblyKit.exe`, `snap_mode` empty in `Ted.xml`; vanilla cannot decide (geometry, `hard01` and end platforms stop on the same line). Settled by: unticking "edges" or "vertices" in Grid and Snapping, or a trial piece whose outline is shorter than its geometry. [open]
+- Do our pieces snap in WCE's Tile tool? The rule read in its source was replayed on our files (1 014 pairs exact), never tried in WCE. Settled by: dragging two kit walls in WCE. [open]
+- Would WCE's procedural walls start from a family that is not vanilla? The documents of 28 November left it open. [answered later: `findings-22-30-november-2026.md`, no: the generated wall starts from a list of vanilla bases hard-coded in WCE, and WCE is not to be changed]
+- Do our keys `jerusalem_fort_*` work as anchors of those procedural walls? In its source, keys that contain `_fort_` and do not start with `wce_` serve as anchors; never tried. [open]
+- Two rules at a joint: a free face runs 1.0 m INTO its neighbour (13 December); geometry, outline and end platform stop on the joint line so that the piece snaps (29 November). The reading now written in `geometry.md` is "custom blocks" for the first, "kit modules joined end to end" for the second; it is still to confirm with the author. [open]
+- Does the editor round the coordinates that are typed? WCE's authors saw units stopped by an offset of 0.2 m; the tolerance read in the code is 0.0141 m in plan and 0.1 m in height. Decimals do exist on the map (`m6b` at TEd 493.383 ; 230 ; 939.683, `terrain-zones-ai.md`); whether a typed value is kept as typed is not said. Settled by: typing a decimal position and reading it back in `tile.ted`. [open]
+- Can units cross a wall that turns by an angle other than 45 or 90 degrees? No vanilla precedent. [open]
+- Does the game need platforms to share whole edges INSIDE one building? Vanilla does (0 partial link on four files, `tech-elements.md`); ours are stitched. The "same two corners" rule read in the code is stated for two buildings. Settled by: a test building with one stitched and one unstitched joint. [open]
+- Do the collinear vertices added by stitching on a platform edge matter? Vanilla platforms have none. Settled by: the same test. [open]
+- After the db lists were filled (19 December), did blue lines appear on the kit walls in WCE? Not reported. What the colours mean is known: blue = two platform edges linked, orange = a gap (`engine-facts.md`). [open]
+- What do TEd and the game do with a placed instance whose building was taken out of the packs (case: the two corner blocks of `m7`)? [open]
+- Terrain at the foot of `m7` and `m6b`: a ditch or a slope there would keep a siege tower away whatever the docking line. Settled by: looking in TEd. [open]
+
+##### 3. Textures and formats
+
+- What is the second channel (G) of the gloss map? Mean 50 against 105 in R, about 0.48 x R. Settled by: a test texture with G changed, in game. [open]
+- What do the float parameters 0 and 1 of material 63 do (2.0 / 4.0; 2.0 / 1.0)? They equal the diffuse size / 1024; `FORMATS.md` calls them "UV scale X, Y". Settled by: one model with other values, in game. [open]
+- What is the exact curve between roughness and the game's gloss? Inverted roughness is a hypothesis. [open]
+- Are the normal maps installed today in the DirectX direction? Settled by: the relief / joints correlation used on vanilla, run on each `.tga`. [open]
+- Does BOB do the channel packing of the normal map itself (R 255, G = Y, B 0, A = X)? Known since: BOB gives `_normal.tga` a special treatment by its name and writes it in DXT5; only the headers were checked (`findings-5-15-december-2026.md`). Settled by: comparing a source `.tga` with its compiled `.dds`. [open]
+- Why did BOB keep the 1-bit alpha of the author's corner atlas (DXT1, 59.7 % transparent, works in game) and not that of our stone atlas? Same model settings. Settled by: comparing the two `.tga` (alpha channel, attributes), the BOB settings and the two `.dds` headers. [open]
+- Does the stone material (63) accept real transparency? No vanilla model combines material 63, mode 1 and transparent texels; the overlays use the settings of the author's house (material 64), the fallback is material 68. [open]
+- A texture of 8192 px was never tested; no vanilla building texture is larger than 4096. [open]
+- How does the shader mix dirt map and mask, and does black mean dirty in game? The renders of early December multiplied the dirt map by about 0.4. Settled by: a mask half black, half white on one building in TEd. [open]
+- Is the dirt density of our masks enough? Vanilla has 10.7 px per metre; ours were planned at 10 to 14, the elbow piece has 22.6 / 6.5 and `e1` 33.6 / 9.2. [open]
+- The court face of the walls stays almost clean, because nothing overhangs it. Left to the author's judgement, no answer. On 19 December he reported dark bars under the cornice on the court side of the citadel (`defects-seen-by-the-author.md`, row 20). [open]
+- Contrast of the corner chains: band P9 had the same mean tint as the tower stone (185/170/148) on 4 December. Left to the author. [open]
+- Ablaq on the gates: add a dark stone zone to the stone atlas? Asked four times (5 December), not answered. [open]
+- Distance of an overlay in front of the stone: 12 mm is used, 2 mm for sills and shutters; is there flicker from afar? `agents/geometry-qa.md` flags parallel faces closer than 2 cm. Settled by: looking at a tower at 100, 400 and 1000 m in TEd. [open]
+- Do the present generators apply the random horizontal shift of the slices of the field zones? Settled by: reading the U origin of the slices on a delivered tower. [open]
+- What did the author mean by UV errors « parfois »? He gave one example, a comparison panel, and spoke again later of « problèmes de unwrap UV (arcades) ». The models were rebuilt since. [open]
+- Cost of more materials: one draw call per material is a deduction, its effect was never measured. Settled by: a frame-rate comparison with and without the timber and chain meshes. [open]
+- Does the engine draw back faces, among them the black "teeth" at the corners of `t1` in Blender? The author speaks of « backculling » as a fact; it was never verified on a test. Settled by: one reversed face on a test building in TEd. [open]
+- What does the game do with the author's floor normal map, which gives black stains in Blender under a low sun? It is a second candidate, besides the gloss map, for the black spots he saw on all platforms in TEd on 18 December. Settled by: a flat floor normal as a test, separately from the grey gloss test. [open]
+- Floor gloss without stains (`jerusalem_fort_floor_atlas_gloss_map_sans_taches.tga`, sent on 18 December): compiled, renamed to the real gloss name and looked at? `status.md` lists the floor gloss as still to compile on that date. [open]
+- Normal, gloss and specular of the door atlas: redone from the new diffuse of 16 December? Settled by: comparing the plank joints of the normal with the diffuse. [open]
+- UV2 of the compiled files against the construction blends: `gateway` (6 triangles, 23 m²) and `straight_stairs_wood` (38 triangles, 12 m²) differ, not looked at; the 28 bridging columns were not compared. [open]
+- Vanilla LOD counts of `eastern_fort_straight`: `check-pitfalls.md` gives 201 triangles at LOD 3 and 504 at LOD 2 without naming the state; the measure of the damaged state gives 372 and 1 430. Probably two different states, not verified; a first reader also notes 1 107 at LOD 0 to 36 at the last LOD for the intact wall. Settled by: counting the three states at every LOD. [conflict]
+
+##### 4. Tech file and db
+
+- What does `destruct_thresholds` 0.8 mean on a wall with 3 states? The vanilla walls have it; it is empty on the vanilla gate. [open]
+- What is the role of the region zones (`eastern_fort_straight_zone_tech.xml`)? Values measured, role not known. [open]
+- What is the role of the flag marker? Positions measured, role not documented. [open]
+- What do the fields of `SOUND_BUILDING` mean after the sound id and the position (the 4th float)? [open]
+- Meaning of the `u` field of a torch reference (296 to 303 in vanilla). Our generator numbers it on. Settled by: listing `u` for every torch of ten vanilla techs. [open]
+- Name of the 4th field (integer, 1) of a `models_building` row: not in the Assembly Kit definition. [open]
+- Are the two Overflow rows at z 6.5 and 7.5 of `eastern_fort_straight` lines of 0.5 m every metre, or two continuous lines? Both descriptions date from late November. Settled by: a dump of the vanilla EF lines. [conflict]
+- EF lines of the straight wall: 55 or 63 in the intact state? [answered later: `findings-22-30-november-2026.md`, 55 on `piece01` plus 4 on each end piece, which makes the 63 of the db row; the reading "55" of the tech on 19 December was not re-measured]
+- Meaning of the front crenel actions of the EF lines (18 to 21), and whether standing lines (action 3) are right on the sides of the gateway terrace. The firing lines of the gate next to the citadel work in battle (23 December); these side lines were not singled out. [open]
+- Does the game read the docking lines in the db table or in the tech? [answered later: `engine-facts.md`, a gate whose `models_building` row had no docking line crashed the loading, and the map loaded once the row had one: the row is read]
+- Does the game read the EF lines in the db table, in the tech, or in both? Test proposed on 15 December and not reported: one wall row with empty lists. [open]
+- Does the order of the EF list in the db row matter? The list rebuilt from the tech equals the vanilla one "à l'ordre près". Settled by: one wall with a shuffled list. [open]
+- Who fills the db lists? That BOB copies the EF and docking lines of the tech into the two `SEQ` lists is a deduction of 15 December; for the docking line it does not fit the vanilla tech of `eastern_fort_straight`, which holds none. Settled by: compiling one row with BOB and reading its lists. [open]
+- Does BOB compile a `models_building` row whose `cs2_file` has no `.cs2`? Our buildings have none, the relief bridges excepted. Settled by: compiling one such row. [open]
+- db values of our own rows, first part: what makes a tower a firing tower, and which category for the one-state citadel blocks? [answered later: `findings-december-2026.md`, the kit towers carry `gun_type` `att_tower_stone` and category `fort_tower` like the 28 vanilla stone towers, and the `massif` is `unbreachable_fort_wall`; that the towers did not seem to fire is a later question]
+- db values of our own rows, second part: hit points and `display_path`. Settled by: reading the rows of `final_mod`. [open]
+- Does the pack need `.agf` and `.model_statistics`? The vanilla packs `models`, `models2`, `models3` have none, so probably not; not tried. [open]
+- Must a tower have both arrow emitters and `gun_type` to fire? Both were done as in vanilla. Settled by: two trial towers, one with each. [open]
+- Name of the columns called by the seven `eastern_fort` angled walls: the note of 14 December says `roman_fort_bridgingcolumn_left / _right` in one line and lists `eastern_fort_bridgingcolumn_left / _right` among the 33 buildings. Settled by: reading the file references of the destroyed state in one vanilla tech. [answered 24 Dec: `roman_fort_bridgingcolumn_right` and `_left`, on all seven; `findings-december-2026.md`, section 19]
+- Read-back of `cs2rw.py`: 785 of 786 vanilla tech files byte for byte, the exception being `giant_ballista`, version 8 (28 November), or 772 of 786 (first quoted on 28 November, again on 29 November). Settled by: running the read-back again. [conflict]
+- Must a timber roof have a collision? One with a collision could block the shots of the defenders. `fort-tech-file/SKILL.md` and `agents/tech-qa.md` ask to say whether it has one, no more. Settled by: a battle on a roofed wall with and without. [open]
+- Do units pass through a timber post that stands on a platform without collision? Read in the tech, not seen in game. [open]
+- Upper parts above the collision (gatehouse merlons, tops of the Damascus towers): left as they are; effect on projectiles unknown. [open]
+- Which vanilla walls have their platform edge inside the MODELLED parapet? Ours: platform at z 0.50, parapet at z 0.60. Vanilla has the platform edge and the inner face of the parapet collision at z 0.50. Settled by: ray casts on the vanilla parapet. [open]
+- When a building stands beside a ditch, what must follow the batter down to the bottom? The outline is drawn at the width of the batter at y 0 while the foundations go 1.5 m further out at -18 m. Known since: a hard outline acts in plan, whatever is above or below it (`fort-siege-map/SKILL.md`). Settled by: units walked along a building in a ditch. [open]
+- Hard outline of the kit straight wall: it overhangs the court face by 1.2 m; on `m6b` it lies on the footprint of the bastion. Whether it was corrected is not said. [open]
+- `stairs_stone` and `stairs_wood` (lot `lot_kit_murs_v1`): one partial junction of platforms each, at the intact and damaged states, never studied. Settled by: listing the shared edges of the two techs. [open]
+
+##### 5. Towers
+
+- Do units come DOWN through the teleport pipes of a tower? They go up by the towers in game (23 December); the descent was not seen (`tech-elements.md`). Settled by: ordering a unit from the walkway to the court next to a tower. [open]
+- Does the game accept pipe exits inside the tunnel, 0.5 m from a wall (vanilla puts them outside the tower)? Units go up by the kit towers in game; where the exits stand in the installed techs was not read. [open]
+- Does the game accept a teleport pipe between two high levels (15 m walkway to a 20 m terrace)? Every vanilla passage read starts from the ground; entries on a landing at 7.5 m did not work in game, cause not isolated. Settled by: one test tower. [open]
+- Does the game show the men on the hidden part of a pipe? On `t2` they would be seen crossing the tunnel at 15.28 m. Settled by: watching a unit climb `t2`. [open]
+- Is the elbow tunnel of the corner tower a choke point? It is the only path between its two walls (18.7 m, one turn, 5.00 m wide), where vanilla has a terrace of 10.1 m plus a second path. Settled by: moving several units through it in a battle. [open]
+- Can units inside a vaulted tunnel at walkway level be seen and selected, and does a formation accept going from 8.5 m to 5 m? Not answered by what was read of the battles of 21 to 23 December. [open]
+- Does the number of emitters of a tower matter to the game (11 to 14 on a kit tower, 8 in vanilla)? Settled by: once a kit tower fires, comparing it with a version cut to 8 emitters. [open]
+- Capture smoke of the towers (15 EFFECT entries in the `.meta` of the vanilla tower): do our towers have it? The game is reported to drop the EFFECT entries of a standing piece (`engine-facts.md`, read in the code). Settled by: opening the `.meta` files of `jerusalem_fort_tower`. [open]
+- Were the tower defects of the audit of 5 December corrected: end pieces of 2.00 m for a notch of 1.95 m, bounding box, collision, emitter behind the corbel (F14, F25, F28, F30)? Settled by: reading the delivered files. [open]
+- Kit towers (straight, corner with extension, end left, end right): roof lifted off, coincident decor edges, needle triangles, still listed on 9 and 14 December. Settled by: `floating_groups.py`, the coplanar check and the triangle check on the four towers. [open]
+- Are the ground doors of the towers detailed enough (stone flashing, two wooden leaves)? "à voir si c'est suffisant". [open]
+
+##### 6. Gates and leaves
+
+- How many docking lines does a vanilla gate have, one or two? [answered later: `engine-facts.md`, two on each of the 10 vanilla gateways, for `piece01_destruct01` and `piece01_destruct02`, measured on 24 December; ours have one, for `destruct01`]
+- What does the missing second docking line do on our gates, and has the vanilla `piece01` two states? A November reading gives it two; it was not read again on 24 December. The map loads and a ram breaks our gate with one line, in game. [open]
+- What does the game do when a ram breaks a gate whose tech has no "broken gate" state? No need for a test as long as none lacks it: the leaves piece of the gateway, the gatehouse and the Damascus gate has its 2 states in the installed files (measured on 24 December). [open]
+- Does our gateway pour boiling oil? `piece05` and the keys `boiling_oil*` are measured, the link by name is a supposition. Settled by: a siege with the option on, on a vanilla gate, then on ours. [open]
+- Oil volume of the gateway: 2.2 m behind the brattice in the tech audited on 5 December (F33); the later script `tech_gateway2.py` says that it replaces the vanilla oil box by the brattice. Settled by: comparing its position with `piece05` in the delivered tech. [open]
+- Does the ram dock correctly at the end of a deep porch (6 m)? The simple gateway was broken by the ram in game on 23 December; the gatehouse and the Damascus gate are not mentioned as tested. [open]
+- Can the AI destroy only the outer gates? The author gives it as known, without a test or a source; it is his reason for the leafless inner gates. `findings-december-2026.md` has the hypothesis that a real gate with leaves is treated by the AI as an entrance to take. Settled by: asking him whether he saw it, or an AI siege with an inner gate that has leaves. [open]
+- Does the game accept a gate without a leaves piece, or are invisible, always open leaves needed? Installed that way: `citadelle_p1` (four pieces, no `piece02`); no in-game result is reported on it. [open]
+- Is it proven that no vanilla piece is a gate passage without leaves? Asserted without a listed survey. Settled by: a scan of the tech files. [open]
+- Which changes to a vanilla gate are safe (another opening clip, a portcullis, pipes inside a gate)? Ranked by judgement only. [open]
+- Do `egyptian_`, `greek_` and `persian_fort_gateway_e` follow the same dimensions as the eastern, roman and sassanid ones? Settled by: reading their techs. [open]
+- Has the gatehouse, reduced to the tower alone on 18 December, kept its two teleport passages, one on each side of the gate, as the author asked on 5 December? It has teleport doors (`findings-december-2026.md`); their number and place are not given. Settled by: counting the type-30 pipes of its delivered tech. [open]
+- Paving under the gate vault: wanted or not? The tunnel of the gatehouse of 3 December had neither slab nor platform, one sees the terrain. Asked, not answered. [open]
+- Proportions of the Damascus gate: narrower arch (one third of the central wall on the photo, more than two thirds in our model), turrets at the parapet (ours at 15 to 20 m), upper slits under them. Offered twice on 4-5 December, not answered; on 6 December the author refused to lower the facade. Settled by: a render of the two versions. [open]
+- Cut pieces of the broken closed gate: an irregular smoothed shading on the control render of 9 December, white patches seen by the author on 16-17 December. Whether it is the same defect is not established, and the look of the corrected faces (zone V4) was checked neither on a render nor in game. [open]
+- Why were the `gate_open_destruct_anim` files left out of the V4 correction of 18 December, and how many leaf files did the install of that evening replace? Settled by: counting the V4 faces of the installed `*_piece02*` models. [open]
+
+##### 7. Walls, stairs and destruction
+
+- When does the game switch the end pieces `piece02` / `piece03` to their broken state: with `piece01`, or when the neighbouring wall falls? And what becomes of them when `piece01` is destroyed? Settled by: one battle on a row of three walls, breaking the middle one, then a neighbour. [open]
+- The author asked: « si on détruit deux murs ça fait un grand trou et pas deux trous ? » Do two destroyed neighbours make one wide gap, or does a bridging column stay between two gaps? Settled by: destroying two neighbouring walls in a battle. [open]
+- May the breach of the damaged state go through the walkway in the centre, or does the whole walkway stay on the city side (breach then limited to 2.7 m of depth)? Asked three times on 3-4 December, not answered; `destruction.md` keeps the city-side rim whole. Settled by: the author's choice on two renders. [open]
+- Vanilla damaged `eastern_fort_straight`: "the breach goes through the wall in the centre" and "the walkway on the city side is kept at 15 m over the whole length", in the same table of early December; the November reading also keeps the back of the walkway. Settled by: ray casts every 0.5 m along x, at three depths. [conflict]
+- First vanilla fall of `eastern_fort_straight`: 15 blocks, 16 pieces or 31 moving meshes? [answered later: `fort-asset/references/findings-december-2026.md`, section 16, all three: the clip has 16 bones, 15 of them move, and 31 of the 36 meshes ride a moving bone (5 stay on the still root bone).]
+- End of the sinking of the base in the second vanilla fall: frame 54 in the measurement, frame 60 in one script comment. Settled by: reading the bone of the base in the `.anim`. [conflict]
+- Steepest slope the engine accepts for a walked platform. Vanilla: 30 degrees at most on the destroyed `eastern_fort_straight`, 39.8 on the stepped bastion, 41.6 on rubble elsewhere, 47.3 on a ground ramp. In game: a platform stair of 38.9 degrees was walked down; the 47 degree ramp of `m6b` was not climbed, for a cause that is not established. Settled by: a test map with ramps of 30, 35, 40 and 47 degrees. [open]
+- Slope of the vanilla ground ramp: 47.5 or 47.3 degrees? [answered later: `findings-5-15-december-2026.md`, 47.3 on `global_ground_large_ramp`, measured on 7 December in the survey of 786 vanilla techs; 47.5 was a note of 5 December]
+- Debris standing above the rubble platforms (0.3 to 0.7 m in vanilla; 0.5 to 1.8 m on ours, 2.9 m on `stairs_stone`, as of 30 November): only a visual effect, or an obstacle? Settled by: watching a unit cross a destroyed wall. [open]
+- Width of a heap: an ordinary mound stays compact (30 November), a scree spreads wider than the breach (`m6b`, 7 December). The reading kept is "two different cases"; the author never said so. Settled by: asking him. [open]
+- Do our simulated first falls travel too far? Median 12 to 15 m (the figure now used as the QA target) against about 4 m in vanilla, not measured the same way. Settled by: measuring both alike, then showing the author. [open]
+- Should some blocks of the second fall stay in view? Vanilla leaves 23 or 24 on the ground (two counts); all of ours sink. To show the author. [open]
+- Performance of the second falls (135 to 172 meshes against 98 in vanilla): never tested in game. [open]
+- Joint clips: 0.15 m of cornice missing at the first frame on 6 kit walls of 8 and on the arcaded wall; `narrow` not measured. The walls were redone by simulation afterwards; no later status. Settled by: comparing frame 0 of each joint clip with the static joint. [open]
+- `anim_depart.py` was not run on `m1` and `m3b` (9 December): is a check missing? [answered later: measurement of 24 December 2026 on the installed files, these two have one state and no `.anim`, so no fall to check]
+- `anim_depart.py` was not run on the bridging columns and the broken ends either (9 December). [open]
+- `anim_depart.py`: on every first fall 0 to 8 rays differ with the same largest gap of 3.25 m, a small common element not identified. Settled by: printing the position of those rays. [open]
+- Does an attached module (file reference) burn or break on its own? [open]
+- Slope of the kit stairs: 30 and 34 degrees (4 December), 29 and 31 (notes of a first reader), 34.8 (5-15 December), 37 to 38 (22-23 December). [answered later: `fort-asset/references/findings-december-2026.md`, section 16, read on the platform geometry of the installed tech files on 24 December: `stairs_stone` and `stairs_wood` 30.2 then 33.8 degrees, `stairs_door` and `stairs_door_toit` 34.8, `e1` 36.0, `e2` 39.5, `gate_elbow` 38.9. All the earlier figures were right for the stair they described except "37 to 38 for the kit flights", which are the court stairs.]
+- Are `eastern_display_const_wall_left` and `_right` playable in a siege? They link the 15 m walkway to the ground by ground platforms, 20 to 34 degrees, without a pipe; their outline was not described. Settled by: a dump of their outline, then a battle. [open]
+- Does the siege AI send defenders up a ramp, and do attackers who hold the wall walk down a stair into the city? Units walk down our stair in game; nothing on attackers nor on the AI. [open]
+- Does the AI treat a breach with a scree ramp as a way up to the walkway? On 22 December units did not climb the ramp of `m6b` at all; its new version is not retested. Settled by: an AI attack on a breached `m6b`. [open]
+- Does a roof over the whole walkway hide the units from the camera? Options named: cover a part of the length, or mix covered and open pieces. Settled by: looking in game. [open]
+- The open bays of the arcaded wall: does the author mind them, as he refused the portal behind the gates? Asked on 6 December, not answered. [open]
+- Stepped bastion: how does vanilla treat the foot on the high side, where the terrain rises and buries the battered base built at 0 m? Settled by: horizontal sections of `straight_stepped_up_10m_square_bastion_a`. [open]
+- Stepped bastion: tower stone above 15 m, base at 0 m, smooth flank: submitted on 14 December, not answered. [open]
+
+##### 8. Citadel
+
+- `m1` and `m3b`: destructible or not? A decision of 6 December said no, two lists of 8 and 9 December said yes. [answered later: measurement of 24 December 2026 on the installed files, one state on every piece and no `.anim`: they are not destructible]
+- `m7`: destructible or not? `findings-december-2026.md`, section 8, calls it "not destructible". [answered later: measurement of 24 December 2026 on the installed files, `piece01` with 3 states, the ends with 2, 4 `.anim`: it is destructible]
+- Top of `t3`: a full flat terrace at 24 m with a decor turret, or a playable court at 15 m with wall tops at 24 m as decor? [answered later: `fort-asset/references/findings-december-2026.md`, section 16, both are true of the installed files on 24 December: the only platforms are at 15.00 m (6 polygons, 162 m²), no pipe, no EF line, 14 arrow emitters; the model has 150 m² of horizontal faces at 24.0 m without any platform and rises to 30.0 m.]
+- Did the rebuilt towers `t3` and `t4` keep "a plain shooting tower, top not reachable" (29 November)? [answered later: `findings-5-15-december-2026.md`, yes as of 6 December: no teleport door on either, tops without platform; the current techs were not read]
+- Does a building with arrow emitters and collision but no platform at all work (`t4_minaret` as of 6 December), and a tower with platforms but no EF line (`t1`, `t2`, `t3`)? `terrain-zones-ai.md` later speaks of the walkway of `citadelle_t4_minaret`: read its current tech first. [open]
+- Can a playable tower terrace with EF lines (`t6`, 20 m) be manned? Settled by: a battle. [open]
+- Can artillery stand on a rampart platform (the bastion)? Wish of the author. Settled by: deploying one engine on a vanilla wall or tower. [open]
+- Can the minaret be left out, or be a late variant? It dates from 1635-1655, after the period, was wanted as an option, and is now part of `t4_minaret`. Offered, not answered. [open]
+- Is the citadel meant at 1.35 times the scale of the real plan (about 150 x 190 m instead of 110 x 140 m)? Asked in every reply for a while, never answered; tacitly followed. [open]
+- What does "violet: impraticable (mur avec rempart niveau sol)" mean on his plan: a solid wall without walkway, about 7 m high, as the assistant read it, or the later ground-level walls? And does the building table accept a wall without any platform? [open]
+- Do the models of 18 December still lean less under the ground than above it (the two slopes of 29 November)? The rule is written in `walls.md`; the models were not checked. Settled by: a section of the current models. [open]
+- Hard outlines of `m12` and `massif`: they overlapped their neighbours by 0.5 to 1.0 m on 14 December; whether they were clipped later is not known. Settled by: the plan check at the real poses. [open]
+- `m12` and `massif`: 14 and 11 EF lines straddling two platform polygons, with the parent of the draft; `m12` still has 14 after its face moved. Settled by: `ef_parents.py` in control mode. [open]
+- `m12`: its 6 smoke points come from the draft and were not moved with the face (2.0 m). Settled by: reading their position against the current face. [open]
+- Distance of the stair wells of `massif` from the wall edge: does "plus décalés du bord du mur" mean further than the 0.75 m of the kit? And the wells of `m12` at 4.95 m? Both asked, not answered. [open]
+- Stair of `t6` at 38.4 degrees instead of 31 because its foot tile was made flat: submitted, not answered. [open]
+- A dark band on the floor of the upper court of `t2`, never explained (6 December). [open]
+- No torches on any citadel tower (6 December): wanted or forgotten? The rule of 5 December is "smoke and torches as vanilla" on the towers and gates of the kit. [open]
+
+##### 9. Tools and working method
+
+- Are the 69 triangles (of 1 773) lost by the rmv2 add-on on the vanilla `piece01_destruct02` degenerate? "Probably", not checked. [open]
+- Does simulated cloth work on an Attila BUILDING? It goes through CS2 and BOB for ships; every building banner of the installed packs is static. Two tests proposed, none made: a flag built that way in a building scene (does BOB keep it?), or a cloth `.rigid_model_v2` in place of a compiled flag piece (does the engine simulate it?). The mod whose animated banners the author had seen was never identified. [open]
+- `fort-setup` and the scripts (absolute paths) had never been run from an empty workspace on 5 December. Settled by: a fresh conversation on the PC that holds the files. [open]
+- Does the author's session have to stay awake? Reading and writing worked once after "Switch user"; logging off and sleep were not tested. [open]
+- Were some deletions of commit `1e153a4` (0.8.0) deliberate? Its message announces none. [open]
+- Did the author confirm the two data files of the final folder (`bob_building_<key>_battlefield_buildings.xml`, `..._models_building.xml`)? [answered later: `working-models-layout.md`, another form is used: the db rows are given to him as `.tsv` next to the tables of `final_mod`]
+
+##### 10. History
+
+- What was the height of the curtain, and the shape of the merlons and parapet, of the wall of Jerusalem in 1212? Not found. The shape of the merlons was also asked of the author, no answer read. [open]
+- Was there a ditch in front of the Damascus gate in the 13th century? No source found for or against. [open]
+
+##### 11. Noted by a first reader, to re-read before use
+
+No quote and no checked evidence: the turn of the conversation is given so that it can be read again.
+
+- Turns 354 and 356: vanilla bridging column with 2 states; state 1 = broken edge at full height (stone 1.8 to 3 m wide, up to 15.2 m) plus a rubble talus to 8.6 m towards the centre; state 2 = rubble heap below 4 m. Settled by: measuring `eastern_fort_bridgingcolumn_left` / `_right`. [open]
+- Turns 354 and 356: what triggers state 2 of a column in game. `destruction-physics.md` also leaves open whether it can be reached when both neighbours are indestructible. [open]
+- Turns 354 and 356: the tech collision of the vanilla column is made for a wall 12.7 m thick, ours is 11.3 m. Settled by: reading the tech of the column. [open]
+- Turns 354 and 356: does each vanilla family have its own columns (`roman_`, `sassanid_`, `egyptian_`, `barbarian_`, `small_wall_`)? `tech-elements.md` names those of the small eastern wall only. Settled by: listing the keys of the vanilla packs. [open]
+- Turns 354 and 356: break surface nearly vertical, x = +-g(y, z) with g at most 9.55 m; the cutter is one closed volume, two overlapping volumes leave a blade of stone in the centre. Method note. [open]
+- Turns 358-366: "small-wall step 4.7 m / 2.5 m / 40 deg" and "the tech has no collision for the stair". Unclear. [open]
+- Turns 358-366: black dots at the timber joints in the damaged state. Who saw them is not noted. [open]
+- Turns 367-374: vanilla tower exits are "on the FLANKS at 15 m, with a corridor right through at 15.2 m". [open]
+- Turns 367-374: an English sentence about climbing by the towers, "we're making that standard in the mod". Its author is not noted. [open]
+- Turn 412: smallest distance between an EF line and a pipe exit in vanilla, 0.47 m; the 0.7 m of the kit would then be its own margin. `tech-elements.md` calls 0.7 m a kit margin but does not give the vanilla value. [open]
+- Turn 412: the damaged cut keeps the well kerbs whole (15.25 m, behind z 6.5); island clean-up below 0.45 m or more than 0.3 m from the body, on the stone mesh only, because stair treads are separate islands (0.3 m became 0.08 m on 14 December). [open]
+- Turn 423: the `soft` element of a tech, one "soft" collision in the damaged state of vanilla `eastern_fort_straight`; its role is described nowhere. Settled by: dumping it and searching for it in the other vanilla techs. [open]
+- Turn 423: vanilla destroyed state, "24 polys". [answered later: `findings-30-november-5-december-2026.md`, the destroyed state has 24 platforms]
+- Turn 451: the fallen blocks of the damaged state have no collision, and the author accepts it. `status.md` still lists it under "Still open". [open]
+- Turns 458 or 460: vanilla does not animate timber in a wall collapse, the wood is simply taken out of the clip. If true, our simulated timber has no vanilla model. Settled by: listing the materials of the two vanilla `_anim` models. [open]
+- Turns 555-556: a 36.7 m destructible wall in one piece had never been tested; probably outdated for `m4`, cut to 25.7 m on 18 December. [open]
+- Turn 558: tech of a destructible wall of any length = the tech of the 20 m kit wall with its ends shifted, its middle stretched and its 1 m slots re-laid every metre, 4 m period in phase with the merlons. [open]
+- Turns 560-562: `m10b` as ONE L-shaped building (author's choice): once the long pan has fallen, the corner and the return stay up as a bridging column without platform, so units cannot walk on the return any more (accepted). [open]
+- Turns 560-562: the end piece of the return of `m10b` has two identical states. On 24 December `m10b` was measured with 3 `.anim` files where the other walls have 4; whether the two facts are linked is not said. [open]
+- Turns 560-562: the cut of the destroyed state must go below the foundation (-18 m), otherwise a slab stays buried. [open]
+- Turn 564: "joint tile convention": content not given. [open]
 
 ### Reference: fort-asset/pack-folder.md
 
@@ -211,7 +1852,7 @@ Measured on vanilla `eastern_fort_*` buildings and on our kit:
 - Animation files for the transitions between states (walls) and for door leaves (gates).
 - Textures referenced by the models: diffuse, normal, gloss/specular, dirt map and the per-building dirt mask.
 
-Pieces: `piece01` is the main body. On walls and towers the joint ends are `piece02` / `piece03`; on gates `piece02` is the door leaves and `piece03` / `piece04` the ends. Follow the piece list of the closest vanilla building.
+Pieces: `piece01` is the main body. On walls and towers the joint ends are `piece02` / `piece03`; on gates `piece02` is the door leaves, `piece03` / `piece04` the ends, and on the gateway `piece05` is the vanilla oil box (our brattice). `piece05` has no animation in vanilla: a check that reports it missing is a false alarm. Follow the piece list of the closest vanilla building.
 
 ##### Rules
 
@@ -220,13 +1861,27 @@ Pieces: `piece01` is the main body. On walls and towers the joint ends are `piec
 - Keep a `_TEST` copy of every tech file until the author approves installation. Never overwrite the kit's tech in place.
 - Ship the `.blend` sources and the render sheet next to the pack folder, not inside it.
 
+##### Measured on the author's pack (14 December 2026)
+
+- In-pack layout: `RigidModels\Buildings\<key>\` for the building files, `RigidModels\Buildings\Textures\` for the `.dds`, `db\battlefield_buildings_tables\` and `db\models_building_tables\` for the two tables.
+- Models reference textures as `rigidmodels/buildings/textures/<name>.dds`.
+- Two db tables are needed per key: `battlefield_buildings` (20 columns) and `models_building` (key, display_path = the folder under which the editor shows the building, model_file `buildings\<key>\<key>_tech.cs2.parsed`, an integer, 1 on the author's rows, whose name is not in the Assembly Kit definition, then EF-line and docking-line lists; column order and vanilla values of `battlefield_buildings`: `findings-5-15-december-2026.md`, section 17). See `working-models-layout.md`.
+
 ##### To confirm before the first real pack (not verified)
 
 - Exact in-pack paths for buildings and textures: read them from the vanilla pack with the pack tool and copy the layout; do not guess.
 - Database tables needed for a new building key to appear in TEd / WCE.
-- Whether a movie-type pack is required for the editor to see the assets.
+- Whether a movie-type pack is required for the editor to see the assets. The tutorial of Mr.Jox says yes: a movie pack with ONLY the db tables for TEd, a mod pack with everything for the game, the movie pack removed afterwards (it crashes the launcher) `[doc]`. Not tried in that form by us.
 
 Record the answers here once measured.
+
+##### Measured since (19 to 23 December 2026)
+
+- The questions of the section above are answered: in-pack paths as measured on the author's pack; two db tables per key, **with a table file name of our own** (a second pack with the same db path hides ours); both a mod pack (type 3) and a movie pack (type 4) are built, identical but for byte 5.
+- The `models_building` row carries the EF and docking lists (see `fort-reverse-engineering/references/engine-facts.md`). They are kept in one json (`db_listes_*.json`) and written at pack time.
+- Pack procedure, only when the author asks: `LISTES=<json> REPLACE=1 DB=1 python3 packbuild4.py <current pack> <out>` (twice: header, then write), `packverif.py <current> <out>` must report 0 error, then the current pack is renamed `.bak_<date>_<what>` and the new one takes its place. Editors, game and launcher closed. `packbuild` only adds or replaces: a removed building must be removed from the pack and from the db by name.
+- Bridges also need a relief `.cs2` and two rows in the Assembly Kit (see `fort-modelling-rules/references/bridges.md`).
+- A building taken out of the packs is also deleted from the TEd scene: when the two corner blocks of `m7` were withdrawn (6 files and 2 rows in each db table), the author was told to delete their instances. What TEd or the game does with an instance whose model is gone is not known. `[hypothesis]`
 
 ### Reference: fort-asset/research-dossier.md
 
@@ -279,9 +1934,9 @@ Full list.
 
 ### Reference: fort-asset/status.md
 
-#### Status of the pipeline (2026-12-04)
+#### Status of the pipeline
 
-Nothing in this plugin has been tested in game yet. Everything was judged on Blender renders and on scripted checks against tech files.
+**Read 'Jerusalem status, 19 to 23 December 2026' at the end first: the map loads and is played since 21 December.** The sections before it are the journal of what came earlier; where they say 'not done' or 'not tested', the last section wins.
 
 ##### Done on the MK1212 Jerusalem kit
 
@@ -301,15 +1956,219 @@ Nothing in this plugin has been tested in game yet. Everything was judged on Ble
 - **LOD 1 to 4.** Vanilla has 4 to 5 LODs per piece. Without them no performance test means anything.
 - **Export to `rigid_model_v2`** of the rebuilt models, and the final pack folder.
 - **Door states** (open, opening, closing, broken) and the bar animation.
-- **Docking lines**, ground platforms of destroyed walls, region zones, flags: not generated by our tools yet.
+- **Docking lines**, ground platforms of destroyed walls, region zones: not generated by our tools yet (state of early December; the flag is written by `kit_fort_logic.py`).
 - **Collision** is coarse boxes and polygons; fine door collision not done.
 - **In-game and TEd tests**: none.
-- **Animations**: collapses are measured frame by frame (`scripts/kit2/anim_frames.py`, role `animator-3d`). The generator puts the fallen pieces of the first collapse into the damaged static model (as vanilla does) and rests them at -0.4 m; verified on five walls (`straight`, `stairs_stone`, `stairs_wood`, `stairs_door`, `stairs_door_toit`). Still open: second collapse 18 to 40 % above the vanilla triangle count on the four stair walls, foot rubble heap pops in at the state change, fallen pieces have no collision in the tech file, LODs not reduced, other wall variants not regenerated. Never seen in game.
+- **Animations**: collapses are measured frame by frame (`scripts/kit2/anim_frames.py`, role `animator-3d`). The generator puts the fallen pieces of the first collapse into the damaged static model (as vanilla does) and rests them at -0.4 m; verified on five walls (`straight`, `stairs_stone`, `stairs_wood`, `stairs_door`, `stairs_door_toit`). Still open: second collapse 18 to 40 % above the vanilla triangle count on the four stair walls, foot rubble heap pops in at the state change, fallen pieces have no collision in the tech file (reported as accepted by the author on 5 Dec, to confirm `[open]`), LODs not reduced, other wall variants not regenerated. Never seen in game.
+- **Simulated falls (0.7.0)**: every fall is a rigid-body simulation by rule of the author (7 December). Done and looked at on one citadel wall only (`m6b`, with its scree ramp); the generator now simulates by default, but **no other wall has been regenerated or looked at**, timber still has scripted trajectories, and a column next to a scree ramp still falls to the low kit heap.
 - **Textures**: normal, gloss and specular maps of the MK1212 atlases, final dirt map contrast, break and rubble atlases are provisional and are made by the author in Photoshop.
+
+##### Jerusalem status, 9 December 2026 (author: "on fera un kit final quand tous les models auront ete traites")
+
+- Order chosen by the author: remaining citadel buildings first (m10, m7, m12, massif, e1), then assembly and pose table, junctions, columns and ends, inclined walls and stair walls for sloping ground, final kit.
+- `m10` and `m7` done (lot v37, 299 files): both are straight arcaded walls built by `cit_mur.py` from the draft outline (config keys `citadel_m10`, `citadel_m7`; full chain in `scripts/kit2/murcit.sh <key> <half length>`: model, dirt, export, three states, two simulated falls, ends, columns, control sheets). Read the draft hard outline in the kit frame of the neighbour first: m10 was exactly the continuation of the long pan of m10b.
+- `export_s.py` must run before `destr2.py`: without the exported intact model the key is missing from `CF.NEW` and `colonnes2.py` / `bouts2.py` stop with a KeyError.
+- Open: two walls side by side each call their own bridging column at the same place (what the game does is unknown); `m12`, `massif`, `e1` wait for choices of the author.
+- `jerusalem_citadel_fort_straight` is kept as a generic wall (author, 9 Dec).
+- Gate leaves: all piece02 files of the three gates made from the vanilla curves (see `fort-modelling-rules/references/doors.md`), not installed.
+
+##### Jerusalem status, 13 December 2026: every citadel building is rebuilt (lot v39, then v40)
+
+- Author, 13 Dec: `massif` and `m12` indestructible, `e1` one state like `e2`, all three "from the draft shape".
+- `e1`: straight flight of 60 steps from the court to the bastion (`cit_e1.py`, `tech_cit_e1.py`), cut along the slanting face of m6c north of the bastion.
+- `m12` and `massif`: solid blocks at 15 m with parapets, battered base where the draft had one, a ground door with porch, a landing at 11.4 m with two windows and a stair well to the terrace (`cit_bloc.py`, one SPEC entry per block: world polygon, per face parapet / batter / kerb, door, blind bays, joint tiles; `tech_cit_bloc.py`). massif keeps its three joint tiles (towards m10, p2, t6).
+- Author, 13 Dec 23:01: massif must have the two doors, two corridors and two stair wells of the kit wall `jerusalem_fort_straight_stairs_door`. Done in lot v40 (`door=dict(..., style='kit')` in the SPEC of `cit_bloc.py`): same dimensions as `straight2.py`, doors at ground level, six pipes. m12 keeps the single door of the draft until the author says otherwise. Lesson: when the kit already has a validated module for a function (door with teleport), use it before copying a draft.
+- A block is built in the frame of its door face and turned after the booleans (`piece('piece01', b01, M=MAT[DI])`); what stands on a surface made by a cut (kerbs on the carved terrace) goes in a third collection united after the cuts (`boolean3`).
+- 13-14 Dec, lot v42: m12 gets the kit doors too; because its door face carries a parapet, its wells stand as an island behind 4.0 m of free walkway (`w0=4.95`). Junction corrections asked by the author: m1 loses its court kerb against m12, massif and m12 run 1.0 m into t6 / t1 (0.5 m into p1), m6c has its court face on the line of the bastion so that e1 is straight. Junction audit of the whole citadel written (see `fort-modelling-rules/references/geometry.md`, Junctions); still open after it: slot bastion / t4_minaret (0.75 to 0.9 m wide, down to the ground), m10b / t1, wedge m7 / p2 (two different angles), and smaller ones listed in project doc 23v section 5.
+- 14 Dec, lot v43: pocket bastion / t4_minaret / m4 filled (ear of the bastion up to z -103.3); wedge crack m7 / p2 closed by posing p2 0.1 m further along the axis of m7 (kit origin 9.827, -29.674; pose data, no file of the lot changes), neck of massif run 0.5 m into p2. The other lines of the audit were inside corners. Open: return of about 1 m between m6c and m7, rear kerb of p1 against m12.
+- 14 Dec, lot v44 and kit gateway lot v14: the cut that removes the wall parapet behind the fore-block of the gateway was narrower than the copings; six pairs of 0.02 m lips floated over the terrace of the kit gateway, p1 and p2, and the end pieces kept the same lips attached. Cut widened in `gateway2.py` (piece01 and both ends). Damascus gate: three ottoman merlons of the central block are enclosed in the turret (66 hidden triangles, not visible, left as is). Gatehouse: no floating group.
+- 14 Dec, lot v45 and kit gateway lot v15: striped faces on the gateway, p1 and p2 fixed (back of the brattice roof was role `x`; end of the cut merlons of pieces 03 / 04 was `walk`, then `courtine`, now `parapet`). The two UV scans over the 38 models list 85 off-scale faces in 14 models and 9 collapsed faces reached from outside in 3 (m10b, straight_stairs_door, straight_stairs_door_toit): NOT reviewed, some are hidden joint faces; to read one by one in the assembled citadel.
+- 14 Dec, lot v46: UV review in the assembled citadel. 97 candidate faces, 24 reached from outside. Fixed in `kit2_lib.finish` (three rules, see geometry.md) and e1, e2, m1, massif, m6c, t1, t2 rebuilt: 22 of the 24 gone. LEFT: m10b, two wall end faces whose top 1.7 m shows above the neighbours (destructible wall: rebuilding it re-runs the physics falls validated on 7 Dec; waiting for the author's decision). Kit models not rebuilt: tower_corner (24 faces, crossing vaults and 45 degree door arches), tower destroyed state (5), straight_stairs_stone (2), straight_stairs_door and _toit (4 collapsed each); the last three should clear at their next rebuild with the new lib, tower_corner needs the vault components split by axis. t1 has a flush stone threshold (14.75..15.0) under m1's walkway at its south tunnel mouth: coplanar, possible z-fighting, not checked in game.
+- 14 Dec afternoon, lot v47 (decisions of the author: m7 court face continuous, m10b rebuilt, gate leaf choices confirmed, corbels to lighten, steps 1 to 5). Done: m7 with an oblique court face (`ci_taper`), m10b end faces repaired, both falls re-simulated and filmed, to validate again; pose table v47; dirt with neighbours for 21 buildings of 22 (not m10b); gate tech and `.meta` fitted to our leaves (`vantaux_tech_v1`); columns and broken ends of every wall checked on the game files (112 files: nothing floating in view); kit walls with physics falls in `lot_kit_murs_v1` (360 files) and `citadel_fort_straight` copied from it; vanilla 45 degree walls and stepped bastions measured (doc 25). NOT done: corbels (four shapes rendered on t6, waiting for the author's choice: now 4 908 triangles; chamfered noses 4 332; one quarter round 4 038; chamfered and one corbel every 1.65 m 3 532); pilots of the 45 degree wall and of the stepped bastion; kerb stubs and the p1 kerb against m12; t1 threshold; visual check of every column.
+- Before copying a draft, measure it: tech dump (platforms, pipes, EF lines by action and direction), horizontal sections of the model at several heights, list of faces in a box. The hard outline of these drafts was 2 m outside the real faces.
+- The plan of the citadel (`cit_plan_logique.py`) now shows 22 rebuilt buildings and no draft. Next: assembly and pose table, junctions and dirt with neighbours, columns and ends, sloping-ground walls, final kit.
+- Nothing is tested in game.
 
 ##### Known portability debt
 
 The scripts in `scripts/` were written on one workstation and still contain absolute paths (`/root/w/...`), a Blender 4.3 Python venv path and the Jerusalem kit keys. They are the reference implementation of the rules, not yet a parametrised tool. Making them city-agnostic (config file per kit, relative paths) is the first engineering task of v0.2.
+- 14 Dec evening, lot v48 (decisions of the author: check dirt continuity between every pair of neighbours, p1 / p2 being one model the others adapt; corbel shape D; the seven angled walls solid on the city side; the vanilla stepped bastion as pilot). Done: dirt level-matching of the whole citadel (bands off by more than 25 / 255: 51 to 9), corbels D on t1, t2, t3, t6 (rebuilt before the matching), intact state of the 7 angled walls and of the stepped bastion up / down in `lot_kit_biais_v1`. Open: their tech files, damaged / destroyed states and falls; streak pattern under parapets across a joint; wall-to-tower-flank joints (not on a common plane) are not matched.
+
+##### Jerusalem status, 15 to 18 December 2026 (version 0.8.0)
+
+- **Installed on the author's PC** (`working_models`, `final_mod`): 68 buildings of the kit and the citadel, with tech, LODs, dirt masks and db lines. The author compiles textures with BOB and builds the packs. **Nothing is tested in game.**
+- **Citadel, 15 Dec:** the gate is now a 9 m tunnel through the massif. The kit arcaded wall takes the place of p2.
+- **Citadel, 16 Dec:** battered bases redone as | / |. Foundations unwrapped along the slope (`FOND_PIED`).
+- **Citadel, 18 Dec (after the author placed it in TEd):**
+  - south-west block moved 11 m; m4 shortened;
+  - t4 cut by 4 m; m3b aligned on e2; t1 shortened by 2 m;
+  - p2 (kit wall) and m7 on one line at 10 degrees, with two fixed corner blocks;
+  - placement table `placement_citadelle_TEd_18dec_v2.xlsx`.
+- **Gates, 18 Dec:** the gatehouse is the tower alone on a 20 m module; the Damascus gate is cut at its tower faces. Cut faces of the broken leaves get zone V4.
+- **Every model, 18 Dec:**
+  - foundations at -18 m;
+  - LODs rebuilt (`lods_rmv2.py` repro), then the final pass `fixlod_rmv2.py`;
+  - fallen blocks of the damaged walls restored after the foundation pass;
+  - timber that vanished at the end of the first fall added to the damaged state.
+- **Animations:** 0 jumps on every fall. The ends of the falls match the next state, except the stumps replaced by the columns.
+- **Textures still to compile with BOB:** stone atlas (4 maps: chain band filled) and floor gloss.
+- **Ground-level wall (`terreplein`), straight model:** three states, columns, tech, terrain material, film of the falls. Not installed. **The corner is not built**: the destruction chain must first learn to cut a two-pan wall.
+- **Still open:**
+  - one dirt band above 40 / 255 on the citadel;
+  - floor specular (median 127 vs 37 in vanilla);
+  - the timber added to the damaged state is missing from the second fall;
+  - the 2 stepped bastions (two states), the two 90 degree corners and the five 45 degree pieces (three states) were finished and installed on 24 and 25 Dec, not seen in TEd, not tested in game. `final_mod_en_attente` is empty.
+
+##### Jerusalem status, 19 to 23 December 2026 (version 0.9.0): first tests in game
+
+**Seen by the author in battles:**
+- the map loads (21 Dec) and the kit walls block, can be manned and joined (after the Lite Building zone was reduced);
+- units line up on the ground-level walls (22 Dec);
+- the tunnel through the citadel massif is walked (22 Dec);
+- bridges on the relief recipe: flat, half, half ramp 12 (22 and 23 Dec);
+- the gateway next to the citadel breaks under the ram without a crash, on the grid at 135 degrees (23 Dec);
+- firing lines usable in battle on the gate, the elbow piece and the diagonal row, after the wall zones were redrawn (23 Dec);
+- the stair of the elbow piece is walked down.
+
+**Failed in game, corrected, not retested:** citadel stairs e1 and e2 (foot not between consecutive outline corners), the breach ramp of m6b (ground platform).
+
+**Failed in game, no fix:** door walls with teleport entries on a landing (units take the towers); units prefer towers to any walked stair to go up.
+
+**Open:**
+- towers that do not fire (capture points to link, author, in TEd);
+- ground-level walls: no firing lines during deployment, present in battle;
+- `citadelle_m10b`: `ef_parents.py` reports 4 EF lines "with no platform under them". **This is a false alarm of the check** (it tests the middle of the line): two 0.5 m lines of the end pieces overhang the edge of their platform by 0.4 m on the joint side. Author's rule: do not add a platform there (it would overlap the neighbour's and break the shared edge); if anything, move the line back and update the db list;
+- two long bridge ramps and the half ramp of 15 degrees untested;
+- the second outline of the two armenian sabats is patched in the delivered tech only, to redo after each BOB compile until the Max objects are renamed;
+- Kit straight wall, found on 24 Dec by `b45/cmp45.py`: the walkway floor is missing on about 17 of 20 m at the first frame of its second fall (seen from above only); every piece composed from it inherits this. Not corrected.
+- The terre-plein corner (20 Dec) is still on the first composition method (blocks kept whole across the diagonal, full docking lines).
+
+**Installed:** 77 tech files of the kit and the citadel; packs `crusader_models` (movie) and `crusader_models_mod` (mod) built on request with `packbuild4.py` and read back with `packverif.py`.
+
+**Now done, against the list 'Not done' at the top:** LODs, rmv2 export, door states, db lists of EF and docking lines, the pack folder, in-game tests.
+
+**0.9.1 (24 Dec):** the scripts lost with the workspace are recovered from the transcript (`scripts/MISSING_SCRIPTS.md`); compiled, not re-run.
+
+**0.9.2 (24 Dec):** the session of 15 to 24 December was re-read turn by turn for rules, limits, observations and open questions never written down: five new reference files (`fort-siege-map/references/`, `fort-qa/references/defects-seen-by-the-author.md`, `findings-december-2026.md`), and the statements of 0.9.0 that went beyond the evidence corrected (list at the end of `lessons-learnt.md`). The three stretches of 16 to 19 December left out at first were re-read afterwards (door textures, floor gloss and V4 deliveries, packs and db lists).
+
+**0.9.3 (24 Dec):** the rest of the working conversation, 22 November to 15 December, was re-read the same way (the whole conversation is now covered). New reference files: `fort-siege-map/references/campaign-tile.md`, `fort-asset/references/findings-22-30-november-2026.md`, `findings-30-november-5-december-2026.md`, `findings-5-15-december-2026.md`, `open-questions-22-nov-15-dec-2026.md`, and `fort-qa/references/defects-seen-by-the-author-22-nov-14-dec.md`. They were checked statement by statement by agents that did not write them (844 statements, 48 corrections). Almost nothing in them was tested in game: the first battles date from 19 December. Three things were found on the way: (1) the 0.8.0 commit had dropped 105 lines of rules of 5-6 December; 64 are restored under headings marked "restored in 0.9.3 from 0.7.9", 41 were overtaken and stay out; (2) seven files that the scripts load were never committed; they were on the author's PC and are now in `scripts/tech/` and `scripts/atlas/` (compiled, not run); (3) measured on the installed files on 24 December: `citadelle_m7` is destructible (3 states), `m1` and `m3b` are not; the vanilla gateways have two docking lines, one per state of `piece01`, and ours one. The four conflicts left open by the re-reading (kit stair slope, top of `t3`, what the arrow slits read as black, vanilla falling pieces 15 or 31) were measured the same day on the installed files (0.9.4) and are closed in `findings-december-2026.md`, section 16; two things came out of it that nobody had written: the compiled stone atlas DOES carry a 1-bit alpha (its transparent texels decode as black), and 54 of the 946 platform polygons of the installed tech files store a normal that differs from their geometry (the vanilla files read have none). Not done: nothing was re-run or re-exported.
+
+**0.9.4 (24 Dec):** measurements only, no rule changed by decision. Stair slopes per building, top of `t3`, the texel the arrow slits read, the bones and meshes of the vanilla falls (`findings-december-2026.md`, section 16). Corrected everywhere: the compiled stone atlas carries a 1-bit alpha and its transparent texels decode as black (the statement "compiled without its alpha" was wrong); the masonry fill of band P9 exists only in a `.tga` that was never compiled; "37 to 38 degrees" was the slope of the court stairs, the kit flights are at 30.2 to 34.8. New and open: 54 platform polygons store a normal that differs from their geometry.
+
+**0.9.5 (24 Dec):** rule of the author on corner chains: the plates stand off the wall, never embedded in it. Measured on the installed models: stored positions sit on a grid (7.8 mm between 8 and 16 m from the origin, 15.6 mm between 16 and 32 m), half the chain area of `citadelle_t1` is coplanar with the stone, and at LOD 3 and 4 the simplified stone passes in front of the plates on `t3`, `p1`, `t1`, `gatehouse` and `gate_damascus` (`findings-december-2026.md`, section 17; `uv-atlas.md`). New checks: `scripts/checks/chain_offset.py`, `scripts/checks/platform_normals.py`. 0.9.6 adds `scripts/checks/chain_push.py` and the test copies of five models with the plates moved off the stone (`working_models/_TEST_chaines_decollees_24dec`). Not fixed: no installed model was changed. Under test in game by the author: ten tech files with recomputed platform normals (test packs of 24 Dec, `final_mod` unchanged).
+
+**0.9.7 (24 Dec):** the author asked whether a gatehouse with a drawbridge is possible. Reading of the vanilla gate files and open questions in `fort-modelling-rules/references/doors.md` (last section) and `fort-siege-map/references/open-questions.md` (A11). Nothing built, nothing tried.
+
+**0.9.8 (24 Dec):** state of the files only, no rule changed. The ten tech files with recomputed platform normals and the five models with the chain plates moved off the stone are installed in `final_mod` (on the author's yes, 14 h 15), after a morning in the two crusader packs of `data`; `final_mod` and the two packs are identical for these fifteen files. The copies of the ten tech files in `<key>/compiles` are still the former ones. The author answered "ça m'a l'air bon" to the report on the regenerated map and did not say what he saw in game: nothing about these two corrections is tagged `[in game]`. Map: regenerated by the author on 24 December and delivered as `jerusalem_test11.pack` (four `sassanid_fort_straight` replaced by kit straights, four `bridge_stone` spans added); checks of `fort-siege-map/SKILL.md` section 7 passed on the compiled tile, with three leftovers already present in `test10` (wall zones 1 and 6 overlapping on 16 m2, six decorative narrow walls and one platform of `citadelle_m1` outside every wall zone, the hard outline of one `simple-wall-big` over about 1 m of the top end of the al-Aqsa half ramp). Not tested in game by us.
+
+**0.9.9 (24 Dec):** the two stepped bastions are finished with two states, as vanilla, and installed in `final_mod` and in the two crusader packs on the author's yes; not seen in TEd, not tested in game. Vanilla stepped bastion read again (tech, damaged model, fall). New scripts: `kit2/refait_marche.sh`, `marche_destr.py`, `tech_marche.py`, `assemble_marche.sh`, `vue_rmv2.py`, `checks/platform_points_on_floor.py`. Decision of the author for the next step: the seven angled walls destructible as vanilla (not started; the cut of a 45 degree pan is still to be worked out). See `findings-december-2026.md`, section 18.
+
+**0.9.10 (24 Dec):** the two 90 degree corners of the kit (`external_corner`, `internal_corner`) are finished with three states, as vanilla, and installed in `final_mod` and in the two crusader packs on the author's yes; not seen in TEd, not tested in game. Vanilla angled walls read (3 states, `roman_` columns, `ground_ad`). New scripts: `kit2/coin_etats.py`, `tech_coin.py`, `refait_biais.sh`. The terre-plein corner installed on 20 Dec very probably has two of the defects corrected here (groups crossing the diagonal, corner stumps vanishing at the end of the second fall): not checked, not redone. Next: the five 45 degree pieces. See `findings-december-2026.md`, section 19.
+
+**0.9.11 (25 Dec):** the five 45 degree pieces (`angled_joiner` and the four joiners) are finished with three states and installed in `final_mod` and in the two crusader packs on the author's yes; the two 90 degree corners were redone the same way and replaced on his yes. Not seen in TEd, not tested in game. New general composer `scripts/kit2/b45/` (arms of the compiled straight, clipped and capped blocks, blended rubble, bones merged to 88) and checks without Blender (`cmp45.py`, `plat45.py`), each run first on the kit straight as a reference. Vanilla read: docking lines of two-pan pieces are one 0.25 m segment per pan (in the `models_building` row), second falls have 30 to 100 bones, columns only at the free ends. Correction: the docking lines given to the first corners were a working rule of ours, not vanilla. Found on the installed kit straight: walkway floor missing at the start of its second fall. See `findings-december-2026.md`, section 20.
+
+**0.9.12 (26 Dec):** first battle on the map with the kit pieces replacing the vanilla ones. A crash at every assault came from fire lists pointing outside the collision mesh (stepped bastions, `citadelle_m6b` state 3): corrected, checked on the 446 tech files of the pack, no crash since. Rams did not move towards `gatehouse` and `gate_damascus`: passage between hard outlines widened from 9 to 10.54 m, every gate destroyed by rams. Five tech files installed in `final_mod` and both packs. Open: the two pieces overlapping `gate_damascus` by 3.86 m; siege towers on the new pieces and their destruction not reported yet.
+
+### Reference: fort-asset/working-models-layout.md
+
+#### The `working_models` folder (author's layout, 14 December 2026)
+
+The author asked for one clean tree on his PC. Everything delivered goes there; nothing is delivered loose in other folders.
+
+```
+working_models\
+  <key>\                       one folder per building key (bridging columns included: one folder each)
+     <key>.blend               the model re-read from its compiled files, game shader imitated
+     compiles\                 compiled files ready to import, every file name starts with the key
+     captures\                 render sheets and videos
+  citadelle\                   the assembled citadel: citadelle.blend + captures\
+  Textures\                    the author's .tga (copied from his Assembly Kit Textures folder, never written back)
+     a_traiter\                textures the models call that are NOT yet in his Assembly Kit Textures folder
+     gabarits\                 one template per texture (png, psd when it exists) + atlas layout json
+  final_mod\                   to merge into his existing mod; same structure as his pack: db\ and RigidModels\Buildings\
+  docs\  _references_vanilla\  scripts\
+```
+
+##### Key naming (decided 14 December 2026)
+
+- Kit: `crusader_jerusalem_fort_<piece>`.
+- Citadel: `crusader_jerusalem_fort_citadelle_<piece>`.
+- A rename is done everywhere at once with `scripts/kit2/reorg.py`: folders, file names, the dirt-mask path inside every `.rigid_model_v2` (text field, zero padded, patched in place), the bridging-column keys called by wall tech files (`pieces[]/destructs[]/file_refs[]/key` and `/file`), mask file names. Check afterwards that no old key string remains in any compiled file.
+- Atlas names are the author's and are never renamed.
+- Longest vanilla key: 56 characters. Ours reach 66. Whether the game has a limit is NOT known: say so.
+
+##### Blend files
+
+- Built by `scripts/kit2/wm_blend.py` from the compiled files (LOD 0), one collection per compiled file, only the intact state visible. Blender 4.3.
+- Textures are linked relative (`//../Textures/...`), not packed.
+- Materials imitate the author's shader in `jerusalem.blend`: diffuse to Base Color (and Alpha), metalness to Metallic, gloss_map inverted to Roughness, normal through a Normal Map node, specular to Specular Tint, roughness to Displacement height (midlevel 0.5, scale 0.5).
+- Added for `tiled_dirtmap` materials: dirt map on UV1 (tiled 2 x 4) mixed by the building mask on UV2. The game's exact blend is not verified.
+- `scripts/kit2/wm_citadelle.py` assembles the citadel from the intact compiled files with the poses of `cit_ensemble.py`.
+
+##### Textures
+
+- Compiled models call four maps only: diffuse, normal, gloss_map, specular (measured on our files and on the author's 472 models). roughness, smoothness, metalness serve his Blender shader and BOB; no model names them.
+- The author works in `.tga` with plain RGB tangent normals. A normal laid out like a vanilla `.dds` (x in alpha, y in green, red 255) renders black in Blender: convert before handing a `.tga` to him, keep the original beside it.
+- Audit every texture for the seven maps he listed (diffuse, gloss_map, normal, roughness, smoothness, metalness, specular) and say which are missing; write it in `Textures\LISEZMOI_textures.md`.
+
+##### final_mod and db
+
+- Structure measured on his pack: `db\battlefield_buildings_tables\`, `db\models_building_tables\`, `RigidModels\Buildings\<key>\`, `RigidModels\Buildings\Textures\`.
+- Only keys that have a tech file go in `final_mod`. List the ones left out.
+- He enters db rows by hand: give him the rows as `.tsv` next to the tables (`scripts/kit2/wm_docs.py`), never a binary table.
+
+##### PC clean-up rules given by the author
+
+- Never touch the game folder (assembly_kit, data...), `Inspi`, `jerusalem_blend`, nor the loose files at the root of `attila modding`.
+- Old folders we created go to `_to_delete` (move, never delete). Folders whose origin is not certain are listed for his decision.
+
+##### Defects found while tidying (15 December 2026) - check them on every delivery
+
+- List the textures a delivery calls by reading the paths inside every `.rigid_model_v2`, never from memory. This found 24 door-leaf files still calling an atlas name that no longer existed (`jerusalem_citadel_vantaux_atlas_*`); they were repointed to `jerusalem_fort_doors_atlas_*` in place (shorter name, field padded with zero bytes, file length unchanged).
+- A `.tga` handed to the author must read identical to its `.dds` (open both, compare pixels). Our trial `.tga` and dirt-mask `.tga` were stored upside down while the `.dds` were right; in Blender the dirt then shows as hard rectangles instead of streaks under the crenels.
+- Dirt in the blends uses the same formula as the earlier review renders: dirt map on UV1 tiled 4 x 4, multiplied by (0.42, 0.38, 0.33), mixed over the diffuse by (1 - mask on UV2).
+- A shell script that is already running does not pick up a step appended to its last line: launch the added step by hand.
+
+##### Blender material defects found on 15 December 2026 (author's report: "big texture and dirt bugs")
+
+- One material per dirt mask. `wm_blend.py` cached materials by atlas name only, so in the assembled citadel every building got the mask of the first building loaded: hard dark rectangles, striped minaret, dark roof slabs. The material name now carries the mask key. Per-model blends were not affected (one mask per building). Check after any assembly: every object's mask image equals the mask its compiled file calls.
+- Diagnose a "dirty texture" report in this order, with one preview render each: diffuse only, mask only (as base colour), diffuse + dirt, then the full shader. The mask-only view shows a wrong mask at once.
+- Before blaming the masks or the UVs, compare with the construction blend: UV2 per triangle (BVH nearest point, barycentric UV) and mask pixels. Here both were identical; the defect was only in the material.
+- Normal map images must be Non-Color.
+- `cit_cycles.py`: Cycles beauty views of the citadel lit only by the Sky Texture (Nishita), two cameras placed after the author's reference photos.
+- Delivered masks must be compared with the construction blend before every delivery: for each key, mean absolute difference between the delivered `.dds` and the mask image used by most visible faces of the `_sale.blend` (expected below 5 on 255; t1, t2 and p1 were at 37 to 43). `masks_dds.py` used to take the first image named dirtmask in the blend; a rebuilt building keeps its old bake as a second image and a blend can hold neighbours' masks. It now takes the image the visible faces use.
+
+- Back faces are made transparent in the review materials, as in the construction blends. Whether the game culls back faces on these materials is not verified.
+
+##### Kerbs and masks, 15 December 2026 (afternoon)
+
+- Author's rule: the kerb on the court side is continuous, meets the neighbour's kerb in an L at corners, with no stub running on and no hole.
+- Check on the assembled site with a height map (ray cast from above, 0.15 m step): `controle_rebord_carte_hauteurs.py` then `controle_rebord_analyse.py`. Use only the largest enclosed ground component as the courtyard: single cells with no ray hit are cracks between two buildings, not courtyard, and gave three false holes.
+- Stub test: kerb cells (15.12 to 15.3 m) farther than 0.5 m from any drop. Kerbs around stair wells are intended.
+- `cit_bloc.py`: `kerb_end1` on a face stops its kerb at a given distance past the END vertex of the face. Local x runs from the start vertex; check on the built mesh which end moved before running the whole chain.
+- A dirt-mask `.dds` is made from the matched `.png` written by `salissures_tout.sh` in `geo/kit2/`, never from the image packed in the construction blend (that one can be the raw bake, an old bake or a neighbour's mask). Two keys that share a model (p1, p2) still have their own mask, baked with their own neighbours.
+- `reorg_un.py`: one rebuilt building into `working_models/<key>/compiles`, same renaming as `reorg.py`; the former files are kept aside.
+- Author's decision (15 Dec 2026): gates p1 and p2 keep ONE model. A junction defect at one of them is fixed on the neighbour, not on the gate. Done for m12: its court face went back 2.0 m to the end face of p1, so the rear kerb of p1 ends at the corner where the parapet of m12 starts.
+- When a face of a block moves, its tech (built from the draft tech) must follow: cut the draft platform polygons along the new face, move the firing rows of the parapet by the same distance, rebake the dirt of the block AND of every neighbour whose hidden faces changed, then rerun the dirt matching.
+- Author's decision (15 Dec 2026): in the blends the floor normal map stays at full strength, as in his shader.
+
+##### Installing a rebuilt building (as done on 18 December 2026)
+
+1. **Rename** the lot folder to the new keys with `install/reorg_un.py <lot>/<old key> <tag>`. It renames the files, the dirt-mask path inside each `.rigid_model_v2` (same field length) and the column keys called by the tech. The old compiled files go to `compiles_avant_<tag>`.
+2. **Mask:** `.dds` DXT5 and `.tga` written with PIL (see `fort-modelling-rules/references/dirt.md`). The `.dds` goes in `final_mod/RigidModels/Buildings/Textures`, the `.tga` in `Textures/a_traiter/dirtmasks`.
+3. **db rows:** one line per building in `final_mod/db/...`, as a file that says what to put in each field. The author types them into his tables.
+4. **Check after copying:**
+   - every installed file is identical to the container (md5);
+   - every tech exists;
+   - every piece cited by a tech has its model;
+   - no model folder is without a db line.
+5. **Replaced files** go to `_to_delete/rangement_2026-12-15/remplaces_<date>_<what>` on the PC. Never delete. Append the step to `final_mod/LISEZMOI_final_mod.md`.
+
+- **`final_mod_en_attente`** holds the db lines and masks of buildings that have no tech or no destruction states yet. Empty since 25 Dec 2026 (bastions, corners and 45 degree pieces are in `final_mod`). Put a building's lines and masks back into `final_mod` with its models when they are finished.
+- **Replacing files already in the packs** (`packbuild4.py` with `REPLACE=1 DB=1`): every pack entry that has a file of the same name in `final_mod` is taken from `final_mod`. First compare all of `final_mod` with the pack (25 Dec: 1 283 files, 0 different), then copy the new files, build, and compare the new pack with the old one entry by entry: only the files meant to change, and the db table, may differ.
+- **Never create a folder inside `final_mod/Textures`.** One was created there by mistake and moved to `_to_delete`.
+- **The author compiles with BOB and builds the packs himself.** Do not rebuild them unless he asks.
+- The corrected leaf models of 18 Dec 2026 (`*_piece02*`, except the `gate_open_destruct_anim` files) were sent to the PC and their install was run with a guard: a file on the PC is replaced only when it still has the checksum of the last delivered version, otherwise it is skipped as modified by the author; the old files are saved (`remplaces_18dec_soir`). The commands were run; how many files were replaced is not shown. `[measured]`
 
 ## Skill: fort-modelling-rules
 
@@ -329,12 +2188,20 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 4. **Oblique parts** are built in a local frame, then moved. After moving, force positive volume and verify the normal direction with a check.
 5. **Openings are organised, never random.** Registers, vertical alignment, centred or evenly spread, symmetric. Read `references/openings.md` before placing a single slit.
 6. **Every walkable place is at least 4.0 m wide.** Below that it is unplayable: change the circulation, do not widen a little. See the `fort-tech-file` skill.
-7. **Corner chains on the main outer corners** of every tower-like body, as transparent overlay plates (atlas band P9), and they receive the dirt of the wall under them.
+7. **Corner chains on the main outer corners** of every tower-like body, as transparent overlay plates (atlas band P9); they receive the dirt of the wall under them, and **they stand OFF the wall, never embedded in it** (author, 24 Dec 2026: "pour ne pas avoir de bug elles doivent être décollé un peu du mur et pas incrusté"). The gap must survive the export: two steps of the grid on which positions are stored, that is 15.6 mm when the plate is less than 16 m from the model origin and 31.2 mm between 16 and 32 m, at every LOD. Check with `scripts/checks/chain_offset.py`. Read `references/uv-atlas.md`.
 8. **UV per atlas zone**, no stretched or repeated texture. Read `references/uv-atlas.md`.
 9. **Dirt on every piece**, baked in 3D. Render sheets always show atlas + dirt. Read `references/dirt.md`.
 10. **Detail budget**: LOD 0 triangle count of the same order as the vanilla equivalent; count at each delivery. Wood only where it is seen.
 11. **Towers and gates are indestructible** in this mod: one intact state. Only walls have damaged and destroyed states.
 12. **Compare with the reference image face by face** before delivering and list the remaining gaps.
+13. **Every destruction animation is a rigid-body simulation**, never hand-written trajectories for blocks of stone. Read `references/destruction-physics.md`.
+14. **A battered base runs into the body of the neighbouring building**; check every junction between buildings on an assembly render.
+15. **Foundations go down to -18 m**, at every LOD, and are unwrapped along the slope (`FOND_PIED`). Only the body of a wall goes down; fallen blocks and rubble never do.
+16. **LODs keep the LOD 0 UVs and normals**: `lods_rmv2.py` (repro mode), then `fixlod_rmv2.py` as the last step of every build. Read `references/lods.md`.
+17. **The last frame of every fall is the next state** (0.10 m), and the film of the fall is watched between two intact neighbours before delivery. Read `references/destruction-physics.md`.
+18. **Dirt masks: DXT5, grey in RGB and alpha, `.tga` written with PIL**; position caches rebuilt after any move. Read `references/dirt.md`.
+19. **Corner chains read the stone atlas (band P9) and are cut block by block**: the transparent texels of the compiled DXT1 atlas decode as black and the stone material shows them. Read `references/uv-atlas.md`.
+20. **A ground-level wall (earth behind, sloping ground in front)** follows `references/terreplein-walls.md`.
 
 #### References
 
@@ -346,17 +2213,229 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 - `references/dirt.md` : dirt mask recipe and rules.
 - `references/towers-and-gates.md` : tower logic (tunnel, doors, stairs), the four tower types, gateway and Damascus gate lessons.
 - `references/walls.md` : wall modules, stairs, teleport walls, destruction states.
-- `references/destruction.md` : destruction states, collapse animations, timber animation, LOD rule, decor at joints.
+- `references/destruction-physics.md` : simulated falls (settings, mistakes already made, high heaps that slide out, checks, sloping ground, travel of the blocks, the film).
+- `references/destruction.md` : destruction states, collapse animations, timber animation, decor at joints (first rules, 5 December).
+- `references/lods.md` : how LODs are made and the final LOD pass.
+- `references/bridges.md` : stone bridges on the relief recipe (the only one that works in game), the six modules, placing.
+- `references/terreplein-walls.md` : walls with earth behind them at rampart level (ground platforms, terrain material, scree on sloping ground).
 
 #### Stylisation
 
 Adding interest (a guardhouse roof, shutters) is allowed. Label it "stylisation, no source" in the report, keep it out of unit paths, and keep it cheap in triangles.
 
+#### City side of gates (author rules, 6 Dec) (restored in 0.9.3 from 0.7.9)
+
+- No projecting portal on the city side of any gate: rule and scope in `references/towers-and-gates.md`, "Gates".
+- A large plain city-side face of a tower gets relief: walled-up twin windows (relieving arch, two recessed lights filled with stone, frame and sill) above the ground doors, a cornice at walkway level, stone spouts under the crown. Validated on the Damascus gate only, which was cut at its tower faces on 18 December.
+- A decor piece set against a wall is placed from the wall plane itself, not from an overhang that exists on other faces only (six spouts floated 0.25 m in front of the rear face, which has no overhang).
+
+### Reference: fort-modelling-rules/bridges.md
+
+#### Bridges (21 to 23 December 2026)
+
+Units did not cross the vanilla `bridge_stone_1` on the Jerusalem map, so the kit has its own stone bridges. **The cause was on our side:** BOB stops "save as battlefield" at the first building with `height_map_mesh` = 1 whose raw `.cs2` is missing from the Assembly Kit, and the author's kit lacks it for `bridge_stone_1`, `global_swamp_1` and the two `sassanid_fort_*_display` walls. To let the map compile, these four values were set to 0 in `raw_data/db/battlefield_buildings.xml` on 21 Dec (original kept as `.avant_21dec`, not restored since): from then on the vanilla bridge no longer stamps the relief and units walk 8 to 13 m under its deck. Two recipes were tried; **only the relief recipe works in game.**
+
+##### What failed
+
+A bridge with platforms: deck as a normal platform, two ground platforms on small access ramps, a hard outline, category `bridge`, built from `bridge_wood_complete` and from the rules read in the game's code (an edge links to the ground only between two consecutive outline corners, ground within 1.0 m). Units got a red cross on the deck. [in game, 22 December]
+
+##### What works: the relief recipe of `bridge_stone_1`
+
+`bridge_stone_1` has no platform and no outline. Its kit row has `height_map_mesh` = 1: at compile time BOB stamps the mesh named `height_map_mesh01` of the building's raw `.cs2` into the height map (it keeps the higher of terrain and mesh). The deck becomes ground.
+
+- **Logic file:** collision only. No platform, no hard outline, no no-go ring, no EF line.
+- **Assembly Kit:** one `.cs2` per key in `raw_data/art/battle/land/models/architecture/<mod>/`, made from the template `global_ground_10x10.CS2` (`pont_relief_cs2.py`, `cas2py.py`): the deck and its small access ramps, 5 cm under the deck of the model. Same frame as the logic file.
+- **Assembly Kit db:** one row per key in `raw_data/db/battlefield_buildings.xml` (`height_map_mesh` 1) and in `models_building.xml` (`cs2_file`).
+- These are the only files written in the author's Assembly Kit, with his agreement, after a backup.
+- The relief has a 2 m mesh.
+
+In game: the flat bridge (22 December), the half module and the half ramp of 12 degrees (23 December). Not tested: the two long ramps and the half ramp of 15 degrees.
+
+##### Placing a bridge
+
+- It need not be flush with the ground. An end sunk into the terrain is fine: the terrain wins there.
+- An end must not finish in the air (a step) nor inside a wall's hard outline.
+- Two bridges may overlap: the higher wins.
+- **Put a go zone on the bridge, overflowing on each bank.** Without it the slope contour BOB traces by itself bars both feet [measured in the compiled tile; the map without go zone was never played]. With it, about 8 m of a 16 m deck stayed open on the test map and 16.5 m on the citadel bridges [measured].
+- **A relief bridge needs a full TEd save + BOB each time it is placed or moved.** The relief is frozen at compile time, so it cannot serve a destruction state.
+- **Nothing with a hard outline under the deck** (rocks, decor): an outline acts in plan.
+- Not inside a Lite Building zone.
+
+##### The six modules of the kit
+
+Passage 16.2 m. Low foot at local z = -half length, 14.55 m above the origin; high foot at +half length. Chain them foot to foot: next module moved by its length along local z and by its rise in height, same rotation.
+
+| Key suffix | Length | Rise |
+|---|---|---|
+| `bridge_stone` | 29.46 m | 0 |
+| `bridge_stone_ramp_12` | 29.46 m | 6.262 m |
+| `bridge_stone_ramp_15` | 29.46 m | 7.894 m |
+| `bridge_stone_half` | 14.73 m | 0 |
+| `bridge_stone_half_ramp_12` | 14.73 m | 3.131 m |
+| `bridge_stone_half_ramp_15` | 14.73 m | 3.947 m |
+
+Model: flat deck (no hump), piers down to -36 m (the author wants tall arches, after the bridge of the Aleppo citadel), tower stone on the whole height. Because `kit2_lib` treats everything under z = 0 as buried foundation, the model is built 40.32 m higher and lowered afterwards. One state, 5 LODs, not destructible. Author's choice: modules to assemble, not one custom bridge.
+
+Scripts: `kit_pont.py`, `tech_pont.py`, `refait_pont.sh`, `pont_relief_cs2.py`, `cas2py.py`.
+
+### Reference: fort-modelling-rules/destruction-physics.md
+
+#### Wall falls: rigid-body simulation
+
+Rule given by the mod author on 7 December 2026, first on one citadel wall ("it falls straight down, simulate a real collapse with real physics"), then for everything: **every destruction animation follows physics.** The blocks of any fall (intact to damaged, damaged to destroyed, joint ends, bridging columns) are rigid bodies simulated in Blender (Bullet) and written frame by frame into the bones of the `.anim` file. No hand-written trajectory for a block of stone.
+
+Nothing here was tested in game when written; since 21 Dec 2026 the m6b breach has played in game without a crash (its ramp was not climbed, see `fort-tech-file/references/tech-elements.md`). Measured on the citadel walls `m6b` (22 m, 15 m high, solid block 9.3 m thick), `m4` and `m10b` (arcades).
+
+##### Added on 14 Dec
+
+- **The simulation does not give the same fall twice.** Three runs of the first fall of m7 on the same input: no thrown block, then one released at frame 33, then one released at frame 21. Never promise an unchanged fall after a rebuild: film it and have it validated again.
+- **Fourth safety test (`phys_chute.py`, `deplacement_max`, 2.2 m).** A block is given the plain fall when a corner of its box moves more than 2.2 m in one frame, even if its centre passes the speed, jump and spin tests (m7: a 5.4 m walkway slab moved 2.75 m in one frame at release; the frame control `anim_controle.py` counts a jump above 2.5 m).
+- **Decor left alone after a cut (`destr2.nettoie`): 0.08 m, not 0.3 m.** A stone island under 2 m whose nearest vertex is more than 0.08 m from the body is removed (m7: a 0.86 x 1.05 m piece of cornice hung 0.10 m from the remains in the left column).
+- **`colonnes2.py` runs the falls again**, it is not a pure cut: re-running it changes the animations of piece01.
+- **A UV repair on the dirty blend of a destructible wall** (`patch_uv_faces_de_bout.py`, m10b): the geometry gains two edges, so the export and the falls have to be run again, and the dirt UVs of a later bake no longer match (m10b keeps its dirt without neighbours for that reason).
+
+##### What stays true from the scripted falls
+
+- The blocks of the first fall are copied into the damaged static model in their last-frame pose: no jump at the change of state.
+- At the end of the second fall only what exists in the destroyed state is still in view.
+- Every clip is measured frame by frame before delivery (below).
+- Cost is compared with vanilla (`eastern_fort_straight`: first fall 3 764 triangles; second fall 9 376 triangles and 98 animated meshes).
+
+The trajectory rules of the scripted generator (start times copied from vanilla, toppling, one rebound, rest at -0.4 m, "a piece left on the walkway does not turn") no longer apply to simulated blocks.
+
+##### Settings that work (`scripts/kit2/phys_chute.py`, defaults `PHYS_DEFAUT` in `destr2.py`, per-wall override with the `physique` key of `kit2_cfg.py`)
+
+- One block = one ACTIVE body, the convex hull of its vertices **shrunk to 80 %**. Neighbours that start inside each other throw each other away.
+- **A hull that still bites is shrunk further**: a block that is not convex (piece of an arch, L-shaped piece) has a hull that overlaps its neighbours or what stays standing. Before the simulation each hull is tested against the fixed meshes and the hulls already made, and shrunk by 0.8 up to three times until it touches nothing.
+- **A falling block is a closed stone, cut from a closed volume** (`solide_de` in `kit_destruction.py`, see below).
+- Each block is **held (kinematic) until its release frame**: top and front first, some disorder, frames 2 to 55; a small outward push at release (0.6 to 1.8 m/s).
+- PASSIVE bodies: the ground, what stays standing, the neighbours (boxes), the final heap.
+- **Blocks under the final surface of the heap do not fall**: they are the heap. They are merged into at most 6 groups (one bone each), the faces they share are removed, and they are swallowed while the heap arrives. On `m6b`: 115 buried blocks became 6 groups; the clip went from 291 animated meshes to 73.
+- The body of a block that straddles the heap surface is only the part above it.
+- Second fall: a block at rest then sinks into the heap, one after the other (frames 120 to 165), **deep enough for its top to go under the ground** (not just "its size + 1 m": two 8 m blocks of `m10b` stayed 1.8 m above the heap on the last frame).
+- **Safety**: a block thrown faster than 30 m/s, upwards by more than 1 m, or spun by more than 50 degrees in one frame gets a plain fall instead (pushed outward, slow roll, down to the ground or the heap).
+- **Irregular blocks**: the grid of boxes keeps its cells but its **corners are moved at random** (30 % of a cell). Neighbouring cells share corners, so they still fill the wall without gap or overlap, and every face is slanted. Sizes on `m6b`: 2.7 m (first fall), 3.0 m (second fall).
+
+##### Closed blocks: the break faces come from a closed volume
+
+The stone of a rebuilt wall is not the skin of one volume: it is open under the ground and under the walkway, and its reliefs (band around an arch, impost, string course) are shells laid on the wall face or pushed into it (edges shared by three faces, overlapping coplanar faces). Cut by a cell, such a skin gives the right pieces of wall face, but the faces of the cut itself are kept or dropped at random, and it gets worse at the second cut. Measured on the citadel wall `m10b` (arcades): 51 edges with three faces before the first cut, 441 after; cells of 12 faces for 141 m2 in the second fall (open plates and spikes); 20 to 26 blocks out of 76 thrown by the simulation.
+
+- Build once a **closed volume of the stone**: stone + walkway planes + a bottom, voxel remesh at 10 cm with adaptivity 0.5 (28 579 faces on `m10b` against 672 440 without adaptivity, same volume to 9 m3 in 16 494), flat areas merged. Cut it with the same cutters as the wall: volume of the first debris, of what stays, of the second debris. **Weld the result of each boolean** (0.01 mm): cut again unwelded, the exact boolean returned an empty mesh.
+- Block of a cell = pieces of wall face from the stone skin cut by the cell (faces made by that cut dropped) + break faces from the closed volume cut by the same cell (its own skin dropped). One block per piece of volume in one piece; pieces under 0.5 m are left out. Break faces are merged again by plane (4 degrees) to remove the points left by the voxel faces.
+- Things tried and dropped: keeping a copy of the standing wall with its break faces for the second cut (the skin was still not one volume); removing "fins" (faces with a free edge and a three-face edge: it also removed real faces of the debris); cutting the reliefs apart from the body (welding them back for the second cut produced dozens of tiny faces taken for reliefs).
+- Bmesh `dissolve_limit` or the Decimate modifier on 670 000 voxel faces takes minutes; the adaptivity of the remesh does the same job in under a second.
+
+##### Mistakes already made (do not repeat)
+
+- Ground as a single 600 m quad: blocks went through it (743 m of travel). The ground is a thick box.
+- Scripted groups (heap that slides, foot that sinks) used as MOVING obstacles: they squeezed free blocks against what stays (120 m/s). Scripted groups are fixed obstacles: the heap at its final place from the first frame, the others where they start.
+- A body that starts inside the mesh of the heap: thrown out at 180 m/s. Hence the clipping above.
+- A column's own remains (talus, lying slabs) used as obstacles: the blocks start inside them; 10 to 12 blocks out of 19 were thrown. They are not obstacles.
+- Voronoi cells (nearest seed) as cutters: the exact boolean often returned nothing (139 m2 of stone kept out of about 950). Use the grid with moved corners (952 m2 kept).
+- `import_anim` attaches the SELECTED meshes: deselect everything, select the model's meshes, then import; with several animated models in one scene, park each imported model outside the scene while the next is imported. Otherwise the render shows a still clip.
+- Relief noise in [-1, 1] treated as [0, 1]: the heap lay 0.55 m under its nominal slope. Measure the mesh against the platform after every change of the heap.
+
+##### A high heap does not rise from the ground
+
+A rubble heap that must reach a platform behind the wall (scree ramp, see `fort-tech-file`) is far too high to rise from the ground like the 3.4 m vanilla mound: a 15 m heap coming up in 3.7 s was refused ("the scree comes out of the ground").
+
+- Build the hidden copy of the heap **pushed back horizontally into the masonry** of the wall and of the block behind (8 m on `m6b`), and slide it out during the fall (frames 8 to 90). Validated by the author ("much better").
+- For the simulation the heap is at its final place from the first frame: it is the slope the blocks roll down, even before it is seen.
+- Shape of a scree: it spreads (wider than the breach), no gap at its sides, it runs into the stumps of the bridging columns, steep (47 degrees on `m6b`; vanilla's steepest platform is 47.3 degrees over 10 m).
+- **UV of a scree run ALONG the slope** (u along the wall, v = length down the slope), at the mandatory rubble scale. "Projection by the face" switches between top view and front view from one facet to the next near 45 degrees: stretched stones and seams everywhere.
+- Not decided for the kit walls (3.4 m mound that rises 3.5 m as in vanilla): judge on the first sheet of a simulated kit wall.
+
+##### Checks before delivery
+
+- `scripts/kit2/anim_frames.py` (full report and contact sheet, compare with the vanilla clip) and `scripts/kit2/anim_controle.py` (quick: largest move and largest rotation in one frame, jumps, and on the last frame the distance of every mesh still in view to the next state; a mesh under the surface of the next state is not counted as in view).
+- Target: 0 jump (more than 2.5 m or 60 degrees in one frame); first fall, every mesh on the next state.
+- For the second fall of a wall, the next state is the destroyed model of the wall **plus the two bridging columns** (intact column model, `file:half_length:0` for the right one, `file:half_length:180` for the left one): the fall keeps the stumps as fixed meshes, and they are not in the wall's destroyed model. Without the columns the check reports them 12 to 20 m away from the next state.
+- Render a film or a contact sheet **with the neighbours in the scene and with the textures**, and look at it. A clip was once delivered as stills because the animation was not attached.
+- Count meshes, bones and triangles against vanilla.
+
+##### A fall must START from the state before it (author, 9 December 2026, wall m7)
+
+Reported on the film of m7: at the first frame of the total destruction a rubble-textured surface covered the whole wall face - the second fall did not start from the end of the first one. The frame-by-frame control had passed: it compares the LAST frame with the next state, and positions only.
+
+- **Run `scripts/kit2/anim_depart.py` on every fall of every wall** (`-- <static state before> <fall model> <half length>`; `25` works for any wall). It shoots rays from outside and from the city side every 0.5 m at the static state and at frame 0 of the fall, and counts the rays whose depth changes by more than 0.25 m or whose texture family changes. m7 with the defect: 1173 rays out of 1815; corrected: 1. Good walls: 0 to 24.
+- **The delivered wall files come from the columns run (`colonnes2.py`), not from `destr2.py`.** Measure the delivered folder, never the folder of the first run: on m7 the first run was right and the second one was wrong.
+- **Cause found:** after the first cut the closed volume carried 3 loose open quads about 1 m outside the wall (4 islands, 12 open edges, same volume). The wider cutter of the columns run crossed them and the exact boolean returned 17 082 m3 out of a wall of 7 852 m3. `_sans_feuilles` now removes open or empty islands from a closed volume before and after each cut.
+- **Every cut of the closed volume is checked:** volume kept + volume removed must give back the volume cut (`_coupe_volume`, error under 0.1 %); otherwise the cut is tried again, then with the fast solver, then refused. Do not accept the fast solver without looking: at 0.4 % it left two holes near the ends.
+- Not explained yet: m6b second fall differs on its city side (1270 rays), the side against the bastion.
+
+##### Timber follows the same physics (author, 7 and 8 December 2026)
+
+"All destructible walls of the kit must be redone: they do not follow the simulation and pieces have invisible faces"; "I also mean the wooden roof that collapses"; "the wooden roof can be broken into planks, about ten, but the half-destroyed wall must not be cluttered".
+
+- Timber groups (roof, hoarding, wooden stairs) are rigid bodies in the same simulation as the stone blocks; no hand-written trajectory.
+- Roof and hoarding are cut every 2 m; each strip is a body of its own (ten strips on a 20 m wall: six in the first fall, four in the second).
+- Timber is pushed harder (2.2 to 3.6 m/s) to the nearer side of the wall. A piece that still ends on the standing wall (lowest point more than 4.5 m above the ground) sinks into the masonry during the last 36 frames and is kept out of the damaged state. Measured: 7 to 8 pieces out of 17 on the roofed walls end that way, and 4 to 6 meshes are still in view on the last frame (a pop): the push is not enough, to be improved.
+- **Open meshes of a simulated group are doubled** (faces turned over, 2 mm behind): a roof covering seen from above only turns over when it falls and would be invisible in game.
+- **Check the closed volume after each cut**: on `straight_arches` the exact boolean of the second cut returned an empty volume and the wall vanished at the first frame of the second fall. An empty result is redone with the fast solver.
+
+##### Decisions of 8 December 2026 (author)
+
+- Timber that ends on the standing wall and sinks at the end of the fall: accepted as it is.
+- Blocks of the second fall stay at 3 m; the mound of the kit keeps rising from the ground (3.5 m).
+- **Column next to a scree**: "no geometry bug may be seen and the slope that arrives must appear more naturally". The state 2 of the column of a wall with a scree is the same slope as the scree, at full height up to the neighbouring wall (no sideways fall), UV along the slope; in the fall of the column that piece slides out of the masonry like the scree of the wall. The left column is turned by half a turn: its slide vector is mirrored.
+- Gate leaves broken by a ram: simulated (see towers-and-gates). Not implemented yet.
+
+##### Open points
+
+- Whether the game can reach the state 2 of a column when both neighbours are indestructible is not verified.
+
+##### Rules learnt from 16 to 18 December 2026
+
+###### 1. The last frame of a fall IS the next state
+
+Every mesh still in view on the last frame must exist in the next state, at the same place within 0.10 m. Gate: `anim_controle.py -- <fall> <next state>`.
+
+- **Timber that jumped:** on the roofed and hoarded walls, 2 to 6 timber pieces of the first fall existed neither in the damaged state nor in the second fall, so they vanished at the end.
+- **Fix:** add them to `piece01_destruct02`, at every LOD, at their last-frame pose (`bois_fin_de_chute.py`, position read by `helpers/anim_fin.py`).
+- The animated format has no dirt UVs, so they get (0, 0), the white texel of the mask.
+- **Planks of a fall:** unweld them, give them flat face normals and tangents taken from the UVs, and turn over any face whose winding contradicts its normals (`aplatit_bois.py`). One 9.2 m² board was seen from behind.
+- **Still open:** those pieces are not in the second fall, so they disappear when it starts.
+
+###### 2. Never drag the fallen blocks with a foundation pass
+
+Deepening the foundations to -18 m (`fondations_rmv2.py`, `CREUSE=-18`) pulled down every mesh of `piece01_destruct02` that touched the ground, the fallen blocks and the rubble included. Their sides were stretched over 18 m and showed above the ground (up to 13.5 m² per wall), and the damaged state no longer matched the end of the fall.
+
+- **Rule:** never run the foundation pass on `destruct02` or `destruct03` without excluding the blocks; only the body of the wall goes down.
+- **Repair tool:** `remonte_blocs_casses.py` puts back every mesh that was not already below -1.9 m.
+
+###### 3. Measure how far the blocks travel
+
+The `destr2` log prints `travel m min/median/max`.
+
+- **First fall of a kit or citadel wall:** median 12 to 15 m.
+- **A median of about 2 m means the blocks are stuck on the floor of the breach.** That is what the author sees as "held as if by an elastic".
+- Cure on a fully battered wall: see `terreplein-walls.md`. Raise the push, lower the block friction, and keep the ground friction (`friction_sol`).
+
+###### 4. Sloping ground outside
+
+`physique.coques` takes passive convex hulls given by their points in game coordinates, for example a slope down to -6 m. Use it when the wall stands above lower ground, so that blocks land lower outside, as the author asked.
+
+The damaged heap and its platforms must follow the same slope (`destr2.PENTE`).
+
+###### 5. The heap behind a wall that has earth behind it
+
+When the wall has earth behind it (a ground-level wall), the destroyed state keeps the bank behind the scree:
+- continuous with the top of the scree, so no step at `z_block`;
+- only over the wall's own length.
+
+###### 6. Look at the fall as a film
+
+Before delivery, render each fall between two intact neighbours:
+
+`VOISINS=1 anim_video.py -- <lot> <key> <column key> <out> <camera dir>`
+
+The film shows intact, first fall, damaged, second fall, then destroyed with its columns. The frame-by-frame numbers did not show the "elastic" stuck blocks; the film did.
+
 ### Reference: fort-modelling-rules/destruction.md
 
 #### Destruction states and collapse animations of walls (rules learnt on the Jerusalem kit, Dec 2026)
 
-Only walls are destructible. Towers and gate bodies keep one state; gate leaves break. Nothing here is tested in game.
+Only walls are destructible. Towers and gate bodies keep one state; gate leaves break. In game since 21 Dec 2026: gate leaves break under the ram and the m6b breach plays, both without a crash; the rest of this file is not tested in game.
 
 ##### Pipeline and deliverable
 - One final folder per wall: intact, damaged, destroyed (mound only), two collapse clips, broken ends, and the two bridging columns. Reviews and checks run on this assembled lot, never on an intermediate folder.
@@ -366,20 +2445,26 @@ Only walls are destructible. Towers and gate bodies keep one state; gate leaves 
 - Cut surface: irregular facets on a 0.7 m grid. A rule narrower than the grid step does not exist on that surface: make bands at least 0.75 m wide.
 - The city-side rim of the walkway stays whole (shaving it leaves 15 cm blades).
 - Every island of 2 m or more is a body; small islands are removed only on what stays standing, never on debris.
-- After a boolean, restore face orientation from the source object.
+- After a boolean, restore face orientation from the source object, and set every masonry face back to flat shading: the boolean leaves smoothed faces, seen as gradients on the walls.
 - A fallen slab has its four bottom corners in the ground (terrain y = 0 or the mound), never resting on its centre.
 - Where a break crosses a modelled void (stair cage behind a door), duplicate the break faces reversed, 2 mm behind.
 - No timber in bridging columns: all timber falls in the second collapse.
 
 ##### Collapse animation
+
+**Superseded on 7 December 2026 by `destruction-physics.md` (every fall is a rigid-body simulation): kept for history.** Of the lines below, those on trajectories, start order, rotation of walkway pieces and rest heights describe the old scripted falls. Still valid: the damaged model contains the fallen blocks in their last-frame pose; falling blocks are closed and in one piece; every clip is measured frame by frame.
+
 - The damaged static model contains the fallen blocks of the first collapse in their last-frame pose (vanilla does this; end gap 0.00 m). Lowest point of a resting block: -0.4 m.
 - Falling blocks are closed and in one piece; varied sizes for the same count (0.45 to 1.55 x mean width).
 - The rubble heap at the foot stays under ground until the first ground impact, then rises until the last.
-- Pieces that stay on the walkway do not rotate, and never dip below their rest height (both cause one-frame pops).
+- Scripted falls only: pieces that stay on the walkway do not rotate, and never dip below their rest height (both cause one-frame pops). With simulated falls, the blocks of the first fall left on the walkway are simulated with the second fall. `[measured]`
 - Second collapse: a high block never starts after the ones carrying it; large blocks (5 m and more) rotate slower; each resting block sinks under ground after its rest; meshes of the same material are merged per bone.
 - Measure every clip frame by frame with `kit2/anim_frames.py` next to the vanilla clip, and compare frame 0 with the previous state as well as the last frame with the next state.
 
 ##### Timber
+
+**The animation of timber is superseded on 8 December 2026 by `destruction-physics.md` ("Timber follows the same physics"): kept for history.** Timber is simulated with the stone blocks; the hand-made animation of 5 December (hinged panels, hanging beam, staircase in sections, folding trestle) is dropped. Still valid: a timber is never cut by a break boolean, and a long timber leaves with its supports.
+
 - A timber is never cut by a break boolean; it stays or leaves whole. A long timber (over 3 m) leaves with its supports (probe 9 points along it).
 - Timber has its own animation, one bone per group: hinged plank panels that tilt then slide, a beam left hanging, a few loose pieces that tumble and land flat, a staircase falling section by section, a tall trestle that folds in place. End bays stay up in the damaged state and fall in the second collapse.
 - Long pieces are cut at the group limits; classify the faces of a long piece one by one (touching pieces merge into one island by position).
@@ -389,13 +2474,32 @@ Only walls are destructible. Towers and gate bodies keep one state; gate leaves 
 - On a piece with joints, clip all decor to the joint planes at the end of the build script.
 
 ##### LODs (author's rule)
-- LOD 1 and LOD 2 richer than vanilla (85 % and 55 % of LOD 0; vanilla 71 % and 34 %) because the game shows a light model too early; LOD 3 and 4 at vanilla figures (9 % and 1.2 %).
-- Tool: `kit2/lods_rmv2.py` (also removes zero-area triangles). Small detached parts are dropped at LOD 3 and 4. A mesh with alpha is never decimated: kept LOD 0 to 2, dropped after.
+
+**Superseded on 18 December 2026 by `lods.md`: kept for history.** Kept from that day, as the author's reason: LOD 1 and LOD 2 stay richer than vanilla because the game tends to show a light model too early.
+
+- Record of the first target: LOD 1 and LOD 2 richer than vanilla (85 % and 55 % of LOD 0; vanilla 71 % and 34 %); the vanilla figures for LOD 3 and 4 (9 % and 1.2 %) could not be held: holes reopened under 25 % (40 % for the gateway porch, 45 % for thin arches). `[measured]`
+- Tool: `kit2/lods_rmv2.py` (also removes zero-area triangles). Small detached parts are dropped at LOD 3 and 4. A mesh with alpha is kept at every LOD: break faces dropped after LOD 2 opened holes, and corner chains vanished at 400 m (see `lods.md`). `[measured]`
 - Known limit: a tower body does not go below about 700 triangles by edge collapse; a hand-made proxy is needed for less.
 
 ### Reference: fort-modelling-rules/dirt.md
 
 #### Dirt masks
+
+##### Dirt with the neighbours, whole citadel (14 Dec)
+
+`cit_voisins.py` writes the neighbours of every building from the poses of `cit_ensemble`; `salissures_voisins.sh <key> <KIT> <blend stem>` bakes one building with them, runs `chaine_sale.py`, and `cmp_uv.py` compares the new dirty blend with the old one. Measured on 20 buildings: geometry and both UV layers come out identical, so **only the mask changes and no model has to be exported again**. Two exceptions: p2 shares the model of p1 and gets its own mask (`jerusalem_citadel_fort_p2_dirtmask`, written into the lot by `make_lot_citadelle.sh`); m10b, whose dirty blend was patched by hand, does not match and keeps its old dirt.
+
+##### Dirt must be continuous across neighbours (author, 14 December)
+
+Baking with the neighbours is not enough: each building takes its streaks from what overhangs IT, so two flush faces can differ by a whole level (measured: both gates about 40 / 255 darker than the walls beside them over the full height; 51 of 226 height bands off by more than 25).
+
+- **Measure** (`salissures_echantillons.py`, `salissures_compare.py`): every building at its pose, random samples of its mask on its faces, the samples flush against or covered by a neighbour within 0.6 m dropped (they are black and cannot be seen: before that filter the check reported a false step of 229). For each pair, the two strips on either side of the junction on a common plane, compared per 2 m of height.
+- **Match** (`salissures_raccord.py`): within 4 m of a junction each texel is shifted by `share x (1 - d / 4) x (level of the neighbour at the junction - own level at the junction)`, the levels being local means on visible samples at the same height. The streak detail stays, only the level moves. Masks only: no model, no UV changes.
+- **A model placed in several spots does not adapt; its neighbours do** (author). `FIXED` (p1, p2) keep their baked mask and the neighbour takes the whole step (`share` 1 instead of 0.5).
+- **Keep the raw bakes** (`masques_cuits/`) and always match from them: matching a matched mask again applies the shift twice. `salissures_tout.sh` spots a fresh bake by its fingerprint, copies it there, measures, matches, and puts the matched masks back into the `*_sale.blend` files (the lot reads them there).
+- Result on the citadel: bands off by more than 25: 51 to 9; more than 40: 30 to 2; mean 14.9 to 5.8. What stays is the streak pattern under the parapets, which is drawn in each building's own frame.
+- Only faces on a common plane are compared and matched. Where a wall meets the flank of a tower at an angle, nothing is done.
+- Order: any rebuild that changes a building's dirt UVs comes BEFORE the matching (the four towers were rebuilt first, then the whole citadel matched).
 
 ##### What failed
 
@@ -421,6 +2525,19 @@ Only walls are destructible. Towers and gate bodies keep one state; gate leaves 
 - Not verified: how the game shader combines dirt map and mask. The validated renders darken the dirt map at mix time (about x0.4); in game either a darker dirt map or the same setting will be needed.
 - Two neighbouring modules must use the same recipe; streaks do not match to the pixel across a joint.
 
+##### Rules learnt from 15 to 18 December 2026
+
+- **Stale position caches.** The 3D position of each texel is cached (`tex_<key>.npz`) and was only rebuilt when the mask was baked again, not when the building moved. After any change of pose, delete the caches of the moved buildings. Moved blocks got the dirt of their old place.
+- **Fixed filling blocks ("followers", `raccord.py`).** A small block between two neighbours takes, for each texel, the 1/d²-weighted value of the neighbour points within 3 m (then 8 m) whose normal agrees (dot > 0.9). A texel left without a value takes the mean of its height. The neighbours do not move towards the block. Query by slices of 100 000 texels: the run was killed for lack of memory.
+- **Stop on failure.** `salissures_tout.sh` must stop if `raccord.py` fails. It used to copy half-made masks.
+- **Not exactly reproducible.** Run again with nothing changed, the matching moved 8 unrelated masks by 0.003 to 0.33 on average. Reinstall only the masks that should change.
+- **Mask transferred to new UVs** (`transfert_masque.py`). When the build file no longer matches the delivered model, carry the baked mask onto the UVs of the compiled model: for each texel, take its 3D point, the nearest face of the same normal, and the value there.
+- **Mask files.**
+  - The `.dds` is DXT5, with the same grey in RGB and in alpha, and the texel at UV (0, 0) white (`masks_dds.py`, `install/mk_mask.py`). Masks made with full alpha (255) are wrong.
+  - Write the `.tga` with PIL, never with ImageMagick `convert`. `convert` kept the bottom-left header but stored the rows in reverse order, so the image came out upside down in Blender.
+  - Check every `.tga` against its `.dds`: correlation at least 0.999.
+- **Bad results so far.** Mean gap at the joints 5.2 to 5.8 / 255 on the citadel. One band above 40 remains, on top of a filling block between a light and a dark neighbour.
+
 ### Reference: fort-modelling-rules/doors.md
 
 #### Door leaves
@@ -428,17 +2545,93 @@ Only walls are destructible. Towers and gate bodies keep one state; gate leaves 
 Leaves atlas: 2048 x 1024 at 113.8 px per metre. Script: `gh2_porte.py`; `vantaux_ref.py` extracts the validated leaves once so every gate reuses them.
 
 - All gates of the kit share the same passage (9 x 8.5 m) and the same leaves.
-- **V1 = the whole door seen from outside**, laid once over both leaves; **V2 = the whole door seen from the city**; V3 = edges. Never keep vanilla UVs: each leaf showed the whole texture.
+- **V1 = the whole door seen from outside**, laid once over both leaves (1024 x 968 px for 9.0 x 8.5 m, joint at x = 512); **V2 = the whole door seen from the city**; V3 = edges. The leaves have a straight top: no arch is painted. `[measured]` Never keep vanilla UVs: each leaf showed the whole texture.
 - Two leaves of 4.5 x 8.5 m, 0.5 m thick, simple boxes.
 - **Diagonal braces are real tilted planks**, UV rotated with the plank.
 - **Closing bar modelled**, the most protruding piece on the city side, held by four cramps, in its own vertex group.
 - Vertex groups prepared: left leaf, right leaf, bar.
 
-To do: game files of the leaves piece (closed, open, opening, closing, broken) are still vanilla; animate the bar when the door is broken by a ram; decide what the bar does when the door opens normally; "broken door" state.
+##### Leaves broken by a ram: copy the vanilla animation (current method)
+
+Author, 9 Dec 2026 06:55, after four simulated trials: "Regarde plutot l'animation du vanilla et reproduit l'animation a notre porte". Measure vanilla FIRST for any gate animation; the simulated trials below are kept as a record only.
+
+Vanilla file names of the leaves piece (eastern_fort_gateway_e, piece02) - these are the names the game expects:
+`_piece02_destruct01_gate_closed`, `_gate_open`, `_gate_opening_anim`, `_gate_closing_anim`, `_gate_closed_destruct_anim` (+ .anim), `_gate_open_destruct_anim` (+ .anim), `_piece02_destruct02_gate_closed`, `_destruct02_gate_open`.
+
+Measured on `gate_closed_destruct_anim`: 167 frames at 20 fps, 19 bones, 29 meshes, 856 triangles.
+- Each leaf is ONE rigid body on its hinge, with the hole already modelled (a tall splintered tear along the meeting edge, widest near 3 m). 28 degrees at frame 3, 84 at frame 6, then it swings back SHUT (frames 27 and 40), then opens slowly to 87 degrees by frame 114.
+- 23 pieces of wood on 17 trajectories (blocks 0.4-1.2 m, plates 3 cm thick), from x -0.7..1.1 m and 2.0..4.4 m high, thrown towards the city at 10-19 m/s (a few at 2-7). They do NOT collide with the ground: they pass under it between frames 13 and 29 and keep falling. No debris stays in view. No bar.
+- Broken state `destruct02_gate_closed`: 3 meshes, 616 triangles, leaves open.
+
+Tools: `vanilla_anim_analyse.py` (measures and films any animated model), `vanilla_gate_dump.py` (dumps leaf angle curves and per-piece delta matrices to json), `vantaux_vanilla.py` (cuts the tear in our leaves, gives each piece the trajectory of the nearest vanilla piece re-centred on it, each leaf the vanilla angle curve; bar halves follow their leaf, the middle of the bar flies with the wood). Not tested in game; only the closed-gate destruction is done.
+
+###### The other piece02 files (validated method extended, 9 Dec 2026 11:43: "c'est parfait ! on peut passer a la suite")
+
+Measured on vanilla: `gate_closed` / `gate_open` 1 mesh, 132 triangles, one LOD, open = 94 degrees; `gate_opening_anim` / `gate_closing_anim` 115 frames, 2 bones; `gate_open_destruct_anim` 7 frames, 2 bones (the open leaves swing 8-9 degrees towards shut, peak at frame 3, and come back); `destruct02_gate_open` 164 triangles (open leaves with a small notch). The .meta files hold SOUND_BUILDING events and EFFECT points.
+
+`vantaux_etats.py` writes all of them with our leaves (curves in `vanilla_gate_open_close.json`, dumped by `vanilla_gate_open_close_dump.py`). Set `KD.DUR = (frames - 1) / FPS` before each animated export so the length equals vanilla (167, 115, 115, 7). Choices confirmed by the author on 14 Dec 2026: open angle 88 degrees instead of 94 (vanilla curves scaled; at 94 the tip of our thicker leaf would be 0.31 m inside the passage wall `[measured]`); the bar is whole when shut and cut in the middle, each half riding its leaf, as soon as the gate opens; a notch of 0.3 m x 1 m at about 3 m high on each leaf in the broken open state (the vanilla notch was not read). `[author's decision]` The `.meta` files and the tech were fitted the same day (`meta_vantaux.py`, `tech_vantaux.py`).
+
+##### Leaves broken by a ram (physics)
+
+**Second trial, 8 Dec 2026 evening - the first one (leaves thrown open and a block of planks bursting on its own, below) was refused by the author as unrealistic: "imagine et simule la porte qui se fait enfoncer par un belier". Test on ONE gate first; apply to the others only once the author has validated the animation.** Script: `vantaux_belier.py`.
+
+- No hand-given velocity at all. A kinematic ram (log 0.9 m across, head 1.3 m above ground, 6 m/s, 1 m of penetration, then pulled back) hits the meeting edge. It is not exported.
+- Planks are tied to their neighbours and to their leaf with breakable FIXED constraints, weak near the meeting edge (150) and strong towards the hinge (4000); bar halves tied together (300) and to their leaf (1500).
+- Measured trade-off: a ram narrower than the two weak columns (0.6 m) punches a hole and the leaves stay shut; the ram must bear on the strong columns to open the leaves (0.9 m: leaves at 80 degrees, 3 planks torn off).
+- Blender's angular damping had no measurable effect on the hinged leaf (it swung shut after the rebound): use a GENERIC_SPRING constraint with angular damping about the hinge axis as hinge friction (6000).
+- Parallel runs must not export to the same folder (`NOEXP=1` writes to a per-process folder).
+- Planks that never leave their leaf can be merged into it to save bones (not done yet).
+
+**Third trial, 8 Dec 2026 22:28 - the second one was judged too tame: "on doit sentir la force du belier, la poutre qui bloque la porte qui se brise, la porte se deforme et se brise au milieu aussi".** `vantaux_belier.py` rewritten (second trial kept as `vantaux_belier_v1_essai2.py`).
+
+- Cut the WHOLE leaf: 6 vertical boards, the boards near the middle in 3 or 4 segments, the board on the jamb in one piece carrying the hinge (16 bodies per leaf).
+- Every seam is double: a FIXED constraint that breaks early (60 near the middle, 2000 near the jamb) plus a HINGE along the seam that holds 12 times longer, limited to +-50 degrees. The leaf bows on its seams before pieces come off - this is how a deformation is shown with rigid bones.
+- The bar is in 6 pieces, weakest in the middle (300, then 1500, 2500), tied to the boards only at its brackets. It lies inside the thickness of the leaf: put it on its own collision layer (ground, walls and ram on both) or it explodes against the boards.
+- Measured: a weak bar lets the gate swing open before anything breaks (0 piece off); the bar must resist (300) so that the gate bows, breaks, and only then flies open. Weak seams without strong seam hinges and a deep ram stroke (11 m/s, 2.5 m) leave the leaves half shut.
+- No angle limit on the main hinge: the leaf stops on the passage wall. Hinge friction 6000. Not explained: with a low friction the leaves slowly swing back after touching the wall.
+
+**Fourth trial, 9 Dec 2026 01:22 - author on the third: the bar breaks but "on veut aussi des debris de la poutre, la porte doit etre egalement plus tordue et debris, explose a l'endroit de l'impact du belier".** Third trial kept as `vantaux_belier_v2_essai3.py`.
+
+- Three classes of pieces: 'impact' (the segments the ram hits, cut again into small shards on two layers of thickness; seam 25, seam hinge x1.5: they fly), 'pres' (around the impact; seam hinge x5: they fold then tear), 'plein' (the rest; seam hinge x12). Seams fold up to 80 degrees.
+- Bar in 12 pieces: 4 long ones on the brackets, 8 short slanted splinters in the middle (4 pieces split along their length). Middle seam 100 - at 300 the bar broke on both sides of the middle and the central block was thrown 15 m.
+- Collision shape of a board = its planks without the ledges of the city face (clamp the vertices beyond the bar), so the bar lies against the boards without overlap and is pushed by them when the gate bows. Bar and boards on the same collision layer.
+- Check positions with the translation of the recorded matrix, not matrix @ centroid (the proxy origin is already the centroid).
+- Measured on the gateway: 64 bones, 13 door pieces off (9 on the ground), 4 bar splinters on the ground, largest rotation 57 degrees in one frame. Shards cut by straight planes look like small blocks, not splinters (open point).
+
+First trial, kept for reference:
+
+Rule of the author (8 Dec 2026): the ram breaks the door in the middle, the leaves burst there and swing open violently; simulated, no hand-written trajectory. Script: `vantaux_physique.py` (env `KIT=<gate>`, optional `FILM="x,y,z,tx,ty,tz"` for a Cycles film).
+
+- Each leaf is cut near the meeting edge (1.6 m wide, 0.45 to 3.3 m high) into 16 planks (4 columns x 2 rows x 2 layers of thickness); the rest of the leaf is one body on a hinge at its jamb. The bar is cut in two.
+- Blender rigid bodies: set `c.type = 'HINGE'` explicitly on the constraint (the operator argument is ignored and the joint behaves as fixed). Hinge limit 86 degrees, leaf angular damping 0.985: the leaf reaches about 85 degrees in 0.4 s and settles at 70 to 76 degrees. Leaves do not collide with the ground (their hull touches it and stops them dead) nor with the planks.
+- Planks and bar halves start with a velocity towards the city, larger near the middle (2.5 to 5 m/s plus up to 3 m/s). Their collision proxy is the hull shrunk to 0.72.
+- Keep the kinematic lead to ONE frame before release: with two frames the planks are moved into each other and are kicked apart at release (70 degrees in one frame).
+- Limits kept: no mesh turns more than 60 degrees in one frame (angular damping 0.9 for planks, 0.99 for the bar halves, bar speed 2.5 to 4 m/s), nothing below the ground, every mesh of the last frame within 0.10 m of the broken state (`anim_controle.py`).
+- Cost measured on the gateway: 36 meshes / 36 bones, 676 triangles for the fall model (144 triangles and 3 bones for the previous hand-made version).
+- **In game (23 Dec 2026): the leaves of the gateway break under the ram without a crash**, at 0 degrees and at 135 degrees on whole coordinates. Our leaves carry the file names of the vanilla gate and the vanilla structure in the tech. Not measured: which vanilla state and animation slot the game plays.
 
 ##### Ground in front of a gate
 
-The ram needs flat, straight ground up to the leaves. The model's threshold is at terrain level; the ground comes from the battle map, not from the building. A bent-entrance barbican may be more historical but blocks the ram's straight line: it is a gameplay decision for the author.
+The ram needs flat, straight ground up to the leaves. The threshold of the gate passage is at terrain level; the ground comes from the battle map, not from the building. (The floor of a small ground door of a tower is 3 cm above y = 0, so that it is not coplanar with the terrain `[measured]`; flicker not seen in game.) A bent-entrance barbican may be more historical but blocks the ram's straight line. For the Damascus gate the author refused it (5 Dec 2026, « ça va empêcher le bélier d'approcher »; the behaviour of the ram is not tested). For another gate, ask him again, with this precedent.
+
+##### Broken leaves and the closed-door slit (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+- **No slit between the closed leaves** (author's decision). The shared leaves had a 4 mm gap at x = 0 (visible daylight line). The inner-edge vertices of both leaves sit at x = 0. The generator is corrected (`gh2_porte.py`, gap 0; `gh2_porte_v1_fente_4mm.py` is the old one); keep the scripted check on any gate: the smallest |x| of the leaves mesh is 0.
+- **Gate bodies and towers have no destruction state; only the leaves do**, with one clip for every gate of the kit because they share passage and leaves. The script of that day, `vantaux_casses.py`, is replaced by `vantaux_vanilla.py` and `vantaux_etats.py` (vanilla curves, 9 December).
+- Tests that hold for any leaf animation: the open leaf ends at larger z than at rest (a swing with the wrong sign opens it toward the attacker); |x| of the open leaf against the half width of the passage; when rendering frames, every helper copy of the final pose is hidden, or it shows in frame 0. (The pivot and the 100 degree swing of the original line concern the dropped animation.)
+
+##### A gatehouse with a drawbridge: what the game offers (question of the author, 24 Dec 2026)
+
+Nothing here was built or tried. It is the reading of the vanilla gate files against what a drawbridge needs.
+
+- **A deck that swings.** The leaves piece (`piece02`) is animated by bones: opening and closing clips of 115 frames with 2 bones turning 94 degrees, and two destruction clips. A deck turning about a horizontal axis is the same kind of clip. `[measured]` for the format; a horizontal axis was never seen in game `[open]`.
+- **A clip that differs from vanilla is accepted for the destruction.** Our leaves turn 88 degrees and not 94, and our `gate_closed_destruct_anim` has 36 bones against 19 in vanilla; the ram broke our gate in a battle without a crash (23 Dec). `[in game]` Whether our leaves were seen opening and closing for friendly troops was not reported. `[open]`
+- **Blocking the way when it is up.** The tech of `piece02` holds, in each state, one `gates` element with two collision meshes, `collision3d_gate_closed` (vanilla: a box 9 m wide, 8.5 m high, 0.5 m thick across the passage, z 1.5 to 2.0) and `collision3d_gate_ajar` (two boxes along the open leaves, z 2.0 to 6.5), and hard lines `gate_closed_hard01` (the bar across) and `gate_ajar_hard01` / `hard02` (along the open leaves). The game swaps the closed set for the ajar set. `[measured]` on `eastern_fort_gateway_e`.
+- **No walkable surface is tied to open or closed.** `piece02` has no platform and no pipe in either state; platforms belong to a destruction state of a piece, not to the open or closed position of the gate. `[measured]` on that one vanilla file. So the ground under the deck has to exist all the time. Our bridges only work in game as relief (`bridges.md`), that is raised terrain: with the deck up, a causeway would show where the void should be. No way is known to make a surface walkable only while the gate is open. `[hypothesis]`
+- **The ram.** It docks on the line 1 m in front of the leaves and needs flat, straight ground up to them. If the raised deck is the door, the ram crosses the place of the ditch to reach it. `[working rule]`
+- **What looks feasible:** a fixed bridge in relief, and a moving deck that is the leaf of the gate: down, it lies on the fixed bridge and units pass; up, it closes the gate and the `gate_closed` bar blocks the way; broken by the ram, it falls with a destruction clip. **What is not expected:** an open, impassable ditch under the raised deck. `[hypothesis]`
+- **First test, without any modelling:** in a test copy of the gateway tech, move the `gate_closed` hard line and its collision mesh a few metres forward, and watch in a battle where units stop while the gate is closed and where the ram docks. If the game follows, the bar could sit at the outer end of the bridge and cut the access to it while the deck is up. `[open]`
+- Also unknown: how the siege AI treats such a gate (the author says the AI only breaks outer gates; no test of ours). `[open]`
 
 ### Reference: fort-modelling-rules/geometry.md
 
@@ -447,7 +2640,7 @@ The ram needs flat, straight ground up to the leaves. The model's threshold is a
 ##### Accepted and refused
 
 - Nested pieces are accepted (a string course laid on a wall).
-- Refused: broken shapes, flipped faces (invisible in game, so holes), several vertices at the same place inside one piece, a wall cut into parts with no shared vertex, an arch made of loose fragments, a floating slab, a thin blade of stone left by a cut.
+- Refused: broken shapes, flipped faces (taken as invisible in game, so holes: the author says so, not verified on a test), several vertices at the same place inside one piece, a wall cut into parts with no shared vertex, an arch made of loose fragments, a floating slab, a thin blade of stone left by a cut.
 - The reference for cleanliness is the author's own models.
 
 ##### How to build
@@ -455,7 +2648,7 @@ The ram needs flat, straight ground up to the leaves. The model's threshold is a
 - Closed primitives with a role per face (courtine, bossage, parapet, corniche, cordon, dessus, walk, noir, hidden). Union the solids, subtract the voids with the exact boolean solver, then run the common finishing step (`kit2_lib.finish`): cuts at atlas tile limits, roles to UV zones, seams, split of stone and walkway.
 - Vertices welded in the edit file; sharp edges above 30 degrees; seams at UV island borders. Vertex splitting happens only at export.
 - No n-gon at export: the rmv2 exporter computes tangents only on triangles and quads; triangulate at export time.
-- Faces under ground (below -2 m) removed; foundations kept down to -2 m because terrain can slope. Everything below z = 0 goes to the foundation atlas zone and faces are cut at z = 0.
+- Faces under ground (below -2 m) removed; foundations kept down to -2 m because terrain can slope (first rule of the kit; **-18 m on the citadel since 29 Nov 2026 and on every building since 18 Dec**, see `walls.md`). Everything below z = 0 goes to the foundation atlas zone and faces are cut at z = 0.
 - A cut (break surface, cage, stair) never ends on a coordinate already used by another cut: it creates edges shared by three faces.
 - A break surface never passes within 0.5 m of a void (it leaves a floating slab). Check: under each break face, no stone underside closer than 0.6 m.
 - The vault of a gate passage starts behind the door leaves, leaving a solid tympanum above them; otherwise daylight shows over the doors.
@@ -464,6 +2657,26 @@ The ram needs flat, straight ground up to the leaves. The model's threshold is a
 - **Never identify an object by a long name.** Blender truncates names at 63 characters. A LOD 0 found by "lod0 in name" failed on `jerusalem_fort_straight_stairs_door_toit_...`: all five LODs were taken, five walls were exported on top of each other and the facade rendered black. Select by a property (camera distance, LOD level).
 - A mirror in a frame change (game to Blender) flips normals: fix the orientation of each generated block separately, not with one global recalculation.
 - After a destruction cut, dissolve degenerate faces and remove detached islands smaller than 0.45 m (cornice stubs).
+- **A solid added flush on a face that is not along an axis breaks the boolean.** Built square in the frame of its face and turned into place, its outer face is only nearly in the plane of the face of the body: the exact solver leaves slivers, which become open or triple edges after welding (parapets added on a block: m12 face at 26.6 degrees, massif north and south-west faces; a crenellated profile instead of low wall plus merlons was not enough). Build it the other way round: the body rises to the top of the merlons with each outer face in ONE plane, then the terrace is cut out behind the parapet (inset polygon), the crenels and loops are cut through, and only overhanging parts (cap stones, porch) are added (`cit_bloc.py`). A piece that is square in one frame can still be built there and turned after the booleans (`piece(..., M=...)`).
+- A face of an added or cut solid never passes exactly through a vertical edge of the body, unless both are built from the very same coordinates (a strip written from the polygon vertices is fine; a box whose end is computed to land on the corner is not).
+- **A cut that removes a parapet must be wider than its coping.** Merlon copings overhang the parapet by `CAPO` (0.04 m) on each side. A cut box drawn 0.02 m outside the parapet faces removes the merlons and leaves the two 0.02 m lips of every coping: thin bars hanging 1.6 m above the terrace (kit gateway and citadel gates p1 / p2, delivered that way from 5 to 14 Dec). Size the cut from the widest thing it must remove (`PI_ - CAPO - 0.02 .. OZ + CAPO + 0.02`), and run `floating_groups.py` on the result.
+- **A face made by a cut takes the role of the cutter's face, so give the cutter one role per face.** A cut box with the single role `walk` paves the floor it uncovers and also paints the vertical end of whatever it cuts through: stripes (ends of the cut merlons of the gateway end pieces, 14 Dec). Build the cutter as a prism with a role list. Role `x` means hidden: its UV has no height, so never give it to a face that rises above a walkway (back of the brattice roof, 0.7 m above the terrace). Role `courtine` clamps the texture height at 15.2 m: a face that goes higher is `parapet` above the walkway. Run `uv_scale_scan.py` and `uv_collapsed_scan.py`.
+- **`kit2_lib.finish` now repairs three causes of striped or distorted faces (14 Dec).** (1) A vertical face with the role `dessus` (end face left by a `siege` cut) is unfolded as `courtine`. (2) A `courtine` or `x` face that rises above 15.2 m is cut at the walkway level (largest `z_parapet_refs` not above 15.2) and its upper part becomes `parapet`; switch off with `COURTINE_HAUTE=0`. (3) A vault whose axis is oblique in plan is unfolded along its own axis (found from the normals); vaults along x or y, and components made of two crossing vaults, are unchanged; switch off with `VOUTE_OBLIQUE=0`. A model built before that date keeps its old UVs until it is rebuilt.
+- **Faces that must be flush are united in an axis-aligned frame, never after a 45 degree move.** Moved by 45 degrees, a parapet face and the wall face under it are no longer exactly coplanar in floats, and the exact boolean leaves non-manifold edges (6 and 9 on two end pieces, 14 December). A wall in several pans (`kit_biais.py`): build AND finish each pan in its own frame, let it run past the corner, end it with one oblique cut along the mitre plane, delete the faces of that cut, then move the pan and join. Give both pans the same section at the corner (solid parapet, same merlon top) so the cut edges coincide. The pan must run past the corner by more than the wall thickness times tan(turn / 2): 3 m was too short for the city face of an inner corner (a slot showed on the first render).
+- **A check script must refuse an output path that is not what it writes.** `controle_rmv2.py -- <out.json> <files>` called without the json took the first model for its output and overwrote four delivered files (14 December). It now stops unless the first argument ends with `.json`.
+- **A comment added at the end of a line of code hides whatever followed a `;` on that line.** (`COLL = ...; KEY = ...` in `kit2_cfg.py`, 14 December: every script failed on `KEY`.) Put the comment after the last statement.
+- **Blender cuts a collection name at 63 characters**: derive it once (`COLL` in `kit2_cfg.py`, cut there) and never rebuild it from the key in a shell script.
+- **A set of new bmesh vertices is a set of the vertices, never of their indices.** Vertices made after the last `index_update` all have the index -1: a `seen` set of indices lets one vertex through and skips the rest (m7, 14 Dec: every decor of the tapered court face moved by one vertex only, the cornice came out twisted and three archivolts floated). Run `floating_groups.py` on the unsoiled blend right after the build, before the long chain.
+- **Court face oblique in plan (`ci_taper` in `kit2_cfg`, walls built by `cit_mur.py`).** Every vertex of the court face (Y < -8.5 in the wall frame: face, kerb, cornice, arch mouths, imposts, archivolts) moves towards the wall by a shift linear in X, after the booleans and before `finish`, decor included; `tech_cit_mur.py` moves the same coordinates (collision, lines, platforms, EF lines with z > 8.5). Used for m7, whose court face now runs from m6c's face to p2's.
+- **Never park a dummy boolean operand far away.** A collection given to a boolean modifier must hold one object; a 1 m cube put at 600 m "out of the way" is united with the body and stays in the model (bastion piece02 was delivered with it up to lot v38: 22 triangles instead of 12). Put a 10 cm cube inside the body. `stray_scan.py` lists every object with a vertex further than 100 m from the origin or below the foundations.
+
+##### Junctions between buildings (author, 13 Dec 2026: "fait attention aux raccords des differents models")
+
+- **The hard outline of a neighbour is not its face.** It is the foot of its battered base or a buffer, up to 2 m outside the walls. Read the real faces in horizontal sections of the neighbour's MODEL at 1 m (base), 8 m (wall) and 15.6 m (parapet). Two faults came from trusting outlines: a strip of 1.2 x 2.0 m of m12 "given" to p1 (a hole down to the ground), and the north face of massif started 1.6 m beyond the body of t6.
+- A free face of a CUSTOM block does not stop on the face of the neighbour: it runs 1.0 m INTO its body, with parapet, base, string course and cornice. No square end of a base in view. **A kit module that joins end to end is the other case** `[working rule]` (to confirm with the author): its geometry (batter, crown, cornice), its hard outline and its end platform all stop on the joint line.
+- Everything a unit walks on is at one level across a junction: no kerb between two walkways or between a walkway and a terrace (m1 lost its court kerb against m12).
+- Court faces of buildings that follow each other are in one plane when a stair or another building runs along them (m6c was moved onto the line of the bastion so that stair e1 is straight).
+- After any change of a building, run the junction audit on the whole assembly: `audit_jonctions.py` (height map at 0.15 m and sections per building), `audit_jonctions_analyse.py` (steps between two owners at walkway level, slots narrower than 1.2 m between two buildings), `audit_jonctions_plans.py` (plans per zone). Every inside corner shows as a false slot (m10b / t1 was announced as a slot of 2 m and was not one): read each reported line on the height map, cell by cell, before believing it or announcing it. Cameras placed automatically around a junction end up inside towers: place each view by hand on the open side.
 
 ##### Thresholds (measured with the scripts)
 
@@ -485,6 +2698,57 @@ By eye in Blender: select-linked (L) on an arch selects the whole arch; L on the
 
 - Large flat faces are n-gons linked to openings by diagonal edges, not a hand-made quad grid.
 - Too many seams: each bracket, merlon and stone top is its own island.
+
+### Reference: fort-modelling-rules/lods.md
+
+#### LODs (author, 18 December 2026)
+
+Author: "I do not want UV or texture bugs when we move away from the model, especially since LOD2 shows very quickly and our buildings are big, so seen from far away."
+
+Distances are the vanilla ones: 100, 200, 400, 500 and 1000 m. `_anim` models have one LOD, like vanilla.
+
+##### How the LODs are made (`scripts/kit2/lods_rmv2.py`, `LODMODE=repro`, default)
+
+- **LOD 1 and 2:** coplanar faces of one UV island are merged (`decime_uv`). No vertex moves, so the UVs stay exact.
+- **LOD 3 and 4:** the input geometry (`LOD3SRC=input`) or a COLLAPSE. Their UVs are reprojected from LOD 0 (`repro_uv`). Edges sharper than 30 degrees are split. `RATIO3=auto`.
+- **Never weld by position and then collapse** (the old `joint()`; collapse had already been dropped on 29 Nov because it broke the silhouettes, and the lesson was lost because it was not written). The moved vertices carried UVs of other faces: 10 % of stone stretched at LOD 1, 16 % at LOD 3. Welding across sharp edges also smoothed them, which gave large dark streaks (5 500 m² on 152 files). On a render, Damascus, t2 and the massif looked "melted".
+
+##### Final pass, always last (`scripts/kit2/fixlod_rmv2.py <in> <out>`)
+
+It is the last step of every rebuild chain: `refait_mur.sh`, `refait_tour.sh`, `refait_damas.sh`, `refait_gatehouse.sh` and `refait_terreplein.sh`.
+
+1. Every corner of LODs 1 to 4 takes the LOD 0 normal at the same place. A face whose winding contradicts its normal is turned over.
+2. For each material, a LOD that is worse than LOD 0 takes back that material from the previous LOD. The material is compared with LOD 0 on:
+   - UV stretch: anisotropy above 2;
+   - texture density: outside 0.5x to 2x of the LOD 0 median;
+   - dirt mask stretch;
+   - cracks;
+   - vertices pulled to the foundations.
+
+   Thresholds: texture 1 % at LODs 1 and 2, 3 % at LODs 3 and 4; dirt mask 2 % at every LOD.
+3. If more than 1 % of the LOD 3 surface is more than 30 cm away from LOD 0, LODs 3 and 4 are rebuilt by merging the faces of one plane (10 degrees), without moving a vertex.
+4. A model under 300 faces keeps its LOD 2 as LOD 3 and LOD 4.
+5. A material missing at LOD 3 or 4 is put back from the previous LOD. **Corner-chain overlays included:** they used to vanish at 400 m. Keeping them is not enough: at LOD 3 and 4 the simplified stone passes in front of the plates on five buildings (up to 17.9 % of the chain area on `citadelle_t3`, measured 24 Dec 2026). The plates must stay off the stone at every LOD (`uv-atlas.md`, corner chains; `scripts/checks/chain_offset.py`).
+6. Several meshes can share one material: group them by material signature and substitute once per group. Substituting per mesh duplicated the meshes exponentially and the run never ended.
+
+##### Audit (re-measure after any change)
+
+For each LOD and each material against LOD 0, check:
+- UV anisotropy;
+- texture density;
+- atlas zone;
+- null UVs;
+- dirt mask stretch;
+- normals that contradict the face;
+- cracks;
+- missing materials;
+- share of the surface more than 30 cm away from LOD 0.
+
+Result on the 233 multi-LOD files of the kit and the citadel:
+- 0 materials worse than LOD 0;
+- 0 missing;
+- 32 m² of wrong shading in total at LODs 3 and 4, against 4 435 m² before;
+- LOD 0 unchanged, checked on vertices, UVs and normals.
 
 ### Reference: fort-modelling-rules/openings.md
 
@@ -511,7 +2775,7 @@ Each firing slit matches one arrow emitter of the tech file and the reverse. Whe
 
 - Slits of towers, gatehouses, brattices and niches are **recessed 35 to 45 cm and darkened**. The tone is brown-black, not raw black, to suggest the inside of the tower.
 - Small slits of rampart merlons are **real through holes**, not darkened.
-- Do not add a black patch to the atlas. The back face of the recess has its UV folded onto transparent pixels of the chain band (their colour is black and the stone material ignores alpha); the dirt mask adds about 60 percent dirt, which gives the brown. Not verified in game: it holds only if the DDS export keeps that black under the alpha.
+- Do not add a black patch to the atlas. The back faces of the recess have their UV folded onto ONE transparent texel of the chain band, (U 0.4844 ; V 0.9473) in the model file (V counted from the top of the image). Measured on 24 Dec 2026 on the installed files: 142 to 299 such triangles per building (kit tower, corner tower, `t1`, `t3`, Damascus gate), and that texel is black and transparent in the three compiled atlases (pack source, backup of 14 Dec, `working_data`) `[measured]`. The stone material shows the black; the dirt mask adds about 60 percent dirt, which gives the brown. The `.tga` of 18 December that fills those texels with masonry (`Textures/a_traiter/corrige_pour_bob`) was never compiled; compiled the same way it would still give black there, since its alpha is still 0 (`fort-asset/references/findings-december-2026.md`, section 16). If band P9 is ever repainted, keep that texel transparent or black, and re-read it in the compiled `.dds`.
 - A slit never crosses a string course or a cornice.
 
 ##### Doors and stairs seen through openings
@@ -519,6 +2783,72 @@ Each firing slit matches one arrow emitter of the tech file and the reverse. Whe
 - One must never see where a corridor ends. Behind a ground door: a landing, then a straight flight going up into the mass, sloped ceiling, last steps and back wall darkened so the top is lost in the dark.
 - Never a dead-end corridor: behind an upper exit, a landing, steps going down, a quarter turn, darkness only at the very end.
 - Little black overall: never a large black face seen from above.
+
+### Reference: fort-modelling-rules/terreplein-walls.md
+
+#### Ground-level walls ("terre-plein" walls, 18 December 2026)
+
+Author: a wall as high as the straight wall, with no walkway on a platform. Behind it, the ground is at rampart level, so it behaves like the low walls (ground, then wall with EF lines, siege towers and ladders). It is destructible and stands on sloping ground. The battered foundation rises up to just under the parapet cornice. It uses the textures of `fort_straight`, and its ground takes the TEd terrain texture like the low walls. Two models: straight and corner (salient corner only).
+
+Reference: `scripts/kit2/refait_terreplein.sh`, key `terreplein` in `kit2_cfg.py`, output `lot_terreplein`. Project docs 36 and 41. **In game (22 December): units line up on these walls with the small-wall EF recipe.** The sections below describe v1; read 'Changes of 19 to 22 December' at the end first.
+
+##### What vanilla does (`eastern_fort_small_wall_straight`, measured)
+
+- 8 m high, one piece with 3 states.
+- The ground is a mesh in material 86 (`terrain_blend`, int_params `[(0,0)]`), textures `temp_barbarian_fort_grass_*`. These textures are in `data/models2.pack`, so a mod can reference them.
+- All platforms have flags `[0,1,0]`: flat top, then a ramp down to the court.
+- `hard01` is only a strip over the front. `ground_ad` (type 26) is 0.1 m in front of the edge of the top platform.
+- 60 EF lines, actions 1 and 3.
+- The **destroyed state is a modelled ramp**, not just terrain: an earth mesh (`damaged_soil`, id 86) from 6 m down to -1.8 m, 13 m in front, with rubble on it and 28 platforms on the slope. It calls the two small-wall bridging columns.
+
+##### Our straight model
+
+- **Section:** masonry from z -2.1 (foot of the batter) to 9.3; the kit parapet and merlons; cornice at 14.75 to 15; foundation at -18 m.
+- **Batter:** advances 2.0 m at ground level and runs the whole height, up to the cornice. Do not advance more: the hard outline stays at -2.0, the same as the kit straight wall.
+- **Ground (court side, author: "like vanilla, scaled"):** flat at 15 m from z 0.6 to 9.3, then a ramp down to 11 m at z 18.3, i.e. 4 m over 9 m (24 degrees).
+- **Materials:** stone atlas as `fort_straight`. Every floor-atlas mesh (the ground, its broken pieces, the ground of the columns) becomes material 86 with the vanilla grass textures (`sol_terrain.py`). Only the material changes; positions, UVs and the pivot are ours.
+
+##### Destruction on sloping ground
+
+- **Ground outside (`pente` in the config):** 0 at the foot (z -2.1), then 0.4 m down per metre, -6 m at most. The author asked for "-6 m over 15 m".
+  - The damaged heap, its blocks and its platforms follow this slope (`destr2.sol_pente`).
+  - The physics ground is a convex hull that follows it (`physique.coques` in `phys_chute.py`).
+- **Destroyed state (author: keep the full-height scree):** scree at 40.8 degrees from 14.85 m at z 9.3 down to -6 m at z -15. The earth bank stays behind it, only over the wall's own 20 m; beyond the ends the neighbour keeps its bank. The columns have the same scree.
+- **Battered face over the whole height:** the face passes under the lowest blocks of the breach. With the default push (0.6 to 1.8 m/s) half of the blocks stayed on the floor of the breach and slid slowly. The author saw this as "stones held at the edge of the wall as if by an elastic". The fix:
+  - push of 1.8 to 3.2 m/s;
+  - block friction 0.5;
+  - `friction_sol` 1.0 on the ground, slope and boxes, so that the blocks do not run far down the slope.
+
+  Check the travel of the first fall (`PHYS blocks ... travel m min/median/max` in the `destr2` log): the median must be 12 to 15 m, as on every other wall. 2 m means the blocks are stuck.
+
+##### Tech (`tech_terreplein.py`, after `tech_cit_mur.py`)
+
+- **Ground platforms:** flags `[0,1,0]`, plus the court ramp (three polygons, split at x -8 and 8).
+- **EF lines:** ~~those of the kit straight wall~~ replaced on 22 December by the recipe of the vanilla small wall (see the end).
+- **`hard01` and nogo:** from z -2.0 to 1.2, only the front strip, as on the low wall.
+- **`ground_ad`:** at z 0.5.
+- **Damaged state:** the kit heap platforms are lowered onto the slope.
+- **Destroyed state:**
+  - wall: 4 planes along the scree and the bank, x ±9.6 (as m6b);
+  - columns: the same planes over their 4 m.
+
+##### Open, to test in game first
+
+- Do ladders and siege towers dock on a 15 m wall whose platforms are ground platforms? Vanilla only has this on 8 m walls.
+- Do units climb a 41 degree scree 15 m high?
+- Does material 86 on our UVs show the terrain?
+- **Collision:** still the kit one; not redone for the scree.
+- **Terrain:** on the court side it must reach about 11 m at the end of the ramp; lower down, the end of the ramp and the cliff of the destroyed bank show.
+- **Corner:** built on 20 December (see the end).
+
+##### Changes of 19 to 22 December
+
+- **v2 (author in TEd: stretched foundation, grass instead of the painted terrain, wants a stone plateau with a kerb):** stone plateau 4 m deep at 15 m where the EF lines are, retaining wall of 0.3 m with a coping, ground 0.3 m lower. Battered face in role `courtine` (zone 0 to 15.2 m), the part under 0 in `fond` sliced every 4.96 m (`FOND_PIED=0`). Ground vertex colour alpha 0 (vanilla), in an object of its own `*_sol`.
+- **v3:** dirt streaks start under the parapet and fade out over 5 m (`SAL_TALUS`, `SAL_TALUS_L`): streaks read from the foot upwards were refused. Court ramp in 4 steps on a cosine profile (14, 32, 14 degrees).
+- **v4:** the ground is a surface only, faces turned upwards. **So the TEd terrain must be raised under the ramp, up to 10.7 m at its end (not the 11 m of v1): lower, the court face of the wall shows under the ramp.** No underside, no sides, no end ("un plan 2D en pente progressive, pas en bloc").
+- **EF lines (22 December):** HighWall + Overflow recipe of `eastern_fort_small_wall_straight`; see `fort-tech-file/references/tech-elements.md`.
+- **Corner (`external_corner_terreplein`, 20 December):** footprint of vanilla `eastern_fort_external_corner`, ends at (0 ; 0) and (-20 ; 20); mitred court ramps; corner chain on the salient edge; three states composed from the compiled files of the straight wall (branch 2 = the straight turned a quarter turn, both cut on the diagonal), scree mitred in the outer quadrant. 211 EF lines, two docking lines. Project doc 41.
+- The bridging columns appear only at the destroyed state: never place them by hand in TEd.
 
 ### Reference: fort-modelling-rules/towers-and-gates.md
 
@@ -528,18 +2858,42 @@ Towers and gates are indestructible in this mod: one intact state, no damaged mo
 
 ##### Tower logic (valid for every tower, validated by the author)
 
-**Units must be able to go up to the walls and down through the towers.** A tower without doors is not deliverable.
+**Units must be able to go up to the walls and down through the towers.** A KIT tower without doors is not deliverable. Citadel towers are decided one by one: on 29 Nov the author accepted that a corner tower such as `t3` be a plain shooting tower with the walkway behind it; as of 6 Dec 2026 `t1` had one door, `t2` three, `t3`, `t6` and `t4_minaret` none (check the current tech files). `[author's decision]` for `t3` and the door of `t1`, counts `[measured]`
 
-- The walkway **crosses the tower through a tunnel** (5 m wide, pointed vault, an archivolt at each mouth).
+- The walkway **crosses the tower through a tunnel** (5 m wide, drop arch, springing 18 m, an archivolt at each mouth). Measure the walkways of BOTH neighbours first; when the mouths are not aligned, turn the tunnel (14.1 degrees on `t2`, 14.4 on `t1`), never one wide vault over both mouths, never a narrower tunnel. `[author's decision]`
 - **Two ground doors on the city side**, three logical passages each, arched bay with a ring frame. The string course stops at the doors.
 - **Two framed exits** in the tunnel wall.
 - Behind each exit a stair cage: landing, steps down, lower landing, quarter turn, dark only at the end. Never a dead end, never a visible back wall.
 - The tower **protrudes in front of the wall face and behind the city side**, with the same proportions on every tower type.
 - Talus base on all sides in one block, matching the no-go zone of the tech file.
 - Brackets of the crown on all sides; merlons laid out to leave no slit against corner merlons; merlon slits are through holes.
-- Brattice (machicolation box) on each outer face.
+- Brattice (machicolation box) in the middle of each outer face, except where an arriving wall covers that middle `[working rule]`, and on the corners, all at the same height. On a corner the box is aligned with the two faces and wraps the corner, never diagonal. Projection 0.8 m (1.6 m refused). To make it taller, keep its top and lower its bottom. On the Damascus gate it is on the corner facing the gate, over two faces, at the height of the one above the gate. `[author's decision]`
+
+###### Machicolations and brattices: author's rules for the citadel (7 December 2026)
+
+History: continuous machicolations on corbels are Mamluk, so not for 1212; box brattices are attested at the citadel of Damascus (1203-1216) `[web]`.
+
+Given on one citadel tower, then: "all the machicolations of the citadel must follow these rules". Reference implementation: `pilier` in the citadel library and `mach` in the tower builder.
+
+- **Roof: a lean-to of stone slabs that falls away from the wall**, never a flat cap. **No hip at the free ends**: the ridge runs to the end of the box and each end is a vertical gable. A hip stays only at a tower corner, where the roofs of two faces meet.
+- **Supports are separate pillars**, never a band of corbels along the whole box: one near each end, at most about 1.45 m apart, and one on the diagonal under a corner. Between two pillars the underside of the box is visible.
+- **Pillar profile: three steps, with the nose of each step rounded** (quarter circle, three facets is enough). **The edges against the tower face stay sharp**: the profile ends square inside the wall.
+- Rounding costs triangles and breaks at far LODs: count them, and check back faces at LOD 3 (a tower went from 0 to 465 back-face rays with the usual LOD 3 ratio once it had pillars; its ratio was raised).
+- Slope of the roof, width and spacing of the pillars are stylisation without source; say so in the report.
 
 Vanilla reference measured on `eastern_fort_tower_c_straight_with_extension`: six type-30 pipes in two groups of three, entries on the ground city side, exits at 15 m.
+
+###### Decisions of 8 December 2026 (author)
+
+- **Only the front edges of a support are rounded**, never its side edges.
+- **Corbels under the crown of a tower follow the same rule** (separate supports, rounded front edges). With an overhang of 0.35 m there is no room for three steps: two steps, each nose a quarter circle of two facets, flat sides, square back in the wall. Measured cost on the finest level of detail: +1 600 to +3 000 triangles per tower (t1 8 299 to 11 322, t6 3 230 to 4 968). Tell the author the cost.
+- **Corbel shape D (author, 14 December 2026, "lighten"): two steps with chamfered noses (one facet each), one corbel every 1.65 m** instead of rounded noses every 1.1 m. Defaults of `cit_lib.py` (`CORBEAU_SEG=1`, `CORBEAU_ESP=1.65`; shape A kept in `archive`). Measured on the four citadel towers: t1 11 396 to 9 096 triangles, t2 8 930 to 7 686, t3 6 653 to 5 997, t6 4 976 to 3 600. When a detail costs a lot, render two to four lighter shapes side by side on one tower with their triangle counts and let the author choose.
+- **No sharp cut at a junction**: foundations (talus), ledges and string courses never stop in view where a wall meets another building, above all at a right angle. Carry them on past the junction, into the neighbour. Dirt at a junction is baked with the neighbour in the scene.
+  - How to check (done on the citadel, 8 December): pose every rebuilt building in one scene, then run `scripts/kit2/jonctions.py`. It lists the faces of a building that LOOK AT a neighbour across a gap of 5 cm to 2.5 m: the end of a talus, of a band, or a wall that stops short. It also returns false positives (2 m joint tiles, buried faces): look at each case on a render of the assembly.
+  - Found that way: tower bases stopped 1.9 to 2.1 m before the wall they meet (their end cap in view) because the wall had moved when it was rebuilt, and 0.27 m of daylight between a tower and the avant-corps of a gate. A base written "up to where the neighbour ends" must be computed from the poses, or re-measured in the assembly, each time a neighbour is rebuilt.
+  - A filler block that closes a slot must end a few centimetres BEHIND the face of the neighbour: flush or proud, its end shows as a black strip once dirt is baked with the neighbour.
+  - Dirt with neighbours: `kit2_salissures.py` reads the env variable `VOISINS` (json: for each building, the blend files of its neighbours and their matrix in its own frame). A destructible wall is not re-baked lightly: its broken states and falls are generated from the dirty model.
+- **Gate leaves broken by a ram are simulated too**: the ram breaks the door in the middle, the leaves burst there and swing open violently. No hand-written trajectory.
 
 ##### The four tower types
 
@@ -563,10 +2917,19 @@ Vanilla reference measured on `eastern_fort_tower_c_straight_with_extension`: si
 
 They follow the gatehouse rules: all modelling rules, corner chains, shared door leaves.
 
-- Simple gateway: forward block with porch, vaulted portal on the city side, brattice above the porch as its own piece; chains on the two outer corners of the forward block only.
+- Simple gateway: forward block with porch; its top is at walkway level (15 m) and walkable up to its front parapet, crenellated front with a return on each side, no wall parapet behind it (author, 5 Dec). Brattice above the porch as its own piece, `piece05`, in the slot of the vanilla oil box. No pipe, like `eastern_fort_gateway_e` `[measured]`: "units climb through every tower" does not apply to it. Chains on the two outer corners of the forward block only.
+- **No projecting portal ("arcade") on the city side of any gate** (author, 6 Dec): the passage opens flush in the rear wall (kit: z 9.3) with its archivolt only, and the rear wall gets a walled-up twin window each side of the passage. Applies to the Damascus gate, the gateway and the leafless citadel gateway `p1` (`p2` has been replaced by a kit arcaded wall). `[author's decision]`
 - Damascus gate: both towers follow the tower logic (protrude at the rear, tunnel, two ground doors, two exits, quarter-turn stairs); old dead-end corridors removed; Ottoman merlons added after the booleans; arrow slits in two registers.
-- Known gaps with the real Damascus gate: central arch too wide and too high, turrets too low (they sit at parapet level on the real gate), no window above the arch, no round medallions, no ablaq jambs.
-- History check that changed the brief: the photographed gate is Ottoman (1537) and its bridge spans the 1980s excavation; for a 13th-century mod there is no bridge. See the `historian` agent.
+- Gaps with the real Damascus gate (4-5 Dec 2026): the arch takes about one third of the central wall on the photo, more than two thirds in our model (ratios read on a photo `[hypothesis]`); turrets at parapet level on the real gate, between 15 and 20 m on ours; no window above the arch. The assistant offered to redo the centre; the author did not answer, and said on 6 Dec that the facade is not to be lowered. The round and octagonal medallions and the jamb courses exist in relief since version 3. **Ablaq needs a second stone in the atlas:** its 3 cm relief bands barely read `[seen in TEd]` (render); a real contrast needs a dark stone zone in the stone atlas (asked to the author, not answered). Without it, report the missing texture work instead of calling it done.
+- History check that changed the brief: the photographed gate is Ottoman (1537) and its bridge spans the 1980s excavation; for a 13th-century mod there is no bridge. A Crusader outwork stood there (opening to the east, L-shaped walled court to the Roman central portal, destroyed in 1219/20), at a lower level than the Ottoman gate; no source for or against a ditch `[web]`. The author does not want it in the game: it would stop the ram (5 Dec 2026) `[author's decision]`. See the `historian` agent.
+
+##### Gates, version 3 (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+- **Old decor is measured on the old model, not remembered**: load the old rigid model, look for rings of 8 vertices at equal radius in a constant-depth plane (oculi, medallions) and for stacks of faces with alternating UV rows (ablaq courses). Positions of 5 December: gateway, blind octagonal oculi, radius 0.45, 0.15 deep, at |x| 7.31, y 10.6; Damascus gate, medallions radius 0.5 at |x| 8.1, y 6.0 and 11.5, jamb courses of 0.75 m.
+- **Check old decor against new openings before placing it.** The upper Damascus medallion fell on a slit added since; it moved onto the slit axis, between the two slits. Say so in the report.
+- **Always check what opens onto a walkway before filling it** (a full-width flight walled up the tunnel mouths of the Damascus gate).
+- **Gatehouse passages**: one ground door per pier on the city side with a flight going into the dark, one exit in the walkway tunnel wall with a small cage and a descent. The city-side niche and its slit go (the door takes their place); the plinth string course stops at the doors. Written before 18 December, when the gatehouse became the tower alone; it still has teleport doors (`fort-asset/references/findings-december-2026.md`), read their present place in its tech.
+- The gatehouse still comes from the older chain (`scripts/gh2`); `scripts/kit2/gatehouse_kit.py` puts its result in the kit layout so every kit tool works with `KIT=gatehouse`. Never overwrite `gh2.blend`: the other builders read their materials from it. The final rebuild goes through `refait_gatehouse.sh` with `GH_HALF=10`.
 
 ### Reference: fort-modelling-rules/uv-atlas.md
 
@@ -595,17 +2958,38 @@ The MK1212 stone atlas is 2048 x 4096 at 100 px per metre. Another city gets its
 - Vaults unrolled in P7, courses parallel to the vault axis.
 - U continuous around corners while the V rule is the same; the seam stays at the loop closure.
 - Seams are chosen, not suffered.
+- **No mirrored UV:** UV 1 reads from left to right as seen from outside. A mirrored UV would light the relief of the normal map the wrong way `[hypothesis]`, and it cannot be seen while only the diffuse exists.
+- Each band has an 8 px margin at its top and bottom that is not painted; usable heights P1 2.40 m, P2 1.12, P3 0.48, P4 0.48, P5 2.40, P6 10.08, P7 15.20, P8 4.96. P5 to P8 tile on four sides, P1 to P4 left to right only.
 - No stretched, repeated or wrong-zone texture. If foundation plus talus exceed the P8 height, shift down: the buried foot is squeezed, never the visible top.
 - A model whose UVs are still those of an old model cannot receive the new atlas: rebuild it first, and never show it with the vanilla atlas without saying so.
 
 ##### Corner chains
 
 - Overlay plates on the edge with an alpha texture (band P9), not stones painted into the stone atlas.
+- **The plates stand OFF the wall, never embedded in it** (author, 24 Dec 2026: "pour ne pas avoir de bug elles doivent être décollé un peu du mur et pas incrusté"). `[author's decision]` A plate in the plane of the stone, or behind it, flickers or disappears.
+  - **The gap is eaten by the export.** The compiled models store positions as plain half floats: the grid is 0.98 mm between 1 and 2 m from the model origin, 1.95 mm (2 to 4 m), 3.9 mm (4 to 8 m), 7.8 mm (8 to 16 m), 15.6 mm (16 to 32 m). A gap smaller than the grid at the place of the plate comes out as 0 or as one step, depending on where the wall falls on the grid. `[measured]`
+  - The generators asked for 12 mm. Measured on the installed models (24 Dec 2026): 7.8 to 23.4 mm on most buildings, but **0 mm on half the chain area of `citadelle_t1`**: its two faces at x = +16.906 and x = -18.906 m are beyond 16 m, where the grid is 15.6 mm, and all their plates are coplanar with the stone; its faces at z = +-15.766 m keep 15.6 mm. This is the tower the author pointed at on 18 Dec ("trop superposées / incrusté au mur ?"). `[measured]`
+  - **Gap to ask for:** two grid steps at the place of the plate, so that rounding cannot cancel the gap: 15.6 mm for a plate less than 16 m from the model origin (four steps of 3.9 mm, or two of 7.8 mm), 31.2 mm between 16 and 32 m `[working rule]`; or keep the chain faces within 16 m of the origin; The extra precision the add-on can write (a scale stored in the fourth half float) is not an option for Attila: the add-on's own source notes that a model written that way came out scrambled in Attila and that CA's files before version 8 store the coordinates as they are `[doc]`.
+  - **Repairing a compiled model without rebuilding it:** `scripts/checks/chain_push.py <out_dir> <file.rigid_model_v2>` writes a copy in which each planar group of plates is moved along its normal by whole grid steps until it is two steps off the stone, at every LOD; the corner vertices of the neighbouring face follow, so the two plates of a corner still meet. Every other mesh is written back byte for byte. At LOD 3 and 4 it clears what stands within 5 cm of the wall and does not go around real overhangs (string courses, corbels).
+  - **At LOD 3 and 4 the simplified stone must not pass through the plates.** Measured: stone in front of the plate on 17.9 % of the chain area of `citadelle_t3`, 14.7 % of `citadelle_p1`, 9.7 % of `citadelle_t1`, 6.9 % of `gatehouse`, 2.8 % of `gate_damascus`; none on the four kit towers, `t2`, `t4_minaret`, `t6`, `m12`, `gateway`, `gate_elbow`, `external_corner_terreplein`. `[measured]` Simplify the stone with its corner edges locked, or move the plates with the stone.
+  - Check every LOD of every piece with `scripts/checks/chain_offset.py` (it fails when any plate area is coplanar with the stone or behind it). Figures: `fort-asset/references/findings-december-2026.md`, section 17.
 - **On the main outer corners of every tower-like body**: kit towers, gate towers, gatehouse, gateway block, citadel towers. From above the string course to under the brackets.
 - Not on wall ends, door jambs, buttresses or re-entrant corners.
 - At a corner hidden by a brattice or an extension, the chain stops under it or starts above it.
 - The chain receives the dirt of the wall it covers (`chaine_sale.py` copies the wall's mask UV), otherwise it reads as a clean strip on a dirty wall.
 - Known issue: in the current atlas the chain band has the same mean tint as the tower stone, so chains read poorly from afar. Contrast is a texture decision for the author.
+
+##### Rules learnt from 16 to 18 December 2026
+
+- **Corner chains use the stone atlas, band P9**, and not a separate `corners_atlas` (author, 29 Nov, repeated 16 Dec). The courses of the chain and of the tower stone share the same heights (18 courses of 0.50 to 0.62 m on 10.08 m) `[working rule]`. `retarget_textures.py` sends the old names there.
+- **The compiled stone diffuse is DXT1 with a 1-bit alpha; its transparent texels decode as black whatever colour the `.tga` stored, and the stone material shows that black** (file blocks read on 24 Dec 2026, `fort-asset/references/findings-december-2026.md`, section 16; the earlier wording "compiled without its alpha" was wrong; that the material does not test the alpha is a deduction from the black seen in TEd). The transparent gaps between chain blocks come out black. 73 % of the band was transparent with a black colour when this was first measured; 1 718 m² of LOD 0 stone faces fell on those gaps. On the installed atlas of 24 Dec, 47.3 % of band P9 is transparent and black, the chain meshes read 0 % of it, and the arrow slits read it on purpose.
+  - Fill every transparent texel of the band with real masonry, copied from 1 280 rows higher, in the diffuse, normal, gloss and specular maps. Keep the alpha. Measured on 24 Dec 2026: this fill exists only in the `.tga` of 18 December (`working_models/Textures/a_traiter/corrige_pour_bob`); it was never compiled, the three compiled diffuse files still hold black there, and with the alpha kept at 0 a compile of the same kind would give black again (the colour under a transparent texel is discarded). It is the second measure, the cut block by block, that removed the black from the chains: the chain meshes read 0 % of transparent texels on the installed atlas. The arrow slits need one transparent texel of this band to stay as it is (`openings.md`).
+  - Cut the chain overlays block by block in UV space (`chaines_rmv2.py`: 36 opaque blocks read in the alpha of the `.tga`, with a 2 px margin). Then nothing depends on the alpha.
+- **Foundations and batters (`FOND_PIED`).** "Fond" faces (zone P8, useful height 4.96 m) are sliced every 4.96 m, measured vertically on the straight part, then **along the slope** on a battered part, with V following that length. Without it, 18 m of foundation was squeezed onto 4.96 m of texture. Check: UV area / 3D area = 1.00.
+  - **Do not use the "fond" zone on a visible vertical face:** it follows the slope and stripes it. Straight plinths and batters above ground are in wall stone (`courtine`).
+- **Cut faces of broken door leaves get zone V4** (`v4_faces_coupees.py`): u 0.5 to 1, file v 0.9453 to 1 (file v = 1 - Blender v), 113.8 px/m along the cut. A cut face is a face whose UVs do not fit its geometry, unless the same UV triangle already exists on the intact leaves. **Run it again after any rebuild of a `piece02`.**
+- **Floor gloss.** Round spots above 200 (up to 255) on 6 % of the floor gloss map looked like black stains on the platforms. Above 160, the excess was divided by 5. Probable cause, not verified in game.
+- **Floor specular:** median 127, against 37 in vanilla. Not changed.
 
 ### Reference: fort-modelling-rules/walls.md
 
@@ -616,11 +3000,12 @@ The MK1212 stone atlas is 2048 x 4096 at 100 px per metre. Another city gets its
 - Same parapet, crenel and joint-end dimensions on all modules so merlons line up across joints (Jerusalem kit: crenels of 1 m every 4 m, centred on x = 2 + 4k; modules of 20 m).
 - Walls and gates are placed by hand and must connect exactly: no break of the walkway from one module to the next. The visible floor must match the playable floor.
 - Walls of the city enclosure and of the citadel have different geometry.
+- **The battered base (talus) of a building runs INTO the body of its neighbour** (0.3 m), never a square end in the open. Compute its end from the poses of the two buildings, do not hard-code it: when a neighbour is moved or shortened, a base left at the old position shows a cut in the foundations (seen on a citadel tower after its wall was shortened by 2.1 m). Re-render the junction in an assembly view. **Everything that belongs to the base moves with it**: its string course, its corner chains, and the dirt mask is baked again; extending the base alone left a tower with a base that reached the wall and a string course that stopped 1.9 m short (author, 7 December).
 
 ##### Stairs on the city side
 
 - **4.0 m of free width per flight, never less.** Survey of all sloped platforms in 786 vanilla tech files: the narrowest real stair is 4.0 m. Our first flights were 3.0 m.
-- No vanilla fort wall has an outside stair from ground to walkway: vanilla goes up through teleport doors and towers. Our stair walls have no vanilla precedent.
+- No vanilla fort wall has an outside stair from ground to walkway: vanilla goes up through teleport doors and towers. The only vanilla precedent known is `eastern_display_const_wall_left` / `_right` (ground platforms from the 15 m walkway down to y -2.6, 20 to 34 degrees), whose use in a playable siege was not checked `[measured]`. **In game (23 December): a walked stair works as a path (units come down it) but units choose the towers to go up; the door walls with entries on a landing do not work.** Tech rules: `fort-tech-file/references/tech-elements.md`, 'Stairs and ramps walked on foot'.
 - The top of each step lies on the slope of the tech platform within half a riser.
 - The walkway lip stops in front of the upper landing, otherwise a 20 cm step blocks the arrival.
 
@@ -650,26 +3035,66 @@ Door walls v3 (`stairs_door`, `stairs_door_toit`), first asset built through thi
 - Break and rubble textures at their mandatory scale (one break image covers 20.48 x 10.24 m, one rubble image 20.48 x 20.48 m). A sheet of a damaged or destroyed state always shows these textures, never a flat colour.
 - After changing a breach, the collision and lines of the damaged state in the tech file must be recomputed before any game test.
 
+- **A bridging column takes 4.2 m at the ground (0.9 m at its top): 8.4 m for the two, not each.** On a 22 m wall the breach at the ground is 13.6 m. An earlier note said 8.4 m each; it was wrong.
+- **Every fall is a rigid-body simulation** (author's rule, 7 December). Read `destruction-physics.md` before generating or changing any collapse.
+
 ###### Collapse clips must land on the next state (measured 4 December)
 
 - Measured on `eastern_fort_straight`, intact to damaged: all 31 falling pieces end exactly on the geometry of the damaged static model (every vertex at 0.00 m). The vanilla damaged model contains the fallen pieces in their final pose. Do the same: add the pieces of the first collapse, in their last-frame pose, to the damaged static model, and let them sink with the base in the second collapse.
-- Set each piece's rest height so that its lowest point sits at -0.4 m (the most common vanilla value). No piece ends half buried.
+- Scripted falls only (superseded by the simulation): set each piece's rest height so that its lowest point sits at -0.4 m (the most common vanilla value). With simulated blocks the ground of the simulation is at -0.25 m.
 - Island cleanup after a boolean cut applies only to what stays standing. Applied to debris it deletes detached blocks, which then vanish at the first frame.
-- Check every clip with `scripts/kit2/anim_frames.py` against the vanilla clip (role `animator-3d`).
+- Check every clip with `scripts/kit2/anim_frames.py` against the vanilla clip (role `animator-3d`), and with `scripts/kit2/anim_controle.py` for jumps and rotation per frame.
 - **Wood is never cut by the damage boolean.** A timber stays whole or leaves whole, depending on whether its centre is inside the cut volume. An exact boolean on the timber stair of `stairs_wood` (1 153 faces) produced 20 787 wood triangles in the damaged state for 2 306 intact.
 - **Stair landings are walkable places too: at least 4.0 m.** The two landings of the city-side stairs were 3.2 m and 3.3 m while the flights were 4.0 m; found only by measuring every platform polygon of the tech file, not by looking at the flights.
-- **The foot rubble heap rises from the ground during the first collapse** (frames 20 to 115) and reaches its place in the damaged model; it never pops in at the state change (author's decision, 5 December).
-- One-frame jumps in a collapse had two causes: a topple shorter than one frame, and a block already lower than its rest height snapping up to it at impact. Check `pop_frames` in the frame report.
 
-###### One final folder per wall, and rules from the 5 December review
+###### One final folder per wall, and rules from the 5 December review (restored in 0.9.3 from 0.7.9)
 
-- Review and deliver from the assembled lot only (`scripts/kit2/assemble_murs.py`): main piece from the bridging-column run (damaged, destroyed = mound only, both collapses), broken ends, intact models, tech file with its two column references. A review made on an intermediate folder judged a destroyed model that is never shipped.
-- Island cleanup: every island of 2 m or more is a body. Keeping only the largest deleted the second wall stump (one bridging column out of two had no foot).
 - The main piece, the wall ends and the bridging columns are cut with the same settings (one shared setup function).
-- After a boolean cut, face orientation is taken back from the source object.
-- A falling block is closed and in one piece: the walkway floor and stair treads are cut by the stone's grid and follow their block as its lid, bottom caps become break faces, two separate lumps in one cell become two blocks.
-- Block sizes vary at equal count (widths 0.45 to 1.55 times the mean).
-- Second collapse: every resting block sinks out of sight after it rests, staggered; whatever the destroyed model does not contain must be out of view on the last frame. `anim_frames.py` reports `pieces_in_view_not_on_next_state_0.5m` and `turn_over_60deg_frames`.
+
+##### Angled and corner walls, stepped bastion (14 December 2026, intact state only)
+
+- **The seven vanilla angled / corner walls exist in the kit, solid on the city side** (author: "do the 7, solid walls on the city side"): `kit_biais.py`, keys `jerusalem_fort_angled_joiner`, `external_angled_to_grid_joiner`, `external_grid_to_angled_joiner`, `internal_angled_to_grid_joiner`, `internal_grid_to_angled_joiner`, `external_corner`, `internal_corner` (`KIT=biais_<name>`).
+- "Inclined" in vanilla means turned 45 degrees IN PLAN, never sloped. Plan = the `ground_ad` line of the vanilla tech of the same building (axis of the wall, 5 m behind the face line), directions snapped to 45 degrees, corner at the intersection of the two end lines. Checked: both ends land on the vanilla bridging-column positions within 0.01 m; the pan on the grid is 20.0 m on its face line.
+- Section of the kit straight wall. Crenels in phase with the kit at each end: **a crenel astride each joint, then every 4 m** (kit centres are 2 + 4k on x -10..10, so the ends are crenel centres; "first centre 2 m from the end" was a wrong reading). No crenel within 1.5 m of a corner; the two corner merlons get the same top.
+- No buttresses (vanilla outer corners have some, 1.5 to 1.9 m): the kit walls have none.
+- **Stepped bastion** (`kit_marche.py`, `KIT=marche_up` / `marche_down`, keys `jerusalem_fort_straight_stepped_up_10m_square_bastion_a` and `..._down_...`): vanilla footprint and levels (walkways 15 and 25 m, bastion 17 m wide 7 m in front of the face line, stair 12.0 m long for 10 m, 4.0 m clear). 40 risers of 0.25 m, each tread through the vanilla slope.
+- **The wall stone zone of the atlas stops at 15.2 m.** Anything that rises higher (bastion, stair flanks, high city face, the seat cut of a high end piece) takes the tower stone (`bossage`, bands of 10.08 m), with a cornice at 15 m marking the change. A `courtine` or `dessus` face above 15.2 m comes out with no texture height (3 faces on the first build, hidden until the end piece falls).
+- `'down'` is the mirror of `'up'`: mirror the boolean result and flip its normals BEFORE `finish`, and mirror the decor boxes in the callback; corner chains take mirrored corners and signs.
+- **The two 90 degree corners: finished with three states, as vanilla, and installed** (24 Dec, `coin_etats.py`, `tech_coin.py`; redone on 25 Dec with `b45/`, see next line). Broken states composed from the compiled straight wall, cut on the diagonal. Not tested in game.
+- **The five 45 degree pieces: finished with three states and installed (25 Dec)**, with a general composer (`scripts/kit2/b45/`: `biais_cfg.py`, `biais_lib.py`, `biais_etats.py`, `tech_biais.py`, `assemble45.sh <name>`). A piece is two arms of the compiled straight and a cut plane through the bend; `angled_joiner` is the two ends of the straight on a seam. Rules that came out of it, valid for any wall composed from another:
+  - a falling block that crosses the cut is clipped at its start pose and closed, never kept or dropped whole by its centre;
+  - the fallen blocks of the damaged state are the blocks of the fall at its last frame;
+  - the rubble of the two arms is brought to the same height on the cut;
+  - **nothing stands at a bend at the destroyed state**: columns are called at the free ends only, as vanilla; what stood at the bend sinks during the second fall;
+  - **the second fall stays under 100 bones** (the largest vanilla count read, on the internal corner): merge the groups that only sink, attach the smallest blocks to a neighbour;
+  - **the docking lines of a two-pan piece are those of the vanilla row**: one segment of 0.25 m near the middle of each pan, not a line along the pan;
+  - run every check on the kit straight first: its figure is the reference.
+  Method, vanilla readings and figures: `fort-asset/references/findings-december-2026.md`, section 20. Not tested in game.
+- **Stepped bastions, 24 Dec 2026: finished with two states, as vanilla** (`refait_marche.sh`, `marche_destr.py`, `tech_marche.py`, `assemble_marche.sh`). The wall chain runs with `levels = 2` and a height function of its own. Three things learnt on the way: a bite with a flat floor keeps the fallen blocks perched on its lip (give it a chute, 58 degrees here); the cut surface is a 0.7 m grid moved by 0.28 m, so a zone border placed next to a parapet cuts that parapet (the end-piece zones are used in the run of the end pieces only) and the bite is pulled inside the platform notch (0.6 m was enough, measured); an indestructible category does not mean one state (vanilla: `unbreachable_fort_wall` with an intact and a damaged state). Figures in `fort-asset/references/findings-december-2026.md`, section 18.
+
+##### Rules learnt from 15 to 18 December 2026
+
+- **Foundations go down to -18 m** on every building of the kit and of the citadel, at every LOD (author, citadel 29 Nov, kit 18 Dec), about the height of the wall, because he digs ditches in front. Under the ground the base leans less than the visible batter (29 Nov: 1.5 m over 18 m, against 0.7 m over 2.5 m above ground). **Only the body of a wall goes down; fallen blocks and rubble stay where they are** (see `destruction-physics.md`).
+- **Battered bases are | / |:** straight plinth, battered pan, straight wall, with a string course at the top of the battered pan (author, 16 Dec). Not one continuous slope.
+  - Plinths advance about 1.0 to 1.1 m. The hard outline stays in front of the plinth everywhere; siege engines stop at the hard outline. Docking lines are in the `models_building` row (see `engine-facts.md`); the 0.8.0 text said there were none.
+  - A batter that is more advanced than vanilla between 4 and 9 m is not tested in game.
+- **Gate modules (18 Dec).**
+  - The gatehouse is the tower alone on a 20 m module. The tower keeps its 22.4 m and overlaps each neighbour by 1.2 m.
+  - The Damascus gate is cut at the faces of its towers.
+  - Their end pieces are the last 2 m inside the tunnel, without merlons.
+- **A small fixed block fills a joint between two walls at an angle** (`cit_coin.py`, `tech_cit_coin.py`). It has one platform at 15 m, a prism collision, a hard outline and a nogo. Take its polygon from the walkway tops of the compiled neighbours, widened by 0.4 m.
+- **Ground-level walls:** see `terreplein-walls.md`.
+- **Angled and corner walls:** the destruction chain (`destr2`, `colonnes2`) cuts straight walls only; the seven angled and corner walls of the kit have their broken states composed from the compiled straight (`b45/`). An L wall of the citadel (`cit_L`, m10b) still keeps its corner whole.
+
+##### Elbow piece next to a gate (`gate_elbow`, 23 December 2026)
+
+A wall never turns at a joint. Where the line of walls turns to meet a gate, build one indestructible piece that contains the elbow: kit wall section, right angle, kit ends on both sides, a walked stair on the city side (18.6 x 5 m, 60 steps, 38.9 degrees, landing joined to the walkway over 5.05 m). Category `unbreachable_fort_wall`. Reference: `coude_geo.py` (shared geometry), `cit_coude.py`, `tech_cit_coude.py`, `refait_coude.sh`.
+
+- First version with plain volumes: refused ("on a perdu beaucoup de details"). Take the copings, slits, string course, cornices, gargoyles and the 0.2 m city kerb of `straight2.py` from the start.
+- An oblique elbow (gate at 121 degrees) crashed the game; the piece is a right angle with the gate on the grid (see `fort-siege-map`).
+- The outline goes round the front buttress of the neighbouring gateway when it bites the base.
+- Triangulate n-gons and quads with three aligned corners before export, then check the UVs on the exported file triangle by triangle (`controle_lods_uv_rmv2.py`): a concave 18-gon gave a black triangle, a degenerate quad a texture stretched 20 times.
+- When `fixlod_rmv2.py` rejects the reduced LODs of a small piece, all five LODs keep the LOD 0 geometry.
 
 ### Reference: fort-modelling-rules/wood.md
 
@@ -689,12 +3114,9 @@ Wood atlas: 1024 x 1024 at 200 px per metre. B1 planks, B2 beams (four rows of 0
 - Checks: no EF line within 30 cm of a timber; nothing within 2 m above a platform.
 - Budget: wood is a second material. The first corner-tower walkway cost 1 194 triangles; the guardhouse roof that replaced it costs 368.
 
-##### Wood in broken states (measured on the Jerusalem walls, 5 Dec)
+##### Wood in broken states (measured on the Jerusalem walls, 5 Dec) (restored in 0.9.3 from 0.7.9)
 
-- A timber is never cut by a break boolean: it stays whole or leaves whole, by its centre.
 - An object counts as timber when it has no stone material and at least 3 islands with volume (smallest bounding dimension over 2 cm), whatever its face count. Flat planes (walkway floor, step tops) are always cut by the breach.
-- Group faces into timbers by vertex position, not by shared edges: vertices are split at hard edges, so edge-connected islands split one timber into several and a timber astride a limit loses faces.
-- Checking for cut timbers: intact timbers have 8, 10 or 12 triangles (hidden faces removed), so "under 12 triangles" is not a test. Compare the triangle counts of islands with volume against the counts present in the intact model.
 
 ## Skill: fort-textures
 
@@ -723,9 +3145,10 @@ Measured on vanilla `eastern_fort_straight` (stone and rubble materials): **diff
 
 - Every map of a set has the same size and the same layout as its diffuse.
 - Never move or resize a zone of an atlas once a model uses it.
+- The top and the bottom of the useful height of a field zone (tower stone, curtain, foundation) are a continuous bed joint: these zones repeat in slices on high walls `[working rule]`.
 - Keep the pixels-per-metre scale of the kit (MK1212: stone 100, wood 200, door leaves 113.8).
 - Break and rubble atlases are used at a fixed world scale (one break image covers 20.48 x 10.24 m, one rubble image 20.48 x 20.48 m).
-- Transparent pixels of overlay bands stay black under the alpha: darkened openings use them.
+- Transparent pixels of the stone atlas come out BLACK in the compiled DXT1, whatever colour is painted under them, and the stone material shows that black: the arrow slits and other darkened openings use one such texel of band P9, at (U 0.4844 ; V 0.9473, V from the top). Keep it transparent. Measured on 24 Dec 2026 (`fort-asset/references/findings-december-2026.md`, section 16).
 - The chain band must contrast with the tower stone, otherwise corner chains do not read from afar.
 - The dirt map must be clearly darker than the stone, otherwise the dirt mask has no visible effect.
 
@@ -735,6 +3158,23 @@ Measured on vanilla `eastern_fort_straight` (stone and rubble materials): **diff
 - `scripts/atlas/atlas_layout_mk1212.json` : a real, complete layout to copy from.
 - `assets/atlas_layout_template.json` : empty template for a new atlas.
 - `scripts/gh2/uvimg.py` : draws the UVs of a model over an image, to produce the UV template.
+
+#### When the author repaints an atlas (14 December 2026)
+
+- The author's textures live in the Assembly Kit `Textures` folder: read them, never write there. Find the file by its date, say which file and which date you took, and compare it with the copy the renders use (size, alpha, mean colour per band) before applying it: the layout and the alpha must be identical, otherwise UVs and the transparent block of the darkened slits no longer match.
+- `atlas_pierre_swap.py -- <atlas.png> <blend> ...` replaces the stone atlas packed in the base blend and in every `*_sale.blend`; no model is rebuilt (the game files name the texture, they do not contain it). Keep the previous atlas (`user_v1`, `user_v2`, ...) and a copy of the base blend.
+- Then show the result: the whole citadel from the four corners and from above, and the kit pieces side by side, outside face and city face (`kit_cote_a_cote.py`). Frame so that nothing is cut: distance at least 1.08 x the width of the row with a 35 mm lens.
+
+**Every texture is a power of two on both sides** (256, 512, 1024, 2048, 4096; author, 19 Dec 2026). A source image of another size is resized or placed into a power-of-two atlas before it is used. See `references/texture-sets.md`.
+
+#### Texture names of the Jerusalem fort kit (author's convention, 5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+The author keeps his source textures as 32-bit `.tga` in the Assembly Kit, `raw_data/art/battle/land/models/architecture/crusader/Textures/`, named `<set>_<map>.tga` (maps: diffuse, normal, gloss_map, specular, plus his working maps). Models point to `rigidmodels/buildings/textures/<set>_<map>.dds`.
+
+- His atlases: `jerusalem_fort_stones_atlas` (2048 x 4096), `jerusalem_fort_floor_atlas` (2048 x 1024), `jerusalem_fort_wood_atlas` (1024 x 1024).
+- By the same pattern, first proposed and now real names called by the models: `jerusalem_fort_breaks_atlas`, `jerusalem_fort_rubble_atlas`, `jerusalem_fort_doors_atlas`, `jerusalem_fort_dirtmap`, and one dirt mask per building `<key>_dirtmask` (a bridging column takes the mask of its wall; DXT5 with mipmaps, grey in RGB and in alpha, like his `jerusalem_citadel_bastion_dirtmask`). `jerusalem_fort_corners_atlas` is dropped: the chains read band P9 of the stone atlas since 16 December (`uv-atlas.md`). Building keys start with `crusader_` since 14 December (`working-models-layout.md`).
+- **Look in the Assembly Kit for the author's own textures before naming anything**: the first retargeting used names of ours (`jerusalem_citadel_*`) that he never used there.
+- `retarget_textures.py` writes these names on the delivery copy and `masks_dds.py` extracts the masks; read every model back afterwards and list diffuse and mask per mesh. `chaines_rmv2.py` runs after it (`check-pitfalls.md`).
 
 ### Reference: fort-textures/texture-sets.md
 
@@ -753,11 +3193,11 @@ Also referenced by our own exported walls: `fort_eastern_walkway_diffuse` (walkw
 
 So the set per material is **diffuse, normal, specular, gloss_map**. A dirt map, a dirt mask and a mask are referenced by the stone material. Roughness and metalness maps were not found in these materials.
 
-Not verified: the role of the `mask` file, how the shader combines dirt map and dirt mask, which DDS compression each map expects, whether the gloss map is read from one channel or all. Measure on vanilla files or test in game before stating any of these.
+Read in the vanilla stone files (`fort-asset/references/findings-22-30-november-2026.md`, section 8): diffuse DXT1; normal DXT5 packed R 255, G = Y, B 0, A = X, **DirectX direction**; specular and gloss DXT1, 256 x 512 for a 2048 x 4096 diffuse; gloss with two channels (R mean 105, G mean 50, B 0) `[measured]`. Not verified: the role of the `mask` file, how the shader combines dirt map and dirt mask, the role of the G channel of the gloss. Measure on vanilla files or test in game before stating any of these.
 
 ##### MK1212 Jerusalem kit, state of the sets
 
-Only diffuse maps exist so far, all provisional or to be finished by the author:
+State of 4 December 2026, kept as a record: sets with six maps exist since (`fort-asset/references/findings-december-2026.md`, section 1; check the installed files). The atlas names in this table were replaced on 5 December by the author's own names, `jerusalem_fort_*` (list in `fort-textures/SKILL.md`, "Texture names") `[author's decision]`; the corner chains read the stone atlas. Stone, floor and wood already had their normal, specular and gloss maps in the author's Assembly Kit `Textures` folder on 5 December `[measured]`. Look there before naming or listing anything as missing.
 
 | Atlas | Present | Missing |
 |---|---|---|
@@ -777,8 +3217,33 @@ The exported test models still point at the vanilla texture paths. Repointing th
 Recorded cases:
 
 - The roofed guardhouse of the corner tower uses the wood atlas for its plank roof. A tiled or lead roof would need a new zone or atlas.
-- The Damascus gate lacks alternating jamb courses (ablaq) and round medallions: both need new stone zones before they can be modelled.
-- Door walls have no door leaves yet; the leaves atlas covers 4.5 x 8.5 m gate leaves, not 2 m doors.
+- The Damascus gate has its round and octagonal medallions in relief, without new texture. Its alternating jamb courses (ablaq) are 3 cm relief bands that barely read: a real contrast needs a dark stone zone in the stone atlas. `[seen in TEd]` (render)
+- The two landing doors of the door walls have two plank leaves of 1.0 m each (5 Dec 2026), on the wood atlas: the leaves atlas covers 4.5 x 8.5 m gate leaves, not 2 m doors.
+
+##### Checks of 18 December 2026
+
+- **What the compiled files hold.** The stone diffuse is **DXT1** with a 1-bit alpha: every texel that is transparent in the `.tga` comes out black and transparent, whatever colour was painted under it (blocks read on 24 Dec 2026, `fort-asset/references/findings-december-2026.md`, section 16). Painting masonry under a transparent texel therefore changes nothing in the `.dds`; make the texel opaque if its colour must show. Dirt masks must be DXT5. Read the header AND the content of every compiled `.dds` before trusting a transparency.
+- **Which textures still need BOB.** Compare dates: a `.tga` in `Textures/a_traiter/corrige_pour_bob` that is newer than its `.dds` in `final_mod` is still to compile. Dirt masks are written directly (`masks_dds.py`, DXT5 with mipmaps: 12 levels at 2048 x 1024; masks first written without mipmaps on 19 Dec 2026 had to be redone). On 17 Dec 2026 BOB also compiled them with an equivalent result (DXT5, 2048 x 1024, correlation 0.998 to 0.999), so either route works.
+- **Every texture a model calls must exist.** List every texture path cited by the installed models and look for it in `final_mod/RigidModels/Buildings/Textures`, then in the game packs (`packidx.py`, read only).
+  - Vanilla names are fine: `models2.pack` has `greek_fort_test_dirtmap`, `greek_forts_together_large_dirtmask`, `test_white` and `temp_barbarian_fort_grass_*`.
+  - `test_mask.dds` and `test_gray.dds` are shipped in our pack.
+- **Ground that takes the terrain texture:** material 86 (`terrain_blend`) with the vanilla `temp_barbarian_fort_grass_*` maps, as on the vanilla low walls. Nothing to paint.
+
+##### Texture sizes are powers of two (author, 19 December 2026)
+
+Every texture that goes to BOB or to the game is a power of two on both sides: 256, 512, 1024, 2048, 4096. Width and height may differ, as in 2048 x 4096 or 2048 x 1024. The author first said "divisible by 2", then "by four, I believe". DXT1 and DXT5 compress the image in blocks of 4 x 4 pixels, so each side must at least be a multiple of 4. A power of two from 4 upwards is always a multiple of 4, so the power-of-two rule covers both. This covers atlases, every map of a set (diffuse, normal, gloss, specular, roughness, metalness), dirt maps and dirt masks.
+
+- **Zone strips may be any size, but they are not textures.** Zones of an atlas (for example door zone V1 at 1024 x 968, V3/V4 at 1024 x 56) are pieces of a power-of-two atlas (doors atlas 2048 x 1024).
+- **Source images must be resized before use.** Images from a generator (1774 x 887, 1254 x 1254, 2172 x 724) are raw material. Resize them, or crop and place them into a power-of-two atlas at the atlas scale (100 px/m for stone), before they become a texture.
+- **Check before delivery:** read the header of every `.dds`, `.tga` and `.png` meant for the pack (dds: height and width at bytes 12 to 20; tga: width and height at bytes 12 to 16). Anything that is not a power of two on both sides is blocking.
+- **Measured on 19 Dec:** all `.dds` in `final_mod` and all our masks and atlases pass.
+
+  Not power of two, all in `Textures/a_traiter`:
+  - the door zone strips;
+  - the previews;
+  - the source images in `new textures` and `sources_chatgpt_vantaux`, among them `jerusalem_fort_breaks_atlas.png` at 1774 x 887, `jerusalem_fort_rubble_atlas.png` and `jerusalem_fort_dirtmap.png` at 1254 x 1254.
+
+  They must not be compiled as they are.
 
 ## Skill: fort-tech-file
 
@@ -786,86 +3251,199 @@ When to use: Rules and tooling for the logic file of a Total War Attila building
 
 ### Tech file
 
-The tech file is what makes an asset playable. Generate it **together with the model**, in a `_TEST` copy; never edit the kit's tech in place; nothing is installed without the author's approval.
+The tech file is what makes an asset playable. Generate it **together with the model** (once the layout is approved: during a layout study, volumes come first and no tech is made), in a `_TEST` copy; never edit the kit's tech in place; nothing is installed without the author's approval.
 
 Read `references/tech-elements.md` for the full list of elements and what our generator covers today.
 
 #### Rules
 
-1. **Every platform point falls on a visible floor** (gap 0), and nothing stands within 2 m above a platform. Re-check after each rebuild.
+1. **Every platform point falls on a visible floor** (gap 0; on a stair up to 12.5 cm, because each step crosses the platform slope at its middle `[measured]`), and nothing stands within 2 m above a platform. Re-check after each rebuild.
 2. **Every walkable place is at least 4.0 m wide.** A narrower passage is unplayable: remove its platform and find another circulation (corner tower: the 2 m timber walkway was dropped, the 5 m tunnel does the job). Do not "almost" comply.
 3. **A place that is not for walking gets no platform**, and its collision is raised to cover it.
-4. **Pipes (teleports)**: copy the vanilla grouping (six type-30 pipes in two groups of three for a tower or a door wall). Entry in front of a modelled open door with more than 2 m free behind it; exits on the threshold of a modelled bay, free of obstacles for 2 m. Vertex order: entry far (ground), entry near (0.5 m up), exit a, exit b.
+4. **Pipes (teleports)**: copy the vanilla grouping (six type-30 pipes in two groups of three for a tower or a door wall). Entry in front of a modelled open door with more than 2 m free behind it; exits on the threshold of a modelled bay, free of obstacles for 2 m. Copy the number of points and their order from the closest vanilla pipe `[measured]`: **door wall, 4 points** (`eastern_fort_straight_with_doors_a`): entry far (ground), entry near (0.5 m up), exit a, exit b; **tower, 8 points** (`eastern_fort_tower_c_straight_with_extension`): outside at ground, threshold, end of the corridor at ground, three hidden points upstairs at floor + 0.28 m inside the mass, exit a, exit b. Only the last two are exits. (Vanilla corner tower: 3 points. Vanilla end towers and simple gateway: no pipe.) Our towers, and our gates that have pipes, use 8 points `[author's decision]`; the 4-point pipes of our first towers are obsolete.
 5. **Arrow emitters sit on modelled slits**: one emitter per firing slit, recess of 0.2 to 0.8 m in front of each, normal pointing outward. Moving a slit moves its emitter.
 6. **Hard outline and no-go zone** follow the real footprint, talus included; redo them when a tower grows at the rear or a stair is widened.
-7. **EF lines**: generated from the platform rings; none within 30 cm of timber, none inside a stair well. A walkway edge without a lip has no low-wall line.
-8. **Collision** covers the visible mass, roofs included; say when it is an approximation. When a stair or landing changes size, move the collision with it: collision faces only hold indices and edges, so moving its vertices is safe.
+7. **EF lines**: generated from the platform rings. On a 15 m walkway: a first row 1 m inside the outer platform edge, slots 0.5 m long every metre, actions 19 / 18 / 21 / 20 on a 4 m period in phase with the crenels, then two rows of action 3 one and two metres further in, direction vector 0.38 outward `[measured]`. None inside a tower tunnel (vanilla has none inside the footprint of a tower `[measured]`), none within 0.7 m of a pipe exit (kit margin), none within 30 cm of timber, inside a stair well, on a landing facing a blank wall, or in a court facing a blind wall; rows stop before a corner; no slot astride two polygons `[working rule]`. A walkway edge without a lip has no low-wall line.
+8. **Collision** covers the visible mass, stone roofs included; say when it is an approximation. A timber roof over a walkway: say whether it has a collision; it could block the shots of the defenders (not tested, `[open]`). When a stair or landing changes size, move the collision with it: collision faces only hold indices and edges, so moving its vertices is safe.
 9. **Walls only**: intact, damaged and destroyed states each have their own platforms, lines and collision; recompute them when the breach changes. The destroyed state calls the two bridging-column buildings.
 10. **Platforms go around holes** (stair wells): nobody walks above a void.
-11. **Joints**: modules connect exactly; platform edges of neighbours coincide.
+11. **Joints**: two platforms of two buildings are linked only by an edge with the SAME two corners (1.4 cm in plan, 10 cm in height). A kit joint has its corners at z 0.5 / 3 / 9 on x = +-10, no more, no fewer.
+12. **Feet**: a platform edge meets the ground only between two CONSECUTIVE corners of a plain hard outline, terrain within 1.0 m (wall, unbreachable wall, bridge) or 0.1 m (other categories).
+13. **Ground platforms `[0,1,0]` never lie inside a hard outline**; a walked stair in ground platforms stays outside it.
+14. **EF `parent`**: each EF line points to the platform that carries it. Recompute after deriving a tech from another one.
+15. **db lists**: after every tech change, rebuild the `EFLines` and `DockingLines` of the `models_building` row. **Every gate has a docking line** (crash at loading without it). A decorative wall has none of either.
+16. **Several outlines** in one piece: `outline01_hard`, `outline02_hard`. No `ground_ad` across an open passage through a wall-category block.
+17. **Neighbours**: the hard outline of a custom piece is checked against the outlines of every neighbour at its real pose: shared corners or a clear gap, 0 m2 of overlap.
+18. **A place under which troops pass** (a sabat, a market dome, an awning) has no hard outline and no no-go ring over the passage.
+19. **Fire emitters**: every number of `vfx_att` / `vfx2_att` is a face of the collision mesh of its state. Rebuild the lists whenever the collision mesh changes; a number beyond the face count crashes the game when the building burns (`scripts/checks/vfxcheck.py all` must report 0). [in game, 26 Dec]
+20. **Gates**: at least 10.5 m between the two hard outlines in front of the leaves, as far as the front of the building; with 9 m the ram does not move. [in game, 26 Dec]
 
 #### Tools
 
 - `scripts/tech/cs2rw.py` : read and write `.cs2.parsed`.
+- `scripts/checks/platform_normals.py <tech>` : compares the normal stored in each platform polygon with its geometry (vanilla: equal within 0.004 degree); `--fix <folder>` writes a corrected copy. Run it on every generated tech: a generator that resizes a platform must rewrite its normal. Whether the game reads that normal is not known.
 - `scripts/tech/kit_fort_logic.py` : generator (`build(key, B)` from platform rings, hard outline, collision boxes and polygons, pipes, emitters).
-- `scripts/kit2/tech_tours2.py`, `tech_damas2.py`, `tech_escalier.py`, `tech_tour.py` : worked examples.
+- `scripts/kit2/tech_tours3.py`, `tech_gateway2.py`, `tech_damascus3.py`, `tech_gatehouse3.py`, `tech_escalier.py` : worked examples (`tech_tours2.py`, `tech_damas2.py`, `tech_tour.py` are older versions with 4-point pipes). Shared helpers: `tech_common.py`.
 - `scripts/kit2/controle_tech.py -- <blend> <tech>` : emitters with recess, pipes free.
 - `scripts/kit2/verif_s.py` : platform points on floor, EF lines against wood.
 - `scripts/van/dump_tech.py` : dump a vanilla tech file to compare.
 
 #### Reporting
 
-Always give: platforms, platform points on floor (n of n), pipes free (n of n), emitters with recess (n of n), EF line counts, and what was approximated. State that nothing was tested in TEd or in game until it has been.
+Always give: platforms, platform points on floor (n of n), pipes free (n of n), emitters with recess (n of n), EF line counts, and what was approximated. Also give: joints with each neighbour (shared edges, n expected / n found), foot edges on consecutive outline corners, EF lines on their parent platform (n of n), db lists rebuilt. State that nothing was tested in TEd or in game until it has been; before an in-game test read the `fort-siege-map` skill.
 
 ### Reference: fort-tech-file/tech-elements.md
 
 #### Elements of a building asset
 
-Definitions as given by the mod author. The third column is the state of this plugin's tooling on 2026-12-04.
+Definitions as given by the mod author. The third column was written on 2026-12-04 and corrected for LODs, animation and docking lines since.
 
 | Element | What it is | Our tooling |
 |---|---|---|
-| Geometry | 3D models made of several LOD levels | LOD 0 rebuilt by script; **LOD 1 to 4 not done** |
+| Geometry | 3D models made of several LOD levels | LOD 0 rebuilt by script; LOD 1 to 4 made by `lods_rmv2.py` then `fixlod_rmv2.py` (`fort-modelling-rules/references/lods.md`) |
 | Collision | 3D models not shown in game, the physical representation of the asset | coarse boxes and extruded polygons generated; fine door collision not done |
-| Animation | several 3D models, each with its own animation clip | **not done by this pipeline** (door states are still the vanilla files) |
+| Animation | several 3D models, each with its own animation clip | wall falls simulated (`destruction-physics.md`); door leaves from the vanilla curves (`doors.md`) |
 | Geometry reference | a primitive that refers to an existing asset to include in this one | used by the destroyed wall to call the two bridging-column buildings |
 | Hard | a closed series of lines defining the asset's shape | generated (outline with talus) |
-| Ground_ad | a two-vertex line, a ground-level AI hint | measured absent on vanilla end towers; **not verified** whether and how our generator should emit it |
+| Ground_ad | a two-vertex line, a ground-level AI hint | measured absent on the four vanilla tower types (straight with extension, corner with extension, end left, end right): a tower gets none; on walls and gates see below |
 | Platform | a plane defining where units stand | generated from platform rings; checked against the visible floor |
-| Platform ground | a ground-level plane defining how units pass through the destroyed asset | **not generated yet** for rebuilt walls |
+| Platform ground | "a primitive plane on the ground level which defines how and where unit will pass thru your destroyed asset" (author); flags `[0,1,0]` | generated for the low-wall pattern; **never inside a hard outline, and not for a scree ramp** (see below) |
 | EF line | a line defining unit behaviour at a spot of the platform according to the geometry | generated from platform rings; only the low-wall action is identified by name in our notes, the other action codes are copied from the vanilla pattern |
-| Docking line | a line locating the siege engine used to pass the asset | **not generated**; the six `eastern_fort_*` files compared with our gatehouse have none |
-| Region zone | a closed series of lines with a logical purpose | **not handled** |
+| Docking line | a line locating the siege engine used to pass the asset | lives in the `models_building` row, not in the tech; written from a json list at pack time (`packbuild4.py`, `LISTES=`); **every gate needs one or the map crashes at loading** (the 10 vanilla gateways have two, for `piece01_destruct01` and `piece01_destruct02`; ours one, see `fort-reverse-engineering/references/engine-facts.md`) |
+| Region zone | a closed series of lines with a logical purpose (role not known) | **not handled**. Vanilla: `eastern_fort_straight_zone_tech.xml`, `region_zone01` x +-11.5, z 0 to 6.0, `region_zone02` z 6.2 to 9.3, `go_regions` / `no_go_regions` empty |
 | Pipes | an open series of lines defining how a unit climbs the asset (a teleport) | generated, type 30, groups of three, checked against modelled doors |
 | Arrow emitter | a primitive giving the vector a tower arrow is shot from | generated on modelled slits, recess checked |
-| Flag | a UI position (to confirm) | **not handled** |
+| Flag | one marker per tech file, role not documented | written by `kit_fort_logic.py` (`B['flag']`): centre of the tower, 1.3 m above the top. Vanilla: (0 ; 27.2 ; -0.35) on `eastern_fort_tower_c_straight_with_extension`, near the outer face at 18 m on walls |
+
+##### Gate leaves (measured 14 Dec on `eastern_fort_gateway_e` and our three gates)
+
+- The tech holds **no file name** for the leaves. `piece02` has two states, each with one `gates` element (two collision meshes: closed, ajar), hard lines of type 19 named `gate_closed_hard*` / `gate_ajar_hard*`, the same quads as no-go rings, and effect points. The eight model names (`_gate_closed`, `_gate_open`, `_gate_opening_anim`, ...) are deduced by the game; how is not tested.
+- Vanilla leaf: hinge x +-4.5, z 2.0, 0.5 m thick, open at 94 degrees. Ours: hinge z 2.28, 0.78 m thick, open at 88 (87 in the broken state). `tech_vantaux.py <in> <out>` replaces every corner of the vanilla quads by ours and never edits the source; `meta_vantaux.py` writes the 8 `.meta` (6 with sounds only, copied; the fire points of `gate_closed` and `gate_open` moved in front of our thicker leaves).
+- Passage of our three gates: half width 4.50 m everywhere; clear width between the open leaves 7.12 m (vanilla 8.04 m).
+
+##### Walls turned 45 degrees and stepped bastions (vanilla, measured 14 Dec)
+
+`models2.pack` holds 33 `eastern_fort_*` buildings. The 'angled' walls are turned 45 degrees **in plan**; none follows a slope. Seven of them (angled_joiner, external / internal angled_to_grid and grid_to_angled joiners, external / internal corner): 3 pieces, 3 states, walkway at 15 m, wall 12.5 m deep, two bridging columns called at the destroyed state, 3 006 to 3 353 triangles (351 for the 8.27 m angled_joiner). Ends: (0 ; 0) and (-20 ; 20) for the right angles; 12.93 / 32.93 m for the 45 degree walls. Two angled walls plus one `angled_joiner` (ends at 7.07 and 12.93) bring the line back onto the 20 m grid. End positions with angles, pan lengths, EF counts: table in `fort-asset/references/findings-5-15-december-2026.md`, section 18. `[measured]` Level change: `straight_stepped_up / _down_10m_square_bastion_a`, 20 m long, walkways at 15 and 25 m joined by one sloped platform 4.0 m wide, 12.0 m long in plan (39.8 degrees), bastion 5 m proud, 2 states only, no column call. Extracts: `_vanilla_angles_et_marches` on the author's PC; plans in project doc 25.
+
+Read again on 24 Dec for the stepped bastion (2 states per piece, damaged terrace with a front notch, end pieces without platform at their second state, `stepped_down` not the plain mirror of `stepped_up`): `fort-asset/references/findings-december-2026.md`, section 18. A tech built on the vanilla tech of the same building keeps its platforms, EF lines and their parents as they are; only outline, no-go ring, collision and boxes are ours (`scripts/kit2/tech_marche.py`).
 
 ##### Measured facts worth keeping
 
 - Vanilla tower: six type-30 pipes in two groups of three; destroyed vanilla tower keeps its 15 m platforms and loses its six pipes.
-- Vanilla end towers: L-shaped platforms at 15 m, no pipe, no ground_ad line.
+- Vanilla end towers: L-shaped platforms at 15 m, no pipe. None of the four vanilla tower types has a ground_ad line.
 - Vanilla corner tower with extension: joints at x = 0 and z = 20; six pipes entering along the cut-off face, exiting by two tower doors.
 - Vanilla straight wall: joint ends are children of the main piece in the tech file.
 - Narrowest vanilla stair with a real climb: 4.0 m.
 
+##### Scree ramp: a destroyed wall that leads up to the platform behind it (citadel, 7 December; redone 23 December)
+
+**The first recipe below failed in game: units did not climb a ground platform `[0,1,0]` from -0.5 m to 15 m without an outline (m6b, 22 December).** Redone as ONE normal platform `[0,0,0]`, planar, 5 corners, with a hard outline and no-go ring under the ramp between the two breach columns; the foot edge runs between two consecutive outline corners with the terrain within 1.0 m; the two top edges have the same corners as the two edges of the block behind. Not retested in game; the 47 degree slope is still unverified (vanilla ramps are about 40).
+
+When a solid block stands right behind a destructible wall, the author wants the rubble to form a ramp up to the platform of that block. Reference implementation: `scripts/kit2/tech_cit_rampe.py`, run after the wall's own tech generation; it changes only the destroyed state of the main piece.
+
+- Platform: ONE planar convex polygon lying on the scree, with the flags of the kit rubble polygons, from 0.5 m under the ground (kit rubble polygons also dip under y = 0) to the edge of the platform behind. Its half width stays 0.5 m off the stumps of the two bridging columns (4.2 m wide at the ground, 0.9 m at the top).
+- The platform of the block behind gets a **vertex at each top corner of the scree platform**, so the two polygons share an edge: same two corners within 1.4 cm in plan and 10 cm in height (rule read in the game's code, see `engine-facts.md`, Platform links).
+- Collision: one wedge 0.25 m under the plane. No EF line on a destroyed state (as in the kit).
+- Slope used: 47 degrees over 15 m. Vanilla's steepest measured platform is 47.3 degrees over 10.07 m (`global_ground_large_ramp`); whether units climb 15 m at that slope is not verified.
+- **Measure the heap mesh against the platform** (ray casts on a grid): on the first version the heap was 0.55 m under the plane; after the fix the median gap was -0.03 m (-0.37 to +0.31 m).
+- The hole between the wall, the block and their neighbours must be a playable platform: fill it with a dedicated building rather than leaving a pit.
+
 ##### Before generating an element we have never generated
 
 Dump two or three vanilla buildings that have it, measure positions and counts, write the convention here, then generate. Do not guess a format or a meaning.
+- Door of a solid block (`massif`, `m12`, 13-14 Dec 2026): the module of the kit door wall. Six type-30 pipes in two groups of three; entries 0.5 m apart in front of each door, 1.0 m in front of the face, OUTSIDE the hard outline; second point 0.5 m above the floor and 0.3 m inside the face; the last two points are the kit points, measured from the common axis and from the near edge of the wells. One flat 15 m polygon around a hole of 5.7 x 2.3 m for the two wells on `massif` (5.7 x 2.0 m on the kit wall); near edge of the wells 0.75 m from the face, 4.95 m on `m12` (parapet, 4.0 m of free walkway, kerb). It replaces the draft door (porch, five pipes, landing at 11.4 m). `massif` was changed again on 15 Dec: check its current tech. Not tested in game. `[measured]`
+- A building that keeps the frame of its draft keeps the draft platforms, EF lines and pipes; only what the new model changes is rewritten (`tech_cit_bloc.py`): footprint, collision, entries of the pipes, EF lines whose end no longer stands on a platform.
 
-##### Rules from the 5 December audits (towers and gates)
 
-- **Every modelled arrow slit has an arrow emitter** (brattice slits, low slits and city-side slits included), and no emitter stands where there is no slit. The scripted check must look for both: emitters without a slit and slits without an emitter.
-- **No EF line inside a tower tunnel** and none within 0.7 m of a pipe exit. Vanilla has no EF line inside the footprint of its towers.
+##### Open gate through a solid block (citadel massif, 15 Dec 2026; corrected and walked in game 22 Dec)
+
+When a passage for troops goes through a block that is not a gate building, do what the tech of the leafless citadel gate (p1) has for its passage:
+
+- hard outline (type 5) and no-go ring in TWO polygons, one each side of the passage, never one polygon around the whole footprint;
+- **no `ground_ad` line across the passage, and the two outlines named `outline01_hard` / `outline02_hard`.** With a `ground_ad` across the tunnel and outlines named `hard01` / `hard02`, the tunnel of the massif showed a red cross in game; with both changed, units walk through **[in game, 22 December; the two changes were made together]**;
+- collision open under the vault: solid prisms each side, strips over the passage that start at the height of the vault on their inner edge;
+- no `gates` element and no type-19 line when there are no leaves;
+- teleport doors of the same block stay clear of the mouths; their entries stay 1.0 m outside the hard outline.
+
+An oblique passage is cut in its own frame (x across, y along the axis) and turned into place; on an oblique face the archivolt profile is stretched by 1 / cos(obliquity). Measure the free length of the face first: mouth length = width / cos(obliquity), and a neighbouring tower limits it.
+
+When a kit wall stands between custom buildings, it keeps its files and its dirt mask (FIXED in the dirt level-matching); the custom neighbours are baked with it as a neighbour and take the whole step at the junction.
+
+##### Ground platforms and the low wall (measured 18 Dec 2026 on `eastern_fort_small_wall_straight`)
+
+- **Platforms:** every one has flags `[0,1,0]` (the walkway of `eastern_fort_straight` has `[0,0,0]`).
+  - Top: y 8, z -2.4 to 2.3.
+  - Ramp to the court, in four slopes: y 8 down to 4 at z 11.5.
+- **Hard outline and nogo:** `hard01` (type 5) is a strip from -2.8 to -1.78. The nogo is the same rectangle.
+- **`ground_ad` (type 26):** at z -2.5, 0.1 m in front of the edge of the top platform. On `eastern_fort_straight` it is at z 5.0, inside the walkway.
+- **EF lines:** 60, actions 1 (20) and 3 (40), every metre, in three rows.
+- **Destroyed state:** 28 platforms on the modelled earth ramp, down to y -1.8 at 13 m outside. It calls `eastern_fort_small_wall_bridgingcolumn_right` at x 0 and `_left` at x 20, turned.
+- **Docking lines:** none in either wall. (None in a tech file, ever: they are in the `models_building` row. Vanilla rows read on 25 Dec 2026: a straight wall has its whole face line, start (10 ; 0), end (-10 ; 0), outwards (0 ; -1), the outside on the left of the travel direction; a two-pan piece has one segment of 0.25 m near the middle of each pan. Copy the vanilla row of the same piece: `scripts/kit2/b45/biais_cfg.py`, `VAN_DOCK`.)
+
+Our ground-level wall follows this pattern (`tech_terreplein.py`, see `fort-modelling-rules/references/terreplein-walls.md`). Not tested in game.
+
+##### Low-wall pattern: EF recipe that works in game (22 December)
+
+Our ground-level walls first kept the EF lines of the 15 m wall (LowWall 0, crenels 18 to 21, Overflow 3) on ground platforms; no vanilla file mixes these, and units could not line up. Recipe measured on `eastern_fort_small_wall_straight` and applied (`tech_terreplein_lignes_small_wall.py`): per metre one HighWall line (action 1) at 1.4 m from the outer edge of the walk, then two Overflow lines (action 3) at +1 m and +2 m; damaged state: the same rows from the remaining edge. Docking line on the wall face (z 0), 0.5 m from the walk. Units line up **[in game]**. Open: on these walls the firing lines are missing during deployment and present once the battle starts (cause not looked for).
+
+##### Stairs and ramps walked on foot (21 to 23 December)
+
+- **A stair made of ground platforms stays OUTSIDE the hard outline**, with only narrow strips of outline along its guard rails (as the two side strips of vanilla `stairs_30m`). Inside the outline it is unreachable: that was the state of `stairs_stone`, `stairs_wood`, `stairs_door` and `stairs_door_toit` (`tech_escalier_hors_contour.py`, `tech_porte_escalier_hors_contour.py`).
+- **A stair made of normal platforms** `[0,0,0]` (as the 39.8 degree ramp of the vanilla stepped bastion): its foot edge runs between two consecutive corners of the hard outline; flight, landing and walkway share edges with the same two corners; at least 4.0 m at every junction, not only on the platforms (kit rule; the landing link of the elbow piece was widened from 3.5 to 5.05 m, and the behaviour of the units did NOT change: the width was not the cause of their choice). Reference: `tech_cit_coude.py`, which asserts all of this. The path works **[in game: units walk down it]**.
+- **Units still prefer the towers to go up**, even when they stand at the foot of the stair. No playable vanilla 15 m wall is known with a walked way up (teleport doors and towers only); the `eastern_display_const_wall_left` / `_right` buildings have one (ground platforms `[0,1,0]`, y 15 to -2.6, 20 to 34 degrees, no pipe) `[measured]`, not checked in a siege. No setting known.
+- **A teleport entry is at ground level and outside the hard outline** (92 of 92 vanilla entries). Door walls whose entries sit on a landing at 7.5 m did not work in game, before and after the stair was taken out of the outline.
+- Vanilla towers and gates get units on their platforms even when everything else is broken; do not take "it works on towers" as proof that the walls are fine.
+
+##### Rules from the 5 December audits (towers and gates) (restored in 0.9.3 from 0.7.9)
+
+- **Every modelled arrow slit has an arrow emitter** (brattice slits, low slits and city-side slits included), and no emitter stands where there is no slit. The scripted check must look for both: emitters without a slit and slits without an emitter. (The kit towers have 11 to 14 emitters; the 13 of the audit is the tower of 5 December.)
+- **No EF line inside a tower tunnel**, none on a landing that faces a blank wall, and none within 0.7 m of a pipe exit: filter by zone when the lines are tiled. Vanilla has no EF line inside the footprint of its towers.
 - **Collision reaches the top of the model** (crown, merlons, brattices) and wall-end pieces are full blocks. Measured: vanilla wall-end collision 31.6 m3; a thin-skin copy gave 6.4 to 6.9 m3.
-- **Smoke and torches as vanilla**: 4 to 8 `action_vfx_fire_smoke_small_loop` per tower, and `vfx_att` assigns every collision face to exactly one of them; `torch_sconce` file references with local X = outward normal, Y = up. The `u` field of a file reference is not understood.
+- **Smoke and torches as vanilla** (author's rule for tower tech): 4 to 8 `action_vfx_fire_smoke_small_loop` per tower, and `vfx_att` assigns every collision face to exactly one of them; `torch_sconce` file references with local X = outward normal, Y = up. The `u` field of a file reference is not understood.
 - After any change of collision, rebuild `vfx_att` (indices pointing at faces that no longer exist were found) and give each piece its own collision node index.
 - Platform edges at a joint are the wall's: z 9.0 on the city side, never on top of the 0.20 m lip.
 - A tech file copied from vanilla describes the vanilla building. When the model is rebuilt, collision, hard outline, oil volume, torch anchors and EF codes must be regenerated from the model.
 
+##### Pipes: 8 waypoints like vanilla (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
 
-##### Pipes: 8 waypoints like vanilla (5 Dec 2026)
-Read on `eastern_fort_tower_c_straight_with_extension`: outside at ground, threshold, deep in the corridor at ground; three hidden points upstairs at floor + 0.28 m; two exit points. Ours had 4. `kit2/tech_tours3.py` (`huit`) builds them; the three hidden points sit inside the mass between the ground doors and the tunnel. Checks treat only the last two points as exits. Not verified in game.
-Author's rules for tower tech: one arrow emitter per modelled slit (13 on a tower), no EF line inside the tunnel or on pipe exits, collision up to the merlons, smoke and torches like vanilla.
+Read on `eastern_fort_tower_c_straight_with_extension`: outside at ground, threshold, deep in the corridor at ground; three hidden points upstairs at floor + 0.28 m; two exit points. Ours had 4. `kit2/tech_tours3.py` (`huit`) builds them; the three hidden points sit inside the mass between the ground doors and the tunnel. Checks treat only the last two points as exits. "Not verified in game" was written on 5 December; on 23 December units were seen going up by the towers, but not the descent. The entry is at ground level and outside the hard outline (section "Stairs and ramps walked on foot").
+
+##### Gates, version 3 (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+- **Emitters come from the model's slit list, not from an older tech file.** The gatehouse kit tech had 14 emitters at positions of a previous design; the model has 20 slits (gatehouse of 5 December, redone on 18 December). Either generate emitters from the list the builder writes (`gh2_info.json`) or from the builder's constants, then run `controle_tech.py` (a recess of 0.2 to 0.8 m in front of every emitter). Vanilla `eastern_fort_gateway_e` has no emitter at all: the one-per-slit rule is the author's.
+- **Sloped platform**: a platform polygon may be a tilted quad (4 vertices from walkway height at the foot to the top height). Give it the same winding as the horizontal platforms and insert the neighbours' vertices on shared edges. Collision under it stays below the plane (stepped boxes). Notes: the firing steps that were the example are dropped; the shared edges must have the SAME two corners (`engine-facts.md`, Platform links); a normal tilted platform of 38.9 degrees was walked down in game on 23 December, 41.5 degrees was never tested.
+- **Firing rows on a raised platform**: copy the standing rows of the straight wall tile (rows at 1.0 and 2.0 m behind the platform's front edge), set their height and their `parent` to the new platform. `ef_sol.py` (not in the plugin on 24 Dec 2026) then checks that every line point stands on a floor. Rebuild the `EFLines` of the `models_building` row afterwards.
+- **piece02 keeps both states** (closed, broken): the generator trims every piece to its intact state; take piece02 back from the kit tech file.
+- Scripts: `tech_gateway2.py`, `tech_damascus3.py`, `tech_gatehouse3.py`. They are no longer "test copies only": `refait_gatehouse.sh` uses `tech_gatehouse3.py` for the delivered file, then `tech_vantaux.py` and `gatehouse_jonction_bouts.py`.
+
+##### After the tech review of lot v7 (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+Shared helpers: `scripts/kit2/tech_common.py`.
+
+- **Hard outline, no-go zone and bounding boxes are rebuilt from the model footprint whenever the footprint changes.** The gateway kept the vanilla ones: piers 0.75 m outside, 11.5 m2 of empty ground enclosed, plinth outside.
+- **Every piece is checked, not only piece01**: the gateway brattice (piece05) kept the collision, bbox and smoke of the vanilla oil box.
+- **Platforms share whole edges** in vanilla (0 partial link on four files). `stitch(d)` inserts the missing vertices, in every state since the v9 review; `partial_links(d)` counts what is left. Between two buildings the game links only edges with the same two corners (`engine-facts.md`).
+- **Collision above an arched opening**: stepped boxes from the arch (`drop_steps`, `pointed_steps`, `arch_boxes`), never a slab from the springing (closes the arch) nor nothing (through hole above the leaves).
+- **Wall ends follow the batter** (`end_boxes`, `batter`): the plain end box stood 1.9 m in front of the wall face. The batters were redone on 16 December (straight, battered, straight): check that `batter` follows the new profile.
+- **Smoke anchors and torches on every main piece**, every collision face attached to the nearest anchor (`smoke`, `attach`, `torch`); joint pieces copied from the 20 m wall need their anchor moved to the real joint (`cap_vfx`).
+- **Pipes**: first point 1 m outside the hard outline, second 1 m inside (vanilla); ours were 0.5 m outside and on the edge.
+- **Standing lines (action 3) where there is no lip**: low-wall actions (18 to 21) in front of a crenel that goes down to the floor face nothing.
+
+##### Fire emitters and their face lists (26 Dec 2026: crash in battle, fixed, confirmed in game)
+
+- Each destruct state has fire emitters (`vfx`, and `vfx2` on gates) and, for each emitter, a list of numbers (`vfx_att`, `vfx2_att`). **Each number is a face of the collision mesh of that state.** On `roman_fort_gateway_e` the lists of a state share out its faces (piece04: 32 faces, two lists of 19 and 13). On a gate piece the lists point into the gate collisions (closed, ajar). [measured]
+- A number at or beyond the face count crashes the game when the building catches fire: access violation in `Empire.Retail.dll` + 0x1829491 (game 1.6.0), in the function that switches burning faces on and off and sums their area. It does not check the number before reading the face. The crash came a few seconds after the assault order, with no crash report. [measured on the dump] [in game]
+- Cause on our side: the two stepped bastions kept the vanilla lists (numbers up to 292) on a collision mesh of 188 faces; `citadelle_m6b` state 3 had numbers up to 35 for 8 faces.
+- **Rule: whenever a collision mesh is rebuilt, rebuild the face lists of its emitters.** `scripts/checks/vfxfix.py` gives each face to the emitter nearest to its centre. `scripts/checks/vfxcheck.py` (argument `all` for the whole pack) must report 0 before any pack is built.
+- Collision face on disk, 81 bytes: u32 number, u8 0, 3 x u32 vertices, then 3 edges of 5 x u32 (vertex a, vertex b, own face, edge rank 0 to 2, neighbour face or 0xFFFFFFFF), then u32 0. In memory a face takes 88 bytes. `scripts/checks/collcheck.py` checks numbers, edges and neighbours. [measured]
+
+##### Passage in front of the gate leaves (26 Dec 2026, confirmed in game)
+
+- The ram goes to the docking line of the gate (0.25 m wide, 1 m in front of the leaves) between the two hard outlines of the building.
+- Measured: vanilla gateways leave 10.2 m between the hard outlines at 1.5 m in front of the line and are open beyond 3 m; our `gateway` leaves 10.54 m (x = +-5.27) from 0.6 m to 3.6 m in front of the line. The ram reached it (23 Dec).
+- `gatehouse` (9 m wide over 7.1 m) and `gate_damascus` (9 m over 3.5 m, then a funnel): the ram did not move. With the hard outlines and their no-go polygons opened to x = +-5.27 up to z = -0.1 (`scripts/kit2/oneoff/couloir_portes.py`), the rams destroyed every gate. [in game]
+- **Rule: at least 10.5 m between the hard outlines from the front of the building to 0.6 m before the leaves.** The outline may enter the visible masonry (0.77 m each side here). The smallest width the game accepts is not known: 9 m fails, 10.54 m works.
+- A changed hard outline needs the packs rebuilt and the map regenerated. The kit pieces are not in `assembly_kit/working_data`: TEd and BOB read them from the packs.
 
 ## Skill: fort-reverse-engineering
 
@@ -900,6 +3478,11 @@ Triangle counts, LOD 0 then lower LODs:
 |---|---|
 | `eastern_fort_tower_b_corner_with_extension` piece01 | 5 872 / 2 371 / 731 / 130 |
 | `eastern_fort_tower_c_straight_with_extension` piece01 | 4 039 / 2 991 / 1 703 / 542 / 96 |
+| `eastern_fort_tower_end_left`, `eastern_fort_tower_end_right` | 4 337 each (LOD 0) |
+| `eastern_fort_gateway_e` main piece | 1 667 (LOD 0) |
+| `eastern_fort_straight` piece01, intact | 1 107 (LOD 0) |
+| `eastern_fort_straight` piece01, damaged | 4 173 / 2 949 / 1 430 / 372 / 47 |
+| `eastern_fort_straight` piece01, destroyed | 3 430 (LOD 0) |
 
 Ours at LOD 0: current tower 3 710, corner tower v5 4 685, Damascus gate 7 104, straight wall 402.
 
@@ -909,16 +3492,20 @@ A reference photo shows the building as it is today. Use the `historian` agent t
 
 For alpha overlays (corner chains) and the files BOB writes next to a building, read `references/alpha-overlays-and-bob-files.md`.
 
+Facts already measured in game files (frames, pivots, rmv2 format, texture slots, DXT1 / DXT5, tech elements, TEd rotation, columns, pipes) are in `references/engine-facts.md`. Use them before measuring again, and re-measure if a file disagrees.
+
 ### Reference: fort-reverse-engineering/alpha-overlays-and-bob-files.md
 
 #### Alpha overlays (corner chains) and files written by BOB (measured 5 Dec 2026)
+
+Since 18 December 2026 the corner chains of the kit do NOT use this recipe: they read band P9 of the stone atlas and are cut block by block (`fort-modelling-rules/references/uv-atlas.md`). It stays valid for any other overlay.
 
 Source: the author's own house that works in game (`crusader_jerusalem_christian_hezekiah_house01`) and vanilla forts.
 
 ##### A working alpha overlay
 - Compiled model (`..._piece04_destruct01.rigid_model_v2`, corner atlas): material `ship_ambientmap` (raw id 64), int param (0, 1), shader `default_dry`; textures diffuse, normal, gloss map, `test_white`, `test_gray`. In the Blender add-on: `alpha_mode` TRANSPARENT.
 - `.model_statistics` written by BOB: `Alpha = AlphaTest`, `Shader = standard_ambient`. The overlay is alpha tested: a pixel shows or not.
-- Its diffuse is DXT1 with 1-bit alpha, compiled from a 32-bit `.tga` (alpha channel added in Photoshop).
+- Its diffuse is DXT1 with 1-bit alpha (59.7 % of transparent pixels), compiled from a 32-bit `.tga` (alpha channel added in Photoshop). In the author's route the transparency seen in Blender is only a preview; the material attributes were set in 3ds Max with the DirectX shader.
 - Vanilla mixes opaque and alpha meshes in one piece (`eastern_fort_bridgingcolumn_left/right`): an overlay does not need its own piece.
 - To export an overlay from Blender: copy the rmv2 settings of that mesh (`kit2/export_tour.py` does it) and replace the texture paths. Paint the overlay alpha all-or-nothing: soft edges are cut at an unknown threshold.
 
@@ -926,6 +3513,83 @@ Source: the author's own house that works in game (`crusader_jerusalem_christian
 - `raw_data/art/.../<key>.CS2`: 3ds Max export (UTF-16 strings): one material per piece, texture slots `t_albedo`, `t_normal`, `t_smoothness`, `t_reflectivity`, `t_specular_colour`, parameters `i_alpha_mode`, `b_alpha_off`, `b_do_dirt`, `b_do_decal`.
 - `working_data/RigidModels/Buildings/<key>/`: compiled models, `<key>.agf`, `<key>_tech.agf`, one `.model_statistics` per piece (alpha mode, shader, triangle counts), `<key>_tech.cs2.parsed`.
 - `raw_data/EmpireDesignData/bob_building_<key>_battlefield_buildings.xml` and `..._models_building.xml`: the two data rows of a building; compiled under `working_data/db/`.
+
+### Reference: fort-reverse-engineering/engine-facts.md
+
+#### Facts about Total War: Attila measured in the files (MK1212 work, December 2026)
+
+Everything here was read in game or Assembly Kit files, or in the game's code as documented by the authors of WCE (`warscape_community_editor/docs/re/`). A line marked **[in game]** was seen by the author in a battle (21 to 23 December 2026); the rest is not tested in game. Tags where given: `[measured]` read in files, `[code]` the game's code, `[doc]` a guide or a tool's documentation, not tried by us, `[hypothesis]`, `[open]`. Use these values before guessing; re-measure if a file says otherwise.
+
+##### Frames and units
+- Game axes: x east, y up, z north. Blender: X = -x, Y = -z, Z = y (a half turn about the vertical: left stays left).
+- UVs: file v = 1 - Blender v.
+- **Vanilla meshes store positions relative to the material `pivot`.** Ours store them in building space with pivot 0. Add the pivot before comparing positions.
+- **TEd rotation of a building = 360 - its angle in the building frame.** Example: p2 at 280.224 degrees is rot 79.78 in TEd. Placement tables for the author give x, z, y, rotation, with a decimal comma.
+
+##### rigid_model_v2
+- **Pure-python access:** the format layer of the rmv2 add-on (`rmv2_format.py`; `kit2/fmt_stub.py` loads it without Blender). Load then save is byte-identical; re-encoding a mesh with `raw_block = None` is identical too. After changing a mesh, reset its `bbox_min` / `bbox_max`.
+- **Material ids met:** 68 default, 63 tiled_dirtmap, 86 terrain_blend (vanilla ground of the low walls, int_params `[(0,0)]`).
+- **Texture slots:** 0 diffuse, 1 normal, 3 mask (`test_mask.dds`), 7 dirtmap, 8 dirt mask, 11 specular, 12 gloss map.
+- **Paths** are written in zero-padded fields. A path can be renamed in place only if the padding is long enough (`install/reorg.py`).
+- **The exporter computes tangents on triangles and quads only.** Triangulate n-gons at export.
+- **LODs:** 5, at 100, 200, 400, 500 and 1000 m. An `_anim` model has one LOD.
+- **A rigid animated model** has one bone per moving group: every bone has parent -1 and frames in `parts[0].dynamic_frames`. Its `.anim` file must sit next to it with the same stem. 20 frames per second; our clips run 201 frames (10 s). Vanilla clips do not all have the same length: 201, 201, 199 and 101 frames on `eastern_fort_straight` `[measured]`.
+- **The animated format has no dirt UV.** Dirt reads UV (0, 0), so that texel of every mask must be white.
+
+##### Textures
+- **The compiled stone diffuse is DXT1 WITH a 1-bit alpha, and a transparent texel always decodes as black** `[measured]` (blocks read on 24 Dec 2026: 15 982 blocks of band P9 are in 3-colour mode with index 3, 1 244 of them mixing stone colours and transparent texels; 14 801 texels that are transparent and bright in the source `.tga` come out black and transparent in the `.dds`; see `fort-asset/references/findings-december-2026.md`, section 16). This replaces the earlier statement "compiled WITHOUT its alpha, transparent texels come out with their stored colour": the colour stored under a transparent texel of the `.tga` is discarded. What was seen on 18 December (black gaps between chain blocks) is what an opaque material shows on such texels: the stone material does not test the alpha `[hypothesis]`. The author's corner atlas is DXT1 with 59.7 % of transparent pixels and works in game on its own material (see `alpha-overlays-and-bob-files.md`). Dirt masks are DXT5, with the same grey in RGB and in alpha.
+- **Vanilla textures** live in `data/models2.pack`. A mod may reference them without shipping them, for example `temp_barbarian_fort_grass_*`, `greek_fort_test_dirtmap`, `test_white`.
+- **BOB also writes `<key>.agf`, `<key>_tech.agf` and `.model_statistics`** (plain text). The vanilla packs `models`, `models2` and `models3` contain none `[measured]`; the pack should therefore not need them `[hypothesis]`.
+
+##### Tech file (`_tech.cs2.parsed`, read and written by `tech/cs2rw.py`)
+- **Pieces:** `piece01` is the wall; `piece02` and `piece03` are the 2 m end pieces, children of `piece01` (`parent = 0`). Each piece has its own states.
+- **Platforms:** polygons with a normal and flags.
+  - Walkway of `eastern_fort_straight`: `[0,0,0]`.
+  - Every platform of the low wall, and the rubble of a destroyed wall: `[0,1,0]`.
+- **Lines:**
+  - hard outline: `hard01`, type 5, the same rectangle as the nogo;
+  - `ground_ad`: type 26;
+  - teleport pipes: type 30, in groups of three per door.
+- **Docking lines and EF lists live in the db, not only in the tech.** The tech of `eastern_fort_straight` holds no docking line, but its `models_building` row does. See 'The `models_building` row' below. (The 0.8.0 text said there were no docking lines anywhere: wrong.)
+- **Every EF line carries `parent`, the index of the platform that carries it** (same piece, same state; 100 % on three vanilla tech files). A tech derived from another wall keeps the other wall's indices: recompute them (`ef_parents.py`). Wrong indices crashed the loading of the map.
+- **Several outlines in one piece** are named `outline01_hard`, `outline02_hard`, never `hard02` (BOB keeps only `hard01`).
+- **Destroyed state of a wall:** it calls its two bridging columns through file references, the right one at x -10 with no turn and the left one at x +10 turned half a turn. On the small wall: x 0 and x 20.
+- **Towers:** 6 type-30 pipes in 2 groups of 3. The vanilla destroyed tower (2 states) removes the pipes and keeps the base up to the walkway.
+- **Gate leaves:** vanilla has 8 `.meta` files for `piece02`. Six hold sounds only (1 to 3 `SOUND_BUILDING`, at 0.01 to 0.27 s); `gate_closed` has 14 fire points, `gate_open` has 10. Ours are written from them by `meta_vantaux.py`, the fire points moved in front of our thicker leaves (`gate_closed`: the 7 on the city side moved back 0.28 m; `gate_open`: 0.25 m in front of each leaf face) `[measured]`. In the `.meta` of a normal, standing piece the game keeps only `SOUND_BUILDING` and drops `EFFECT`, `VOLUMETRIC_EFFECT` and `SOUND_TRIGGER` `[code]`: fire points placed there probably do not burn `[hypothesis]`. Format: `fort-asset/references/findings-22-30-november-2026.md`, section 5.
+- **Category:** the massif with an open tunnel is `unbreachable_fort_wall`; its tunnel is walked **[in game]**. p1 (leafless) is `gate`. The category sets the ground tolerance of platform feet: 1.0 m for `fort_wall`, `unbreachable_fort_wall` and `bridge`, 0.1 m otherwise [code].
+
+##### Placement and pack
+- **Walls and gates are placed by hand in TEd** (snapping rules of WCE, distance between centres and what is not known of TEd: `fort-asset/references/findings-22-30-november-2026.md`, section 11). Neighbours must meet exactly: same walkway height, crenels in phase (1 m crenels every 4 m, centred on x = 2 + 4k), no walkway break.
+- **The author's pack is `crusader_models`.** He compiles with BOB, builds the packs, and types the db lines himself from files that say what to put in each field.
+- **Our cities are custom, unique cities.** They never replace a vanilla city.
+
+##### Platform links (read in the game's code by the authors of WCE, `docs/re/platforms_and_bridges.md`)
+
+- **Platform to platform (two buildings):** the two edges must have the same two corners, within 0.0141 m in plan and 0.1 m in height, run in opposite directions. Two aligned edges that overlap without the same corners are NOT linked, even with no visible gap. WCE draws a linked pair in blue and a gap in orange (Problems > Check platforms). **Symptom of a bad joint: ladders and siege towers dock, but nobody passes from them onto the wall, nor from one piece to the next** (seen in game by the authors of WCE with shifts of 0.2 to 1.2 units or a turn of about 1 degree) `[doc]`.
+- **Platform to ground:** an edge links to the ground only if it runs between two CONSECUTIVE corners of a plain hard outline (0.0141 m in plan), with the ground within the category tolerance at both corners.
+- The height of each corner is recomputed from the plane (vertex 0 + normal): the normal must be exact.
+- A ground platform `[0,1,0]` has no region of its own in the navigation graph. **A ground platform inside a hard outline cannot be reached.**
+- Kit joint: on the edge x = +-10 a kit wall has its corners at z 0.5 / 3 / 9, like `eastern_fort_straight` and `eastern_fort_gateway_e`. Any building that joins a kit wall has exactly these corners, no more, no fewer (the gatehouse had 0.5 / 2 / 3 / 7 and was linked to nothing).
+
+##### The `models_building` row (table version 3)
+
+- Two lists per row: `EFLines` (name, action, start xyz, end xyz, unit direction) and `DockingLines` (six floats: x1, z1, x2, z2, direction x, direction z; the field names of the schema are misleading).
+- `eastern_fort_straight`: 125 EF lines (63 intact + 62 damaged, the same as its tech; other readings give 55 for the intact state: on `piece01` alone, plus 4 on each end piece, in November, and 55 for the tech on 19 December; not re-measured) and 1 docking line (10 ; 0) -> (-10 ; 0), direction (0 ; -1). 153 vanilla rows have EF lines, 121 a docking line. Towers dock only on their wall ends. The 10 vanilla gateways each have TWO docking lines, `DockingLine_piece01_destruct01_line01` and `DockingLine_piece01_destruct02_line01`, both (0.126 ; 0.5) -> (-0.126 ; 0.5), direction (0 ; -1), 0.252 m long, 1 m in front of the leaves; two cinematic gateways have none `[measured, 24 Dec]`. Our four gates (`gateway`, `gatehouse`, `gate_damascus`, `citadelle_p1`) have ONE, `piece01_destruct01`, same values, and their `piece01` has one state; `gate_elbow` has one long line `[measured, 24 Dec]`. On `eastern_fort_gateway_e` every piece has two states (`destruct01`, `destruct02`): the row carries one docking line per state of `piece01`, two in vanilla, one for our gates `[measured, 24 Dec]`. The map loads and a ram breaks our gate with one line **[in game]**.
+- **A gate without a docking line crashes the loading** (`Empire.Retail.dll+0x265a18`: the game reads the first docking line of the current state of a fort wall piece). Ours got the vanilla values: (0.126 ; 0.5) -> (-0.126 ; 0.5), direction (0 ; -1). After that the map loaded **[in game]**.
+- Rebuild both lists from the tech whenever the tech changes. A docking line covers only the part of the face with nothing standing 3 to 12 m in front of it (measure on the assembled plan).
+- A decorative wall (our `straight_narrow`) has no EF line and no docking line, in the db and in the tech.
+
+##### db tables and packs
+
+- **A db table of a mod has a file name of its own.** Two packs with the same db path: only one table is read (in WCE the first mod listed wins). A map pack that carried an old copy of our tables hid all 69 keys of the kit.
+- A map pack holds the map only (`terrain\...`). Buildings and their rows live in the models pack.
+- A key with db rows but no files in any loaded pack crashes the loading.
+- Attila is a 32-bit process: a map that loads 1.6 GB of building textures is close to the limit. Textures above 2048 px were halved by dropping the top mip (no recompression). It was not the cause of the crashes met.
+
+##### Map frames (compiled tile and TEd)
+
+See the `fort-siege-map` skill, section 1: TEd X = 2 x tile x, TEd Y = 2 x (1024 - tile z), tile z reversed against the model frame.
+- **Bones of vanilla wall falls** (`.anim` files of `models2.pack`, read on 25 Dec 2026): first fall 8 on `eastern_fort_angled_joiner`, 16 on `eastern_fort_straight`, 29 to 34 on the six other angled and corner walls; second fall 30 on `angled_joiner`, 53 on the straight, 63 to 74 on the four joiners, 67 on the external corner, 100 on the internal corner. No larger count was read; whether the engine has a limit is `[open]`. Ours after 25 Dec: 24 then 74 on the kit straight, 14 then 53 on `angled_joiner`, 47 then 88 on every two-pan piece. `[measured]`
 
 ## Skill: fort-qa
 
@@ -940,6 +3604,15 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Check | Threshold | Tool |
 |---|---|---|
 | Non-manifold edges after booleans | 0 | build log |
+| Junctions of the assembly: level steps between two buildings at walkway height, slots between two buildings | 0 unexplained; the tool sees neither the alignment of vertical faces, nor the continuity of string courses and cornices, nor the crenel phase: look at these on a render | `audit_jonctions.py`, `audit_jonctions_analyse.py` |
+| No geometry far from the building (vertex beyond 100 m, or below the foundations) | 0 object | `stray_scan.py` |
+| No part of the model hangs in the air (a group of mesh islands that neither touches nor crosses the main body, leaves excepted) | 0 group, or each one explained (a part enclosed in a solid is hidden, not floating) | `floating_groups.py` |
+| Texture scale of stone faces above ground (100 px/m expected on every edge) | no face off by more than 2.5, or each one explained (hidden against a neighbour, buried) | `uv_scale_scan.py` |
+| No face with a UV collapsed in one direction that a ray reaches from outside (stripes) | 0 face, or each one explained; a model is scanned alone, so read the result in the assembled scene | `uv_collapsed_scan.py` |
+| Citadel: the faces listed by the two UV scans, read in the assembled scene (neighbours and ground in place) | 0 face reached by a ray from outside, or each one explained | `uv_review_assembled.py` |
+| Pieces that only exist as game files (bridging columns, broken wall ends): floating groups and collapsed UVs read on the `.rigid_model_v2` | 0 group that is not covered by the heap, 0 collapsed face above ground | `controle_rmv2.py` |
+| Citadel: dirt level on either side of every junction, on visible faces of a common plane, per 2 m of height | no band off by more than 25 / 255 outside the parapet zone, or each one explained | `salissures_echantillons.py`, `salissures_compare.py` (fix: `salissures_raccord.py`) |
+| Second fall of a wall starts from the damaged state | rays that differ: a few per face, never hundreds | `anim_depart.py` |
 | Edges shared by 3 or more faces | 0 | `verif_s.py` |
 | Vertices per position (stone) | at most 1.2 | `verif_s.py` |
 | Faces seen from behind from outside | 0; a few hits tolerated on string-course ends, locate them | `verif_s.py` |
@@ -948,9 +3621,31 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Emitters with a recess of 0.2 to 0.8 m | all | `controle_tech.py` |
 | Pipes: entry before an open door, exits free | all | `controle_tech.py` |
 | EF lines near timber | none within 30 cm | `verif_s.py` |
-| Walkable width | at least 4.0 m everywhere | measure platform rings |
+| Walkable width | at least 4.0 m everywhere, **junctions between platforms included**. Not concerned: a door that is only the entry of a pipe (3.08 m on our towers, 2.69 m in vanilla), and a polygon that is one slice of a wider walkway | measure the walkable corridor across the direction of travel, on platform rings and shared edges, not polygon by polygon |
+| Joints with each neighbour of the assembly | shared edges with the same two corners (1.4 cm in plan, 10 cm in height): the expected number, 0 aligned edge left unlinked | assembled plan; WCE Problems > Check platforms |
+| Foot of every stair, ramp and scree platform | edge between two consecutive corners of a hard outline; terrain within the category tolerance | asserts of `tech_cit_coude.py` |
+| Ground platforms inside a hard outline | 0 | point-in-polygon on the tech |
+| EF lines on their `parent` platform | all | `ef_parents.py` (control mode) |
+| `models_building` lists against the tech | EF equal; at least one docking line on every gate (vanilla gateways have two, ours one) and one on every wall face meant for siege engines | compare the json list with the tech |
+| Hard outline against the outlines of every neighbour at the real pose | shared corners or a clear gap; 0 m2 of overlap | plan check, body outlines included |
+| Fire emitter lists (`vfx_att`, `vfx2_att`) against the collision mesh of their state | 0 number at or beyond the face count, one list per emitter | `vfxcheck.py` (`all` for the whole pack) |
+| Collision meshes: vertex numbers, edges, neighbour faces | 0 fault | `collcheck.py` |
+| Gates: width between the hard outlines in front of the leaves | at least 10.5 m to the front of the building | tech dump |
+| UVs of the exported file, every LOD, triangle by triangle | 0 collapsed, 0 zero-area, stretch listed | `controle_lods_uv_rmv2.py` |
 | Triangles at LOD 0 | same order as the vanilla equivalent | triangle count |
 | Wall, damaged state: void under joint ends | 0 m | `mesure2.py` |
+| Wall falls: simulated, no jump (2.5 m or 60 degrees in one frame) | 0 mesh | `anim_controle.py`, `anim_frames.py` |
+| First fall: meshes of the last frame on the damaged state | all within 0.10 m | `anim_controle.py` |
+| Second fall: meshes of the last frame on the destroyed state | all within 0.10 m, except the stumps replaced by the bridging columns (name them) | `anim_controle.py` |
+| Travel of the blocks of the first fall | median 12 to 15 m; about 2 m means blocks stuck in the breach | `destr2` log, `travel m min/median/max` |
+| Film of both falls between two intact neighbours, watched | no block held at the edge, nothing popping | `anim_video.py` (`VOISINS=1`) |
+| LODs 1 to 4 against LOD 0, per material: UV stretch, density, dirt-mask stretch, normals, missing materials, corner chains present | 0 material worse than LOD 0; LOD 3 within 30 cm on 99 % of the surface | `fixlod_rmv2.py` run last; re-measure |
+| Foundations | -18 m on the body of every building, at every LOD; fallen blocks not stretched below the ground | measure the compiled files |
+| Dirt masks | `.dds` DXT5 with alpha = grey; `.tga` correlates with its `.dds` at 0.999 or more | `masks_dds.py`, compare |
+| Every texture path cited by the installed models | found in `final_mod` or in a game pack | list paths, `packidx.py` |
+| Texture sizes (atlases, every map, dirt maps, masks) | power of two on both sides (256 to 4096) | read the `.dds` / `.tga` / `.png` headers |
+| Rubble heap against its platform (destroyed state) | median gap near 0, give min and max | ray casts on the heap mesh |
+| Base (talus) at each junction with a neighbour | runs 0.3 m into the neighbour, no square end in view | assembly render |
 | Break surface near a void | no stone underside within 0.6 m | `tour_detruite_apercu.py` method |
 
 #### 2. Review agents (launch in parallel, each with the files only, not the build conversation)
@@ -979,7 +3674,9 @@ For walls, run `geometry-qa` on the **damaged and destroyed exports** too, not o
 
 #### 4. Delivery report
 
-Result first, numbers, remaining gaps with the reference, what is stylisation without source, what was approximated, and the standing sentence: not tested in TEd or in game, nothing installed. Keep previous versions; new files get a version suffix.
+Result first, numbers, remaining gaps with the reference, what is stylisation without source, what was approximated, and what was and was not tested in TEd or in game. Before the author tests a map, run the tile checks of the `fort-siege-map` skill. Keep previous versions; new files get a version suffix.
+
+**Before saying an asset is ready, go through `references/defects-seen-by-the-author.md`**: the table of every defect the author found by eye in TEd, on a render or in game (44 rows and 10 found by measurement, 15 to 24 December, with cause, fix, rule and status) and its closing list "Look for these in TEd". A defect of that table seen again is blocking. The defects, remarks and refusals of the first weeks (22 November to 14 December: 150 rows from the author, 58 found by measurement, and 22 patterns that came back more than once) are in `references/defects-seen-by-the-author-22-nov-14-dec.md`: read its section 3 before showing a render.
 
 Before writing or trusting a check, read `references/check-pitfalls.md` (checks that were wrong, known non-defects, review protocol).
 
@@ -1004,15 +3701,1232 @@ Read this before writing or trusting a check. Each line cost at least one wasted
 - LOD 0 is the collection with the smallest camera distance, never found by name (names are cut at 63 characters).
 
 ##### Not defects
+- The oil box of a gateway (`piece05`) has no fall clip, as in vanilla: a check must not ask for one clip per piece.
 - Stone is an open skin underneath (buried part removed); the walkway floor is a separate plane.
 - 11 to 24 triangle pieces with walkway texture in damaged states are floor lids welded to fallen blocks.
 - Stumps of a parapet left by the break (0.4 to 0.9 m) are intended.
 - End pieces meet the main piece with a 0.2 to 0.5 m step at the facing edge.
 - Second-collapse blocks rest then sink under ground; the mound rises from frame 0 like vanilla.
+- On the sheet of one building alone, large dark or brown faces are the faces glued to a neighbour, hidden once the citadel is assembled. `[measured]`
+- The light / dark checkerboard look of towers in large blocks is in the author's stone texture (checked by rendering the diffuse alone). `[measured]`
 
 ##### Review protocol
 - Geometry and animation reviews run on the assembled lot only, read-only, each in a fresh agent given the files and this list.
 - After a review, fix, re-measure, then say what was not re-checked. Do not report a defect as fixed on the strength of the fix alone.
+
+##### Lessons of the finalisation pass (5 Dec 2026)
+
+- **A float check that only looks under each island is wrong both ways.** The first version reported the walkway mesh as floating (it ignored the stone mesh below) and missed a hoarding roof with 0.25 m of air under it. `scripts/kit2/check_floating.py` tests every mesh island against all the other islands: vertex within 0.12 m, then face overlap within 0.1 m, then nearest surface. Found with it: the hoarding roof resting on nothing (fixed with rafters, a purlin and posts on the merlons) and a strut left "hanging" in the breach, 1.86 m from anything (the wall it hung from is gone in that state).
+- **A blocks-in-rubble report is not a float**: an island with the heap surface above its top is buried, not floating. Check which side of the surface it is on before reporting.
+- **Emitter check must read every piece.** `controle_tech.py` only loaded the stone of piece01 and reported the three brattice slits of the gateway (its brattice is piece05) as having no recess. Read all pieces.
+- **Count slivers on the exported file, not in the bmesh you just edited.** A fix that splits an edge and welds leaves quads; a counter that only looks at triangles reports success (94 -> 8) while the exporter triangulates the quads again (real result 94 -> 57). Always reopen the exported model to measure.
+- **Measure vanilla before calling something a defect**: vanilla models have 0 to 8 sliver triangles (none thinner than 3.2 mm); ours had 90 to 170. After `sliver_fix.py` the lot went from 2 340 to 951; what stays are caps stitching aligned vertices of comb-shaped faces, which need a different cut in the builders.
+- **"Decor edges coincide with body edges" is not a visible defect by itself**: what flickers is coplanar faces. `check_geometry_defects.py` looks for same-facing faces within 3.5 mm (0 on the tower) and separates that from open edges that exist by design (open-backed decor, stone and walkway split in two meshes). An open END of a decor band that is seen from a walkable or ground position is a defect (three gates, 5 Dec 2026), not a design.
+- **A tech file copied from an older shape keeps describing the older shape**: the gateway collision still had the wall parapet behind the forward block and the block top at 16 m. Rebuild the collision from boxes read on the builder's constants, then re-attach every collision face to the nearest vfx anchor (`vfx_att`).
+- **Texture retargeting is the last pass on the textures, on the delivery copy, but `chaines_rmv2.py` runs AFTER it** (it does not recognise the chain before and cuts nothing: `refait_corner_terreplein.sh`). (`retarget_textures.py`): the chain reads 'stonewall' / 'walkway' in the template paths while it works. Wood needs a path of its own from the first export (`fort_eastern_walkway_BOIS`), otherwise nothing can tell wood from walkway afterwards. After retargeting, read every file back and list the diffuse texture per mesh.
+- **Review LOD 3 and LOD 4 by looking through them.** Triangle counts said nothing: the geometry review cast rays from 25 directions and found 0.5 to 7.7 % of faces seen from behind and holes up to 42 m2 at LOD 3 / LOD 4 on all 31 assets (collapse decimation at 9 % and 1.2 % per open mesh), and 51 models whose LOD 4 is not lighter than LOD 3. A LOD check must measure see-through, not only counts.
+- **A tech review must compare the hard outline, bounding boxes and every non-main piece with the model**, not only platforms, lines, emitters and pipes: the gateway kept the vanilla outline, bbox and oil-box piece. Also compare platform adjacency with vanilla (vanilla platforms always share whole edges).
+- **Run the review agents before the final renders, and before saying a lot is final**: both reviews of lot v7 came back with blocking findings after the author had been told what was done.
+
+##### LODs after the v7 geometry review (5 Dec 2026)
+
+- **Never collapse open meshes one by one.** Stone, walkway and break faces are separate meshes that share borders; collapsed separately the borders tear (holes up to 42 m2 at LOD 3, 1 m2 already at LOD 2). `lods_rmv2.py` now joins the opaque meshes of a model, welds them by position, collapses once and splits back per source mesh.
+- **Timber is not collapsed at the far LODs** (open plank sheets crumple: a shelter roof was seen from behind on 3 % of the rays). Same planes merged only; if that is heavier than the LOD before, the LOD before is reused.
+- **Ratios found by measuring, not by rule**: at 9 % the Damascus gate reopened (13.8 m2), at 15 % towers showed 0.7 % of faces from behind, at 25 % 0.02 %. A floor of 160 triangles per model at LOD 3 keeps a plain wall whole (vanilla wall: 201, probably the intact state; the damaged state has 372 at LOD 3). LOD 4 is a copy of LOD 3: every lighter LOD 4 tried reopened holes. A really light far LOD (vanilla tower: 130 triangles) needs a model built for it, not a reduction.
+- **Planar merging alone does not reduce these models** (a wall is 306 triangles at LOD 0 and 286 after merging): our LOD 0 is already lighter than the vanilla LOD 2 for walls (422 against 504, probably the intact state; the damaged state has 1 430 at LOD 2).
+- **The check**: `scripts/checks/lod_see_through.py` (written by the geometry review): rays from 25 directions on the assembled pieces; reports the share of faces seen from behind and the largest see-through area. Compare each LOD with LOD 0 of the same asset: a tunnel or an open shelter is see-through by design. Result on lot v8 at LOD 3: 0.0001 to 0.05 % of faces from behind on the 15 assets; see-through equal to LOD 0.
+
+##### Lessons of the v9 reviews (5 Dec)
+
+- **An alpha material is not always an overlay.** `lods_rmv2.py` kept every non-opaque mesh whole at LOD 0 to 2 and dropped it after. The break faces also carry an alpha material: every damaged wall and bridging column was an open shell at LOD 3 and 4 (1 to 4.6 % of faces seen from behind, holes of 23 to 87 m2). Only the corner-chain overlays (`calques` / `corners` in the texture path) are overlays now; break faces go in the joint collapse. After the fix: damaged walls 0.003 to 0.11 %, columns 0.004 to 0.14 %, one column still at 1.2 % (`bridgingcolumn_stairs_door_left`).
+- **Run the LOD check on every state**, not only the intact one. The author's check covered 15 intact assets and missed this.
+- **Test the delivered animation files, not the generator's memory.** The gate-leaf clip was right on the generator's sheet and in its asserts (both used the matrices in memory), but the delivered model had its vertices in the last pose: the motion applied twice (leaf in the wall, leaf 9 m under ground). Cause: a model made of custom trajectories only was exported with the armature on its last keyed pose. `kit_destruction.export_anim_model` now sets frame 0 before the export, and `scripts/checks/anim_readback.py` re-imports model + clip and compares first and last frame with the two static states (0.001 m and 0.004 m on the three gates).
+- **Stitch platforms in every destruction state.** `tech_common.stitch` only did the intact state; T-junctions were left in the damaged state of four walls. It now loops over the states.
+
+##### Lessons of the fixes after the v9 reviews (lot v10, 5 Dec)
+
+- **Imported game meshes have their vertices split per face.** Any outline search on a mesh read back from a rigid_model_v2 must follow POSITIONS, not vertex identity. `ferme_coupes` looked for closed edge loops by vertex and found none: no cut timber end was ever capped (holes_fill before it failed for the same reason). Outlines are now followed by position, one per solid (faces grouped by shared edges) and per chain; cuts inside a piece that continues on both sides are left alone. Result: 0 open edge on the cut planes of the damaged hoarding and roof (54 to 210 m before); faces seen from behind 0.009 to 0.011 % (0.053 to 0.060 %).
+- **A classification by height can swallow a face of the neighbour.** The top face of the plank wall (y 17.3) was classed with the roof (y >= 17.25) and fell with it, leaving the wall open on top.
+- **Importing a generator module can run it.** `citadel_logic` rewrites its test files on import; shared classes are taken from `kit_fort_logic`.
+- **A check file left over from an earlier run is a false "done".** A render chain waited on a `.done` file that still existed from the previous run and started on a lot that was being rebuilt. Remove the marker before launching what will write it.
+- **Tech, measured on vanilla:** ground torches at y 0.69 (9 of 9 read), gateway torches 0.31 to 0.36 m in front of the wall, pipe ends 1 m outside and 1 m inside the hard outline, inner face of the parapet collision on the platform edge (z 0.5). A walkway cut around a hole is made of polygons that share whole edges (triangles where needed), never a T at the module edge.
+- **Joints**: every wall joint needs its own collapse clip and metas (vanilla has them); a joint clip must start on the static joint including what `post_lot` adds to it afterwards (cornice band: 0.15 m off on 6 kit walls of 8 and on the arcaded wall, `narrow` not measured, 5-6 Dec 2026; not re-measured since the falls were simulated).
+
+##### Damascus gate, 6 Dec: when a raised firing position has no room, drop it
+
+- Firing steps as wide as the block (14.8 m) left 2.6 m in front of each tunnel mouth: refused. A staircase inside the towers was tried twice (roofed: 2 m door under the crown, "tiny hole"; open to the sky: "ugly") and needed the tunnel narrowed to 4.4 m. The author will not lower the facade (it must look like the real gate).
+- Kept: flat court at walkway level, top of the central block not reachable, arrow emitters only at the centre, ground-to-walkway pipes untouched. Ask this question (can units reach it within the 4 m rule without spoiling the look?) BEFORE modelling a raised firing position.
+
+##### Arcaded wall, 6 Dec
+
+- Before rebuilding a variant, read what the first generator and the kit tech really say: `straight_arches` and the citadel wall were the same model there, with the tech file of the plain wall (solid collision: units do not enter the arcades).
+- Thin arches crumple at the default LOD 3 ratio: 0.28 % of faces seen from behind at 25 %, 0.0004 % at 45 % (`RATIO3=0.45`). Measure LOD 3 of every new shape, do not assume the kit ratio.
+- A collapse seen from the city side shows nothing of the first fall (the breach opens on the outer face): render the first sheet from outside, AND a second view from the court for a wall with arcades, otherwise the collapse of the arcades is not seen.
+- **`ef_parents.py` tests the MIDDLE of each EF line.** A 0.5 m line of an end piece that overhangs its platform by 0.4 m at a joint is reported as "no platform under it" (`citadelle_m10b`, 4 lines): a false alarm. Author's rule: no platform is added on a shared edge; if anything, the line is moved back and the db list updated.
+- **A bridging column has no dirt mask of its own:** it calls its wall's mask. The columns of the kit walls have no tech file either (measured 15 Dec), while those of the ground-level wall have one (their scree platforms, 19 Dec). Checks "one mask per building" and "one tech per building" must treat the columns apart.
+
+##### 24 Dec 2026: read the content, not the label
+
+- "DXT1, so no alpha" was written from the header of the stone atlas and kept for six days. The blocks say the opposite: 1-bit alpha present, transparent texels decode as black. Before stating what a compiled texture holds, decode it and read the texels at the UVs the model uses.
+- A fix prepared in a source file (`.tga` of 18 December) was recorded as done. No compiled file held it. A fix is done when the installed file shows it.
+- Platform normals: compare the normal stored in each platform polygon with the normal of its geometry. 54 polygons of the kit differ by more than 1 degree, none in the vanilla files read. Effect in game not known.
+- A slope quoted for "the kit stairs" was the slope of other stairs. Give the building key with every measured figure.
+
+### Reference: fort-qa/defects-seen-by-the-author-22-nov-14-dec.md
+
+#### Defects seen by the author, 22 November to 14 December 2026
+
+This file lists every defect, remark or refusal the author stated between 22 November and 14 December 2026 after looking at a render, a plan or a file, before the first views in TEd and the first battles, with the cause found, the fix, the rule kept and the status. A second table holds what was found in the same weeks by a measurement, a render check or an audit. **Almost all of it was seen on Blender renders, films and plans; the exceptions are his own tools and files (WCE, the TEd export, Blender). None of it was seen in a battle.** The later defects, from 15 December on (TEd, first battles), are in `defects-seen-by-the-author.md` (rows 1 to 43 and A to J). The rows of 15 to 19 December at the end of the two tables here (E143 to E150, F55 to F58) are defects that the later file does not have. The file comes from the re-reading of the working conversation.
+
+Evidence tags: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in the editor or on a render, and **in this file it means "on a render or a film"** (in E1: used on his PC); `[measured]` read in files; `[doc]` read in a guide or a tool's documentation; `[hypothesis]` deduction not proven; `[author's decision]`; `[working rule]` a choice of the assistant that the author did not state; `[open]` not settled. Status values: **fixed** (the tag says how it was checked), **not retested** (a fix was made, no further look or remark is known), **open** (no fix), **superseded** (replaced by a later row or by later work). A status is the one known when the period was re-read: "open in this period" is not a statement on the current files. "Same" in the column "Rule kept" means the text of the column "Fix". The words of the author are quoted in French as he wrote them; "another dev" is a colleague of the mod whose remark the author passed on.
+
+##### 1. Reported by the author
+
+| # | What he saw | Where and date | Cause found | Fix | Rule kept | Status |
+|---|---|---|---|---|---|---|
+| E1 | WCE cannot be installed: "je n'arrive pas à l'installer le lancer, cargo pas reconnu" | His PC, about 22 Nov 2026 | He was following the README of the source code; the compiled `wce.exe` was already in `wce-0.0.2-nightly.20261108-windows-x64` `[measured]` | Copy that folder out of `Program Files`, install the RPFM schemas (Help > Update Manager) | Use the compiled WCE, not its source | fixed: WCE is in use a few days later `[seen in TEd]` |
+| E2 | "je ne peux l'exporter qu'en battlefield et pas comme une siege map de la carte de campagne de mk1212" | TEd export, about 23 Nov 2026 | Normal behaviour of the Assembly Kit: a custom tile always goes to the variation `battlefield`; the campaign needs a source tile and `tile_upgrades.xml` rows `[doc]` | None: explained only | See `fort-siege-map/references/campaign-tile.md` | open: the campaign integration was not done |
+| E3 | "LES FORMES SONT PLUTÖT SIMPLE? ON PEUT LE RENDRE PLUS TRIPLE A ?" | Render of the first wall, 28 Nov 2026 | Perfect boxes, crude texture projection, no atlas nor normal map | Version 2: chamfered merlon copings, slits, string course, cornice, gargoyles, voussoirs, UVs by atlas band | Fine detail through the normal map, geometry where the silhouette counts | partly fixed `[seen in TEd]`: he accepted the shape, but for the citadel and not for the city wall (next row) |
+| E4 | The city wall "resemble beaucoup aux murs de la citadelle" and should differ | Render, 28 Nov 2026 | One generator, one look | Version 2 became the citadel wall; a second family was made for the city | City walls and citadel walls have different geometry | fixed in principle; its look was criticised again (E6) |
+| E5 | "ça m'a l'air très haut et pas assez large pour que les unités se placent et puissent combattre sur les murs (comme le fort_straight de référence)" | Render of the city walls, 28 Nov 2026 | Walkway of 2.5 m with 32 EF lines instead of 8.5 m with 55. The height was the vanilla one: the wall LOOKED higher because it was 3 m thick `[measured]` | Back to the vanilla section and tech; the narrow wall kept as a trial piece | Never trade the 8.5 m walkway for the historical thickness; a thin wall reads as too high | fixed `[measured]` |
+| E6 | "je trouve qu'on a perdu les détails des géométries originales" | Render of the city walls, 28 Nov 2026 | The assistant had removed copings, slits, string course, cornice and gargoyles to make the city wall plainer: its own choice, asked by nobody and not required by the sources | Details of version 2 put back on every variant, open arcades back on `_arches` | A new variant keeps all the details of the validated model; a simplification is proposed, not applied. The same complaint came back on 23 Dec for the elbow piece | not retested: no further remark |
+| E7 | "je voyais aussi une variante avec toits en bois (fortifications) comme sur l'image entourée en bleu" | Render, 28 Nov 2026 | He had asked for a "sorte de toit en bois"; the assistant had built hoardings | `jerusalem_wall_straight_toit`: posts, beams, plank roof | Read the marked area of his picture before naming the element | fixed `[seen in TEd]`: "très bien" |
+| E8 | "est-ce que les escaliers sont jouables ? accessibles pour les unités, pas trop étroit ?" | Render of the stair walls, 28 Nov 2026 | Flights of 2.0 to 2.3 m; vanilla passes units through 2.5 m strips `[measured]` | Flights of 3 m, landings of 3.2 to 3.3 m, door of 2 m, 6 pipes instead of 3 | Now: every walkable place at least 4.0 m wide | superseded by the 4.0 m rule |
+| E9 | "ok c'est quoi les 2 murs bleus à l'arrière des portes ?" | Render of the first gateway, 28 Nov 2026 | The two return walls of the vanilla footprint on the city side (x 4.5 to 5.25, out to z 12.15); blue was only the placeholder colour of the "pile" band; they were 7 m high against about 11.6 m in vanilla `[measured]` | Raised to 11.6 m and joined by a segmental arch (springing 8.5 m, rise 1.6 m); the old arch stuck on the inner face removed | Keep this masonry while the vanilla outlines are kept: units would bump into invisible walls | not retested: he agreed in principle ("oui"), no reaction to the new render |
+| E10 | "bof ça ne respecte pas la forme de la citadelle" | Plan v0 of the citadel, 28 Nov 2026 | Drawn from a text sketch and guesses | Re-traced on the excavation plan he had supplied (scale bar, labels T1 to T6), then on his colour annotation | The plan of a real monument is traced over a scaled plan, never drawn from a description | fixed `[seen in TEd]`: replaced by plan v2 |
+| E11 | "les tours sont très grandes et très profondes et plus grosses que les vanilla [...] il y a machicoulis sur les coins et en haut on a pas une tour complete ? seulement mur vers extérieur et escalier pour accéder au niveau sup en pleinb air ?" | Plan of the citadel towers, 28-29 Nov 2026 | Footprint close to vanilla `tower_c`, but the high mass filled all of it (vanilla: about 14 x 12 m) `[measured]` | T6 redone: open landing at 15 m on the court side, open-air stair, high terrace, corner brattices | None general | superseded: full towers crossed by a passage were asked for on T1 and T2 the next day |
+| E12 | "ok les machicoulis sont trop épais" | Render of T6, 29 Nov 2026 | About 1.6 m of projection from the corner | 0.8 m | A brattice stays thin | fixed `[seen in TEd]`: "mieux" |
+| E13 | "mieux mais on voit l'arrière dsu machicoulis à cause des angles" | Render of T6, 29 Nov 2026 | Box set diagonally across the corner, so its back stuck out of the two faces | Box aligned on both faces, wrapping the corner, back buried in the masonry | A corner brattice is aligned with the two faces, never diagonal | fixed `[seen in TEd]`: "ok mieux" |
+| E14 | "maintenant je pense qu'il y a machicoulis au milieu des faces aussi" | Render of T6, 29 Nov 2026 | Only the corners were done | One per outer face whose middle is clear of an arriving wall (3.2 m wide, 0.85 m out) | Brattices on corners and in the middle of outer faces | not retested: not criticised again |
+| E15 | "n'oubli pas qu'en fasse on aura des fossé donc le dessous / fondations de la tour doivent descendre très profond, idem pour les murs"; then "encore plus, quasi l'équivalent de la hauteur" | Render of T6, 29 Nov 2026 | Foundations stopped near the ground; then -12 m, judged too short | -18 m, about the height of the wall (16.8 m at the parapet) | Foundations at -18 m because of the ditches | fixed `[seen in TEd]` |
+| E16 | "l'angle à la base peut être autant incliné mais fondations en dessous du sol, moins inclinées" | Render of T6, 29 Nov 2026 | One single slope from +2.5 m to the bottom, 4.5 m wide | Two slopes: visible batter unchanged (0.7 m from y 2.5 to 0), then 1.5 m over 18 m; same on the wall | The part under the ground is steeper than the visible batter | not retested: not criticised again |
+| E17 | "machicoulis plus grands en hauteur (donc plus on aggrandit plus on les descend pour qu'il ne soient pas placés trop haut" | Render of T6, 29 Nov 2026 | Brattices 1.6 m high | 3.0 m high, top fixed at 19.3 m (terrace at 20 m), grown downwards; corbels and slits follow | A brattice grows downwards | fixed `[seen in TEd]`: "très très bien" |
+| E18 | "on peut élargir l'escalier ? on a la place" | Render of T6, 29 Nov 2026 | Open-air stair at the minimum width, 4.0 m | 8.5 m, the width of the walkway, still 40 degrees | When there is room, a stair is wider than the minimum | fixed `[seen in TEd]`: "ok on passe à la suite ?" |
+| E19 | "ok je ne suis pas fan du creux, ce serait mieux de remplir creux? corrections bleus" | Render of the citadel mock-up, 29 Nov 2026 | Re-entrant hollow between tower T6, bent wall M9 and gate P2 | Solid block with its top at walkway level; the outer parapet of M9 removed, it would stand in the middle of the platform | A re-entrant hollow is filled by a solid block level with the walkway | fixed in principle `[seen in TEd]`; its shape changed several times after |
+| E20 | "LA PORTE EST MAL PLAC2E" | Render of the mock-up, 29 Nov 2026 | The assistant had read the blue arch of his sketch as a blind arch, then as the place of the gate | Gate moved to the face of the block | Say what each stroke of a sketch is taken to mean | superseded: he preferred the earlier place |
+| E21 | "le mur qui est à droite de la porte à l'air décalé" | Render of the mock-up, 29 Nov 2026 | A change of direction of 45 degrees exactly on the joint | Wall set in line with the gate, the bend moved inside a wall piece | Never a bend on a joint | superseded: version dropped, rule kept |
+| E22 | "je préfère cette version mais la porte à l'air décalée il faut l'avancer un peu"; then "la porte est reculée par rapport au mur à coté il faut l'avancer encore" | Render of the mock-up, 29 Nov 2026 | Moving the gate by 2.5 then 5 m cured nothing: the block ended on the wall face while the porch stands 2.4 m proud; deeper cause in E24 `[measured]` | Block carried to the front corner of the porch | What meets a gate from outside aims knowingly at the porch corner or at the wall face | superseded by E24 |
+| E23 | "attention à l'arrière il y a un bug" | Render of the mock-up, 29 Nov 2026 | V-shaped notch on the court side: M9 left in its own direction from the square cut of the gate | Bend moved 3 m away from the joint | See E24 | superseded: refused again |
+| E24 | "toujours le même problème il ne doit pas y avoir de cassures la jointure doit être droite"; then "je ne comprend pas pourquoi tu ne continue simplement pas comme la ligne verte" | Render of the mock-up, 29 Nov 2026 | M9 was attached to the local origin of the gate (z 0, its outer face) instead of the middle line of the wall (z 4.6): 4.6 m of offset. A bend 3 m from the joint also still showed `[measured]` | Gate back in place; a solid block carries on both its faces in straight lines (33 m on the court side) up to M10 and T6; everything computed in the frame of the gate | Join on the middle line of the wall, not on the local origin; no visible break beside a gate; draw the plan with the axes before the second fix | fixed `[seen in TEd]`: "9A C'EST PARFAIT !" |
+| E25 | "par contre c'est quoi cette forme bizarre déconstruite ?" | Render of the massif, 29 Nov 2026 | Blind arch made of small boxes laid end to end on the wall | True pointed niche: face pierced, 3 m wide, springing at 4.8 m, 0.6 m deep, one projecting archivolt, jambs, slit at the back | An arch is never a chain of small blocks | not retested: not criticised again |
+| E26 | "POURQUOI IL Y A UN TROU là ?" | Logic sheet of the massif, rendered without ground, 29 Nov 2026 | Court face stopped at -2 m, everything else at -18 m; with a ground at 0 the hole could not be seen `[measured]` | Face taken down to -18 m, model exported again | Check the lowest point face by face; one render without ground | not retested: not criticised again |
+| E27 | "(m6c m6b m6a) en bleu sont en fait un gros bloc où on peut mettre des unité et espacement artillery de défense" | Version 1 of the whole citadel in volumes, 29 Nov 2026 | Plan misread: bastion drawn as walls around a hollow | One solid block, top at 15 m | A re-entrant hollow is filled by a solid block | fixed `[seen in TEd]`; artillery on it is an open question |
+| E28 | "T3 sort un peu plus des rempart et laisse plus de place pour que les troupes circulent (escalier pas obligatoire ça peut être une simple tour qui tire des fleches)" | Whole citadel in volumes, 29 Nov 2026 | The formula landing + stair + terrace left little room | Walkway turns behind the tower on a 15 m platform; L-shaped body to 24 m, top not reachable | A corner tower may be a plain shooting tower | superseded: corrected again twice the same day |
+| E29 | "T2 tour plus haute, complète, pas descalier pour aller au sommet, espace vouté pour traverser la tour, plus haute d'un étage"; "T1 le problème est qu'elle ne doit pas être coupée, plus haute de 2 étages, espace vouté pour treaverser possible" | Whole citadel in volumes, 29 Nov 2026 | The formula of T6 (low landing, high terrace) applied everywhere | Full towers crossed by a vaulted passage at walkway level | Citadel towers are complete, one or two storeys higher, crossed by a passage | fixed for the principle `[seen in TEd]` |
+| E30 | "corriger hexa, ne doit pas venir devant la porte, plutôt longer perpendiculairement (ligne bleu)"; "T4 doit dépasser et même hauteur que t3, pas obligé d'accéder au sommet"; "E1 collé à bloc bastion"; "ajouter escaliers collé à m3a pour accéder à m3b"; "joindre m4 à bloc bastion en ligne droite"; T2 longer, T1 wider, T3 further south | Version 2 of the whole citadel, 29 Nov 2026 | M12 crossed the exit of gate P1; the rest is layout | Version 3, all applied | Nothing stands in front of the exit of a gate | superseded for the hexagon and T3 (E32, E33); the rest was not criticised again |
+| E31 | "en fait t6 ne doit pas être incrusté dans p2, massi, il doit resortir des remparts, avec les escaliers pour y accéder" | Whole citadel in volumes, 29 Nov 2026 | T6 sunk in the block and the gate | T6 moved about 12 m outwards; stair from the block (15 m) to the terrace (20 m) | A tower projects from the rampart | fixed `[seen in TEd]`: only the stair was criticised after |
+| E32 | "pour m12 et hexa en fait m12 rejoint m1 et est rempli comme un bloc et l'extremité est de forme hexagonale donc hexa c'est m12 en fait" | Whole citadel in volumes, 29 Nov 2026 | Plan misread: one building modelled as two | One solid block with a half-hexagon end, no separate tower | Say what each stroke of a sketch is taken to mean | fixed `[seen in TEd]`: only its foundation was criticised after |
+| E33 | "alors attention à t3 il y a un espace à combler (suivre carré rouge)" | Whole citadel in volumes, 29 Nov 2026 | Platform of T3 stopped at y 34.3 of the plan, walkway of M4 starting at 39 `[measured]` | Body of the tower raised up to the edge of the walkway | No empty gap at the junction of a tower and a wall | not retested: not criticised again |
+| E34 | "pour T1 on ne veut qu'un passage vouté pas de croisements dans la tour donc seulement passage de m10b à m1" | Whole citadel in volumes, 29 Nov 2026 | Side corridor added by the assistant to keep M12 connected | Corridor removed; M12 is reached through M1 | One single passage in a tower, no crossing | fixed `[seen in TEd]` |
+| E35 | "pour T6 on a un bout de mur devant les escalier il faut libérer le passage aux escaliers" | Whole citadel in volumes, 29 Nov 2026 | The 2D difference (tower minus stair) left a there-and-back edge on the face, and the parapet followed it `[measured]` | Terrace polygon written explicitly; spikes removed on every tower polygon, 0 left | Clean every polygon before generating what follows its outline | not retested: not criticised again |
+| E36 | "fait aussi attention à ce que toutes les fondations (surtout quand il y a des angles) soient bien reliées (pas de cassures à cause d'angles, notament sur m12 bloc hexagonal)" | Whole citadel in volumes, 29 Nov 2026 | Blocks: one batter per face, so a hole at each corner. Towers: rings paired by nearest vertex, wrong at re-entrant corners `[measured]` | One continuous mitred ring, one vertex per vertex | A battered base is one continuous mitred ring | not retested: not criticised again |
+| E37 | "fais aussi attention aux piliers des machicoulis on dirait que c'est bugué, décalé" | Whole citadel in volumes, 29 Nov 2026 | One corbel outside the box, none under the part that overhangs beyond the corner | Three corbels per face, all under the box, from 0.55 m beyond the corner to 1.2 m back, two stepped rows | The supports stay under the box, one under the overhang | superseded: design replaced on 7 and 8 Dec |
+| E38 | "le minaret a un toit arrondi en dome"; "je pense qu'il est plus large, un plus gros diametre et au centre de t4"; "il n'a pas de balcon mais il a bien une partie plus fine avec le dome au sommet" | Renders of the minaret, 29 Nov 2026 | Generic shape modelled without a picture (cone, balcony, off centre) | Dome; radii x 1.5 (shaft 6 m, thinner top 4.5 m); centre of T4; balcony removed | Get a picture of the real monument first | fixed `[seen in TEd]`: "parfait" |
+| E39 | "je trouve juste que les arches sont trop serrées on devrait avoir des arches plus larges donc moins nombreuses" | Renders of the arcaded citadel walls, 29 Nov 2026 | Bays of 2.8 m, a pier every 4 m | Wider bays, pitch of about 7 m | Wide and few arches | superseded by E40: "c'est mieu mais…" |
+| E40 | "maintenant elles peuvent être plus espacées (mur entre)" | Renders of the arcaded walls, 29 Nov 2026 | Only 1.2 m piers between the arches | Openings of 5.5 m with solid wall between them; same on the stand-alone kit pieces | Real wall between the arches | fixed `[seen in TEd]`: he moved on |
+| E41 | "on dirait que les crénaux, parapets, ne prennent pas toute la largeur du meur" | Renders of the arcaded walls, 29 Nov 2026 | The model was right: the preview showed `piece01` only `[measured]` | Renders redone with the end pieces | Review renders show all the pieces, three modules end to end | fixed `[seen in TEd]` |
+| E42 | "attention le minaret ne doit pas flotter dans le vide" (warning) | Renders of the court on top of t4, 29 Nov 2026 | Roof of t4 lowered by 5 m | Base of the minaret lengthened by 5 m | A stacked building is adjusted when the one under it changes | fixed `[seen in TEd]`; no longer needed, `t4_minaret` is one building now |
+| E43 | "aucun .blend est ouvrable sur blender, le programme crash" | His Blender 4.3, 29 Nov 2026 | Files saved by Blender 5.3 `[measured]` | Converted to 4.3 through 4.5 LTS (19 files) | Every delivered `.blend` starts with `BLENDER-v403` | fixed `[measured]`: he did not confirm, but used the files next |
+| E44 | Damascus gate: "on a un trou dans le mur à l'arrière du model" | Delivered file, 29 Nov 2026 | No face closed the wall above the city portal (x +-4.5, 11.6 to 15 m) `[measured]` | Wall closed | Render the city side of every gate | not retested: not raised again |
+| E45 | Damascus gate: "je trouve les tours pas assez avancées vers l'avant et les machicoulis doivent etre sur l'angle coté porte donc machicoulis sur angle et 2 faces de tour" | Delivered file, 29 Nov 2026 | Towers 4.5 m in front of the wall, brattices on the flat faces | Towers 15 m in front (measured on his sketch), corner brattice on the front face and the oblique flank | Towers well in front; machicolation on the corner facing the gate | fixed `[seen in TEd]`; its height was corrected in E48 |
+| E46 | Gatehouse: "on a une barre à l'avant qui traverse l'arche […] là où il y a l'arche la barre doit être coupée" | Delivered file, 29 Nov 2026 | String course drawn straight across the arch | The band stops at the edge of the archivolt | A band never crosses an arch | fixed `[seen in TEd]` |
+| E47 | Gatehouse tunnel: "il faut un plafond en arche, arcade sur toute la profondeur car là on voit les formes du sommet de gatehouse, comme un sceau de plage" | Delivered file, 29 Nov 2026 | No ceiling between the facade and the walkway, and faces turned the wrong way by Blender's automatic normals `[measured]` | Pointed vault over the whole depth (springing 8.5 m, top 13.8 m); same on the Damascus gate | A gate passage is vaulted over its whole depth | not retested: a vault was asked for again for the walkway passage (E51) |
+| E48 | "machicoulis des tours de damascus gate peuvent aller à même hauteur du machicoulis au dessus de la porte" | Render, 29 Nov 2026 | Tower brattices at 13.8 m, the one of the gate at 16.4 m | All at 16.4 to 18.6 m | Same height for the brattices of the towers and of the gate | fixed `[seen in TEd]` |
+| E49 | "on peut libérer plus d'espace sur les murs de damascus gate pour laisser passer les trouper" | Render, 29 Nov 2026 | 3.6 m of walkway behind the towers | Rear of the towers moved back to the parapet: 8.5 m | Room for troops behind a gate tower | superseded by the tunnel through the towers and the 4.0 m rule |
+| E50 | "non je parle d'escalier depuis haut mur vers toit […] ne pas empiéter sur passage troupes" (decor stairs had been built from the ground on the city side) | Render of the Damascus gate, 29 Nov 2026 | Request misread | Stairs rebuilt inside the towers | Ask from where to where a stair goes before building it | superseded: dropped by him, "ok oublie les escaliers..." |
+| E51 | "finalement pour gatehouse je veux que le passage soit vouté et que la tour de gatehouse dépasse devant et derriere et l'arriere peut être aussi détaillé que l'avant" | Render of the gatehouse, 30 Nov 2026 | Block leaning on the wall, plain rear | Through tower: 6 m in front, 6 m behind, walkway in a vaulted tunnel of 5 m, rear = mirrored front | The rear is as detailed as the front | fixed `[seen in TEd]`: "parfais" |
+| E52 | "est-ce que tu as bien fait les animations des différents types de remparts ? […] regarde l'animation du rampart vanilla"; then "9A CORRESPOND BIEN AU VANILLA ?" | Question on the kit walls, 30 Nov 2026 | The 10 straight walls and the simple gate still used the vanilla damaged and destroyed models and clips: at the first damage the wall became the eastern vanilla wall and its stairs, arcades, hoarding and roof vanished, while the tech kept invisible stairs `[measured]` | Own states and clips for every wall; nine gaps with vanilla then listed, and he said "oui" to closing them | A piece keeps its own look in every state; no state file identical to a vanilla file | superseded: these scripted falls were replaced by simulated ones in December |
+| E53 | « un mur détruit ok il y a une bosse de gravas avec ground pour marché dessus mais ça doit monter et descendre pour aller à l'intérieur de l'enceinte »; « idems pour les ramparts de la ville (différentes versions) » | A requirement given while the citadel was being generated, 30 Nov 2026 | Citadel: the court side of the mound fell at about 42 degrees, so the platforms stopped at the crest. City kit: the way through existed, but 5 of 11 keys had triangles above 30 degrees (up to 37.9 on the tower) `[measured]` | Ramp down to the court at 28 degrees; kit slopes softened (0.13 m at most on walls, 0.50 m on the tower) | A destroyed wall is crossed: up, crest, down inside `[author's decision]` | fixed by calculation `[measured]`; not tested in game |
+| E54 | « on a oublié de remplacer le mur m10b par le mur avec arcade » | Citadel, 30 Nov 2026 | The citadel layout still had the plain wall `[measured]` | m10b rebuilt as an arcaded wall | m10b is an arcaded wall `[author's decision]` | fixed |
+| E55 | « toutes les tours (citadelle et tour pour enceinte ville) ne peuvent pas se transformer en gravas au sol, juste le haut de la tour détruit (il n'y a plus de arrow emitter une fois détruite) » | Tower states, 30 Nov 2026 | Towers had been given 3 levels with a stump and a mound | 2 levels, as the vanilla tower | Replaced on 1 Dec: towers and gates are indestructible `[author's decision]` | superseded |
+| E56 | « faire aussi attention que les bosses de gravas n'aient pas une géométrie coupé mais plutôt smooth et jamaisde coupure visible » | Rubble mounds, 30 Nov 2026 | The edges of the mound and of the breach rubble ended in view; faces flat | Smooth shading on rubble; edges sunk into the ground and into the break | A mound is smooth and never shows a cut edge `[author's decision]` | not retested: applied, his verdict was not given |
+| E57 | « pour la citadelle l'amplitude de ground (la bosse de gravas) ne doit pas trop s'étaler sinon, si on a un terrain en pente devant le ground, le tas va être surélevé par rapport au sol » | Citadel mounds with a 38 m ramp down to the ditch, 30 Nov 2026 | A walkable ramp at 30 degrees to the ditch bottom at -18 m needs 38 m in front of the wall `[measured]` | Compact mound (crest 3.4 m, edge buried about 7.5 m from the wall), chosen by him | An ordinary mound stays compact `[author's decision]` | not retested: delivered on 1 Dec, no comment |
+| E58 | « et le problème de salissures en dessous des parapets ? » | Dirt mask of m4, 1 Dec 2026 | Streaks stamped every 4 m with a random phase, not under the real crenels `[measured]` | Crenels read on the model: 538 on 24 citadel keys | Streaks start from the real crenels | superseded by the 3D bake (E66, E68) |
+| E59 | « il y a juste parfois des erreurs de uv, exemple carré bleu » | Sheet of his atlases on the models, 1 Dec 2026 | The marked panel showed the OLD mapping on purpose, for comparison; the reply treated only that example | None | A comparison panel that shows an old state says so on the picture `[hypothesis]` | open: he did not confirm, and later spoke again of « problèmes de unwrap UV (arcades) » |
+| E60 | « je ne vois pas chaine d'angle sur chaque arrêtes de tour ou gatehouse »; « bien mettre en plus les chaine d'angle (texture avec alpha) on peut peut-être l'utilisé comme plaques d'overlay ? pour tours, tours damascus gate, gateway, gatehouse, tours de la citadelle, etc... » | Same sheet, 1 Dec 2026 | The chain geometry had never been generated | L-shaped overlay plates on projecting vertical edges (320 faces on the gatehouse); he then kept only 48 faces, on the 4 outer corners of the tower body | Chains on the main outer corners only `[author's decision]` | rule settled; the look was not approved: the contrast of the chain stays weak (see the row on the chain tint). Plates superseded: chains cut block by block (16-18 Dec) |
+| E61 | « ni les salissures »; « je ne vois pas sur l'image png de gatehouse avec atlas, les salissures »; then « encore une fois je ne vois pas les salissures sur la tour et murs » | Sheets, 1 Dec 2026 and after; again on a sheet of 3 Dec 2026 | The demo material did not mix the dirt; then the mask was too light (10 to 20 % on the facade) AND the dirt map too close to the stone (mean 140/124/101 against 176/162/142) `[measured]`. On 3 Dec: the sheet had been made before the dirt | Darker mask, and dirt map x 0.4 in the render. On 3 Dec: mask baked in 3D, dirt map darkened about x 0.4 at the mix | Strengthening the mask is not enough when the dirt has the tint of the stone; a sheet always shows atlas + dirt | the first fix is superseded by the 3D bake; after it, fixed `[seen in TEd]` |
+| E62 | « comment on peut améliorer les géométries, les rendre plus propres parce que oui on peut avoir des géométries imbriquées mais pas des shapes cassées et backculling » | Gatehouse `.blend`, early Dec 2026 | Open shells (79 of 268), glued back faces (1 888 m²), coplanar overlaps (134 m²), some faces turned the wrong way (arch rings, oculi, walkway of the wings) `[measured]` | Clean-up script, judged insufficient; then a rebuild | Nested pieces yes; broken or flipped shapes no `[author's decision]` | fixed by the rebuild |
+| E63 | « les vertex là où il y a 2,voir même 5 points au même endroit »; « de loin le modèle à l'air génial mais dès qu'on zoom où qu'on veut edit un modèle ou uv on se rend bien compte que c'est degueulasse alors que mes models dans jerusalem.blend sont propres » | Gatehouse `.blend`, early Dec 2026 | Generator built face by face; and the file given to him was a re-import of the game export, where vertices are split (3.3 per point; his own models: 1.00 to 1.18) `[measured]` | Welded source with sharp edges and seams; splitting only at export | Never hand over a re-imported export as an editing file; his models are the reference | fixed by the rebuild |
+| E64 | « si je fait L sur une arcade j'ai bien l'arcade sélectionnée et pas découpée »; « geometries mal construites (arc décomposé), mur en 4 parties qui n'ont pas de vertex en commun » | Cleaned gatehouse, early Dec 2026 | Tower body in 4 quarters without a shared vertex, great arch in 6 pieces, small arcade in 5, 290 pieces in all `[measured]` | Rebuild | One body; one strip of quads per arch; a clean-up cannot repair a bad construction | fixed by the rebuild |
+| E65 | « les meutrières au murs de la tour gatehouse + celles des machicoulis doivent être noires et renfoncées pour donner cette impression de trou dans murs » | Sheet, early Dec 2026 | The slits were lines on the surface | Real recesses, darkened, in the rebuild | Tower and brattice slits are recessed and dark `[author's decision]` | fixed by the rebuild |
+| E66 | « j'ai l'impression que salissures est très mal dimensionné et positionné sur le model » | Sheet, with an image attached, early Dec 2026 | The mask projected each facade flat: merlons, parapet, brattices and wall overlapped in one island; dark blocks fell between merlons, almost nothing ran down the wall `[measured]` | Non-overlapping unwrap and bake in 3D space | No facade projection of dirt on a model with relief | fixed `[seen in TEd]` (« ça a de la gueule, j'adore ! ») |
+| E67 | « non détecte où sont les meurtrières et applique noirceur » (refusal of a black patch in the stone atlas) | Proposal of a 32 x 32 black patch, early Dec 2026 | - | Slits found on the model and darkened there | No black patch in the atlas `[author's decision]` | fixed |
+| E68 | No dirt on the ends of the walls: « on vois comme une coupure de texture »; said again after a first fix | Sheet, 3 Dec 2026 | First the ends were not baked; then they were baked but almost clean, because the cornice that makes the streaks stops at 18 m (mask 241 against 152 on the wall, 255 = clean) `[measured]` | Cornice extended virtually to the end of the wall, for the computation only (163) | Every piece is baked; measure the mask on both sides of the joint before saying it is fixed | fixed `[seen in TEd]` (« oui voilà parfait !!! ») |
+| E69 | Door « très moche, les uv sont très bizarres, textures mal utilisées », front and back | Gatehouse leaves, 3 Dec 2026 | Vanilla geometry and UVs kept: each leaf showed the whole texture `[measured]` | Two plain leaves, zones V1 and V2 laid once over both | Never keep vanilla UVs on leaves | fixed `[seen in TEd]` |
+| E70 | City side of the door: « on a une diagonale faite de plusieurs planches et ça c'est moche » | Gatehouse leaves, 3 Dec 2026 | The staircase diagonal is PAINTED in zone V2 of the atlas: no UV can straighten it | Six modelled tilted planks, UV turned with the plank; the painted diagonals stay underneath | « si on a une planche en diagonale alors la texture, l'uv doit être incliné également » `[author's decision]` | fixed `[seen in TEd]` |
+| E71 | The closing bar must be the most protruding piece: « physiquement le plus reculé donc à modeliser et animer si la porte est cassée par bélier » | Gatehouse leaves, 3 Dec 2026 | It was only painted | Beam of 7.9 m, four cramps, own vertex group | The bar is modelled and animated `[author's decision]` | model fixed `[seen in TEd]` (« la porte est beaucoup mieux ! »); the animation came later |
+| E72 | « on ne voit pas la texture mortier, débris dans les décombres »; then « on ne voit qu'un escalier beige » | Damaged straight wall, 3 Dec 2026 | Three causes in turn: flat colour in the render; break UVs projected from a null normal (stretched bands); texture repeated every 2 m and 4 m instead of 20.48 m (the main cause) `[measured]` | Real textures, box projection with the true normals, atlas scale | Break and rubble at their mandatory scale; damaged sheets show the textures | fixed `[seen in TEd]` (« C'est beaucoup mieux ») |
+| E73 | « les parties piece03 et piece04 qui flottent dans les airs » | Damaged straight wall, 3 Dec 2026 | Breach cut flat over the whole width, 2.5 to 3 m under the ends `[measured]` | Bowl rising to 11 m under the ends; void 0 m | Void under each joint end = 0 m | fixed `[seen in TEd]` (« les extrémités ne flottent plus ça c'est bien ») |
+| E74 | « un effet escalier pas naturel » | Damaged straight wall, 3 Dec 2026 | Cut in regular cells of 0.9 m and courses of 0.4 m | Irregular facets, points moved at random on a 0.7 m grid | No steps, no regular blocks | fixed `[seen in TEd]` |
+| E75 | « tu as utilisé les atlas vanilla et pas ceux que j'ai créé » | Sheet of the walls, 3 Dec 2026 | The 8 other walls still had the UVs of the old model `[measured]` | Rebuild first; say which atlas is shown | Use his atlases, not vanilla ones, on the sheets `[author's decision]`; say which atlas is shown `[working rule]` | rule accepted; 3 of the 8 walls were rebuilt by 4 Dec, the others later |
+| E76 | « Les bouts cassés ne s'intègrent pas bien » | Damaged straight wall, 3 Dec 2026 | Old broken ends, cut on another breach and at the old texture scale | Cut with the same surface as `piece01`; the break rises towards the neighbour inside the end | One cutting surface for the main piece and its ends | fixed `[seen in TEd]` |
+| E77 | « Les trappes ne font pas réaliste et maximum 3 ? » | Door wall, 4 Dec 2026 | Six wooden trapdoors, one per pipe | Two stone wells | No wooden trapdoor; three pipes per well (this reading of "maximum 3" was put to him and not contradicted) | fixed on the model |
+| E78 | Wells must be like vanilla, « sinon on a l'impression que les escaliers viennent du bord du mur »; « on voit trop la face noire » | Door wall, 4 Dec 2026 | Flights turned towards the wall edge; short pit with a black back | Flights parallel and back to back, steps going on under a slab between the wells | Same | fixed on the shape `[seen in TEd]` (« ok il faut enregistrer ») |
+| E79 | « c'est normal qu'on voix les extrémités flotter dans l'air ? » | Destroyed straight wall, 4 Dec 2026 | Not normal: the render lacked the two `eastern_fort_bridgingcolumn` models called by the tech file | None in this period; the columns were made afterwards | A destroyed state is rendered with its columns | not retested in this period |
+| E80 | « Est-ce que les unités vont bien prendre l'escalier ? » | Door wall with a landing, 4 Dec 2026 | The pipes start on a landing at 7.5 m, behind a slope of 13.7 m at about 29 degrees; vanilla starts at the ground `[measured]` | Ground doors recommended; not decided then | An untested layout is said to be a bet | open; the layout failed in game later (row 31 of `defects-seen-by-the-author.md`) |
+| E81 | A floating mesh in the corridor of the destroyed tower; « les géométries doivent être propres » | Preview of a destroyed tower, 4 Dec 2026 | Cage ceiling at 17.8 m and break between 15.9 and 18.9 m: a slab of 0 to 26 cm stayed above the cage `[measured]` | Break kept away from the voids; check added: 73 faulty points before, 0 after | No break within 0.5 m of a void; no underside within 0.6 m under a break face | fixed `[measured]`, then moot (towers indestructible) |
+| E82 | Are there corner chains on the main corners? | Same preview, 4 Dec 2026 | They were on the 4 corners (2.8 to 23.3 m), but band P9 has the same mean tint as P6 (185/170/148 both) `[measured]` | None; left to him as a texture choice | The contrast of P9 belongs to the author | open |
+| E83 | Where is the dirt? | Same preview, 4 Dec 2026 | Chains laid a clean strip on a dirty wall; the preview of the destroyed tower had no dirt | `chaine_sale.py` copies the mask UV of the wall below | Chains take the wall's dirt; sheets show atlas + dirt | fixed |
+| E84 | « dommage qu'il n'y ait pas les machicoulis sur les deux faces extérieures »; tower « pas proportionnelle à celle de base » | Corner tower v1, 4 Dec 2026 | v1 copied the vanilla layout: 12 x 12 m tower on the outer corner | v2: 18.3 x 18.3 m, elbow tunnel, brattice on each outer face, extension lowered to 11.25 m | Same proportions on every tower type `[author's decision]` | fixed `[seen in TEd]` (« ok pour les tours ») |
+| E85 | Another dev: « The width of the corner piece looks very small for moving units across » | Corner tower with a walkable timber floor asked by the author, 4 Dec 2026 | Timber floor 2.0 to 2.6 m wide, a second path beside a 5 m tunnel `[measured]` | Timber removed (« Le tunnel suffit ») | Under 4 m, change the circulation | fixed `[author's decision]` |
+| E86 | Another dev: « I don't think the arrow silts match »; « kinda random in the generation » | Damascus gate v1, 4 Dec 2026 | Slits at 7, 12 and 18.8 m, no common axis `[measured]` | v2: two registers (9.6 to 11.2 m and 15.6 to 17.2 m), stacked pairs, 12 emitters moved with them | Openings in registers, aligned, symmetric | fixed; the upper slits of the central wall still differed from the photo |
+| E87 | Another dev: does the detail cost performance? | Kit towers, 4 Dec 2026 | LOD 0: 5 439 triangles against 5 872 in vanilla; but our models had no LOD at all `[measured]` | LODs made later | Count triangles; no performance claim without LODs | superseded by the LOD work of 5 and 18 Dec |
+| E88 | « peut être pas les petits toits au dessus des entrées » | Corner tower v5, 4 Dec 2026 | Canopies added by the assistant | Removed | Nothing added over tower doors `[author's decision]` | fixed |
+| E89 | « Bof ça va empêcher le bélier d'approcher je préfère pas rajouter ça » | Damascus gate with and without a schematic barbican, render, 5 Dec 2026 | - | No barbican | The ground in front of the gate stays clear `[author's decision]` | fixed (refusal) |
+| E90 | « Oui il faut améliorer, trouver des solutions et détails pour rendre ça plus réaliste et triple a » | Three leftovers listed by the assistant on the towers, 5 Dec 2026: roof 17.5 mm off the gable stone, decor edges merged with body edges, slivers in the top floor | - | To be corrected with the gates | A leftover is not accepted because it is small `[author's decision]` | open in this period |
+| E91 | « vérifie la transparence des chaînes d'angle si ça peut fonctionner par rapport à hezekiah houses qui fonctionnent en jeu » | Corner-chain overlay in the export, 5 Dec 2026 | Model settings identical to his house, texture format different `[measured]` | - | Compare with his own models that work | superseded: chains cut block by block (18 Dec) |
+| E92 | Tower details (stone flashing, ground doors): "Oui c'est déjà bien mais à voir si c'est suffisant" | Renders, 5 Dec 2026 | - | Flashing, wooden leaves open at 90 degrees and stone spouts added | None | open: whether it is enough was asked again and not answered |
+| E93 | Damascus gate: "on ne doit pas avoir les escaliers devant le tunnel quitte à augmenter l'angle [...] on a pas la place donc au pire pas de fenetre de tire" | Renders, 6 Dec 2026 | Firing steps 14.8 m wide on the 20 m walkway left 2.6 m of landing in front of each tunnel mouth; the width blocks, not the slope `[measured]` | Steps removed (E95) | Nothing stands in front of a tunnel mouth | fixed `[seen in TEd]` |
+| E94 | "non je veux garder l'aspect de damascus gate pour qu'il ressemble au vrai donc ne pas baisser le mur" | Proposal to lower the central block, 6 Dec 2026 | - | Proposal dropped | The wall of the Damascus gate is not lowered `[author's decision]`; general form (the facade of a real monument is not changed to solve a gameplay problem) `[hypothesis]` | fixed (nothing built) |
+| E95 | Stair inside the towers of the Damascus gate: "ça ne va pas, le trou est tout petit"; then, stair open to the sky: "le mieux c'est d'abandonner le haut PARCE QUE C'est moche et en plus on a perdu les accès téléportation vers ramparts" | Trial renders 1 and 2, 6 Dec 2026 | Door 2 m high squeezed under the tower crown (20.3 to 22.3 m); then a 4 m notch in the merlons. The teleports were never lost: only the model had been touched `[measured]` | Flat court at 15 m between the tunnels, block top not reachable, centre held by arrow emitters only, 12 pipes kept | Drop a raised firing position that has no room; say which files a trial touches | fixed `[seen in TEd]`: "c'est mieux" |
+| E96 | "par contre l'espèce d'arcade à l'arrière de la porte je n'aime pas trop" | Render of the city side of the Damascus gate, 6 Dec 2026 | Projecting portal of 2.85 m behind the passage `[measured]` | Portal removed, passage flush in the rear wall with its archivolt only; extended to the gateway and the leafless gateway | No projecting portal on the city side of any gate `[author's decision]` | fixed `[seen in TEd]`: "c'est beaucoup mieux" |
+| E97 | "les tours à l'arrière manquent d'éléments ou de formes pour que ça ne fasse pas tout lisse", then "comme des baie géminée fenetre emmurées" | Same render, 6 Dec 2026 | Large plain faces | Walled-up twin windows, cornice, string course, stone spouts | A large plain city-side face gets relief `[author's decision]` | fixed `[seen in TEd]`: "c'est beaucoup mieux" |
+| E98 | Rear wall of the gateway, `p1` and `p2` large and smooth (question of the assistant; author: "Oui" to walled-up twin windows) | Render, 6 Dec 2026 | Large plain faces, as E97 | One walled-up twin window 2.3 m wide each side of the passage | As E97 | fixed `[seen in TEd]`: "Ok" |
+| E99 | Citadel tower `t3`: "je n'étais pas convaincu de la plateforme du haute à voir comment l'améliorer" | Draft render, 6 Dec 2026 | Top = ring at 24 m, about 4.3 m wide, around a court sunk to 19 m: from the court it reads as a hollow horseshoe, which none of his reference images shows | Option chosen: full flat terrace, higher corner turret, brattices on corbels | Shape of the top of `t3` `[author's decision]` | not retested: his verdict on the built tower is not reported |
+| E100 | `t3`: "on a ajouté un escalier décoratif tu peux le retirer" | Render, 6 Dec 2026 | Decor stair against the court wall | Stair, its arch and the now useless small door removed; court platform and collision extended | A decor stair is decided tower by tower | fixed `[seen in TEd]`: "Ok" |
+| E101 | `t2`: "Le tunnel a l'air beaucoup plus grand que les tours de la ville" | Render, 6 Dec 2026 | One vault 9.85 m wide covered two mouths offset by 5 m `[measured]` | Kit tunnel: 5 m, drop arch, springing 18 m | A tower tunnel keeps the kit section | fixed for the section; the straight axis is superseded by E102 |
+| E102 | "Pour t2 on dirait que le tunnel ne joint pas correctement les portes p1 et m3a peut être que le tunnel devrait être incliné mais on a des corridors à l'intérieur" | Logic plan and render, 6 Dec 2026 | The two walkways are offset by 4.85 m and have 3.65 m in common: a straight 5 m tunnel overshot the kerb of `p1` by 0.95 m and bit 0.4 m into the parapet of `m3a` `[measured]` | Oblique tunnel 5 m wide, 14.1 degrees, mouths centred on both walkways; three exits moved to the east wall | Measure both neighbouring walkways before fixing the axis of a tunnel | fixed `[seen in TEd]`: "Ok parfait"; not tested in game |
+| E103 | `t2`: "l'escalier en haut de la tour donne sur un mur donc soit on l'enlève soit on le tourne et qu'il donne sur la cour" | Render of the top court, 6 Dec 2026 | Foot of the decor stair against the south wall | Stair turned round, foot in the court, 20 steps to a 0.6 m landing at 30 m | A stair, even decorative, does not end against a wall `[author's decision]` | not retested: no further remark |
+| E104 | `t1`: "il y a trop d archeres" / "Attention de ne pas avoir trop de archeres" | Render, 6 Dec 2026 | 39 slits on `t1`, 27 on `t2`, 20 on `t3` `[measured]` | 14, 13 and 14; emitters removed with the slits | Not too many slits; kit reference 13 or 14 | not retested: not raised again |
+| E105 | `t1`: "peut être qu'on devrait avoir passage, corridors à côté de la jointure avec m12 (hexa) pour monter sur remparts dans tunnels" | Render, 6 Dec 2026 | The draft had no teleport on `t1` | One ground door (3 pipes) and one tunnel exit | None general | not retested: not raised again |
+| E106 | "Les fondations descendent bien profondément ?" | Question, 6 Dec 2026 | `p1` / `p2` copied the kit gateway, which stopped at -2 m; the rest was at -18 m `[measured]` | `p1` / `p2` taken to -18 m | -18 m everywhere | fixed `[measured]` |
+| E107 | Solid panel above the passage of `p1` / `p2`: "Non ça tu peux laisse" | Question of the assistant, 6 Dec 2026 | Left over from the tympanum of the leaves | None | The panel stays on leafless gates `[author's decision]` | fixed (kept on purpose) |
+| E108 | `t4_minaret` v1: "Je ne suis pas convaincu du résultat [...] J'ai quand même l'impression que la tour n'est pas complète" | Render, 6 Dec 2026 | One squat block of 20 x 24 m; his images show several volumes, a slender tower, paired box machicolations and a minaret on the inner corner with one gallery | v3 with four blocks (15, 18, 21, 28, 32 m) | Read every reference image for volumes before asking or modelling | superseded by E109 |
+| E109 | "Voilà plutot comment j'imaginais t4" (coloured sketch) | On the logic plan, 6 Dec 2026 | The layout had been guessed twice | v4 built from the sketch, colours read by pixel | Give him the plan to draw on | superseded by E110, E111 |
+| E110 | "Ok gris et bleu au même niveau que murs" (`t4_minaret`) | His sketch, then render, 6 Dec 2026 | Tower platform and gallery top were a sunk floor at 24 m, wall tops at 25 m | Both raised to 25 m; decor stair of 40 steps of 0.25 m (39.6 degrees) | Model-specific | not retested: he went on to `m1` without comment |
+| E111 | "Mâchicoulis plus grands, ils sont trop petits en Z" (`t4_minaret`) | Render, 6 Dec 2026 | Boxes 2 m high, the height he had first given | 3.5 m high (19 to 22.5 m), three rows of corbels instead of two | Model-specific | not retested: no comment; probably superseded by the machicolation rules of 7 Dec |
+| E112 | "Tu as bien prévu que l'escalier e2 rejoint m3b ? Donc on on a jointure et accès sur m3b" | Render of `m3b`, 6 Dec 2026 | The court kerb was continuous and barred the arrival; no platform vertex at the ends of the two edges shared with the landing `[measured]` | Kerb opened on both shared edges (2.3 m and 6.3 m), one vertex at each end of each shared edge | A kerb is opened where a landing arrives; shared edges carry the same vertices | superseded: accepted on the model on 6 Dec, but the stair failed in game later (see `status.md`) |
+| E113 | Suggestion to use the whole thickness for the stair, then "Non finalement laisse l'escalier et le rebord c'est bien" | Plan, 6 Dec 2026 | - | None | None | fixed (withdrawn by the author) |
+| E114 | "je veux voir les m6 et t4 ensembles, on a mis m6b a destruction mais massif est juste derrière, peut-être que la destruction de m6b devrait faire une rampe jusque t4" ("massif" = the bastion block) | Renders one by one, then the assembly, 6 Dec 2026 | A destructible wall whose breach gives on a block solid up to 15 m, with the 3.4 m kit mound at its foot | Scree ramp up to the platform of the block | Rubble forms a ramp up to the block behind; neighbours are shown together | superseded: units did not climb the ramp in game on 22 Dec |
+| E115 | "Il y a un trou à combler soit avec massif soit t4 mais ça doit devenir une plateforme utilisable et jouable" | Assembly render, 6 Dec 2026 | `m6a` shortened by 2.1 m against the new `t4` left a pocket of about 7.5 x 5 m `[measured]` | Bastion block rebuilt over the hole, playable platform at 15 m (741 m²) | A hole between buildings becomes a playable platform | not retested: no remark |
+| E116 | "pour m6b détruit en rampe ça ne fait pas très réaliste, un éboulement s'étale et donc pas de trous sur les côtés la pente doit être raide" | Render of the first ramp, 6 Dec 2026 | Flat ramp at 40 degrees, foot 8.5 m in front of the wall, gaps beside the stumps `[measured]` | 47 degrees, foot 4.5 m in front, full height into the stumps, 50 degrees sideways, rubble relief | A scree spreads, has no gap at its sides and is steep `[author's decision]` | not retested: the second shape was shown, not explicitly approved |
+| E117 | "Oui et n'oublie pas d appliquer la texture débris et de me montrer les animations de semi destruction et destruction totale" | Control sheet of `m6b`, 6 Dec 2026 | The three-state sheet was in flat colours | Asked for the next sheets | A broken state is shown with its debris texture; both falls are shown | fixed: standing preference |
+| E118 | "l'animation est très moche" (`m6b`) | Film, 7 Dec 2026 | Hand-written trajectories: heap of 15 m rising like a lift in 3.7 s, few big flat plates, stretched textures | Bullet rigid bodies; heap slid out of the masonry; irregular blocks of 2.7 / 3.0 m | Every destruction fall is simulated `[author's decision]` | fixed `[seen in TEd]`: "ok c'est beaucoup mieux" |
+| E119 | "les fondations de t4 s'arrêtent avant le mur et du coup on voit une coupure des fondations" | Render, 7 Dec 2026 | Start of the base on the west face hard-coded from the time `m6a` was longer: 1.91 m of base missing `[measured]` | Base starts 0.3 m inside the body of `m6a`, computed from the poses | A base runs into the body of its neighbour; re-check on an assembly render when a neighbour moves | superseded by E120 |
+| E120 | "on a étendu fondation mais pas la corniche et salissures de t4" | Render, 7 Dec 2026 | The string course still stopped 1.91 m short `[measured]` | String course extended, mask baked again | Everything that belongs to the base moves with it | not retested: no word on the new render is reported |
+| E121 | Machicolations of `t4`: roof flat, support along the whole length; then edges of the pillars, no slope on the end faces of the roofs: "Tous les mâchicoulis de la citadelle devront avoir ces règles" | Renders, 7-8 Dec 2026 | Design | Lean-to roof, separate pillars with three rounded steps, gable ends; on `t1`, `t2`, `t3`, `t4`, `t6`; only the front edges rounded (8 Dec) | Machicolation rules of the citadel (`towers-and-gates.md`) `[author's decision]` | fixed on the models |
+| E122 | Cannot tell from the sheets whether `m4` and `m10b` have arches all along | Fall sheets, 7 Dec 2026 | Sheets taken from outside only, where the face is plain | Court-side render and court-side films | A wall with arcades is shown from the court side too | fixed `[seen in TEd]` |
+| E123 | Kit walls: the animations do not follow the simulation and "morceaux ont des faces invisibles"; those of the citadel are "bien plus qualitatifs" | Films, 7 Dec 2026 | The films still showed the scripted falls; roof coverings are sheets seen from one side that turn over when they fall | Nine kit walls regenerated with closed blocks; open meshes of simulated timber doubled 2 mm behind | All destructible kit walls follow the citadel method `[author's decision]` | fixed: accepted on 8 Dec |
+| E124 | The timber roof must collapse by simulation too, in about ten planks, without cluttering the half-destroyed wall | Films, 7-8 Dec 2026 | Timber had its own scripted trajectories | Timber groups are rigid bodies, strips every 2 m; a piece that ends on the standing wall sinks out of the damaged state | Timber follows the same physics `[author's decision]` | fixed: accepted ("ils disparaissent à la fin de l'animation") |
+| E125 | "j'ai l'impression que je ne vois pas toutes les vidéos ici" | Chat, 8 Dec 2026 | 15 videos sent in packets over several messages; one (`m10b`, court side) never sent | Sent again in one message, numbered, with one zip | One numbered batch | fixed |
+| E126 | Column of `m6b`, vertical slot next to the scree: "on ne doit pas voir de bug de géométries et l'éboulement qui arrive (pente) doit apparaitre plus naturellement" | Film, 8 Dec 2026 | State 2 of the column was the low kit heap | State 2 = same slope as the scree up to the neighbour, UV along the slope, sliding out of the masonry | A column next to a scree carries the scree on | not retested: the film was sent, no answer reported |
+| E127 | No sharp cut where foundations and ledges meet another wall, above all at a right angle; dirt at the corner `t4` / `m6a` | Renders, 8 Dec 2026 | Bases written "up to where the neighbour ends" while the neighbour had moved: `t2` / `m3a` 1.89 m, `t1` / `m1` 2.10 m, `t1` / `m10b` 2.07 m; slot of 0.27 m `p1` / `t2` `[measured]` | Bases extended, slot closed by a block, dirt of 9 buildings baked with neighbours | No sharp cut at a junction `[author's decision]` | open in part: a dark 0.27 m step at `p1` / `t2`; the 15 m band of `t3` stops 2.39 m before `m3b` and `m4`; destructible walls not re-baked at that date |
+| E128 | Gate leaves, trial 1: "ce n'est pas réaliste l'animation..., ça fait très bizarre les portes qui s'ouvrent et le bloc bois au milieu qui reste et s'éclate" | Film, 8 Dec 2026 | Hand-given velocities, a block of planks bursting alone | Trial 2: kinematic ram, breakable joints, on the gateway only | Test on ONE gate, apply to the others once validated `[author's decision]` | superseded by the vanilla copy |
+| E129 | Trial 2: "on doit sentir la force du bélier, la poutre qui bloque la porte qui se brise, la porte se déforme et se brise au milieu aussi" | Film, 8 Dec 2026 | Too tame: 3 planks off, bar in two | Trial 3: whole leaf cut, double seams, bar in 6 pieces, ram 11 m/s | None | superseded by the vanilla copy |
+| E130 | Trial 3: "on veut aussi des débris de la poutre, la porte doit être également plus tordue et débris, explosé à l'endroit de l'impact" | Film, 9 Dec 2026 | Little debris, break only at ram height | Trial 4: shards at the impact, bar in 12 pieces, 64 bones | None | superseded by the vanilla copy |
+| E131 | "Regarde plutôt l'animation du vanilla et reproduit l'animation à notre porte" | Film, 9 Dec 2026 | The simulated trials did not convince | Vanilla curves and trajectories applied to our leaves; then the 8 `piece02` files for the three gates | Measure vanilla FIRST for any gate animation `[author's decision]` | fixed `[seen in TEd]`: "c'est parfait !" |
+| E132 | "pendant l'animation de destruction totale du mur m7 on voit une forme qui apparait gravas et donc on dirait qu'on ne démarre pas de l'état final de l'animation semi destruction" | Film, 9 Dec 2026 | In the columns run the exact boolean returned 17 082 m³ for a wall of 7 852 m³: 3 loose open quads about 1 m outside the wall were crossed by the wider cutter `[measured]` | Loose islands removed before and after each cut; kept + removed = whole volume checked; `anim_depart.py` (1 173 rays of 1 815 before, 1 after) | A fall starts from the state before it; measure the delivered folder | fixed `[measured]`; no comment on the new film |
+| E133 | "C'est dommage massif n'a pas deux corridors et 2 escaliers en haut (plus décalés du bord du mur) comme le mur doors du kit"; "Oui même chose pour m12" | Renders, 13 Dec 2026 | The single door of the draft had been copied | Module of the kit door wall on `massif` and `m12` | When the kit has a validated module for a function, use it before copying a draft | fixed on the model; the distance of the wells to the edge was not confirmed; not tested in game |
+| E134 | "M1 a comme une plateforme surélevée, il faut tout au même niveau (tunnel T1, m1, m12)" | Assembly, 13 Dec 2026 | Court kerb of `m1` at 15.2 m over 4.6 m between its walkway and the terrace of `m12` `[measured]` | Kerb removed | Everything a unit walks on is at one level across a junction | fixed `[measured]` |
+| E135 | "Raccordement massif et t6 très étrange niveau des parapets et au niveau des fondations (coupées)" | Assembly, 13 Dec 2026 | Footprint of `massif` set on the hard outline of `t6`, 1.6 m beyond the body of the tower; square end of batter in view on the south side `[measured]` | Faces run 1.0 m into `t6` with parapet, batter, string course and cornice | The hard outline of a neighbour is not its face; a free face runs 1.0 m into the neighbour | not retested: fixed on the model, not seen again |
+| E136 | "Bug raccordement m6c, bastion et e1 ce qui fait que e1 n'a pas des escaliers tout droit mais une partie tronquée, m6c doit avoir sa face intérieure de la citadelle alignée à celle de bastion" | Assembly, 13 Dec 2026 | Court face of `m6c` slanted, 0.28 to 1.05 m east of the bastion's; `e1` was cut along it `[measured]` | Court face of `m6c` on the line of the bastion; `e1` straight, one platform; the return of about 1 m this left between `m6c` and `m7` removed on 14 Dec by an oblique court face on `m7` | Court faces that follow each other are in one plane when a stair runs along them | fixed on the models for `m6c` and `e1`; the oblique court face of `m7` is superseded: `m7` was straightened by 19 Dec |
+| E137 | "Fait aussi attention au côté intérieur de p2 et massif j'ai peur qu'il y ait un bug de raccordement" | Assembly, 13 Dec 2026 | None on the court side (faces within 0.15 m); next to it, a wedge crack `m7` / `p2` of 0 to 0.08 m over 4.6 m, the two being posed at 266.71 and 267.3 degrees `[measured]` | `p2` moved 0.1 m along the axis of `m7`; neck of `massif` run 0.5 m into `p2` | None | superseded: `p2` was replaced by the arcaded kit wall |
+| E138 | "Vérifie tous les raccordements"; "Est-ce que d'autres raccords que ceux que j'avais cités étaient problématiques ?" | Assembly, 13-14 Dec 2026 | One real pocket (bastion / `t4_minaret` / `m4`, 0.85 x 1.85 m open to the ground); a slot `m10b` / `t1` announced wrongly (inside corners) `[measured]` | Ear of the bastion extended | Read each line of the audit on the height map before announcing it | fixed `[measured]`; no usable render of the pocket |
+| E139 | "on a des barres qui flottent dans le vide au dessus des remparts de la porte" (`p2`) | Render, 14 Dec 2026 | The cut that removes the parapet behind the fore-block was 0.02 m wider than the parapet while the copings overhang by 0.04 m: six bars of 3.08 x 0.02 x 0.14 m, 1.6 m above the terrace, in every lot since 5 Dec `[measured]` | Cut widened; gateway, `p1`, `p2` rebuilt | A cut that removes a parapet is wider than its coping; run `floating_groups.py` | fixed `[measured]` |
+| E140 | Striped texture on the back of the brattice roof ("Oui" to the fix, shown to him on the render) | Render, 14 Dec 2026 | That face had the hidden role `x` although it stands 0.7 m above the terrace; the end of the cut merlon had the role `walk`, then `courtine` (clamped at 15.2 m) | Roles `corniche` and `parapet`; cutter built with one role per face | A face made by a cut takes the role of the cutter's face; run the UV scans | fixed `[measured]` |
+| E141 | Wants the flagged faces read one by one in the assembled citadel ("Oui je le veux") | Request, 14 Dec 2026 | Wall rising above 15.2 m; end face left by a cut; vault oblique in plan | `kit2_lib.finish` repaired, 7 buildings rebuilt (22 of 24 gone), the 2 faces of `m10b` patched | The three repairs of `finish` | fixed `[measured]`: 58 flagged, 0 seen |
+| E142 | "Vérifie les salissures de chaque modèle de la citadelle côte à côte [...] pas de salissures discontinues" | Request, 14 Dec 2026 | Each building takes its streaks from what overhangs it: both gates about 40 on 255 darker than the walls beside them; 51 of 226 height bands off by more than 25 `[measured]` | Level matching within 4 m of a junction (51 to 9 bands, mean 14.9 to 5.8); `p1` and `p2` fixed | Dirt is continuous across neighbours; a model placed in several spots does not adapt | superseded: redone on 16-19 Dec |
+| E143 | "gros bugs de textures et placements salissures": hard dark rectangles, striped minaret, dark roof slabs | First Cycles views of the citadel, 15 Dec 2026 | In `citadelle.blend` the materials were cached by atlas name, so every building wore the dirt mask of the first building loaded; compiled models were right `[measured]` | One material per mask | One material per dirt mask | fixed `[measured]` (1 152 objects of 77 blends) |
+| E144 | "je vois encore des bugs sur t1", "et t2 aussi" | Same views, 15 Dec 2026 | In the DELIVERED files the mask `.dds` of `t1`, `t2` and `p1` were old bakes or a neighbour's mask, since lot v48 (gap 37 to 43 on 255 against 0.6 to 4.1 for the others); `t3`, `t4_minaret` and `t6` had been delivered with the raw bake `[measured]` | Masks made from the matched `.png`; 22 masks compared, gap 0.7 to 1.5 | A mask `.dds` is made from the matched `.png` and compared with the construction blend | fixed `[measured]`; not seen in game |
+| E145 | Black "teeth" at the corners of `t1` | Same views, 15 Dec 2026 | Back faces rendered in the review material | Back faces transparent | None for the game: whether it culls them is not verified | fixed `[measured]` for the views |
+| E146 | Is the court-side kerb everywhere "continu mais en L par exemple sans petit bout qui dépasse ou trou" | Question on the views, 15 Dec 2026 | No hole (three announced were cracks under 15 cm); two stubs: kerb tip of `massif` 0.5 m across the walkway of `m10`, and 1.2 to 1.35 m of rear kerb of `p1` behind the parapet of `m12` `[measured]` | Fixed on `massif`; court face of `m12` moved back 2.0 m: "non ne modifie pas p1 [...] donc modifier plutôt m12" | The kerb meets its neighbour in an L, no stub, no hole; `p1` and `p2` stay one model `[author's decision]` | fixed on the models; the tech of `m12` changed and was not tested in game |
+| E147 | Outer face of the gate leaves: "je trouve que ça manque d'armature en métal sur les contours de la porte pour faire vraies portes du moyen age" | Render, 16 Dec 2026 | The first outer image had no iron on the contours | Forged-iron frame about 15 cm wide on the four edges of each leaf, corner plates, bands of about 20 cm, domed nails; same frame on the city face | Iron frame painted on both faces (V1 and V2) of each leaf | fixed on the render: "pas mal"; not seen in game |
+| E148 | City face of the leaves: "coté ville c'est pas terrible on a aucune consolidations on dirait qu'il n'y a que du bois" | Render, 16 Dec 2026 | The 4 cross rails existed only in the trial texture (wrongly said to be 3D): with the new image they vanished and the 3D braces hung in the void | 4 rails painted in V2, 28 px (25 cm) high, over the whole leaf width, cut at the joint | Rails painted, braces in 3D from rail to rail; measure the rails on the delivered image | fixed on the render |
+| E149 | Iron-plated door: the generated image is a plain rusty metal sheet, without plates, nails, joint or leaves | Generated image, 16 Dec 2026 | The generator was asked for a new image | The author's nearly-right image was sent back to be modified | Ask the generator to MODIFY an image that is nearly right | fixed: worked for V1, then V2 |
+| E150 | "sur les murs de notre kit fort il n'y a pas de traits,par contre on a des traits bleus pour les models de la citadelle mais on a aussi des traits orange..." | WCE, 19 Dec 2026 | First answer (blue = docking lines, orange = emitters, to be cured by filling the db lists) was a guess, contradicted since by the meaning read in WCE: blue = two platform edges linked, orange = a gap | db lists filled; whether blue lines then appeared is not reported | None at that date; see row 23 of `defects-seen-by-the-author.md` | superseded by row 23 of `defects-seen-by-the-author.md` |
+
+##### 2. Found by a measurement, a render check or an audit, not by the author
+
+| # | Defect | Where and date | Cause found | Fix | Rule kept | Status |
+|---|---|---|---|---|---|---|
+| F1 | The top of the masonry flickered through the walkway | Renders, 28 Nov 2026 | Two surfaces at the same height | Top of the masonry lowered 2 cm | No two visible surfaces at the same height | fixed on renders `[working rule]` |
+| F2 | Dark bands above the vaulted passages looked like holes | Renders of the citadel in volumes, 29 Nov 2026 | Tall faces clamped 0.5 px inside the atlas band: all took its last row, a dark green separator of the placeholder atlas `[measured]` | Clamp of 4 px (hides the symptom) | Tall towers need a real unwrap | superseded by the slices of 10.08 m in tower stone |
+| F3 | The outer face of m7 was mirrored | Model of m7, 29 Nov 2026 | UV mirrored; noticed because the text of the placeholder atlas read backwards | Not stated in the findings | UV 1 reads from left to right from outside, never mirrored | not retested |
+| F4 | Some bays of the arcades were closed and the front face covered the arches | Arcaded citadel walls, 29 Nov 2026 | Bays ending within a few millionths of a metre of the face `[measured]` | Bays run 5 cm past both faces; the script stops when a hole is left | A cut never ends on the face it opens | fixed `[measured]` |
+| F5 | The vault of the kit tower was also seen through, and a stray sheet stood in its passage | Kit tower, 29 Nov 2026 | `recalc_face_normals` had turned the open vault towards the masonry `[measured]` | Direction of the faces imposed by the generator; the sheet disappeared as well | Check the direction of open surfaces on the exported file | fixed `[measured]` |
+| F6 | An invisible collision block closed the city end of both gate passages | Gatehouse and Damascus gate, 29 Nov 2026 | Not stated in the findings | Found while fixing the gates; the fix is not described | Nothing blocks a passage in the collision | not retested |
+| F7 | An outline of the gatehouse left a pocket behind the block where units could have entered the masonry | Gatehouse, 29 Nov 2026 | Not stated in the findings; probably the hard outline did not follow the block `[hypothesis]` | Found while fixing the gates; the fix is not described | The outline follows the real footprint | not retested |
+| F8 | Firing lines stood in front of a solid wall behind the gate towers | Damascus gate, 29 Nov 2026 | Not stated in the findings; probably EF lines kept where the wall is solid `[hypothesis]` | Found while fixing the gates; the fix is not described | No EF line in front of a solid wall | not retested |
+| F9 | "The oil box of the gateway has no fall clip" (false defect) | Check of the gateway, 30 Nov 2026 | Vanilla `piece05` has none either `[measured]` | Announced, then withdrawn | A check does not ask one clip per piece on a gate | withdrawn |
+| F10 | Shading gradients on walls after the break boolean | Damaged walls, 30 Nov 2026 | The boolean loses the flat normals of the intact model `[measured]` | Faces set back to flat | Masonry out of a boolean is reset to flat faces | fixed |
+| F11 | Backs of arch rings, oculi and flush blocks come out as black bands in Cycles (1 887 m² on the gatehouse) | Renders, 30 Nov - early Dec 2026 | Back faces glued against the facade `[measured]` | Removed, then rebuild | No hidden back face against a wall | fixed by the rebuild |
+| F12 | A dark square left of the first brattice | Gatehouse sheet, early Dec 2026 | Probably the facade projection of the dirt `[hypothesis]` | 3D bake | - | superseded |
+| F13 | One strut hanging at each end of the damaged hoarding wall; hoarding roof not closed on its boarding | Sheets, 3 Dec 2026 | Not stated | None in this period | - | open here; `check-pitfalls.md` reports similar cases, later |
+| F14 | The central emitter of the tower facade stands behind a bracket (corbel) of the brattice, with no slit there: its shot hits stone at 0.75 m | 3 Dec, and the three straight towers in the audit of 5 Dec 2026 | Emitter not moved with the model `[measured]` | None in this period | One emitter per slit | open in this period, check the current tech |
+| F15 | The court face of the walls is almost clean | Dirt of the first walls, 3-4 Dec 2026 | Nothing overhangs it `[measured]` | None; left to the author's judgement | - | open |
+| F16 | About thirty identical cubes on the destroyed mound, and straight wall remains up to 2.4 m | Destroyed straight wall, 4 Dec 2026 | - | None in this period | - | open in this period, later fate not looked for; the falls were redone by simulation on 7 Dec, check the current destroyed state |
+| F17 | Daylight above the gateway leaves | 4 Dec 2026 | The vault ran to the facade `[measured]` | The vault starts behind the leaves | Solid tympanum above the leaves | fixed |
+| F18 | 173 open edges on the Damascus gate | 4 Dec 2026 | 111 merlons in one boolean union `[measured]` | Merlons added after the booleans | No hundred small volumes in one union | fixed |
+| F19 | Everything laid on the oblique flank of the Damascus gate sunk in the wall (recess 0.10 m instead of 0.35 m) | 4 Dec 2026 | The normal of the local frame was inverted `[measured]` | Frame corrected | Verify the normal after moving an oblique part | fixed |
+| F20 | Blocks of the first fall jump or vanish at the change of state (11 meshes of 32 more than 0.5 m from the next state, 21 blocks partly under ground) | Kit walls, 4 Dec 2026 | The damaged model did not contain the fallen blocks; rest height not set `[measured]` | Blocks copied in their last pose, lowest point at -0.4 m: 0 of 32 | Last frame = next state | fixed on 5 walls `[measured]`; falls redone later by simulation |
+| F21 | Detached debris missing from a fall | A trial of `straight`, 4 Dec 2026 (first said to affect the delivered door walls, withdrawn) | Island clean-up applied to debris `[measured]` | Clean-up only on what stays standing | Same | fixed |
+| F22 | Stair landings 3.2 and 3.3 m wide | Walls with city-side stairs, 4 Dec 2026 | Only the flights had been measured `[measured]` | Landings at 4.0 m; platforms and collision moved | Landings count as walkable | fixed `[measured]` |
+| F23 | 22 769 triangles in the damaged state of the timber stair | `stairs_wood`, 4 Dec 2026 | Exact boolean through 1 153 timber faces `[measured]` | A timber stays or leaves whole: 7 277 | Same | fixed `[measured]` |
+| F24 | 6 modelled slits per tower without an emitter (brattice, low slits, city side) | Towers, 5 Dec 2026 | Not generated `[measured]` | One emitter per slit (author) | One emitter per slit `[author's decision]` | not retested in this period |
+| F25 | Corner tower: end pieces 2.00 m long for a notch of 1.95 m, overlapping faces outside and on the walkway | 5 Dec 2026 | Not stated `[measured]` | None in this period | - | open, check the current files |
+| F26 | Corner tower: cornice and string course 8.5 cm, roof and rafters up to 35 cm beyond the joint planes; the cornice is an open unwelded strip seen from behind | 5 Dec 2026 | Not stated `[measured]` | Overshoot fixed the same day; the open strip is not mentioned again | Decor is clipped at the joint planes | overshoot fixed; open strip: check |
+| F27 | Corner-chain overlays seen from behind (19 to 24 faces per tower; also on the three gates) | 5 Dec 2026 | Open sheet standing 20 mm off the stone `[measured]` | Distance reduced to 12 mm | - | open for the back view |
+| F28 | Bounding box of `jerusalem_fort_tower` from 10.92 to 16.0 m in height, states from 0 to 26.5 m | 5 Dec 2026 | Not stated `[measured]` | None in this period | The bounding box encloses the building | open, check the current tech |
+| F29 | Tech of the corner tower 10 minutes older than its model v5 | 5 Dec 2026 | Tech not regenerated `[measured]` | None in this period | Tech generated with the model | open in this period |
+| F30 | Collision of the towers stops at 24.0 m (floor 25.0, merlons 26.5), brattices out of it by 1.10 m, 6.4 to 6.9 m³ under the ends against 31.6 in vanilla | 5 Dec 2026 | Not stated in the audit. End pieces: their collision was only a thin skin (comment of `tech_tours3.py`) `[measured]` | Rewritten in `tech_tours3.py` (script text) | Collision reaches the top of the model | not retested |
+| F31 | Vfx of the end pieces 10 m outside their piece, 10 face indices pointing at faces that do not exist | Corner tower, 5 Dec 2026 | Not stated `[measured]` | Rewritten in `tech_tours3.py` (script text) | Every vfx on its piece, every index exists | not retested |
+| F32 | Damascus gate: the 12 pipe exits fall exactly on an EF line; 8 slits without emitter, 4 of them the only ones facing the approach; no "broken gate" state for the leaves | Test tech, 5 Dec 2026 | Not stated `[measured]` | None in this period | 0.7 m between an exit and a line; one emitter per slit; `piece02` has two states | open in this period |
+| F33 | Gateway tech identical to vanilla value for value: rear footprint, collision, boiling-oil volume 2.2 m behind the brattice, 4 slits without emitter | 5 Dec 2026 | Tech copied, model rebuilt later `[measured]` | None in this period | A copied tech describes the old shape | open in this period |
+| F34 | Gatehouse: daylight above the closed leaves (0.43 m at the sides, 5.31 m in the middle); crenels 2 m out of phase at both joints; string course 2 m short of the joint; no ground door or pipe; 0 of 14 emitters on a slit | 5 Dec 2026 | Leaves, end pieces and chains not rebuilt when the stone was `[measured]` | None in this period | All the pieces of a building are rebuilt together | open in this period; the gatehouse was redone on 18 Dec |
+| F35 | Damascus gate: 3.56 m² of overlapping faces (one reading), 2.6 m² of the turret in the plane of three merlons (the other) | 5 Dec 2026 (audit, then review) | The front of the turret covers three merlons `[measured]`; coplanar faces `[measured]` | Widened to x +-2.3 and 6 cm proud | No coplanar faces | two readings not reconciled in the inputs: "fixed on the model" and "accepted: hidden, left as is (14 Dec, `status.md`)" |
+| F36 | The three gates: decor bands open at their ends, the inside seen at eye level | 5 Dec 2026 | Not stated `[measured]` | None in this period | - | open, check the current files |
+| F37 | 4 mm slit between the two closed leaves; 4 mm of daylight between them | Shared leaves of the kit, 5 Dec 2026 (audit and measurement) | Gap of the shared leaves: inner edges not at x = 0 `[measured]` | Asked to the author: it is a defect. Both inner edges at x = 0 on the three gates | No slit between closed leaves `[author's decision]`; smallest abs(x) of the leaves mesh is 0 | fixed `[measured]`; the generator `gh2_porte.py` now has a gap of 0 |
+| F38 | "0 unexplained open edges" in the tower report; redone on `tower`: 36 open edges, 24 exposed | 5 Dec 2026 | The test could not fail `[measured]` | Report to be corrected; the three other towers not re-checked | A check must be able to fail | open in this period |
+| F39 | Timber vanishing at the start of a fall; cornice existing only in the main piece; trestles left standing in the bridging columns; overlay quads decimated by the LOD tool | Kit walls and towers, 5 Dec 2026 | Not detailed | Fixed the same day | See `destruction.md` | fixed |
+| F40 | Decor coplanar with the back of its recess (sills, lintels, shutters) | Towers, 5 Dec 2026 | Same plane `[measured]` | Pieces stop 2 mm in front of the stone, 5 mm from the edges of the recess | No coplanar face | fixed |
+| F41 | Hoarding roof resting on nothing (0.25 m of air) | Review, 5 Dec 2026 | No supports | Rafters, purlin, posts on the merlons | None stated | fixed on the model |
+| F42 | Door frames, arch rings and jamb courses open underneath | Review, 5 Dec 2026 | Decor strips not closed `[measured]` | Closed at both ends | Decor strips closed at both ends | fixed on the model |
+| F43 | Floors of the ground doors at y = 0, in the plane of the terrain | Review, 5 Dec 2026 | `[measured]` | Thresholds raised by 3 cm | Ground door floor 3 cm above y = 0 | fixed on the model; flicker never seen in game |
+| F44 | Upper medallion of the old gate on a new arrow slit | 5 Dec 2026 | Decor copied without checking the new openings | Moved onto the slit axis | Old decor is checked against openings added since | fixed on the model |
+| F45 | LOD 3 and 4 with holes on 31 assets; damaged walls open at LOD 3 and 4 | Reviews, 5 Dec 2026 | Reduction by edge collapse | Joints reduced together, break faces kept | - | superseded by the LOD method of 18 Dec |
+| F46 | Delivered leaves animated twice | Read-back, 5 Dec 2026 | Exported in the last pose | Rest pose before export | Read back the exported file | fixed `[measured]` |
+| F47 | Stone flashing quads facing inward | 5 Dec 2026 | Global normal recalculation on open single quads | The builder sets their facing; the recalculation skips them | Same | fixed on the model |
+| F48 | Cut timber ends never capped; top of the plank wall falling with the roof | 5 Dec 2026 | Outlines searched by vertex; classification by height | Outlines followed by position; classification corrected | - | fixed `[measured]` |
+| F49 | Static joint carries 0.15 m of cornice that the joint clip does not have (6 kit walls of 8, and the arcaded wall) | Measured, 5-6 Dec 2026 | `post_lot` adds the cornice after the clip is made `[measured]` | None reported | A joint clip starts on the static joint | open |
+| F50 | Six stone spouts floating 0.25 m in front of the rear wall of the Damascus gate | Measured, 6 Dec 2026 | Placed from an overhang that this face does not have `[measured]` | Placed from the wall plane | A decor is placed from the plane it touches | fixed on the model |
+| F51 | Destroyed arcaded wall: two fallen slabs 0.17 and 0.32 m above the heap | Measured, 6 Dec 2026 | - | None at that date | Fallen slabs have their corners in the ground | not retested: the nine kit walls were redone by simulation on 7-8 Dec; whether the two slabs went with it is not said |
+| F52 | `m12` 14 and `massif` 11 EF lines with their two ends on different polygons | Measured, 13 Dec 2026 | Parent of the draft tech kept `[measured]` | None reported | Each line on its parent platform | open |
+| F53 | Hard outlines of `m12` and `massif` overlap their neighbours by 0.5 to 1.0 m | Measured, 14 Dec 2026 | Faces run into the neighbours; the outlines followed the model `[measured]` | None reported | Outlines: shared corners or a clear gap | open |
+| F54 | Last gargoyle of the south face of `t2` in the air at 29.8 m | `floating_groups.py`, 14 Dec 2026 | Placed at x 16.0, beyond the west face (15.76) `[measured]` | Moved to x 14.5 | - | fixed on the model |
+| F55 | UV2 of the compiled files differs from the construction blend: `gateway` 6 triangles (23 m²), `straight_stairs_wood` 38 triangles (12 m²) | UV2 compared on 46 models, 15 Dec 2026 | Not looked at | None | - | open |
+| F56 | Black stains on the walkway floors in the Cycles views | 15 Dec 2026 | The author's floor normal map at full strength under a low sun `[measured]` | Kept, by his decision | - | open for the game |
+| F57 | Braces and bar lighter than the leaves | Render, 16 Dec 2026 | Zone V3 still held the trial plank | V3 cut from the author's plank image and made tileable | V3 and V4 tile along their length | fixed on the render |
+| F58 | Normal, gloss and specular of the door atlas no longer match the new diffuse | 16 Dec 2026 | They were still the trial maps `[hypothesis]` for the effect in game | To redo from the new diffuse | Every map of a set follows its diffuse | open |
+
+##### 3. Recurring patterns
+
+Defects that came back more than once in the three periods (22-30 November, 30 November - 5 December, 5-15 December), with the same cause or the same remark. The rule is the one the rows give.
+
+| Pattern | Rows | Rule given by the rows |
+|---|---|---|
+| **Too plain, or details lost** in a new variant, on a city side or on a first version | E3, E6, E51, E97, E98, E108 | A new variant keeps all the details of the validated model; a simplification is proposed, not applied. The rear is as detailed as the front; a large plain city-side face gets relief. Read every reference image for volumes first |
+| **Something added that he had not asked for**, then removed | E34, E88 | One single passage in a tower, no crossing; nothing added over tower doors |
+| **Not enough room for troops** | E5, E8, E28, E49, E85, E93, F22 | Never trade the 8.5 m walkway; every walkable place at least 4.0 m wide, landings included; under 4 m, change the circulation |
+| **A path blocked** at its mouth, its foot or its arrival | E30, E35, E93, E103, E112, E146, F6 | Nothing stands in front of the exit of a gate or of a tunnel mouth; a stair does not end against a wall; a kerb is opened where a landing arrives; nothing blocks a passage in the collision |
+| **A sketch, a plan or a request misread** | E7, E10, E20, E27, E32, E50, E108, E109 | Read the marked area before naming the element; say what each stroke is taken to mean; trace a real monument over a scaled plan; ask from where to where a stair goes; give him the plan to draw on |
+| **Breaks, gaps and steps at a junction** between two buildings | E21, E22, E23, E24, E33, E115, E119, E127, E134, E135, E136, E137, E138, E146, F53 | Join on the middle line of the wall; never a bend on a joint; no empty gap; one level across a junction; a free face runs 1.0 m into the neighbour, whose hard outline is not its face; the kerb meets in an L |
+| **One neighbour moved, the other kept its old end** | E42, E119, E120, E127 | A stacked building is adjusted when the one under it changes; the end of a base is computed from the poses; everything that belongs to the base moves with it; re-check on an assembly render |
+| **Foundations** too short, cut or broken at the corners | E15, E16, E26, E36, E106, E119, E135 | -18 m everywhere, checked face by face; one continuous mitred ring; a base runs into the body of its neighbour |
+| **Machicolations and brattices** | E12, E13, E14, E17, E37, E45, E48, E84, E111, E121 | Thin; aligned with the two faces, never diagonal; on corners and in the middle of outer faces; grown downwards; same height for the towers and the gate; then the citadel rules of 7-8 December (lean-to roof, separate pillars) |
+| **Holes and open or reversed faces** seen from a side nobody had rendered | E26, E44, E47, E62, E123, F4, F5, F18, F26, F36, F42, F47 | Render the city side of every gate; one render without ground; check the direction of open surfaces on the exported file; decor strips closed at both ends |
+| **Daylight at the gate leaves**, above them or between them | F17, F34, F37 | The vault starts behind the leaves, solid tympanum above; no slit between closed leaves |
+| **Parts hanging in the air** | E73, E79, E81, E139, F13, F41, F50, F51, F54 | Void under each joint end = 0 m; a destroyed state is rendered with its columns; a cut that removes a parapet is wider than its coping; a decor is placed from the plane it touches; fallen slabs have their corners in the ground; run `floating_groups.py` |
+| **Broken construction** (split vertices, pieces without common vertex, glued back faces) | E62, E63, E64, F11, F18 | One body, one strip of quads per arch; a clean-up cannot repair a bad construction; no hidden back face; no hundred small volumes in one union |
+| **Dirt absent, badly placed or stopping at a joint** | E58, E61, E66, E68, E83, E120, E127, E142, E144, F12, F15 | Streaks start from the real crenels; no facade projection; every piece is baked; measure the mask on both sides of a joint; chains take the dirt of the wall; dirt is continuous across neighbours; a mask `.dds` is made from the matched `.png` |
+| **Stretched, striped or mirrored textures** | E69, E70, E72, E140, E141, F2, F3 | Never the vanilla UVs on leaves; a tilted plank has a tilted UV; break and rubble at their mandatory scale; a face made by a cut takes the role of the cutter's face; run the UV scans |
+| **A view that misled him**: pieces, dirt, textures, columns or court side missing from the render, or a fault of the view itself | E41, E59, E61, E72, E75, E79, E83, E117, E122, E143, E145 | Show all the pieces, three modules end to end; atlas + dirt on every sheet; debris textures on broken states; the columns with a destroyed state; the court side of an arcaded wall; never vanilla atlases without saying so; one material per dirt mask |
+| **Slits**: disordered, too many, not dark, or without their emitter | E65, E86, E104, F14, F24, F32, F33, F34, F44 | Registers, aligned, symmetric; recessed and dark; not too many (kit reference 13 or 14); one emitter per slit; old decor is checked against new openings |
+| **Tech or pieces left from an older shape** when the model was rebuilt | E52, F14, F29, F33, F34, F52 | Tech generated with the model; a copied tech describes the old shape; all the pieces of a building are rebuilt together; each line on its parent platform |
+| **A draft or an old module copied as it was** | E106, E133 | When the kit has a validated module for a function, use it before copying a draft; -18 m everywhere |
+| **Falls that look unreal** | E52, E116, E118, E123, E124, E126, E128, E129, E130 | Every destruction fall is simulated, timber included; a scree spreads, has no gap at its sides and is steep; for a gate, measure vanilla first |
+| **A fall that does not start or end on the neighbouring state** | E132, F20, F21, F39, F46, F49 | Last frame = next state; a fall starts from the state before it; clean-up only on what stays standing; read back the exported file and measure the delivered folder |
+| **A check that was wrong, or a false defect announced** | E138, F9, F21, F38 | A check must be able to fail; read each line of an audit before announcing it |
+
+### Reference: fort-qa/defects-seen-by-the-author.md
+
+#### Defects seen by the author (15-24 December 2026)
+
+This file lists every visual or placement defect the author reported after looking at the kit and the citadel in TEd, on a render or in a battle, with the cause found, the fix, the rule kept and the status. A second table lists the defects of the same kind that were found by a measurement or an audit and not by the author's eye. It comes from the re-reading of the working session of 15-24 December 2026. Evidence tags: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in the editor or on a render; `[code]` the game's code as documented by the authors of WCE; `[WCE]` behaviour of the WCE tool itself, read in its source; `[measured]` read in files; `[hypothesis]` deduction not proven; `[author's decision]`; `[open]` not settled. Status values: **fixed** (the fix was checked, the tag says how), **not retested** (a fix was made, nobody looked again), **open** (no fix), **superseded** (replaced by a later row).
+The earlier defects, remarks and refusals (22 November to 14 December 2026, seen on renders and plans) are in `defects-seen-by-the-author-22-nov-14-dec.md`; its last rows (E143 to E150, F55 to F58) date from 15 to 19 December and are not repeated here.
+
+
+##### 1. Defects reported by the author
+
+| # | What he saw | Where and date | Cause found | Fix | Rule kept | Status |
+|---|---|---|---|---|---|---|
+| 1 | "Les chaines d'angles ne viennent pas de l'atlas stone ?" | Renders, 15-16 Dec 2026 (no TEd view at that stage) | The chain plates called a separate test atlas `corners_atlas` (DXT5, another drawing) although their UVs lie in the bottom band (V 0 to 0.0625) of the stone atlas `[measured]` | Texture name replaced in 16 compiled models, same field length | Corner chains read band P9 of the stone atlas | fixed `[measured]`; see row 9 for the black chains that followed |
+| 2 | Battered bases "trop haute pour certaines tour et trop basses pour d'autres"; then "on ne doit pas avoir un plan incliné en continue"; then the slope and the advanced wall under it must be unwrapped properly and use the foundation part of the atlas | Renders, 16 Dec 2026 | The first plinth, put in the foundation zone, was striped on its vertical face because that zone followed the slope; it was then put in wall stone, which the author refused `[measured]` | Zone P8 sliced every 4.96 m, vertically on the plinth then along the slope (`FOND_PIED`); UV area / 3D area = 1.00 | A batter is `\| / \|` (straight, battered, straight), never one continuous slope; plinth and batter are in the foundation zone, unwrapped along the slope `[author's decision]` | fixed `[measured]`; not tested in game |
+| 3 | The plinth looks more advanced than the slopes of the other walls and may hinder siege towers and ladders | Renders, 16 Dec 2026 | The first version had a plinth 2.0 m in front of the wall, vertical up to 7 m `[measured]` | Plinth reduced to 1.0 m (the author's choice among 1.0, 0.4 and 2.0 m) `[author's decision]` | The hard outline stays in front of the plinth | not retested: the effect on ladders and siege towers was not tested in game |
+| 4 | "De nouveau problèmes de salissures sur tous les models de la citadelle" (11 buildings and 2 columns) | Renders, 16-17 Dec 2026 | 11 mask `.tga` written with ImageMagick `convert`: same bottom-left header, rows in reverse order, so the image is read upside down in Blender (for BOB: not verified); correlation `.tga` / `.dds` 0.39 to 0.73; the `.dds` were right `[measured]` | `.tga` rewritten with PIL; all 46 compared with their `.dds` | A mask `.tga` is written with PIL, never with `convert`; its correlation with its `.dds` is at least 0.999 before delivery | fixed `[measured]` |
+| 5 | Destroyed gate: the steps of the hole show stretched streaks of wood and iron, and white patches | Render asked by the author, 16-17 Dec 2026 | The destruction script dressed each cut face with the UV of the neighbouring face (zone V4 read by 0 face on the gateway: V1 181, V2 285, V3 460, V4 0) and with the smoothed normal of the face it was copied from, which gives the white patches `[measured]` | Cut faces mapped to zone V4 and given the flat normal of the cut (started on 18 Dec; the result was not read) | Cut faces of a broken door leaf read V4 and carry the flat normal of the cut | not retested (not seen in game either). The install of the corrected leaf models was run on 18 Dec in the evening; its result is not shown and no render of the broken door follows `[measured]` |
+| 6 | "Beaucoup de problème de texture après le lod1" on the kit and the citadel; "il ne faut pas que ça soit moche de loin" | TEd, 18 Dec 2026 (17 screenshots after the first placement) | The old LOD tool welded by position then collapsed: moved vertices kept the UVs of other faces (10 % of the stone stretched at LOD 1, 16 % at LOD 3; citadel up to 57 % and 77 %) `[measured]` | LOD 1 and 2 without moving any vertex; LOD 3 and 4 with UVs reprojected from LOD 0 (stretched stone 0.7 % and 0.6 %) | Never weld then collapse; softer LODs (97 % and 93 % of the triangles) | fixed `[measured]` |
+| 7 | Models look dark, "melted", from LOD 1; "LOD2 s'affiche très vite" on big buildings seen from far | TEd, 18 Dec 2026 | Vertices welded across sharp edges: the shading was smoothed, 5 500 m² of dark streaks on 152 files; the UVs were right `[measured]` | Final pass `fixlod_rmv2.py`: every LOD corner takes the LOD 0 normal | Audit of every LOD of every model, as the last step of every rebuild | fixed `[measured]` |
+| 8 | Corner chains vanish from 400 m (not seen by the author: a remainder of the LOD rebuild, first accepted by the assistant, refused by the author) | Report of the LOD rebuild, 18 Dec 2026 (no TEd view) | The alpha overlays were dropped at LOD 3 and 4 `[measured]` | Overlays kept at LOD 3 and 4; their detachment from the simplified wall measured (13 cm at worst, on 2 % of the chain area of t1) | A material missing at a LOD is put back from the previous LOD; an overlay triangle is no further from the LOD 3 stone surface than from the LOD 0 one, limit 10 cm | fixed `[measured]`; "not visible at 400 m" is a deduction `[hypothesis]` |
+| 9 | "t1 a un gros problème pour ses chaines d'angle peut être qu'elles sont trop superposées / incrusté au mur ?" (black chains) | TEd, 18 Dec 2026 | Two causes. (a) The transparent gaps between the chain blocks came out black: the compiled DXT1 atlas turns every transparent texel black and the stone material shows it; 16 citadel models affected `[measured]`. (b) The author's own diagnosis, set aside on 18 Dec without measuring it, was right for `t1`: on the installed model half the chain area (the two faces beyond 16 m from the origin) is coplanar with the stone, the 12 mm gap having vanished in the 15.6 mm grid of the stored positions `[measured, 24 Dec]` | (a) Overlays cut block by block in UV space (36 opaque blocks of P9, 2 px margin): the chain meshes read 0 % of transparent texels on the installed atlas `[measured, 24 Dec]`. The masonry fill of the band was only made in a `.tga` that was never compiled, and would change nothing. (b) Not fixed | Measure the plate-to-stone gap in the compiled model before answering "it is not the overlap"; chains stand off the wall (row 44) | (a) not re-seen by the author since; (b) open: `t1` still has coplanar plates |
+| 10 | "Beaucoup de problèmes avec les fondations, le unwrap est pas proportionnel sur certains models" | TEd, 18 Dec 2026 | 18 m of underground stone laid on zone P8, which is 4.96 m high: squeezed 3.6 times (84 to 100 % of the underground stone stretched; only m6a, m6b, m6c and t1 were right) `[measured]` | Underground stone sliced every 4.96 m and unwrapped in P8 at 100 px/m (`fondations_rmv2.py`); LOD 3 and 4 cut then reprojected | UV area / 3D area = 1 on foundations | fixed `[measured]` |
+| 11 | Kit foundations shallower than those of the citadel | TEd, 18 Dec 2026 | The kit stopped at -2 m, the citadel at -18 m `[measured]` | Kit dug to -18 m (79 files) | -18 m everywhere `[author's decision]` | fixed `[measured]` |
+| 12 | "Tâches noires sur toutes les plateformes c'est surement à cause de gloss_map de la texture floor ?" | TEd, 18 Dec 2026 | The floor gloss_map is made of large blurred blobs with almost white points (17 to 255, mean 128); probable cause, not verified in game `[hypothesis]` | A floor gloss without the bright blobs was built on 18 Dec; the result was not read. Test proposed: a uniform grey gloss | none | not retested. The corrected gloss was delivered as `jerusalem_fort_floor_atlas_gloss_map_sans_taches.tga`, not said to be compiled `[measured]` |
+| 13 | The citadel does not fit the site: south-west block to move 11 m east, t4 to advance and shrink by 4 m, m3b to align on e2 (4.5 m), t1 2 m too long on the city side | TEd, 18 Dec 2026 | Layout of the draft against the real ground | Block (m6a, m6b, m6c, bastion, e1, t4_minaret) moved 11 m east; m4 from 36.7 to 25.7 m; south face of t4 in by 4 m; court face of m3b on e2; east face of t1 -2 m; new placement tables | Model-specific, no general rule | fixed on the models `[measured]` |
+| 14 | After the move: an empty corner of 3 to 4 m between m7 and m6c, and m7 entering the kit wall by 20 m²; then "straight arches et m7 plus droit ?" | TEd, 18 Dec 2026 | A straight wall re-aimed between two fixed neighbours leaves a wedge at one end and an overlap at the other `[measured]` | Two small indestructible filling blocks; then p2 and m7 put on one line at 10 degrees (both at rotation 79.78 in TEd), no hole above 2.3 m² left | none kept: see row 18 | superseded on 19 Dec (row 18) |
+| 15 | The gatehouse cannot be connected to the straight walls: it has walls on its sides | TEd, 18 Dec 2026 | Its own wall stubs occupy the place of the neighbour `[seen in TEd]` | No wall at all: the tower alone on the 20 m module, without shrinking the tower. As built: 22.7 m wide (x ±11.35), so the tower overlaps each neighbour by 1.35 m; hard outlines = the tower alone (±11.6) | A gate with its own wall stubs cannot be joined to a straight `[seen in TEd]`; the gatehouse is the tower alone, with no side wall `[author's decision]` | fixed on the model `[measured]`; not tested in game; see row 23 for the link |
+| 16 | The Damascus gate, placed rotated by 45 degrees, cannot be connected to the straight wall, and there is no room for an inclined joiner | TEd, 18 Dec 2026 | Wall ends of 2 m beyond the towers `[seen in TEd]` | The 2 m wall ends removed: the gate stops at the faces of its towers (x ±28; brattices and batter reach ±28.6, hard outlines at ±28.6). The walkway end pieces (piece03 / piece04) become the last 2 m inside the tunnels, without merlons | A gate module placed on a diagonal must leave room for the joiner `[seen in TEd]`; the Damascus gate is cut at the faces of its towers `[author's decision]` | fixed on the model `[measured]`; end pieces inside tunnels had never been tried in game at that date |
+| 17 | Dirt and destruction animations expected to be redone after all these moves | TEd, 18 Dec 2026 | The masks were baked with the neighbours at their old places | 14 buildings rebaked with the new neighbours, then a general matching: mean gap at the joints 23.4 to 10.5 on 255, 12 joints still above 40 (on 16 Dec: 5.2 and 0), "moins bon qu'avant"; the small filling blocks baked much cleaner than their neighbours (95 to 150 apart) and were made to follow them | Rebake and match after any move | superseded by the re-match of 19 Dec (rows 19 and 21) |
+| 18 | m7 and the arcaded kit wall (p2) on a line 10 degrees off the grid, joined by two filler corner blocks: inclination "pas terrible", corners "pas propres", junction between the arcades and the plain wall broken by the oblique line | TEd, 19 Dec 2026 | The oblique layout of row 14 | The two corner blocks (`coin_m7_sud`, `coin_m7_nord`) and their db rows removed (66 buildings left); m7 straight, 28 m long | A kit wall is placed straight, on a grid line; the neighbouring custom blocks (m6c, bastion, e1) are trimmed to meet it; no oblique kit wall joined by corner blocks `[author's decision]` | fixed on the models `[measured]` |
+| 19 | Stair-stepped dirt stains on the flat walkway of the massif, at a corner and along the merlons | TEd, 19 Dec 2026 | The dirt mask of the massif had been baked against the former oblique neighbour (p2); the oblique edge came out rasterised in texels `[measured]` | Massif, m6b, t6 and m10 re-baked after the move, then the matching redone on the whole citadel (mean gap at joints 21.8 to 5.7 on 255, no band above 40, 20 masks replaced) | After a move, re-bake the block and every neighbour, on both sides of the joint | not retested: gone on the renders, not looked at again in TEd |
+| 20 | Regular dark streaks, in bars, under the cornice on the court side, that do not follow the crenels | TEd, 19 Dec 2026 | They come from the dirt recipe itself, not from the matching `[hypothesis]` | None: breaking them up (more irregular, less contrast) needs a re-bake of the whole citadel; left to the author's judgement | none | open: still listed as open, "à juger par l'auteur", on 19 Dec; no follow-up in the passages read `[open]` |
+| 21 | A dirty band that stops dead at the joint between two walls | TEd, 19 Dec 2026 | After the layout change the assembly was not matched (mean gap at joints 21.8 on 255); earlier the same day the cause of bad joints was the stale texel-position caches of moved blocks (the m7 blocks, m6b moved 11 m) `[measured]` | Re-match: mean gap 5.7 on 255 | A mean gap of about 22 on 255 reveals an unmatched assembly; 5 to 6 is a matched one. A filler block set between a light and a dark neighbour (m7 at 195, m6c at 103) cannot match both | fixed `[measured]`; not looked at again in TEd |
+| 22 | The first destruction film of m7 shows a heap of rubble before the fall starts | Render (film), 19 Dec 2026 | Not the model: the film tool put a citadel wall on the sloping ground of the ground-level wall, which uncovered buried rubble, and placed the bridging columns at ±10 m instead of ± the half length (14 m for m7) `[measured]` | Film tool to be run with `SOL_PLAT=1` and `DEMI=14` for m7 (a second film is not reported) | Film a wall that stands on flat ground with `SOL_PLAT=1` and give `DEMI=<half length>` so the columns stand at its ends | not retested: the cause was found on the film tool; no second film is reported |
+| 23 | No line at all (neither blue nor orange) at the joints of the gatehouse in WCE "Check platforms" | WCE, 20 Dec 2026 | The edges are aligned at 0 cm but do not have the same two corners, so they are not linked; WCE draws no orange below 3 cm `[WCE]`. First judged normal (the model is slightly larger than the walls), then withdrawn: it is not normal | Not given in the material read | Only a blue line proves a link; "no orange" does not | open |
+| 24 | The ground of the ground-level wall (v1) shows the grass texture instead of the terrain painted in TEd | TEd, 19-20 Dec 2026 | The ground meshes had vertex colour (0, 0, 0) with alpha 1; vanilla `eastern_fort_small_wall_straight` has (1, 1, 1) with alpha 0 on every ground vertex `[measured]`. The alpha as the cause is not confirmed `[hypothesis]` | Ground vertices set to (1, 1, 1) with alpha 0 | Ground meshes of material 86 carry the vanilla vertex colour | not retested: the corrected version is marked "not tested in TEd/game" |
+| 25 | Walls crossed by units, walls and stairs ignored | Game, 21 Dec 2026 | The Lite Building zone covered them; that a lite building loses its logic was not read in the game's code `[hypothesis]`. The altitude of the map and the wall settings of the instances (`dockable`, `ai_breachable`, `weak_wall`) were cleared `[measured]` | Zone removed: 0 lite building of 8 155 | Never put walls in a Lite Building zone | fixed `[in game]` |
+| 26 | The towers do not seem to fire | Game, 21 Dec 2026 | The towers themselves are complete: `gun_type` `att_tower_stone` and category `fort_tower` as the 28 vanilla stone towers, 11 to 14 arrow emitters each (8 on the vanilla end tower) `[measured]`. The 19 towers were linked to no capture point; the link with firing is not proven, the code that decides the firing was not read `[hypothesis]` | To do in TEd: one capture point per tower (key `capture_point_tower_only`, minor type) and, on the tower, the property `capture_location` = name of the point | none | open: the capture points are not yet placed; the link with firing is not proven |
+| 27 | Ground-level wall: siege towers dock on it but the enemy does not climb the ladders | Game, 21-22 Dec 2026 | Probable, not proven: the docking line was 2.6 m in front of the edge of the walk (line at z -2.1), against 0.1 m on vanilla `eastern_fort_small_wall_straight` and 0.5 m on the vanilla 15 m wall `[measured]`; and a wrong set of EF lines. The junctions between neighbours were measured exact (0.000 m). The "ground" platform type and the terrain too low behind the parapet were first blamed, then withdrawn | Docking line moved to the wall face (z 0; x -20 on the corner), 0.5 m from the walk, on 22 Dec. Because the face is battered, ladder feet will visually cross the bottom of the talus (up to 2 m) | Docking line 0.5 m from the walk | not retested: whether ladders work after the change is not reported |
+| 28 | Passage through the tunnel of the massif | Game, 21-22 Dec 2026 | Probable, not proven: a `ground_ad` line lay across the tunnel of a block of category `unbreachable_fort_wall`; for a wall-category building that probably amounts to drawing a wall across the passage `[hypothesis]`. A platform above the passage and the collision height were ruled out by comparison with the vanilla gate `[measured]` | `ground_ad` line removed from the tech of the massif (a second change was made at the same time) | No `ground_ad` across an open passage through a wall-category block | fixed `[in game]`: the tunnel is walked |
+| 29 | Passage under the market domes and the sabats ("gozones ? ou lite zone ?") | The author's question, 21-22 Dec 2026 (the findings do not say where he saw it) | The hard outline of the building blocks the ground under it; a go zone acts on the terrain slopes and nothing read says it cancels a building's outline `[hypothesis]` | Domes: the author removed `piece01_destruct01_hard01` in 3ds Max and recompiled with BOB; the compiled tech then has neither hard line nor no-go ring `[measured]`. Sabats: tech patched by hand, because BOB keeps only `hard01` | Something troops pass under has no hard outline and no no-go ring; when the tech is patched by hand, both are removed | not retested in the material read |
+| 30 | Units do not climb the rubble ramp of destroyed m6b | Game, 22-23 Dec 2026 | The ramp (0 to 15 m) was made of ground platforms `[0,1,0]` above flat terrain; the same kind of platform carries units on the ground-level walls, so the explanation is not established `[hypothesis]` | Ramp redone as a normal platform over a hard outline, an experiment leaning on the vanilla wooden bridge (vanilla walls have no outline in their destroyed state) | Fallback if it fails: the vanilla low heap, crossed at ground level | not retested |
+| 31 | Door walls (small ramp, teleport door with its entry on a landing at 7.5 m): units do not use them | Game, 21-22 Dec 2026 | Not isolated: the ramp or the entry at 7.5 m. The entry at 7.5 m was a declared bet, lost on flat ground | None. One custom elbow piece replaces the door wall next to the citadel only; the door-wall models stay in the kit and on the rest of the map `[author's decision]`. The five other door walls of the city are left as they are until the discriminating test is made (a `straight_stairs_stone`, the same stair without teleport door, on flat ground with a go zone) `[open]` | none | open |
+| 32 | "Pont incliné al aqsa, unités peuvent passer mais s'enfoncent dans le pont, sol plus bas" | Game, 22-23 Dec 2026 | The bridge had been converted to the relief recipe (no platform in its tech) but the map pack was still the one compiled before: the TEd save had rewritten the building list and the outlines, not the height map, the terrain mesh nor the pack `[measured]` | Regenerate the map in full (TEd "save as battlefield", then BOB); the regeneration itself is not reported | Regenerate the map every time a relief bridge is placed or moved | fixed `[in game]`: on 23 Dec the Al-Aqsa bridge is named as a bridge that worked; that the regeneration was the fix is not reported |
+| 33 | "Porte gateway à côté de la citadelle le bélier se bloque et ne peut plus bouger" | Game, 22-23 Dec 2026 | The gateway opened on a closed pocket: 17 to 22 m wide, the axis hitting another building 25 m in front of the gate, the terrain dropping 6 m `[measured]` | Gate moved (rows 34 and 35) | For a gate position the ground is flat at the gate level under the gate and on the approach; a 12 m difference needs a ramp of about 50 m for the ram `[hypothesis]` | not retested: after the move the author reported only "no crash" |
+| 34 | The game crashes when the ram breaks the gateway next to the citadel; no crash file left | Game, 23 Dec 2026 | Not proven: the hard outline of the gateway coincided with that of tower t6 within 1 mm over 12.5 m, a degenerate geometry for the paths the game recomputes around a gate when it breaks `[hypothesis]`. The leaves and their animation are not the cause: same file names and structure as the vanilla gate, and the same gate broke without a crash at 0 degrees before `[in game]` | Gateway at TEd (482 ; 230 ; 1075), rotation 135: its outline stands 0.69 m from the outline of t6, without contact `[measured]` | Two hard outlines share their corners exactly or stand apart; 0.69 m is the smallest gap seen working. The author closes such a gap himself with a no-go zone and decor in TEd `[author's decision]` | fixed `[in game]`: the gate breaks under the ram without a crash and its firing lines work |
+| 35 | The gateway is too close to the returning wall for the ram to pivot (the author's fear) | The author's fear, 23 Dec 2026 (no TEd view is reported) | The passage of the leaves started 6.0 m from the wall face (4.0 m of free ground beyond the 2 m base) `[measured]` | Gate pushed: the passage starts 11.7 m from the wall face, 9.7 m of free ground `[author's decision]` | none: the room a ram needs to pivot is not known | not retested: no feedback on the pivoting |
+| 36 | Units do not cross the two citadel bridges | Game, 23 Dec 2026 | The relief is moulded under both decks (terrain 5 cm from the deck), the free corridor is 16.5 m wide and no slope contour cuts it; the only obstacle is the hard outlines of vanilla rocks (`attila_rock_01/03/04/05/06`) under the deck `[measured]`. Under the Al-Aqsa bridge, which worked, there was no rock | The author removes the rocks himself. Offered and not built: copies of the five rock models without hard outline, to keep the decor `[hypothesis]` | Nothing with a hard outline under a bridge deck | not retested |
+| 37 | Units go up to the walkway by the towers and not by the walked stair of the elbow piece, even a unit standing at the stair foot; they walk down the stair | Game, 23 Dec 2026 | Not known. The landing was joined to the walkway over 3.5 m (under the 4 m rule of the kit); rebuilt at 5.05 m, same behaviour, so the width was not the cause `[in game]`. The "shorter path" idea (a tower costs almost no distance, the flight is 24 m) is contradicted by the unit at the stair foot `[in game]`. The reverse-engineering notes of WCE say nothing on the cost of a teleport | Landing widened to 5.05 m | The 3.5 m link breached the 4 m rule but is not shown to be what turned the units away | open |
+| 38 | Several walls lost their firing lines, for the defender and for the attacker | Game, 23 Dec 2026 | `EFP_HIGH_WALL` zones overlapped (498 m², 255 m², and 16 m² holding no building): the gateway, t6, t4, two straight ground-level walls and their corner lay in the overlaps `[measured]`. The elbow piece lay in one zone only and was still counted among the walls without lines: whether the game disables a whole zone or only the common part is not known `[open]`. The fort perimeter, which the moved gate had left by 12.8 m, was regenerated before the same test; its effect on firing lines is not isolated `[open]` | Zones redrawn; fort perimeter regenerated (the gate is then inside, 5.9 m from the line) | One wall, one zone, no overlap | fixed `[in game]`: firing lines work in battle, except row 39; the author did not single out the five buildings whose walkway is partly outside every zone |
+| 39 | Ground-level walls: no firing lines during deployment; they are there once the battle is started (the author's message is ambiguous; this is how it was read) | Game, 23-24 Dec 2026 | Not looked for. Only measured fact nearby, explicitly not given as the cause: the straight ground-level wall at TEd (470 ; 1030) straddles an empty gap between two zones `[measured]` | None | none | open |
+| 40 | On a relief bridge: "why do we see the floor texture" (the author's question, as the findings report it) | Place not stated, 21-22 Dec 2026 | The height-map mesh is added under the model and does not replace it: the deck of the model stays visible with its paving, BOB raises the terrain to 5 cm under it `[hypothesis]`. The raised terrain may show on the sides and under the arch; the shape CA gives its own mesh there is unknown (its `.cs2` is missing) `[open]` | None | none | open: no in-game answer was read |
+| 41 | Units do not walk on the vanilla stone bridges (`bridge_stone_1`): they pass under the deck | Game, 21 Dec 2026 | Our own change: `height_map_mesh` had been set to 0 for 4 keys in the Assembly Kit db so that BOB could compile without their missing `.cs2`; the vanilla bridge then no longer stamps the relief, units walk 8 to 13 m under the deck `[measured]` | The kit's own bridges on the relief recipe (see `fort-modelling-rules/references/bridges.md`); the 4 values were not restored | A relief bridge works only if BOB has its `.cs2` and `height_map_mesh` is 1 | fixed for the kit bridges `[in game]`; the vanilla bridge is still off on this map |
+| 42 | Troops can only move on the lowest ground, appear in the valley instead of the city, and the rest of the map looks like mountains | Game, 21 Dec 2026 | 24 % of the playable tile above 30 degrees, merged by BOB into one no-go area around the city `[measured]`; the defender's deployment zone lay entirely on no-go terrain. The mountains at loading are the 25 tiles TEd adds around the map | Go regions enlarged by the author in TEd, map regenerated | The go zone covers the whole walkable area; see `fort-siege-map/references/terrain-zones-ai.md` | fixed `[in game]`; the Lite Building zone was corrected for the same test, which did what is not isolated |
+| 43 | The AI deploys its 120 units in 3 lines across the whole map | Game, 22 Dec 2026 | One deployment point per AI army `[code]`; why three ranks is not known `[open]` | None | Split the units into several armies; approach lines only set place and facing (see `terrain-zones-ai.md`) | open: the author did not say whether the AI attacked or defended |
+| 44 | "pour ne pas avoir de bug elles doivent être décollé un peu du mur et pas incrusté" (corner chains; what he saw that day was not described) | Message of 24 Dec 2026 | Measured the same day on the installed models: plates coplanar with the stone on half the chain area of `citadelle_t1` at every LOD; simplified stone in front of the plates at LOD 3 and 4 on `t3` (17.9 %), `p1` (14.7 %), `t1` (9.7 %), `gatehouse` (6.9 %), `gate_damascus` (2.8 %). The 12 mm asked by the generators is below the 15.6 mm grid of stored positions beyond 16 m from the origin `[measured]` | Not fixed yet | Chain plates stand off the wall at every LOD: two steps of the position grid, 15.6 mm within 16 m of the origin, 31.2 mm between 16 and 32 m; `scripts/checks/chain_offset.py` on every compiled piece `[author's decision]` for the rule, `[working rule]` for the figures | open |
+
+##### 2. Defects of the same kind found by a measurement or an audit, not seen by the author
+
+| # | Defect | Found how, and date | Cause found | Fix | Rule kept | Status |
+|---|---|---|---|---|---|---|
+| A | 11 dirt masks had a full alpha (255) | While listing the textures, 16-17 Dec 2026 | The script wrote alpha 255 instead of the grey `[measured]` | `.dds` and `.tga` redone | A dirt mask is DXT5 with the same grey in RGB and in alpha; the texel at UV (0, 0) is white | fixed `[measured]` |
+| B | Merlons turned into spikes, pierced windows, floor pulled down to -18 m at LOD 3 and 4 | LOD audit, 18 Dec 2026 | Edge collapse damaged the shapes (1.3 to 43 % of the surface more than 30 cm from LOD 0) `[measured]` | LOD 3 and 4 rebuilt by merging coplanar faces | Rebuild a LOD when more than 1 % of its surface is off LOD 0 by 30 cm | fixed `[measured]` |
+| C | Dirt mask slightly stretched at LOD 3 on e1 and on a broken citadel wall | LOD audit, 18 Dec 2026 | The LOD 3 material was worse than LOD 0 on the mask `[measured]` | These pieces take their LOD 2 version | Mask stretch limit of 2 % at every LOD | fixed `[measured]` |
+| D | m10b: its mask no longer matched the compiled model | While rebaking, 18 Dec 2026 | Rebaking changed its dirt UVs `[measured]` | Old mask put back; a mask transfer started on 18 Dec (result not read) | A mask and its compiled model share the same UV2 | not retested |
+| E | The junction audit measured the old layout after m7 and p2 moved, without any warning | 19 Dec 2026 | `audit_jonctions.py` took the first `POSE['p2']` line of `cit_ensemble.py`, not the last `[measured]` | Tool corrected before measuring | After any pose change, refresh every tool that reads poses (junction audit, per-texel dirt caches, neighbour lists used for baking) before measuring | fixed `[measured]` |
+| F | The full-height scree of the destroyed ground-level wall spreads sideways at 50 degrees and passes in front of the foot of the two intact neighbours (same setting as m6b, much more visible here) | Film, 19 Dec 2026; flagged to the author | The spreading setting `[measured]` | None | none | open |
+| G | Two steps left at junctions: 12 cm between the bastion and e1 over 8.8 m; 15.0 m against 15.2 m between the massif and the arcaded wall | Measured, 19 Dec 2026 | Model-specific `[measured]` | None, left as known | none | open |
+| H | The corner chain of the ground-level corner was not cut block by block | 20 Dec 2026 | `chaines_rmv2.py` ran before `retarget_textures.py`: before the retargeting it does not recognise the chain and cuts nothing; the order retargeting, `chaines_rmv2.py`, `fixlod_rmv2.py` was read in `scripts/kit2/refait_corner_terreplein.sh` on 24 Dec 2026 `[measured]` | `refait_corner_terreplein.sh` runs the retargeting first | On this corner, `retarget_textures.py` runs before `chaines_rmv2.py` | not retested |
+| I | 7 sliver triangles (0.3 m²) measure correct in the `.blend` and stretched in the exported `rigid_model_v2` | 23 Dec 2026 | A rounding of the UVs at export is suspected, not verified `[hypothesis]` | None | Measure the UVs on the exported file, not only in the `.blend` | open |
+| J | The dirt streaks of the elbow piece were not matched with those of its neighbours (gateway, bastion), and its mask is coarser than that of e1 (22.6 / 6.5 px/m against 33.6 / 9.2 px/m) | Measured, 23 Dec 2026 | A bigger piece on the same 2048 x 1024 mask `[measured]` | None | If the blur shows in game, the piece needs a larger mask | open (nothing of this was seen in game) |
+
+##### 3. Look for these in TEd before saying an asset is ready
+
+Each line comes from the rows named in brackets.
+
+- From far, and from the first LOD change: no stretched texture, no dark or "melted" shading, merlons and windows keep their shape, the floor stays at its height (6, 7, B).
+- Corner chains: still there at 400 m; not black between the blocks, which needs the corrected stone atlas compiled by BOB; drawn from the stone atlas (1, 8, 9, H).
+- Foundations and batters: stone at the same scale underground as above; plinth and batter in foundation stone without stripes; no continuous slope; kit and citadel at the same depth (2, 3, 10, 11).
+- Platforms: no black spots on the floor (12).
+- Dirt: no stair-stepped stains on a flat walkway, no dirty band that stops dead at a joint, no regular bars under the cornice on the court side, masks not upside down (4, 19, 20, 21, A, J).
+- After any move of a building: the dirt of the block and of every neighbour was re-baked and matched, and the audit tools read the new poses (17, 19, 21, E).
+- Joints: each module connects to the straight wall beside it, also when it is placed on a diagonal; no wedge, no overlap, no step; kit walls on a grid line, no filler corner block (14, 15, 16, 18, G).
+- In WCE, a blue line at every joint; no line at all is not a pass (23).
+- Ground of a ground-level wall: it shows the terrain painted in TEd, not grass (24).
+- The citadel fits the site (13).
+- Destroyed states and films: cut faces of a broken door are splintered wood without white patches; no rubble visible before the fall; look at how far the scree spreads over the foot of the neighbours (5, 22, F).
+- Zones: no wall inside a Lite Building zone; one `EFP_HIGH_WALL` zone per wall with no overlap; one capture point linked to each tower (25, 26, 38, 39).
+- Passages: nothing with a hard outline under a bridge deck or under something troops pass under; no `ground_ad` across the tunnel of a wall-category block (28, 29, 36).
+- Gates: the hard outline of a gate shares its corners exactly with its neighbour's or stands apart from it (0.69 m worked, 1 mm over 12.5 m crashed); flat ground at the gate level under the gate and on the approach; no closed pocket in front; room for the ram beside a returning wall (33, 34, 35).
+- Relief bridges: the map was regenerated after the bridge was placed or moved (32).
+- Ladders and stairs, to watch in a battle because they are not settled: ladders on a ground-level wall, the rubble ramp of m6b, the door walls, the walked stair against the towers, firing lines of ground-level walls during deployment (27, 30, 31, 37, 39).
+- Dirt masks: each building wears its own mask, not that of a neighbour nor one baked before its present UVs (seen on `t1`, `t2`, `p1`, 15 Dec 2026). Kerbs on the court side: continuous, meeting in an L, no stub that sticks out, no hole (`massif` / `m10`, `p1` / `m12`, 15 Dec 2026).
+- Corner chains: from close and from far (LOD 3 starts around 400 m), on every face of the tower. A chain that flickers, looks sunk in the wall or vanishes on one face only is a plate in the plane of the stone or behind it; the faces farthest from the centre of the building are the ones at risk.
+
+## Skill: fort-siege-map
+
+When to use: Rules for placing fortification assets on a Total War Attila siege map in TEd and getting the map to load and play - coordinates, grid and rotation of gates, wall zones, fort perimeter, Lite Building zones, go zones and slopes, deployment zones, hard outlines of neighbours and decor, crashes at loading, and the checks to run on the compiled tile before a test in game. Use when the user says "the map crashes", "units cannot be placed on the walls", "firing lines disappear", "units do not cross the bridge", "give me the TEd coordinates", "the map is regenerated", or before any in-game test of a kit.
+
+### Siege map: placing the kit and making it playable
+
+An asset that passes every check of `fort-qa` can still fail in game because of the map around it. Every rule below cost at least one failed test on the MK1212 Jerusalem map (19 to 23 December 2026). Each rule carries its evidence: **[in game]** seen by the author in a battle, **[code]** read in the game's code by the authors of WCE (`warscape_community_editor/docs/re/`), **[measured]** read in files, **[hypothesis]** not proven.
+
+The map belongs to the author: he edits it in TEd and compiles it with "save as battlefield" and BOB. Read the map and the compiled tile; never edit them, never modify WCE.
+
+#### 1. Coordinates: always answer in TEd values
+
+- TEd shows metres. The compiled tile (`working_data/terrain/tiles/.../building_list.xml`) is in tile units, with z reversed.
+- **TEd X = 2 x tile x. TEd Y = 2 x (1024 - tile z). Height and rotation are the same.** [measured on two buildings the author placed by hand]
+- A model point (x, y, z) of a building posed at tile (px, pz) with angle a lands at tile x = px + rx / 2, z = pz - rz / 2, where (rx, rz) = (x cos a + z sin a, -x sin a + z cos a). [measured: 51 pairs of kit buildings joined by their platforms with this convention, 27 without]
+- The outline files of the compiled tile (`terrain_outlines.xml`, `go_outlines.xml`, `zones.xml`) use x = tile x, y = tile z.
+- `tile.ted` of this map is in metres. Check the unit on one building whose place the author knows before using any position.
+- Giving tile values as TEd values happened twice. Before sending a position, convert a building the author has already placed and compare.
+
+#### 2. Placing gates and custom pieces
+
+- **A gate stands on whole-number coordinates and on a multiple of 45 degrees.** A gateway at 121.17 degrees with decimal coordinates crashed the game when the ram broke the leaves, and units could not use its firing lines. The same gate at 0 or 135 degrees on whole coordinates works. [in game; which of angle, decimals or the contact below caused it is not isolated]
+- **Two hard outlines never "almost" touch.** Either they share their corners exactly (kit neighbours) or they stand apart. The crashing gate had its end face on a tower face within 1 mm over 12.5 m. Check every pose against the outlines of ALL neighbours, including plain 8-point body outlines.
+- Vanilla walls never turn at a joint, only inside a piece. A change of direction is one custom piece that contains the elbow (`cit_coude.py` is the reference), with kit ends (platform corners at z 0.5 / 3 / 9) on both sides.
+- **Room for the ram in front of a gate: no threshold is known.** Failing case [in game]: a gateway opening on a closed pocket 17 to 22 m wide, its axis hitting a building 25 m ahead, the terrain dropping 6 m; the ram stopped and never moved again. Working case [in game, no crash; the author did not report on the pivoting]: the passage of the leaves starts 11.7 m from the face of the wall that returns beside it, i.e. 9.7 m of free ground beyond the 2 m base. The ground is flat at gate level under the gate and on the approach.
+- **0.69 m is the smallest gap between two hard outlines seen working** (gateway / tower); the author closes such a gap with a no-go zone and decor in TEd. Decimal coordinates alone did not crash a wall (m6b has them, at exactly 90 degrees).
+- A custom piece takes every detail of the kit wall from its first version (copings, slits, string course, cornices, gargoyles, 0.2 m kerb). A plain-volume first version of a piece is refused (a whole layout may be studied in plain volumes first).
+
+#### 3. Hard outlines act in plan
+
+- A hard outline is 2D: it blocks whatever is above or below it. **Twelve vanilla rocks with hard outlines under two bridge decks made the bridges impassable**; removed, the bridges work. [in game]
+- Before a test, list every outline of any building that crosses a bridge axis, a stair foot or a gate passage.
+- BOB keeps only `hard01` of a `.cs2`. A piece with several outlines names them `outline01_hard`, `outline02_hard` (10 vanilla gates, the aqueducts); no vanilla piece has a `hard02`. [measured on 785 vanilla tech files]
+
+#### 4. Zones and hints that the walls need
+
+- **Wall zones** (`EFP_HIGH_WALL` zone polygons, compiled to `zones.xml`): every wall, tower and gate lies in exactly ONE zone, and the zones do not overlap. With three overlapping zones, firing lines worked during deployment and were lost once the battle started; redrawn without overlap, they work. [in game]
+- **Fort perimeter** (`AIH_FORT_PERIMETER`): regenerate it after any wall or gate moves; only the first one is read [code]. It was changed together with the zones above, so its own effect is not isolated.
+- **Lite Building zone: no wall, tower, gate, stair or bridge inside it.** A building whose position falls in the zone is exported "lite" and loses its logic: walls did not block, could not be manned, stairs were ignored. On the failing map 201 of 201 fort pieces were lite. [in game]
+- **Capture points**: in the 75 vanilla maps every tower-only capture point is linked to a building (341 of 341). Towers without a linked capture point did not fire. [measured; hypothesis, not retested]
+- **Deployment zones**: the defender needs an additive polygon, and a subtractive polygon stays in the same group as its additive one. Malformed zones crashed the loading. [in game]
+- **Siege AI**: street / plaza area nodes and their links are needed for the garrison placement. [the map crashed there before they existed; not isolated]
+
+#### 5. Terrain
+
+- BOB marks every slope above 30 degrees as no-go (`terrain_outlines.xml`) [WCE doc on BOB]. It traces only the outer contour of a no-go area, so a city ringed by slopes counts as no-go as a whole [reading of the WCE doc, not tested]. A go zone erases these contours inside itself only; it does NOT lift the hard outline of a building. The go zone covers the whole walkable area, up to the edges of the map (vanilla walls stand inside go regions: median 90 % over 37 fortified cities [measured]). On the failing map 24 % of the playable tile was above 30 degrees, units could only walk in the valley and the defender, whose deployment zone lay entirely on no-go terrain, spawned elsewhere [in game].
+- Bridges: see `fort-modelling-rules/references/bridges.md` (relief recipe, go zone on the deck).
+- The terrain under a ground platform's foot must be within the tolerance of the category (1.0 m for `fort_wall`, `unbreachable_fort_wall`, `bridge`; 0.1 m otherwise). [code]
+
+#### 6. When the map crashes at loading
+
+Read the newest report in `%APPDATA%\The Creative Assembly\Attila\crash_report` (read only). Causes met, in the order they were removed:
+
+1. malformed deployment zones;
+2. a building with db rows but no files in any loaded pack;
+3. EF lines whose `parent` index is not the platform that carries them (a tech derived from another wall keeps the other wall's indices);
+4. **a gate without a docking line** in `models_building` (crash at `Empire.Retail.dll+0x265a18`, the game reads the first docking line of the piece). After this one the map loaded.
+
+Not a cause, although first blamed: texture memory. Reducing 139 textures changed nothing.
+
+The WCE exports ("Launch in game", "Export to mod pack") of the night of 20 December all crashed, but every export of that night, WCE or BOB, carried the same malformed deployment zones and the crash dumps show the game reading them: **whether the WCE export works on this map is not known**, it was never retried after the zones were fixed. TEd "save as battlefield" + BOB is the path in use. A crash in mid-battle (the gate broken by the ram) left no crash report: compare with what last worked. BOB opening once or twice does not tell whether the map was regenerated: compare the dates of `hf_height_map.data`, `building_list.xml` and the pack.
+
+#### 7. Checks on the compiled tile before telling the author to launch
+
+Run them on `working_data/.../battlefield/` after each regeneration and give the numbers:
+
+| Check | Expected |
+|---|---|
+| Dates of heights, building list, zones and pack; `bob_error.log` | all after the author's save; log empty |
+| Fort pieces exported lite | 0 |
+| Overlap between wall zones | 0 m2 with a building in it |
+| Fort pieces with part of their walkway outside every zone | 0, or name them |
+| Fort pieces outside the fort perimeter | 0 |
+| Outlines crossing a bridge axis or a gate passage | 0 |
+| Terrain at each stair foot and gate passage against the platform | within the category tolerance |
+| Every building key of the map | db rows AND files in a loaded pack |
+| Fire lists of every tech of the map (`vfxcheck.py`) | 0 number beyond the collision mesh: one such building on the map crashes every assault |
+| WCE, Problems > Check platforms | **count the blue joints: one per pair of walkways that must meet.** "No orange" proves nothing: WCE reports a gap only between 3 cm and 0.75 m, so two aligned edges at 0 cm with different corners get neither colour and are not linked (the gatehouse). It checks only categories containing fort, wall, gate or tower, and it also checks hidden layers set to "Export" (63 of 70 problems came from a hidden helper layer). WCE re-reads the packs only when it starts |
+| Compiled `deployment_areas.xml` | each alliance has at least one additive polygon; no zone holds only subtractive polygons (two TEd groups with the same name look like one, BOB makes one zone per group) |
+| Other packs of `data` | no db table at the same path as ours |
+| Every building key placed in TEd | its files are in a PACK: TEd reads `assembly_kit/working_data`, the game reads only packs, so "it shows in TEd" proves nothing |
+
+Then copy the BOB pack (`assembly_kit/retail/data/<name of the saved battlefield>.pack`) to `data` under a new test name, move the previous test pack away and untick it in the launcher.
+
+**What needs a regeneration (TEd save + BOB):** anything placed or moved, a relief bridge, a changed hard outline. Other logic of a building (EF lines, platforms, pipes) is read from the models pack; this is the working assumption of the tests of 21 to 23 December, never tested in isolation. A stale map shows as an impassable bridge or units sinking into the deck.
+
+#### References (re-reading of the session of 15 to 24 December 2026, every statement with its evidence)
+
+- `references/campaign-tile.md` : how a custom tile becomes a campaign siege map (`tile_upgrades.xml`, `main_attila_map`, tile edges, horizon, target cities, the author's decisions on tiles). Nothing in it was tried in game.
+- `references/tools-ted-bob-wce.md` : what TEd, BOB and WCE read and write, their failures and workarounds, layers, packs and db tables, reading a crash report.
+- `references/terrain-zones-ai.md` : tile heights, go / no-go / lite zones, wall zones, fort perimeter, deployment, capture points, siege AI and AI deployment, placing gates, room for the ram, what needs a regeneration.
+- `references/open-questions.md` : every open question and untested hypothesis, map side and asset side, with the test that would settle it. **Read it before presenting anything as known.**
+- `fort-qa/references/defects-seen-by-the-author.md` : every defect the author reported in TEd, on a render or in game, with cause, fix, rule and status, and the list of what to look for in TEd. TEd, WCE, the game and the launcher must be closed before a pack is replaced.
+
+#### 8. Reporting a test
+
+Change one thing per test when possible. When several things changed together, write that the cause is not isolated. Keep a table: what the author saw, what changed, result.
+
+### Reference: fort-siege-map/campaign-tile.md
+
+#### From a custom tile to a campaign siege map
+
+This file covers how a custom city tile becomes a siege map of the campaign: which tile the game takes at a city, `tile_upgrades.xml`, the campaign battle terrain `main_attila_map`, tile edges, the horizon, tile attributes, the list of target cities and the author's decisions on tiles. It comes from the re-reading of the working conversation of 22 to 30 November 2026. **Nothing in it was tried in game or exported by us: it rests on a community guide, on the documentation of the Attila Toolkit and of WCE, and on file readings. Only a line tagged `[in game]` would have been seen in a battle, and there is none.** Evidence tags: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in an editor (TEd or WCE) or on a render; `[code]` the game's code as documented by the authors of WCE; `[WCE]` behaviour of the WCE tool itself, read in its source; `[measured]` read in files; `[doc]` read in a guide or a tool's documentation, not tried by us; `[web]` historical or web research; `[hypothesis]` deduction, not tested; `[author's decision]`; `[working rule]` a choice of the assistant that the author did not state; `[open]` not known.
+
+##### 1. The goal, and the author's decisions on tiles
+
+- The final goal is a SIEGE MAP OF THE CAMPAIGN of MK1212, not a stand-alone battlefield, and the horizon must match the edge of the map ("je ne peux l'exporter qu'en battlefield et pas comme une siege map de la carte de campagne de mk1212"). `[author's decision]`
+- No vanilla city is replaced: the cities are custom and unique ("ce sot des villes custom, uniques"). The vanilla tile files stay intact. `[author's decision]`
+- Each city is a unique tile that changes with the culture of its owner: crusader (Templar flags) or Muslim (more mosques, Christian buildings destroyed) ("chacune des ces villes sera une tuile unique qui peut changer en fonction de la cultture"). `[author's decision]`
+- Scope of the mod: 13th to 15th century ("on couvre le moyen age du 13eme siecle au 15eme"). `[author's decision]`
+- A variant of a building (for example hoardings) is a separate piece; the choice between variants is made in the tile, by culture or by level. `[author's decision]`
+- A forewall and a ditch belong to the siege map, not to the wall piece. `[working rule]`
+
+##### 2. Why the export says "battlefield"
+
+- The Assembly Kit always exports a custom tile in the tile set `assembly_kit`, variation `battlefield`, with its own tile database `_ak_bf_tile_database`. It is the normal starting point of a campaign city too, not a mistake of the author. `[doc]`
+- In campaign the game does not load a stand-alone battle: it takes the battle terrain of the campaign map (`terrain\battles\main_attila_map`), where an 8 x 8 settlement tile, the "source" tile, stands at each city. The custom tile has to take the place of that source tile. `[doc]`
+- The source of these two statements is the community guide `attila-custom-battle-map-guide.pdf` in the author's folder. `[doc]`
+
+##### 3. Which tile a city gets: `tile_upgrades.xml`
+
+- The source tile is replaced according to the owner and the level of the city. The game looks for a row for that source tile in the groups of `tile_upgrades.xml`, in this order: `level<N>_<subculture>`, `level<N>_<culture>`, `<subculture>`, `<culture>`, then escalation, encampment and farm (Attila Toolkit, skill `attila-tile-upgrades`). `[doc]`
+- N = ceil(level x 0.5) for a province capital (levels 1 and 2 give 1, levels 3 and 4 give 2) and ceil(level x 0.33) for another city. The two factors are hard-coded. `[doc]`
+- Vanilla naming convention: `minor` = no walls, `small` and `medium` = walled. `[doc]`
+- The choice follows the culture or sub-culture of the owner, and the level. Two versions of a city are therefore possible by OWNER; a choice by faction is not in the verified rules, and a change by date would need another mechanism, not verified. `[hypothesis]`
+- Sub-cultures read in MK1212 (heuristic reading of `factions_tables`, to be confirmed in RPFM): `att_sub_cult_roman_east` = Jerusalem, Antioch, Hospitallers, Latin Empire, and also Nicaea and Armenia; `roman_west` = Venice, Genoa, Sicily, Teutonic Order; `eastern_desert` = Ayyubids, Mamluks; `eastern_sassanid` = Abbasids, Ottomans, Seljuks, Zengids. `[measured]`
+- Consequences: a crusader and a Muslim Jerusalem are possible, and the rows must exist in BOTH Muslim sub-cultures (`eastern_desert` and `eastern_sassanid`). Latin against Byzantine cannot be told apart: a Jerusalem taken by Nicaea would keep the Templar flags. `[hypothesis]`
+- One variation is needed per level and per version: `small` and `medium` x crusader and Muslim = 4 variations. `[hypothesis]`
+- That free variation names such as `crusader_medium` are accepted is a guess drawn from the variation `large` used by the mod Custom cities; to check in game. `[hypothesis]`
+
+##### 4. Giving ONE city its own tile
+
+- Three ways are known. (A) Replace the vanilla tile file: every city that uses that layout changes. (B) Rows in `tile_upgrades.xml`: the choice is by culture, not by city. (C) Put a unique source tile at the place of the city in `main_attila_map`, through `explicit_tiles.txt` or through WCE's Terrain tool, then add the `tile_upgrades.xml` rows for the levels. The guide marks (C) "advanced" and unconfirmed. `[doc]`
+- For a unique Jerusalem the source tile at its place has to change, so way (C). `[hypothesis]`
+- Format of a line of `explicit_tiles.txt`: `x,y,tile path,rotation`. Vanilla uses this file for the sections of Hadrian's Wall. `[measured]`
+- A city whose vanilla source tile is already unique (Baghdad, Constantinople) needs only `tile_upgrades.xml` rows that point to the custom tile: no change of the campaign terrain. The vanilla file stays intact; the first idea of replacing it was withdrawn. `[hypothesis]`
+- Planned test for Jerusalem, never made in this period: in WCE's Terrain tool add `assembly_kit\jerusalem` at origin (1210, 988) of `main_attila_map`; run "refill"; check that it takes the place of `eastern_city_b\minor` at Jerusalem only; choose the rotation; then write the `tile_upgrades.xml` rows. It is not known whether an explicit tile goes before the city tile placed automatically, nor whether it then goes through `tile_upgrades`. `[open]`
+- `add_custom_battlefield` (Lua) is not a shortcut. Vanilla replaces the map with it only in fully scripted battles (complete XML, fixed armies, "dumped" campaign); otherwise it only adds a script to the normal battle. It serves to script a siege, not to put a siege map in the campaign. `[measured]`
+
+##### 5. Precedents and other mods
+
+- The Workshop mod "Custom cities beta" (3010246623) is a real precedent: it ships its own `terrain\battles\main_attila_map\tile_map.tiles` (116 MB) with its `assembly_kit\...\battlefield` tiles placed at the cities, and a `tile_upgrades.xml` that makes them evolve (`european capital with river 1` -> `london large`). `[measured]`
+- The Acre submod is not a precedent: it is a stand-alone battlefield with nothing that ties it to the campaign. `[measured]`
+- MK1212 ships neither `tile_upgrades.xml` nor `terrain\battles\main_attila_map`: it uses the vanilla battle terrain of the campaign. It uses the vanilla culture keys (`att_cult_*`, `att_sub_cult_*`, plus `mk_sub_cult_eastern_turcopersian`) and ships the campaign map and the startpos. `[measured]`
+- The author's campaign map and Custom cities would both replace `main_attila_map\tile_map.tiles`. Only one of the two packs wins: merge them or choose. `[hypothesis]`
+- Re-exporting `main_attila_map` places every tile of the campaign again, and the fill made by BOB from the kit matches the game's own file at about 72 % only (figure of the authors of WCE). `[doc]`
+- So a re-export would change every campaign battle a little. `[hypothesis]`
+
+##### 6. Jerusalem in the campaign
+
+- Region `att_reg_palaestinea_aelia_capitolina`; campaign position about (405.25 ; 172.29); cells x 1209 to 1218 and y 987 to 996 of the 2032 x 1437 grid. `[measured]`
+- Method of that position: the 186 settlements of the startpos were matched one to one with the 186 `settlement_standard` rectangles of `locations.blm`, median error 3 cells. `[measured]`
+- Vanilla source tile: `settlement_eastern_cities\eastern_city_b\minor`, origin (1210, 988). The author confirmed in WCE's Terrain tool that this tile is the one shown at Jerusalem. `[seen in TEd]`
+- The same tile serves Viminacium, Trimontium, Melitene, Synnada and Oxyrhynchus (Oxyrhynchus is Cairo in MK1212): replacing the file would change them all. `[measured]`
+- With the vanilla upgrades Jerusalem stays without walls, then becomes `small` at level 2, and never `medium`. `[measured]`
+
+##### 7. Edges of the tile and horizon
+
+- In battle the ground is the low-frequency relief (LF) of the campaign map plus the relief of the tile. At export the heights of the tile are brought back to 0 over the last 64 metres of each land edge, so that the edge sits on the LF and two neighbouring tiles agree. Whatever relief is sculpted in that strip is lost (WCE doc `docs/re/battle_maps.md`, measured on exports by its authors). `[doc]`
+- In campaign there is no horizon to build in the tile: it comes from the LF of `main_attila_map` and from the neighbouring tiles. `[doc]`
+- For a stand-alone battle, an idea never tested: replace its `lf_heights.tif` by the part of the `lf_heights.tif` of `main_attila_map` that surrounds Jerusalem. `[hypothesis]`
+- What the game draws where neither the tile nor its neighbours cover the ground (the outfield, the "far maps") is not known, even to the authors of WCE. `[open]`
+
+##### 8. Tile attributes and checklist of a walled campaign city
+
+- A city tile is 8 x 8 cells. The author's Jerusalem tile is 8 x 8 (variations `medium` and `battlefield`, as of 28 November 2026). `[measured]`
+- That tile was marked `random_rotatable='true'` as of 28 November 2026 (check the current files). `[measured]`
+- Set `random_rotatable` to `false`: otherwise the game may turn the tile and the gates end up on the wrong side. `[hypothesis]`
+- Barricades and rubble that appear during a siege go on layers exported as `Escalation 1`, `Escalation 2` and `Escalation 3`. The trigger is in `campaign_variables` (for example level 1 when the total health of the walls is under 80). `[doc]`
+- Checklist of the guide for a walled campaign city: 8 x 8 tile and the `random_rotatable` choice; building keys with the right category; ONE consistent wall height, 8 m or 15 m; walls `ai_breachable` and `dockable`; ladder and siege-tower test; gates linked to capture points; a central victory point; siege-AI graph; formation zones on the ramparts; separators; deployment zones; no-go; civilians; escalation layers; export, tile database, `tile_upgrades.xml`; a test at each level, in attack and in defence. `[doc]`
+
+##### 9. WCE tools for this work (never tried by us)
+
+- WCE 0.0.2 has a Terrain tool, on by default although its README does not say so. It opens `main_attila_map`, edits the LF, the layers of `tile_map.png` and `explicit_tiles.txt`, places the tiles again and exports `terrain_main_attila_map.pack`. The launch of that pack in game was never tested by its author. `[doc]`
+- The Tile tool has "Map context", which shows the tile among its real neighbours, and can launch a battle with chosen tile upgrades and escalation levels. `[doc]`
+- The Terry of Attila crashes at launch; WCE's Terrain tool replaces it. `[doc]`
+- "Generate SiegeAI" creates in one click: the street graph, the wall edges, the perimeter, the deployment zones, the `EFP_LOW_WALL` zones on the ramparts and the separators. Slopes above 30 degrees become no-go by themselves, a behaviour added after a crash on a hill city. State given by its authors: done, except the in-game tests. `[doc]`
+
+##### 10. The target cities
+
+- Cities asked for by the author: Jerusalem, Acre, Tripoli, Aleppo, Krak des Chevaliers, Antioch, Baghdad, Cairo, Constantinople (Latin AND Ottoman), Damascus, Famagusta, Kerak, Malta (Hospitaller), Masyaf, Mecca, Rhodes (Hospitaller), then Venice, playable on foot or by landing. `[author's decision]`
+- "Tripoli" means Tripoli of the Holy Land, which MK1212 has not added ("tripoli de la terre sainte mais mk1212 ne l'a pas encore ajouté"). `[author's decision]`
+- He would like to add Masyaf, Kerak and Krak to the campaign map if the number of regions allows it. `[author's decision]`
+- Vanilla source tile already unique: Baghdad (`sassanid_city_ctesiphon`) and Constantinople (`eastern_port_constantinople`). `[measured]`
+- Source tile shared, so a unique source tile is needed: Jerusalem and Cairo have the same one; so have Acre and Rhodes; so have Aleppo and Damascus; Antioch, Famagusta and Mecca share theirs too; Venice shares its tile with 10 cities. `[measured]`
+- No settlement in MK1212: Krak des Chevaliers, Kerak, Masyaf, Malta, and Tripoli of Lebanon. The "Tripoli" of MK1212 is the Libyan one (`tripolitana_leptis_magna`). `[measured]`
+- Ways named for a place without a settlement (Krak, Kerak, Masyaf, Malta), none tested: a stand-alone battle; the tile of a nearby settlement (Homs is the nearest to Krak and Masyaf); or real new regions, which needs `map_data.esf` and a new startpos. `[hypothesis]`
+- No tool of the author's folder edits `map_data.esf`, and WCE excludes it. The startpos generation of RPFM was not enabled for Attila (about 90 % of the fields matched), as of 28 November 2026. `[doc]`
+- Without a new region, a castle's tile could be put at its real place in the campaign battle terrain; battles there would be open-field battles at its foot, NOT sieges. Never tested. `[hypothesis]`
+- Venice: the campaign terrain already has port zones there, so port battles are launched there. `[measured]`
+- What the engine accepts for a city on water (canals, bridges, water depth, landing inside the city, unit paths) is documented nowhere in what was read. Test it early, before any modelling. `[open]`
+- Settlement counts: vanilla and MK1212 have exactly 186 settlements; the startpos of The Dawnless Days has 156 regions, all with a settlement, and its map holds 50 more land regions absent from the startpos (206). So 186 is not a limit on the regions of a map; nothing read proves or excludes a limit on settlements. `[measured]`
+
+##### 11. History that decides which version of a city is right
+
+- Jerusalem: walls refortified by Saladin (about 1191-1192) and between 1202 and 1212 with large towers (inscription of al-Mu'azzam 'Isa, 1212); dismantled from 1219, more in 1220 and 1227; a brief repair in 1243; then about 320 years without a city wall, while the citadel stays strong (strengthened in 1310, a debated point). Sources: Israel Museum, Israel Antiquities Authority, Wikipedia for 1243; several read through search extracts only. `[web]`
+- So a walled Jerusalem is right for 1212-1219 only, the very start of MK1212, and `tile_upgrades.xml` cannot switch by date. `[hypothesis]`
+- The visible walls of Jerusalem, with their crenels, the Jaffa Gate and the Damascus Gate, are Ottoman (16th century), so out of the period. `[web]`
+- Many of the 187 reference images of `Inspi\Jerusalem` show these out-of-period walls (judgement of the assistant, not a count). `[hypothesis]`
+- Malta: the Hospitallers settle there only in the 16th century, outside the period (stated without a source). Whether Malta stays in the scope was asked and not answered. `[open]`
+
+### Reference: fort-siege-map/open-questions.md
+
+#### Open questions and untested hypotheses
+
+This file lists every open question and every untested hypothesis left by the working session, on the map side and on the asset side, grouped by topic, with what would settle each one when the session said so. It comes from the re-reading of the working session of 15 to 24 December 2026 on the MK1212 Jerusalem map. Every statement ends with its evidence: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in the editor or on a render; `[code]` the game's code as documented by the authors of WCE; `[WCE]` behaviour of the WCE tool itself, read in its source; `[measured]` read in files; `[hypothesis]` deduction, not tested; `[author's decision]`; `[open]` not known. Here almost every line is `[open]` or `[hypothesis]`; a fact quoted inside a line keeps the level given in the two other reference files.
+
+The questions of the first weeks of the work (22 November to 15 December 2026, asset side and campaign tile), each marked open, answered later or in conflict, are in `fort-asset/references/open-questions-22-nov-15-dec-2026.md`.
+
+##### A. Map side
+
+###### A1. TEd and layers
+
+- Does TEd send to the game a layer that is hidden but set to "Export"? WCE does check such layers. [open]
+- Rotation sense "90 degrees = outer face west, 270 = east": deduced from the author's placed walls on 16-18 December, not tested in TEd at that date. (The yaw formula deduced with it was measured later on 51 pairs of joined kit buildings: SKILL.md, section 1.) [hypothesis]
+- Is the `add_polygon` property of a deployment group the TEd button that adds a polygon to an existing zone? Presumed, not verified. [hypothesis]
+- A building with no tech file cannot be placed nor walked in TEd: asserted, not tested. [hypothesis]
+- A new key shows in TEd only after the packs are rebuilt and TEd restarted: working instruction, not isolated. [hypothesis]
+- The mountains around the tile at loading come from the 25 tiles TEd adds: stated without a measurement. [hypothesis]
+- No TEd command is known that lowers the tile's `min_height` and shifts every placed object by the same value. [open]
+
+###### A2. BOB and the Assembly Kit
+
+- Is the author's Assembly Kit incomplete? The WCE doc says the kit normally ships `bridge_stone_1.cs2`; his has no `global/bridges` folder. A Steam file check of the kit could restore it, at the risk of overwriting his edited kit files. Never tried. [open]
+- Side effect of `height_map_mesh` = 0 on the 4 vanilla keys: the ground would not be flattened under those 68 buildings. Not checked. [hypothesis]
+- Are the 4 `height_map_mesh` values still at 0 in `raw_data/db/battlefield_buildings.xml`? The original is kept as `battlefield_buildings.xml.avant_21dec`; no restoration was reported. [open]
+- Does BOB take height-map-mesh buildings from ALL layers, so that "Don't Export" would not avoid the missing-`.cs2` error? Taken from the WCE doc, not tested. [hypothesis]
+- Why is BOB slow to start? Hypothesis without proof: it walks the whole `raw_data` tree (24 060 files) at each start. [hypothesis]
+- Does BOB accept the Max object names `piece01_destruct01_outline01_hard` / `..._outline02_hard`, and what attribute value do they need? Settled by: the author recompiles a piece named that way and the compiled tech is read. [open]
+- Why does BOB drop `hard02`? Observed on two files, not read in BOB's code. [open]
+- How does BOB handle a tile edge at about -150 m when the surrounding mountain tiles start from 0? No vanilla tile goes below -69 m. The WCE doc says that the export brings the tile's own relief back to 0 over the last 64 m of each land edge, on top of the low-frequency relief (`campaign-tile.md`, section 7) `[doc]`. [open]
+- Does BOB trace only the outer contour of a no-go area and ignore its holes? Reading of the WCE doc, not a test. [hypothesis]
+- Does BOB stamp correctly a height-map mesh that is tilted in TEd? "BOB applies the rotation of the building" was stated, then "not verified". [open]
+
+###### A3. WCE
+
+- Does the WCE export ("Launch in game", "Export > To mod pack") work on this map? Every export of the night of 20 to 21 December carried the malformed deployment zones. Settled by: one WCE export retested now that the zones are fixed. [open]
+- What is "Tile > Generate SiegeAI" worth on this map, and how is its result brought back into TEd? It creates the street graph, wall edges, perimeter, deployment zones, `EFP_LOW_WALL` zones on the ramparts and separators; not tested in game by its authors `[doc]`. [open]
+
+###### A4. Packs, db and loading
+
+- With the same db path in two packs, which rows does the game read? In WCE the first listed mod wins; in game it is not verified. [open]
+- Which copy of a duplicated model file (movie pack and mod pack with the same content) does the game load? [open]
+- Does the in-game texture-quality setting reduce what is loaded in memory? Asked, never answered. [open]
+- "The game reads from a pack only the files the battle needs, so splitting a mod into packs changes nothing": deduction from pack sizes. [hypothesis]
+- Were the original (not halved) textures restored once the real cause of the crashes was found? The assistant had offered it; the author disliked the reduction. Not reported. [open]
+- Two textures cited by `arcade-big-2` (`crusader_castle_gloss_map.dds`, `test_white.dds`) are absent from the crusader packs and "should not block the loading". [hypothesis]
+- What exact condition makes a piece pass through the code that reads the first docking line (the crash fixed by giving a docking line to the 4 gates)? [open]
+- Do siege towers and ladders use the `EFLines` / `DockingLines` of the db row in game? The WCE documentation says that ladders and siege towers hook onto the docking line `[code]`, the tutorial of Mr.Jox adds the ram `[doc]`; the db row itself was not isolated by a test. [open]
+- Is removing the db lists of a wall enough for the AI to ignore it while its tech keeps its platform and EF lines? [open]
+- What does the game expect inside `test_mask.dds` and `test_gray.dds`, and how would it use a custom file if it found one? Linked decision left to the author: keep the two files in the packs (they were written there) or leave them out (recommended, since the game does without them). [open]
+- What do TEd and the game do with a placed instance whose building was taken out of the packs? [open]
+- Does the order of the EF list in the `models_building` row matter? The list rebuilt from the tech is the same set as the vanilla one, in another order. [open]
+- "55 EF lines" (tech of the straight wall, read on 19 December) against 63 for the intact state in the vanilla row: to recount per piece. [open]
+
+###### A5. Crashes
+
+- The crash of 01:43 on 21 December, whose registers pointed to two `EFline_piece01_destruct01_line0x` names: not explained when it was read; EF lines with a wrong `parent` index were then found on three pieces and corrected (SKILL.md, section 6, cause 3). That this was the cause of that very crash is not stated in the re-read material. [hypothesis]
+- The crash that remained after the author added siege-AI nodes (17 nodes, 31 links) is no longer open: the map loaded later on 21 December, once the EF `parent` indices were corrected and a docking line was added to the 4 gates. Which fix removed which crash is not stated in the re-read material. [in game]
+- The link between "0 nodes, 6 orphan links" and the crash in the garrison-placement function is a deduction. [hypothesis]
+- Why two hard outlines coincident within 1 mm crash when a gate breaks: "degenerate geometry for the path computation the game redoes around the gate". Not proven. [hypothesis]
+- Do decimal coordinates or an angle that is not a multiple of 45 degrees crash a GATE? The only counter-example (`m6b`, decimals, exactly 90 degrees, breached without crash) is a wall, not a gate. [open]
+
+###### A6. Terrain, go / no-go, relief
+
+- Does a NOGO region that runs along a rampart and covers the foot of the walls stop units from reaching them? Settled by: a check in TEd where the problem persists. [hypothesis]
+- Did the defender's units spawn in the valley BECAUSE their deployment zone lay entirely on no-go terrain? The symptom was seen in game, the cause is a deduction. [hypothesis]
+- Is the go zone mandatory on a relief bridge? The barred feet without go zone are measured in `terrain_outlines.xml`, never seen in game. Settled by: testing the same map with and without the go zone. [open]
+- Does widening the go zone by a few metres on each side of a bridge give back the full width of the deck? To verify at the next generation. [hypothesis]
+- Do the 16.5 m free corridor (citadel bridges, 23 December) and the 8 m corridor on a 16 m deck (test bridge, 22 December) measure the same thing? [open]
+- What does the raised terrain look like on the flanks and under the arches of a relief bridge, and what shape does CA give its own mesh there? Settled by: looking at the test bridge in game. [open]
+- "The stamp is added under the model; units walk on terrain raised to 5 cm under the deck": deduction. [hypothesis]
+- Can a narrow or steep stair be stamped in the relief (2 m mesh, about 4 m eaten on each side, 30 degree limit against stairs measured at 30.2 to 34.8 degrees on the kit walls and 36.0 to 39.5 on `e1`, `e2` and `gate_elbow`, installed tech files, 24 December)? Probably not; never tried. [hypothesis]
+- "A go zone does not lift the hard outline of a building": nothing read says it does; not tested. [hypothesis]
+- A building tilted in TEd (a flat bridge at 15 degrees, a ramp 5 degrees off, a bridge module given an extra tilt or rotation): does the game follow the tilt? Never verified; a platform bridge tilted in TEd was never tested either. [open]
+- The terrain must be flat under the whole citadel (one height, 230): written before any test in TEd. [hypothesis]
+- The TEd terrain must be raised to about 10.7 m under the end of the court ramp of the ground-level wall: not tested in TEd. [hypothesis]
+- The destroyed scree of the ground-level wall floats or is buried on an outside slope other than -6 m at 15 m: nothing tested in game. [hypothesis]
+- Should the masonry of court stairs and ramps continue below z 0 (the author's suggestion, for the look on uneven ground)? Not recorded as a decision. [open]
+- "The gate is in the air for the game" as the reading of units not reaching the high end of the unstamped vanilla bridge. [hypothesis]
+
+###### A7. Lite Building zone and blocking walls
+
+- Does a lite building really lose its logic? Not read in the game's code; it fits the three symptoms. [hypothesis]
+- Why did towers and gates still accept troops when lite? [open]
+- What sets the internal marker without which a fort wall does not block passage (read by disassembly), and is it linked to "lite"? [open]
+- Was the Lite Building zone of Jerusalem (482 ha) inherited from the Acre map (214 ha)? Probable. [hypothesis]
+
+###### A8. Wall zones, perimeter, firing lines
+
+- Does the game disable a whole `EFP_HIGH_WALL` zone as soon as it overlaps another, or only the common part? The elbow piece, in one zone only, was counted among the walls that lost their lines. [open]
+- Does a walkway partly outside every zone lose its firing lines? Five buildings were in that case while the author reported the lines working in battle, without checking them one by one. [open]
+- Why do ground-level walls have no firing lines during deployment and accept units once the battle starts? Cause not looked for. The only lead, not retained as a cause: the ground-level wall at TEd (470 ; 1030) straddles an empty gap between two zones. [open]
+- Two questions put to the author on that defect and left unanswered: does it touch every ground-level wall or only some; is the unit refused (red cross) or placed in free formation during deployment? [open]
+- Does the fort perimeter cut firing lines of a piece left outside it? The game uses the perimeter for each unit, but its own effect is not isolated (it was changed together with the zones). [open]
+
+###### A9. Capture points and towers
+
+- Do towers fire once each is linked to a `capture_point_tower_only` through its `capture_location` property? The code that decides the firing was not read. Settled by: linking the towers in TEd and testing. [hypothesis]
+
+###### A10. Deployment, AI, team size
+
+- Meaning of `team_size_1` / `team_size_2` (maximum number of armies per side in custom battle): deduced from the field name. [hypothesis]
+- With one `EDZT_4V4` zone per side, do several armies share it? Stated without a test. [hypothesis]
+- How does the game choose the number of ranks of an AI army (why three lines)? Not read. [open]
+- How is the defending garrison placed? Not decoded. [open]
+- Does the map's hint file really hold one polyline only (the perimeter) and no approach or deployment line? Partial reading; to confirm in TEd. [hypothesis]
+- Was the AI attacking or defending when the author saw it in 3 lines? Not answered. [open]
+- Would the AI pick a narrow dead-end wall (platform, EF lines, `fort_wall`, docking line) for ladders or a siege tower? Not verified in game. [hypothesis]
+- `straight_narrow` is still category `fort_wall` with platforms and collision, without EF lines: neither a vanilla display wall (other category) nor a real wall. Open point; the complete option named is category `generic`. [open]
+- Do vanilla siege towers dock on a walkway at 16.8 m (`m10`) instead of 15 m? The game's assets are named `siege_tower_15m_*`. [open]
+
+###### A11. Gates, ram, tunnels
+
+- How much room does a ram need to pivot in front of a gate? Unknown; 9.7 m of free ground (passage 11.7 m from the returning wall) was not reported on. Settled by: the author watching the ram in game. [open]
+- "A 12 m difference of level needs a ramp of about 50 m for the ram": deduction. [hypothesis]
+- Does the game accept a gate without a leaves piece (category `gate`, as `citadelle_p1`)? No in-game result on `p1`. Declaring a tunnel block as such a gate would make it stop being an indestructible wall for the game. [open]
+- `ground_ad` across a passage: on a block of a wall category it "probably amounts to drawing a wall across the passage" (the game inserts the wall lines of wall-category buildings into the walkable ground); a vanilla GATE has such a line. The WCE doc does not say precisely what the game does with these lines. [hypothesis]
+- Is the `ground_ad` of the ground-level corner right as a 3-point polyline (-19.5 ; 20) -> (-19.5 ; 0.5) -> (0 ; 0.5)? The `ground_ad` of vanilla `eastern_fort_external_corner` was not read. Settled by: reading it. [open]
+- Drawbridge (author, 24 Dec 2026): does the game accept the `gate_closed` hard line and collision mesh of the leaves piece away from the leaves, for instance at the outer end of a bridge? Never tried; test described in `fort-modelling-rules/references/doors.md`. [open]
+- Does a gate clip whose bones turn about a horizontal axis (a deck that lifts) play like the vanilla leaves? The format is the same; never seen in game. [open]
+- Can a surface be walkable only while a gate is open? Nothing in the vanilla gateway tech allows it (no platform on the leaves piece in either state). [hypothesis]
+
+###### A12. Hard outlines, collision, camera
+
+- What stops the battle camera (collision, outline, something else)? The WCE doc only says it for TEd. It cannot be promised that the camera enters a dome once its outline or collision is removed. [open]
+- "Arrows are stopped by the 3D collision, not by the hard outline; the collision is what projectiles hit, the outline what blocks units": asserted, no in-game observation and no source. [hypothesis]
+- `rich_house16` was compiled without hard outline nor no-go ring: wanted or not? Units would walk through it. Question to the author, unanswered. [open]
+- Copies of the vanilla rocks without hard outline as decor under a bridge: offered, not built, not tested. [hypothesis]
+
+###### A13. What needs a regeneration
+
+- Does a changed tech (platforms, EF lines, pipes) in the models pack take effect on a map that was not recompiled? Working assumption "yes", never tested in isolation. Settled by: one pack-only change tested without any TEd save. [open]
+- "A changed hard outline requires a regeneration": stated, not proven by a test. [hypothesis]
+
+##### B. Asset side
+
+###### B1. Stairs, teleports and ground platforms
+
+- Door walls (small ramp + teleport door): is it the ramp or the entry at 7.5 m that blocks them? Settled by: placing a `straight_stairs_stone` (same stair, no teleport door) on flat ground with a go zone. The only one on the map, at TEd (265 ; 654), has its foot buried 1.2 to 2.9 m and proves nothing. The five other door walls of the city are left as they are until then. [open]
+- Can ground platforms `[0,1,0]` above flat terrain be climbed? Units stand and line up on the ground-level walls but did not climb the `m6b` rubble ramp (0 to 15 m), both seen in game; whether the two are really "the same kind" of platform is the assistant's own reading. [open]
+- By what rule does the game choose a tower door (teleport) over a walked stair? The WCE notes are silent on the cost of a pipe. The "shorter path" hypothesis was refuted in game: a unit standing at the stair foot still went to a tower. [open]
+- Was the 3.5 m landing link what turned units away from the stair? Not shown: at 5.05 m they still go up by the towers, and walk DOWN the stair. [open]
+- Do units cross the 0.3 m kerb of the ground-level wall through its 0.4 m sloped platform (15 to 14.7 m)? Not verified. [open]
+
+###### B2. Ground-level (terre-plein) wall
+
+- Does the ground show the terrain painted in TEd once its vertex colour is (1, 1, 1) with alpha 0? The reading "vertex alpha = weight of the mesh's own texture against the terrain paint" is a hypothesis; the corrected version is not tested in TEd or in game. Settled by: looking at it in TEd. [hypothesis]
+- Do the enemies climb the ladders now that the docking line is on the wall face (z 0, x -20 on the corner), 0.5 m from the walk? Before, siege towers docked but nobody climbed the ladders (seen in game); the cause retained, the line 2.6 m in front of the platform edge together with a wrong set of EF lines, is probable, not proven, and the result after the change was not reported. [open]
+- Where was the 0.1 m docking distance of the vanilla small wall read (tech or db list)? Not said. [open]
+- Because the face is battered, ladder feet will visually cross the bottom of the talus (up to 2 m): expected, not seen. [hypothesis]
+- No dirt on a `terrain_blend` ground (material 86) "as in vanilla": stated without a measurement. [hypothesis]
+
+###### B3. Destruction
+
+- Redone `m6b` breach ramp (a normal platform over a hard outline in the destroyed state): an experiment, with no vanilla precedent on walls (it leans on the vanilla wooden bridge); not retested. Fallback if it fails: the vanilla low heap crossed at ground level. [hypothesis]
+- The full-height scree of the destroyed ground-level wall spreads sideways at 50 degrees and passes in front of the foot of the two intact neighbours: flagged to the author, not changed. [open]
+- A destructible kit wall (`crusader_jerusalem_fort_straight_arches`) between `massif` (indestructible) and `m7` (destructible, 3 states, measured on 24 December): its bridging columns and destroyed states were not checked against those neighbours. [open]
+- Walkway end pieces placed inside the tunnels of the Damascus gate were never tried in game. [open]
+- Cut faces of a broken door (zone V4 and flat normal): the look in game is not known; the outcome of the fix was not read. [open]
+
+###### B4. Walls, bases and siege engines
+
+- Citadel plinths advance up to 0.7 m more than the vanilla wall foot between 4 and 9 m of height: effect on ladders and siege towers not tested in game. [open]
+- Gatehouse as a tower alone overlapping each neighbour by 1.35 m: not tested in game at that date. [open]
+- Is the terrain at the foot of `m7` and `m6b` flat enough for a siege tower? [open]
+
+###### B5. Textures, BOB and dirt
+
+- What does BOB expect in `_smoothness` and `_roughness` (identical files in the sets that work)? The effect in game "should be nil" since no model calls the material_map. [open]
+- What does BOB do with maps of different sizes inside one set? [open]
+- Does BOB read upside down a mask `.tga` written with ImageMagick `convert`? Verified for Blender only. [open]
+- How does the game really blend the dirt map with the stone? Not verified. [open]
+- Black spots on all the platforms: the floor gloss_map (large blurred blobs with almost white points) is the probable cause, not verified in game. Settled by: a uniform grey gloss as a test. [hypothesis]
+- Black corner chains: the corrected atlas stays untested in game until the author compiles it with BOB. [open]
+- Regular dark streaks under the cornice on the court side of the citadel, seen in TEd: they come from the dirt recipe itself; breaking them up needs a re-bake of the whole citadel. Left to the author's judgement. [open]
+- Stair-stepped dirt stains on the walkway of the massif: gone on the renders after the re-bake, not checked again in TEd. [open]
+- Does the dirt of a bridging column join the dirt of its wall? Said, not checked. [open]
+- Dirt mask of a large custom piece (elbow piece 22.6 / 6.5 px/m against 33.6 / 9.2 on `e1`): are the streaks visibly blurrier in game, and does the piece need a larger mask? Nothing seen in game; its streaks were not matched with those of its neighbours (gateway, bastion). [open]
+- Corner-chain overlays lifted by 13 cm on 2 % of the chains of `t1` at LOD 3: "not visible at 400 m" is a deduction. [hypothesis]
+- 7 sliver triangles (0.3 m2) measure correct in the `.blend` and stretched in the exported `rigid_model_v2`: a rounding of the UVs at export is suspected, not verified. [hypothesis]
+- Door atlas zone V2 must not show the braces, the bar and the cramps, which are 3D parts (the 4 cross rails are painted in V2): deduction from the model rules, not verified on a render. [hypothesis]
+- Corner chain of the ground-level corner: the pass order is settled in `refait_corner_terreplein.sh` (`retarget_textures.py`, then `chaines_rmv2.py`, then `fixlod_rmv2.py`; see findings-december-2026.md, section 3). Still open: the chain was not looked at again after that order was applied. [open]
+- Were the normal, gloss and specular of the door atlas redone from the new diffuse of 16 December? [open]
+- Was the floor gloss `..._gloss_map_sans_taches.tga` compiled under the real gloss name, and do the black spots go? [open]
+
+###### B6. Bridges
+
+- "A ground platform bordering the foot of a platform bridge gives the ground height at that foot": inferred by the WCE authors from a vanilla bridge that works (`bridge_wood_complete` on `river_crossing/2x2_riv_lb_br_road_bl_tr/aa`, feet about 2.3 units above the terrain), not read in the code; the kit's platform bridge that relied on it was refused in game on 22 December. [hypothesis]
+
+###### B7. After the tech review of lot v7 (5 Dec 2026) (restored in 0.9.3 from 0.7.9)
+
+- Questions for the author: roof of `stairs_door_toit` without collision; damaged-state lines of the door walls (20 short lines, no rear-edge lines, vanilla has 3 + 3 long ones); platform front edge 0.1 m inside the parapet on the whole kit; two vanilla lines of the gateway joints that now face nothing. `tech_common.py` has since a function for the parapet (collision face moved from 0.6 to 0.5) and one for the rear lines of the damaged state: check the delivered files before asking again. [open]
+
+##### C. Coverage of the re-reading
+
+- The three stretches of 16 to 19 December first left out have been re-read since: door-leaf textures, an evening of commands without prose (floor gloss, door V4), packs, WCE lines and db lists. The first views of the kit in TEd are not in them, and the streak recipe is only listed there as still open.
+- Outcomes started on 18 December: the floor gloss without bright blobs was sent as `jerusalem_fort_floor_atlas_gloss_map_sans_taches.tga` in `Textures\a_traiter\` (not said to be compiled); the install of the corrected leaf models (zone V4, flat normals) was run that evening, its result is not shown; the `m10b` mask transfer has no visible outcome. (The gate animations after the cut and the dirt matching are known: nothing had to be re-animated, and the matching was redone on 19 December.) [open]
+
+### Reference: fort-siege-map/terrain-zones-ai.md
+
+#### Terrain, zones, AI and placement on the map
+
+This file covers the map side of a siege: terrain and heights, go / no-go / Lite Building zones, wall zones, the fort perimeter, deployment zones, team size, capture points, siege AI and AI deployment, the placement of gates and their neighbours, hard outlines on the map, and what needs a map regeneration. It comes from the re-reading of the working session of 15 to 24 December 2026 on the MK1212 Jerusalem map. Every statement ends with its evidence: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in the editor or on a render; `[code]` the game's code as documented by the authors of WCE; `[WCE]` behaviour of the WCE tool itself, read in its source; `[measured]` read in files; `[hypothesis]` deduction, not tested; `[author's decision]`; `[open]` not known.
+
+##### 1. Terrain and heights
+
+###### Height of a tile
+
+- The height of a whole tile is set by two values in its tile sheet (`_tile_database/TILES/*.xml`): `min_height` and `scale`. Jerusalem has 0.14 m and 330 m. [measured]
+- Lowering the minimum shifts the whole relief without flattening it, but every placed object has an absolute height and must be shifted by the same value; no TEd command is known that does both. [measured]
+- Among the 962 vanilla tile variants, mountain tiles reach 940 m, and 31 tiles without sea or river go below 0, down to -69 m, and stay dry. [measured]
+- The sea is drawn only if the battle has a sea surface; a negative height alone does not make water. [code]
+- A city at 130 to 260 m of altitude is not a problem. Altitude was suspected (Jerusalem 130 to 260 m against -43 to 30 m on Acre) when walls and stairs were ignored; the cause was the Lite Building zone, and the map worked at that altitude once the zone was removed. [in game]
+
+###### Height and outline files of a tile
+
+- Raw heights: `raw_data/terrain/tiles/battle/assembly_kit/<map>/battlefield/final_heights.dds` is a 128-byte header followed by 1025 x 1025 little-endian float32 heights; row = 1024 - tile z, column = tile x. [measured]
+- Compiled heights: `hf_height_map.data` (magic `CHMF`, 16 x 16 blocks, each stored as palette, base + bits, or raw u16 between a min and a max; WCE `docs/formats/tile_binary.md`) decodes to the same grid with the rows reversed. [measured]
+- `hf_height_map.data` is the file that shows a stamped bridge: at the bridge of tile (525 ; 519) it holds a flat band at 10.2 m across a ravine at -12 to -30 m, for a model deck at 10.23 m. [measured]
+- The compiled tile holds three outline files: `terrain_outlines.xml` (slope no-go traced by BOB), `non_terrain_outlines.xml` (the author's NOGO regions) and `go_outlines.xml`. [measured]
+
+###### Ground under the pieces
+
+- The placement table puts the 22 citadel buildings at one height (230). The terrain must therefore be flat under the whole footprint (about X 480 to 582, Y 905 to 1070), and the vanilla walls already placed there will overlap the new models. Written before any test in TEd. [hypothesis]
+- Ground-level (terre-plein) wall, court side: since its v4 the ground and the court ramp are top faces only, with nothing underneath. The TEd terrain must fill under the ramp, up to about 10.7 m at its end (z 18.3; the ramp ended at 11 m before v2); if the terrain is lower, the court face of the wall shows below the ramp. Not tested in TEd. [hypothesis]
+- Ground-level wall, outer side: the destroyed scree and its platforms are fitted to a ground that goes down to -6 m at 15 m in front of the wall. On another slope in TEd the scree floats or is buried a little, and its platforms with it; platforms that go down to -6 m are buried under a higher terrain. Nothing tested in game. [hypothesis]
+- At the foot of a stair the game compares the terrain with the edge of the platform, within 1 m. [code]
+- The author suggested that stairs continue below z 0 in case the ground is not perfectly flat against them. This is right for the look (no void on uneven ground) but does not decide whether units pass. It was a suggestion, not recorded as a decision. [hypothesis]
+- On the map the foot of the stone-stair wall at TEd (265 ; 654) was buried by 1.2 to 2.9 m (corrected measure). [measured]
+
+###### Vanilla stairs: which ones can be walked
+
+- Vanilla `stairs` has no platform at all: it is decor laid on the terrain, and units follow the ground under it. [measured]
+- `stairs_30m`, `stairs_doubleheight_30m` and `platform_staircase` have real walkable platforms. `stairs_30m` has 4 ground platforms, 2 side strips of outline, db category `ground_platform` and a slope of 26.7 degrees. [measured]
+- Vanilla stairs in ground platforms (`stairs_30m`) are only known on terrain that already rises. Remark made in the session, with no measurement shown. [hypothesis]
+
+###### Relief stamped by BOB (bridges on the map)
+
+- The stamped height-map mesh is added under the model, it does not replace it: the deck of the model stays visible with its paving, BOB raises the terrain to 5 cm under it, and units walk on that terrain. [hypothesis]
+- The raised terrain may show on the sides and under the arch, where the model does not hide it. The vanilla mesh could not be compared (its `.cs2` is missing), so the shape CA uses at the edges and under the arches is unknown. [open]
+- The stamped relief is frozen when the map is compiled: the relief recipe cannot serve anything that changes during the battle, such as the rubble ramp of a destroyed state. [hypothesis]
+- Stamping a stair into the relief is doubtful and was never tried: the relief mesh is 2 m, BOB's slope contours ate about 4 m on each side of a 16 m deck so nothing may remain of a 4.7 m stair, and BOB blocks slopes above 30 degrees while every stair of the kit is steeper: 30.2 and 33.8 degrees for the two flights of `stairs_stone` and `stairs_wood`, 34.8 for `stairs_door` and `stairs_door_toit`, 36.0 for `e1`, 39.5 for `e2`, 38.9 for `gate_elbow` (platform geometry of the installed tech files, 24 Dec 2026 `[measured]`; the "37 to 38" written on 22-23 Dec were the court stairs, not the kit flights). [hypothesis]
+- A relief bridge on a map that was not recompiled (bridge converted to the relief recipe, no platform in its tech, map pack compiled before the conversion) is impassable, or units cross it walking on the old terrain and sink into the deck. Seen on the sloped Al-Aqsa bridge. [in game]
+- Tilting a building in TEd: a flat bridge kept a 15 degree tilt in TEd and a ramp was about 5 degrees off. "In principle the game follows the tilt", and BOB applies the rotation of the building when it stamps the relief, but this was never verified; a bridge module given an extra tilt or rotation in TEd on top of its own slope was never tried with BOB. [open]
+- Standing advice meanwhile: use a fixed-ramp module posed flat rather than a flat bridge tilted in TEd; a ramp rises towards local +z, turn the bridge 180 degrees for the other direction. [hypothesis]
+- On 22 December only the flat bridge had been tested in game; by 23 December the sloped Al-Aqsa bridge was also reported working. [in game]
+- The vanilla `bridge_stone_1` no longer stamps its relief on maps compiled with the author's Assembly Kit (see `tools-ted-bob-wce.md`, section 2). [measured]
+
+##### 2. Go, no-go and Lite Building zones
+
+###### GO regions and slope no-go
+
+- A GO region drawn only around the city is not enough when the city is ringed by slopes above 30 degrees: it must cover the whole area where units must walk, up to the edges of the map. [measured]
+- Inside a GO region the cliffs become walkable too, except where NOGO regions are drawn. [measured]
+- After the author enlarged the GO region, the slope no-go was reduced to a frame along the map edges (measured on the compiled tile). [measured]
+- Movement then improved in game. [in game]
+- That BOB traces only the outer contour of a no-go area and ignores the holes inside it (so that a ringed city counts as no-go as a whole) is a reading of the WCE doc, explicitly not a test. [code]
+- What was seen in game is only that units could walk in the valley alone. [in game]
+- In the 37 fortified vanilla cities the walls are very often inside a GO region (100 % at Rome and several others, median 90 %): a GO region over the walls is not what makes walls passable or unmannable. [measured]
+- A go zone acts on the terrain of the map (slopes too steep); nothing read indicates that it cancels the hard outline of a building. [hypothesis]
+
+###### Go zone on a relief bridge
+
+- Measured on the compiled test tile without go zone: BOB's slope contour goes round the ravine in one piece and runs in a straight line in front of both feet of the bridge. This is a file measurement (`terrain_outlines.xml`); a bridge without go zone was never seen in game. [measured]
+- With the author's go zone on that test bridge the contour is cut in two and leaves a corridor of about 8 m on a 16 m deck (the contours bite about 4 m on each side). [measured]
+- On the map with the go zone, units cross the bridge. [in game]
+- Widening the go zone by a few metres on each side "should" push the contours back; to verify at the next generation. [hypothesis]
+- On the two citadel bridges (relief recipe, go zone), the compiled tile of 23 December shows the terrain moulded 5 cm from the deck, a free corridor 16.5 m wide and no slope contour cutting it; the only obstacle there was the rock outlines. Whether this 16.5 m and the 8 m above measure the same thing was not established. [measured]
+
+###### NOGO regions
+
+- The author's NOGO regions compile to `non_terrain_outlines.xml`. [measured]
+- A NOGO region that runs along a rampart and covers the foot of the walls may stop units from reaching them; to check in TEd if the problem persists there. Never confirmed. [hypothesis]
+- The bridges were checked against both outline files: none lies inside a no-go. [measured]
+- The author closes a gap in the enclosure (for example between tower `t6` and the gateway) himself, with a no-go zone and decor in TEd. [author's decision]
+
+###### Lite Building zone
+
+- A lite building is a lightened decor. On Acre 12 596 buildings are lite and 6 196 normal; the lite zone covers the countryside and repeated decor (vines, fences), and the fortified city is outside it. [measured]
+- A building whose position falls in the zone is marked lite at export. [code]
+- The flag is the attribute `lite` of each building in the compiled `building_list.xml`. [measured]
+- With 0 lite building of 8 155, the map works. [in game]
+- That a lite building loses its logic was NOT read in the game's code: it is the sense of the setting and it fits the three symptoms seen. [hypothesis]
+- Why towers and gates still accepted troops when lite is not explained. [open]
+- Normal buildings cost the game more. If the map becomes slow, put pure decor (stalls, vines, low walls) back in lite, never the walls. [hypothesis]
+- The Lite Building zone of Jerusalem (482 ha) was probably inherited from the Acre map (214 ha) and enlarged. [hypothesis]
+- A Lite Building zone would free the passage under a building, but it removes all its logic (units would also walk through the posts), and it takes every building whose origin point is inside, so it would need one small zone per building. [hypothesis]
+
+##### 3. Walls on the map and wall zones
+
+- The wall-instance settings `dockable`, `ai_breachable` and `weak_wall` were, on Jerusalem, as in a vanilla city: they were cleared as a cause of walls being crossed. [measured]
+- Read by disassembly during the session (not in the WCE doc): a fort wall blocks passage only if it carries a certain internal marker; towers always block. What sets the marker was not found. The symptom that started this search (walls crossed) was explained later the same day by the Lite Building zone (section 2); the link between "lite" and this marker was never established. [open]
+- Overlapping `EFP_HIGH_WALL` zones: it is not known whether the game disables a whole zone as soon as it overlaps another, or only the common part. [open]
+- Fact pointing to "more than the common part": the elbow piece lay in ONE zone (the diagonal row), yet the author counted it among the walls that lost their firing lines. Only the gateway, `t6`, `t4`, two straight ground-level walls and their corner lay in the overlaps (498 m2 and 255 m2; a third overlap of 16 m2 held no building). [measured]
+- The loss of firing lines was the same for the defender and for the attacker. [in game]
+- After the zones were redrawn, five buildings had part of their walkway outside every zone: `straight_terreplein` at TEd (470 ; 1030), `citadelle_m6a`, `citadelle_t4_minaret`, `citadelle_t1`, `citadelle_t2`. [measured]
+- The author then reported that firing lines work in battle, without singling these five out; partial coverage was not checked building by building. [in game]
+- Ground-level walls: firing lines are missing during deployment and units can be placed on them once the battle starts (the author's message of 23-24 December, as it was read). [in game]
+- The ground-level wall at (470 ; 1030) straddles an empty gap between two zones. This is the only measured fact near that deployment defect, and it is explicitly not given as its cause: it does not explain why the lines come back in battle. [hypothesis]
+
+##### 4. Fort perimeter
+
+- `AIH_FORT_PERIMETER` in `tile.ted` is a generated polygon (203 points on this map) that keeps the old layout when a building moves; it does not update by itself. [measured]
+- After the gate moved it stood 12.8 m outside the perimeter, while the 56 other kit walls, towers and gates were inside, at a median 2 m from the line. After regeneration the gate is inside, 5.9 m from the line. [measured]
+- The game uses this perimeter for each unit during the battle. [code]
+- Whether the perimeter is what cut the firing lines cannot be asserted; its effect on firing lines is not isolated. [open]
+- The perimeter did not explain the defect of the ground-level walls, which were inside it. [measured]
+- A city map WITHOUT `AIH_FORT_PERIMETER` is the crash known to WCE (see section 7). [code]
+
+##### 5. Deployment zones and team size
+
+###### Structure of the zones
+
+- In the map file there can be two distinct groups both called "Deployment Zone" with the same zone id and alliance (0, 0); in TEd they look like one. [measured]
+- BOB turns each GROUP into its own zone: the attacker got zones 0 and 1, the second holding only the subtractive polygon, i.e. empty. The defender (id 1, alliance 1) had only a subtractive polygon: empty too. [measured]
+- Check in the compiled `deployment_areas.xml`: each alliance has at least one additive polygon, and no zone holds only subtractive polygons. Acre is built that way. [measured]
+- Quick fix used: delete the extra group and set the defender polygon to additive (`deployment_polygon_type`). After it the crash moved to a later step. [in game]
+- The group has an `add_polygon` property, presumably the TEd button that adds a polygon to an existing zone. Not verified. [hypothesis]
+- The same malformed `deployment_areas.xml` was in every export of the night of 20 to 21 December, even the one with the terrain only, and the crash reports show the game reading that file. [measured]
+
+###### Where the zone lies
+
+- With the defender's deployment zone entirely on terrain that BOB classed as no-go, the defender's units appeared in the valley (the only walkable place) instead of in the city. The symptom was seen in game; the causal link is a deduction. [hypothesis]
+
+###### Several armies and team size
+
+- "Team size" for team 1 and team 2 in Battlefield info ends in `map_info.xml` of the pack as `team_size_1` / `team_size_2`. Acre has 4 and 4. Jerusalem was first exported with 1 and 1, which did not prevent loading, then re-exported with 4 / 4. [measured]
+- Its meaning (the maximum number of armies per side offered in custom battle) is a deduction from the field name and these values, not checked in code nor in the WCE doc. [hypothesis]
+- Deployment zones set to `EDZT_4V4` are meant for several armies; with a single zone per side the armies share it. Stated without a test. [hypothesis]
+- Each attacking army takes a different approach line among those placed (16 on this map). [code]
+
+##### 6. Capture points
+
+- A tower is linked to a capture point in TEd, on the building: its property `capture_location` must hold the name of the capture point (WCE `formats/tile_compile.md`). The vanilla key for a tower alone is `capture_point_tower_only`, minor type. To do in TEd: one capture point per tower. [measured]
+- Vanilla counts on 75 `capture_location_list.xml`: 341 of 341 `capture_point_tower_only`, 129 of 129 `capture_point_gate_and_towers` and 8 of 9 `capture_point_towers` are linked to a building; plaza and victory points are linked to nothing. [measured]
+- On Jerusalem the map had 3 capture points and a single linked building (the Damascus gate); the 19 towers were linked to nothing. [measured]
+- The author saw that the towers did not seem to fire, at a time when they had no capture point. [in game]
+- The towers themselves are complete, so the db and the tech were cleared as a cause: gun `att_tower_stone` and category `fort_tower` in the db like the 28 vanilla stone towers, and 11 to 14 arrow emitters each in the tech (8 on the vanilla end tower compared). [measured]
+- The link between a missing capture point and towers that do not fire is not proven: the code that decides the firing was not read. [hypothesis]
+
+##### 7. Siege AI and AI deployment
+
+###### Siege AI network
+
+- The game has no check and no message on the street / plaza network (WCE `docs/re/siege_ai.md`). [code]
+- The crash known to WCE is a city map WITHOUT `AIH_FORT_PERIMETER`; the WCE author also noted a crash from siege AI placed on terrain that is too steep. [code]
+- With a fort perimeter, 0 nodes and 6 orphan links (links that connect no node), the map loaded fully and the game crashed in the function WCE describes as the placement of the defender's garrison in the city. Reference: Acre has 56 nodes, 70 links, 276 polygons. [measured]
+- The precise link between the absence of nodes and that crash remains a deduction. A first answer, "a missing network fails silently, probably not the cause", was withdrawn. [hypothesis]
+- After the author added nodes (17 nodes, 31 links) the map still crashed; the remaining cause was not found at that point of the session. [in game]
+- WCE has "Tile > Generate SiegeAI"; its value on this map and how to bring the result back into TEd are unknown. [open]
+
+###### How the battle AI deploys an army
+
+- Each AI army receives ONE deployment position and never spreads over several. Its land units are split into two groups, each gets a formation, and the second is placed in front of the first (WCE `docs/re/battle_ai.md`). [code]
+- In a siege the first attacking army takes the first approach line, the second the next, and so on. [code]
+- Without approach lines (`AIH_FORT_APPROACH`) or a deployment line (`AIH_DEFAULT_DEPLOYMENT_LINE`) the game picks one point per attacking army: the deepest place of its deployment zone. [code]
+- An approach line is ignored unless its middle lies inside the deployment zone; the army faces the perpendicular of the line. [code]
+- Approach lines set the place and the facing only, not the width: the only lever on the width is to split the units into several armies. This is why 120 units of one AI army make lines across the map (the author saw the AI always in 3 lines with 120 units). [code]
+- The reading of the map's own hint file (one polyline only, the perimeter; no approach or deployment line) is partial and to be confirmed in TEd. [hypothesis]
+- How the game chooses the number of ranks (why three) was not read, and the placement of the defending garrison was not decoded. [open]
+
+###### What makes a wall a target for the AI
+
+- For the game a unit can stand wherever there is a platform and EF lines; the width does not decide. A wall is used because of its tech and its db row. Stated by the assistant; only the tech of `straight_narrow` (next line) was measured. [hypothesis]
+- `straight_narrow` had a platform 16 x 2.5 m at 15 m, 40 EF lines at the intact state, no stair, no pipe and no joint, category `fort_wall`, and a docking line: the AI could pick it for ladders or a siege tower and land attackers on a dead end. Not verified in game. [hypothesis]
+- Turning it into pure decor completely means category `generic` (as the houses) with no platform and no EF line, at the price of the fort-wall destruction settings (`weak_wall`, `ai_breachable`). Stated without a measure. [hypothesis]
+- What vanilla does: `sassanid_fort_straight_display` has 0 EF line in the db and 0 in its tech, and a category different from `fort_wall`. [measured]
+- State of `straight_narrow` on 21 December: category `fort_wall`, an empty db list and 56 EF lines in its tech. With 6 of them on the map the game got past the wall-preparation step (the crash came only later, at the garrison), so that mismatch did not crash; this is a deduction. [hypothesis]
+- The 56 lines were then removed from its tech in the three states; its platforms, its collision and the category `fort_wall` were kept. It is therefore neither a vanilla display wall nor a real fort wall. [author's decision]
+
+##### 8. Placement on the map
+
+###### Gates
+
+- Decimal coordinates alone do not crash a destructible wall: `m6b`, at TEd (493.383 ; 230 ; 939.683) and exactly 90 degrees, was breached in game without a crash. It is not a gate, so it proves nothing for gate leaves. [in game]
+- Smallest gap seen working between two hard outlines: 0.69 m. With the gateway at TEd (482 ; 230 ; 1075), r 135, its outline stands 0.69 m from the outline of tower `t6`, without contact (measured); the gate then broke under the ram without a crash and its firing lines work. With the outlines coincident within 1 mm over 12.5 m it had crashed. [in game]
+- Suspected mechanism: the game recomputes paths around a gate when it breaks, and two hard outlines coincident within 1 mm are a degenerate geometry for that computation. Not proven. [hypothesis]
+- The gate broke under the ram without a crash at 0 degrees earlier and at 135 degrees on 23 December. [in game]
+- A gate module with its own wall stubs cannot be joined to a straight wall: the author saw in TEd that the gatehouse, which had wall stubs on its sides, could not be connected to the straights. [seen in TEd]
+- Decision that followed: the gatehouse has no wall at all, the tower alone on the 20 m module, connectable to the straights. Built model: 22.7 m wide (x +-11.35), so the tower overlaps each neighbour by 1.35 m; hard outlines = the tower alone (+-11.6). These built values replaced the planned 22.4 m and 1.2 m. Not tested in game at that date. [author's decision]
+- A gate module placed on a diagonal must leave room for the joiner: the author saw in TEd that the Damascus gate, rotated by 45 degrees, could not be connected to the straight wall and that there was no room for an inclined joiner. [seen in TEd]
+- Decision that followed: the 2 m wall ends of the Damascus gate are removed; it stops at the faces of its towers (x +-28; brattices and batter reach +-28.6, hard outlines at +-28.6). [author's decision]
+
+###### Room for the ram
+
+- Failing case: a ram stopped and could not move again in front of a gateway that opens on a closed pocket. [in game]
+- That pocket measured 17 to 22 m wide, with the axis hitting another building 25 m in front of the gate and the terrain dropping 6 m. [measured]
+- For a new gate position the ground must be flat at the gate level under the gate and on the approach; a 12 m difference needs a ramp of about 50 m for the ram. [hypothesis]
+- The author feared the gateway was too close to the returning wall for the ram to pivot; the gate was pushed so that the passage of the leaves starts 11.7 m from the wall face (6.0 m before), i.e. 9.7 m of free ground beyond the 2 m base (4.0 m before). [author's decision]
+- The room the ram really needs to pivot is not known, and the author gave no feedback on the pivoting after the test (only "no crash"). [open]
+
+###### Walls and neighbours
+
+- A kit wall is placed straight, on a grid line; the neighbouring custom blocks are trimmed to meet it. No oblique kit wall joined by filler corner blocks. Decided on 19 December after the author saw in TEd the citadel wall `m7` and the arcaded kit wall on a line 10 degrees off the grid, joined by two filler corner blocks (`coin_m7_sud`, `coin_m7_nord`): inclination "not great", corners "not clean", junction between arcades and plain wall broken by the oblique line. The two corner blocks and their db rows were removed (66 buildings left). This replaced the filling blocks at an angled joint adopted on 18 December. [author's decision]
+- Why the filling blocks had appeared: a straight wall re-aimed between two fixed neighbours leaves a wedge at one end (an empty corner of 3 to 4 m between `m7` and `m6c`) and an overlap at the other (`m7` entering the kit wall by 20 m2). [seen in TEd]
+- The single custom piece (wall + elbow + walked stair) replaces the door wall only on the side of the city next to the citadel; the door-wall models stay in the kit and on the rest of the map. Nothing (no solid wall) replaces the old gate there: the passage stays open. [author's decision]
+- A docking line does not help if the foot of the wall falls into a ditch or onto a slope: a siege tower will not get there, with or without the line. For `m7` and `m6b` the docking line, the free ground 3 to 12 m in front and the 15 m walkway are right on paper, but the terrain of the map in front of them was not known on 19 Dec 2026: check it in TEd. [hypothesis]
+
+###### Hard outlines, collision, rocks and decor
+
+- A whole house compiled without hard outline nor no-go ring (`rich_house16`, collision from the ground to 11.4 m on 12 x 7 m) will be walked through by units. Removing the outline is right only for something troops pass under (collision starting several metres up). The question was put to the author and left unanswered. [hypothesis]
+- The collision is what projectiles hit; the hard outline is what blocks units. A hole in the collision (2 x 2 m at the foot of the outer corner of the ground-level corner) is therefore not a hole for units when the outline covers it. Stated without a measure or a source. [hypothesis]
+- Whether arrows pass through or under a building depends on its 3D collision, not on its hard outline: with a collision limited to the upper part, low shots pass under; to let arrows through a dome the collision must be removed, not the outline. Asserted from the tech files, with no in-game observation. [hypothesis]
+- After the author's own Max export the two market domes kept only a collision block of about 2 m at 11.3 m, so arrows should cross the whole dome. [measured]
+- Rocks under a bridge: vanilla rocks with hard outlines under the deck blocked the bridges; under the Al-Aqsa bridge, which worked, there was no rock. [in game]
+- If vanilla rocks (`attila_rock_01/03/04/05/06`) must stay under a deck for the look, the alternative to removing them is to pose copies of these models without a hard outline. Offered; the author chose to remove the rocks himself, so it was neither built nor tested. [hypothesis]
+
+##### 9. What needs a map regeneration
+
+- A relief bridge: the map must be regenerated (full "save as battlefield" + BOB) every time such a bridge is placed or moved, because BOB stamps the relief. [hypothesis]
+- A change of a building's hard outline requires regenerating the map (case: the outlines of six buildings had changed). Stated, not proven by a test. [hypothesis]
+- The fort perimeter does not follow a moved building; it is regenerated after the move (section 4). [measured]
+- A change of the other logic of a tech (EF lines, platforms, a removed `ground_ad` line): the working assumption of 21-22 December was that no regeneration is needed, only the packs rebuilt and TEd and the game restarted, because the logic is read from the models pack at battle time. It fits one in-game result (the massif tunnel worked after a pack-only change), but it is not strictly proven: the author's save of that evening had rewritten the building list. [hypothesis]
+- On 23 December this was restated as not known: whether a new version of a building (changed tech / platforms) in the models pack takes effect on a map that was not recompiled. In that part of the session the map was re-exported after every change of the piece. [open]
+- How to recognise a stale map: an impassable relief bridge or units sinking into its deck (section 1), and file dates showing that the save rewrote the building list and the outlines but not the height map, the terrain mesh nor the pack. [measured]
+
+### Reference: fort-siege-map/tools-ted-bob-wce.md
+
+#### TEd, BOB, WCE, packs, db tables and crash reports
+
+This file describes how the three tools behave on the author's PC (what each reads and writes, where, how they fail and the workarounds found), how the packs and db tables are laid out, and how the crashes were read. It comes from the re-reading of the working session of 15 to 24 December 2026 on the MK1212 Jerusalem map. Every statement ends with its evidence: `[in game]` seen by the author in a battle; `[seen in TEd]` seen by the author in the editor (TEd or WCE) or on a render; `[code]` the game's code as documented by the authors of WCE; `[WCE]` behaviour of the WCE tool itself, read in its source; `[measured]` read in files; `[hypothesis]` deduction, not tested; `[author's decision]`; `[working rule]` a rule of method kept during the session, not a fact about the game; `[open]` not known.
+
+##### 1. TEd
+
+###### What TEd reads
+
+- TEd displays and places a building from `assembly_kit\working_data\RigidModels\Buildings\<key>`; the game reads only packs. [measured]
+- A building can be fully usable in TEd and have none of its files in any pack: `crusader_jerusalem_arcade-big-2` had its db rows, and its 5 files only in `working_data`. The game then crashed at loading while looking for its tech. Of the 400 building keys of the BOB-compiled map it was the only one without a tech in the loaded packs. So "it shows in TEd" proves nothing about the packs. [measured]
+- After the files of that building were added to the packs, the crash moved on to a later step. [in game]
+- A new building key shows in TEd only after the packs are rebuilt and TEd is closed and reopened; the game must be restarted too before a test. This is a working instruction, not isolated by a test. [hypothesis]
+- A building with no tech file cannot be placed nor walked in TEd; this is the reason given for keeping the 9 unfinished buildings (7 angled walls, 2 stepped bastions) out of `final_mod`. Asserted, not tested. [hypothesis]
+- In TEd the camera collides with the terrain only. [code]
+
+###### The map file `tile.ted`
+
+- The raw map is `raw_data\terrain\tiles\battle\assembly_kit\<map>\<size>\tile.ted`. Each building is a `BUILDING_INSTANCE` with `key`, `position="vector(x, height, z)"` and `orientation="euler(...)"` in radians (4.712389 = 270 degrees). [measured]
+- What the TEd panel calls "Y" is the z of the file, and what it calls "Z" is the height. [measured]
+- Placement tables are given in the order x, z, y, r. [author's decision]
+- Quick check of a rotation: on the author's map a vanilla wall at 90 degrees has its outer face to the west, a wall at 270 degrees has it to the east. Deduced on 16-18 December from his placed walls, not tested in TEd at that date. [hypothesis]
+- The yaw turns a model point (x, z) into (x cos + z sin, -x sin + z cos) ("also the usual Direct3D convention"). First deduced with the reading above, then measured later in the session on 51 pairs of kit buildings joined by their platforms (27 without it); the tile frame has z reversed (see SKILL.md, section 1). [measured]
+- A wall instance in TEd carries the settings `dockable`, `ai_breachable` and `weak_wall`. [measured]
+
+###### Layers
+
+- A layer set to "Don't Export" disappears from the compiled building list: in WCE's export (checked in `wce_tiles.pack`) and in BOB's pack when it is set in TEd (checked in `jerusalem.pack`: the kit walls were gone). This makes "Don't Export" a bisection tool. [measured]
+- Before using it, list every layer that holds the pieces: the kit and citadel pieces sat in 3 layers (`walls`, `walls > citadelle`, `Buildings > citadelle`), but the `straight_narrow` instances sat in another layer and stayed in the export. [measured]
+- A layer hidden in TEd but set to "Export" is still checked by WCE (see section 3). Whether TEd sends a hidden layer set to "Export" to the game is not known; leaving such a layer in "Export" under the citadel was judged risky. [open]
+- A helper layer that must not count is set to "Don't Export" or deleted (case met: `walls/citadelle/helper`, the author's old template of vanilla walls under the citadel). [measured]
+
+###### "Save As Battlefield"
+
+- TEd "Save As Battlefield" forces the tile variation `battlefield` and surrounds the tile with other tiles. [code]
+- Tile counts read in the packs: the Acre battle has 239 tiles; Jerusalem compiled by BOB is the tile plus 25 desert-mountain tiles. [measured]
+- The mountains seen around the playable tile at loading are those 25 desert-mountain tiles that TEd places around it; this is normal, not a defect of the map. The look was seen in game; the explanation was stated without a measurement. [hypothesis]
+- A TEd save can rewrite the building list and the outlines without rewriting the height map, the terrain mesh nor the pack (case of 22 December, read on the file dates). [measured]
+- An export from 3ds Max writes only the raw `.CS2`; until BOB has run, the files in `working_data` keep their old date. [measured]
+
+##### 2. BOB
+
+###### Files, logs, speed
+
+- `assembly_kit\binaries` holds only the BOB executable, its libraries and three logs: `bob.log`, `bob_error.log`, `bob_warnings.log`. There is no `.xml`, `.ini` or `.cfg` for BOB; `docudemon.txt` lists game and TEd settings only. No BOB configuration file was found to edit. [measured]
+- The conversions themselves are fast: in `bob.log`, 18 texture conversions took 0.16 to 0.67 s each (4.7 s in all). The slowness is at opening or before the conversions. [measured]
+- Suspected cause of the slowness, without proof: BOB walks the whole `raw_data` tree (24 060 files) at each start. [hypothesis]
+- BOB can stop half-way with no error and no warning: one run announced 83 actions and did 36 (the dirt masks up to `straight_stairs_door`); the log simply stops and none of the expected `.dds` was in `working_data`. The next run did 83 of 83 in 11 minutes (17:17 to 17:28). An empty `bob_error.log` does not catch this. [measured]
+- Check after each compile: the number of actions done against the number announced in `bob.log`, and the presence of every expected `.dds` in `working_data\RigidModels\Buildings\Textures`. [measured]
+
+###### BOB and the Assembly Kit db: "height map mesh" buildings
+
+- BOB reads `raw_data/db/battlefield_buildings.xml` of the Assembly Kit: a change of that file, followed by closing and reopening TEd, changed what BOB did. [measured]
+- For every building whose row in that file has `height_map_mesh` = 1 (bridges, grounds, display walls, swamps), BOB reads a `.cs2` under `raw_data/art` of the Assembly Kit. [measured]
+- If that `.cs2` is missing, "save as battlefield" ends with `Height map mesh file '...bridge_stone_1.cs2' is missing` then `Conversion of terrain tile failed` in `binaries/bob_error.log`. BOB stops at the FIRST missing file, so the others stay hidden behind it. [measured]
+- The `custom_protection_map` message just before that error is only an info. [measured]
+- On the author's kit 4 vanilla keys used on the map had no raw `.cs2`: `bridge_stone_1` (5 instances), `global_swamp_1` (4), `sassanid_fort_straight_display` (48), `sassanid_fort_corner_display` (11). `raw_data\art` holds only three sub-folders and has no `global/bridges` folder; the kit is probably incomplete. [measured]
+- A vanilla building that shows in TEd and in battle has its compiled models, tech and db rows in `models2.pack`; BOB needs its SOURCE `.cs2`, which exists only in the Assembly Kit and can be missing there. Seeing a building in TEd does not mean BOB can compile the map that holds it. [measured]
+- The WCE doc says the Attila kit normally ships a copy of `bridge_stone_1.cs2`. A Steam file check of the Assembly Kit could restore it but may overwrite the author's edited kit files; never tried. [open]
+- Workaround of 21 December that let BOB compile: `height_map_mesh` set from 1 to 0 for the 4 keys in `raw_data/db/battlefield_buildings.xml` (original kept as `battlefield_buildings.xml.avant_21dec`), then TEd closed and reopened. BOB then generated the map with an empty error log. This was a BOB run seen by the author, not an in-game observation. [measured]
+- Expected side effect of the workaround, not checked: the ground is not flattened under those 68 buildings. [hypothesis]
+- Consequence for the vanilla stone bridge: since 21 December `bridge_stone_1` is no longer stamped into the relief of maps compiled with this kit. The invisible ground is not raised: units walked on the terrain under the deck (8.4 to 12.7 m under it on the three bridges), sank into the deck and could not reach a high end. The gaps are measured in files; the sinking and the failure to cross near the citadel were seen in game. [in game]
+- The causal chain (value at 0, no stamping, nobody walks on the bridge) is a deduction from three facts that fit together: the kit xml, the vanilla tech without platform, and what was seen. [hypothesis]
+- The value cannot go back to 1 while the raw `.cs2` is missing, or BOB fails again. [hypothesis]
+- Ways out named for the vanilla stone bridge: have Steam verify the Assembly Kit files (risk of overwriting the author's changes), sculpt the terrain under the bridge, or build our own bridge. [hypothesis]
+- Untested hypothesis taken from the WCE doc: BOB takes height-map-mesh buildings from ALL layers, so "Don't Export" would probably not avoid the missing-`.cs2` error. [hypothesis]
+- BOB applies the rotation of the building when it stamps the relief (stated, then "not verified"). [hypothesis]
+
+###### Where BOB writes the map pack
+
+- BOB writes a mod-type pack in `assembly_kit\retail\data\<name>.pack`, where `<name>` is the name under which TEd saved the battlefield (first `8x8.pack`, 29.8 MB, then `jerusalem.pack`). The battle shows as "Jerusalem" in custom battles, siege, 1 v 1. [measured]
+- The test pack is a plain copy of that pack into the game's `data`. A previous test pack still ticked in the launcher, or `wce_tiles.pack`, must be unticked so that two versions of the map are not mixed. [measured]
+
+###### BOB and hard outlines
+
+- BOB produces the no-go ring from the hard object: after the author removed `piece01_destruct01_hard01` in 3ds Max and recompiled, the compiled tech of the two market domes had neither hard line nor no-go ring, only the collision and the model. When a tech is patched by hand instead, both the hard line and the no-go ring must be removed. [measured]
+- A raw `.CS2` exported from Max with objects `piece01_destruct01_hard01` and `piece01_destruct01_hard02` compiles to a tech with `hard01` only. Observed on two files; why BOB drops `hard02` was not read in BOB's code. [measured]
+- The Max object names proposed for several outlines are `piece01_destruct01_outline01_hard` and `piece01_destruct01_outline02_hard` (this replaced a first, wrong advice to name them `hard01` and `hard02`). It is NOT verified that BOB accepts them at compile, nor what attribute value they need: the author's kit has no raw `.CS2` of a vanilla gate or aqueduct to compare. [open]
+- A second outline added by hand in a compiled tech also needs its own no-go polygon, and is lost at each recompile. [measured]
+
+###### BOB and textures (what BOB itself does)
+
+- BOB merges `_smoothness.tga` and `_metalness.tga` into one `<atlas>_material_map.dds` (line "Convert material map" in `bob.log`; names read in `BOB_Texture.AssemblyKit.dll`); no `.dds` named `_smoothness` or `_metalness` comes out. It also writes `_roughness.dds`: 6 `.dds` per atlas. [measured]
+- No compiled model calls `material_map` or `roughness`, neither ours nor the author's house compiled by BOB: they call diffuse, normal, gloss_map and specular only. These two maps are therefore needed for BOB and are not copied to the pack (`final_mod`). This replaced an earlier statement that smoothness "serves nothing". [measured]
+- In the sets that work (the author's stone, floor, wood, doors, breaks and rubble atlases, and the Christian atlases `walls`, `floors`, `foundation`, `details` used by his working house), `_smoothness` is pixel for pixel the same file as `_roughness`, not its inverse. Both follow the gloss_map (correlation 0.90 to 1.00) but much darker (mean 10 to 31 against 84 to 145). [measured]
+- What BOB expects exactly in smoothness and roughness is not known; since no model calls the material_map, the effect in game "should be nil". [open]
+- Two `_smoothness` maps were left at 1774 x 887 and 1254 x 1254 while the five other maps of the same atlases were 2048 x 1024 and 2048 x 2048. BOB combines smoothness with metalness; what it does with two different sizes is not known. [open]
+- Rule applied since: every map of a set gets the same resize and the same seam correction, so that they stay aligned. [working rule]
+- On 17 December BOB compiled the dirt masks from the `.tga` (the 83 actions included them). Compared with the `.dds` made by script, BOB's had the same size (2048 x 1024), the same format (DXT5) and the same orientation (correlation 0.998 to 0.999, no flipped mask); 37 masks of `final_mod` were replaced by BOB's. [measured]
+- The dirt map source must be named exactly `<name>_dirtmap.tga` for BOB and comes out as `<name>_dirtmap.dds`; the models call `jerusalem_fort_dirtmap.dds` (7 165 references) with no suffix. With `_diffuse` in the name the models do not find it. [measured]
+- BOB compiled the stone diffuse in DXT1, without alpha (read in the header of the `.dds`); the transparent gaps between the corner-chain blocks came out black on 16 citadel models. Read the header of every compiled `.dds`. [measured]
+
+##### 3. WCE
+
+###### What WCE reads
+
+- WCE reads a building's logic with rpfm at one fixed path: `rigidmodels/buildings/<key>/<key>_tech.cs2.parsed`. It finds the platforms of a building only if it finds that file. [WCE]
+- The platforms WCE uses are those of the displayed state, and a `[0,1,0]` (ground) platform is kept by the wall check. [WCE]
+- rpfm, the library WCE reads tech files with, accepts only pipe types 1, 2, 3, 8, 9, 10, 11, 13, 14, 30, 32 to 35 and 38, and EF line types 0 to 27. A tech outside these values cannot be read by WCE. Read in the rpfm source on the author's PC, nothing executed. [WCE]
+- All the kit and citadel tech files passed those limits. [measured]
+- WCE reads the category of a building from the Assembly Kit `raw_data/db/battlefield_buildings.xml` (and `TWaD_battlefield_buildings.xml`, read before the packs), and otherwise from the packs, for which it needs the rpfm schema of Attila. Keys of a mod are not in the Assembly Kit XML, so their category comes from the pack table. [WCE]
+- A key for which WCE finds no category is never checked and gets no line at all. [WCE]
+- WCE reads the packs, and so the db tables, when it starts: after any pack change it must be closed and reopened. [WCE]
+- The mod order of WCE is in `%LOCALAPPDATA%\wce\config\settings.toml`; the first mod listed wins (`wce_vfs/src/lib.rs`). [WCE]
+- The WCE log is `%LOCALAPPDATA%\wce\data\last_run.log`; it lists which buildings the platform check talked about. [WCE]
+- Use of the log as a diagnosis: the author's log of 18:40 named only the vanilla walls of the map (`sassanid_fort`, `persian_fort`), never the kit's buildings, which showed that WCE was not checking them. [measured]
+- The WCE project (`wce\data\projects\...\tile.wce`) and TEd's `tile.ted` are two separate copies of the map: a building deleted in WCE is still in the map BOB compiles (two arcades deleted in WCE the evening before were still in the TEd version). [measured]
+
+###### The platform check ("Problems")
+
+- WCE runs the platform check by itself when a map opens and counts the problems in the status bar. The "Problems" section of the map panel has a "Check" button to run it again and a box "show platform edges", ticked by default and shown only when there are edges to draw. The list gives, for each orange gap, the two buildings and the distance. [WCE]
+- WCE draws an orange `WallGap` when two edges face each other within 0.75 m in plan and 1 m in height, over at least 0.5 m, with no joint. [WCE]
+- WCE does not report a gap under 3 cm (`WALL_FINE`), because some working vanilla maps have 1 to 2 cm. [WCE]
+- Consequence: two aligned edges at 0 cm that do not have the same two corners get neither a blue line nor an orange one, and are still not linked. "No orange" does not prove a joint; only a blue line does. [WCE]
+- Case seen by the author in WCE: no line of either colour at the gatehouse against the kit walls; `p1`-`t2` was not reported either. [seen in TEd]
+- "No line on the gatehouse" was first judged normal (the model is slightly larger than the walls); this was withdrawn on 20 December: it is not normal, it means "not linked". [WCE]
+- WCE also checks hidden layers: 63 of the 70 platform problems came from the layer `walls/citadelle/helper`, hidden in TEd but set to "Export". [measured]
+- First sighting, 19 December (one day before the gatehouse case): the vanilla walls showed a blue line, the kit walls none at all, the citadel models blue lines and also orange ones. [seen in TEd]
+- The first answer given that day (blue = docking lines or passages, orange = arrow emitter directions, to be cured by filling the empty db lists) was a guess and is contradicted by the meaning read in WCE: blue = two platform edges linked, orange = a gap. Whether blue lines appeared on the kit walls after the lists were filled is not reported. [hypothesis]
+
+###### The WCE export
+
+- The WCE export took the tile variation `medium` and made a one-tile battle with nothing around. Its pack is `data\wce_tiles.pack`, the custom battle is `wce_jerusalem`. [measured]
+- The WCE doc says single-tile exports worked on other tiles. [WCE]
+- WCE compiles even when a height-map-mesh `.cs2` is missing: it notes the key and keeps the terrain as it is under the building. [WCE]
+- Every export of the night of 20 to 21 December (WCE "Launch in game", WCE "Export > To mod pack", even with the terrain only, and the first BOB pack) contained the same malformed `deployment_areas.xml`, and the crash reports show the game reading that file. This explains why nothing that was removed changed anything. [measured]
+- The WCE export was not retested after the zones were fixed, so "the WCE export crashes on this map" is not established. [hypothesis]
+- WCE refused one launch because a movie-type pack and a mod-type pack with the same content were both loaded (see section 4). [WCE]
+- When the game dies on a C++ `std::bad_alloc`, WCE logs "exit code 3". [measured]
+- WCE has "Tile > Generate SiegeAI"; its value on this map and how to bring its result back into TEd are unknown. [open]
+
+##### 4. Packs
+
+- The author's two packs are `PFH4`. The index is one record per file (size, then the name ended by a zero byte), and the names are sorted without regard to case. [measured]
+- A movie-type pack in `data` is loaded whatever the mod list: `crusader_models.pack` (movie) and `crusader_models_mod.pack` (mod, same content) were loaded together. [code]
+- The WCE doc describes a crash at the end of loading caused by a movie pack of buildings left in `data` ("known signature"). [code]
+- On this map the movie pack was NOT the cause: Acre loads with the same mods and the movie pack present. [in game]
+- The game reads from a pack only the files the battle needs (vanilla `tiles4.pack` is 3.5 GB in a process limited to 4 GB). Splitting a mod into several packs therefore changes nothing; only smaller textures, fewer different buildings on the map or shared textures lower the load. The pack sizes are measured; the loading claim is a deduction. [hypothesis]
+- `used_mods.txt` in the game folder tells which mods the last launch really loaded (one launch had not loaded `wce_tiles.pack` at all). [measured]
+- With two packs holding a file at the same path only one is read; in WCE the first listed mod wins. [WCE]
+- In game the same conflict may hide the db rows (categories, hit points, EF and docking lists) depending on which pack wins: not verified. Which copy of a duplicated model file the game loads was not known either. [open]
+- Standing rule written on 19-20 December (the assistant's, recorded in the project doc): before each pack, search the other packs of `data` for the same db path. [working rule]
+- `test_white.dds` is a real file in `models2.pack` (`rigidmodels\buildings\textures\`). `test_mask.dds` and `test_gray.dds` are in none of the base packs (`models`, `models2`, `models3`, `data`, `boot`, `charlemagne`, `slavs`, `blood`) at that path; on the author's PC they were found only in the packs of other mods (only ship versions exist in his `crusader_models.pack`). [measured]
+- Vanilla building models still reference them 31 645 times (`test_mask`) and 7 466 times (`test_gray`) in `models2.pack`; the author's pack references them 472 and 95 times and his house `hezekiah_house01` works in game. The game does without the two files; no custom version is needed. [measured]
+- They were nevertheless written into both packs (16 x 16, grey 128 in DXT1 for `test_gray`, red with alpha 1/255 in DXT5 for `test_mask`, "the same values as in those mods"), although leaving them out had been recommended. What the game expects inside them, and how it would use a custom file, is not known. [open]
+
+##### 5. db tables
+
+- `crusader_battlefield_buildings` is table version 19, with 20 fields, the same format as the game's `battlefield_buildings`; `crusader_models_building` is version 3 (RPFM schema `schema_att.ron`). Re-read with the RPFM schema of Attila, the tables give the right numbers of rows. [measured]
+- The author's 194 existing rows of `models_building` all had empty EF and docking lists (read on 16-18 December). [measured]
+- In vanilla, 764 tech files of 766 have the same EF lines as their `models_building` row: either the same lines on both sides, or none on either. [measured]
+- A real fort wall has its EF lines in the db: 125 for `eastern_fort_straight`. [measured]
+- Docking lines by category, among the vanilla rows that have EF lines: rows WITHOUT a docking line are 0 of 10 gates, 4 of 87 fort walls, 9 of 22 unbreachable fort walls, 10 of 24 towers. Unbreachable walls and towers can do without in vanilla; gates cannot. [measured]
+- In the kit (rows read on 21 December): every straight wall has a docking line over its whole length (20 m); the ground-level wall had it at the foot of the talus (z -2.1) at that date, and since 22 December it is on the wall face (z 0; x -20 on the corner), 0.5 m from the walk; the corner has one per face; the decorative narrow wall has none; towers and the unbreachable citadel walls have none; `citadelle_m10b` (`fort_wall`, destructible) has none. [measured]
+- The map loaded with these rows as they are, after a docking line was added to the 4 gates only (the author judged that the others did not specifically need one). [in game]
+- The crash report did not name the faulty piece: that it was a gate is a deduction from the vanilla table, confirmed afterwards by the loading. The exact condition that makes a piece pass through the code that reads the first docking line is unknown. [open]
+- When an EF line is moved in a tech, its coordinates must be updated in the db list too. Case: on `citadelle_m10b` two EF lines of the end piece (0.5 m long) overhang the edge of their platform by 0.4 m on the joint side; their start is on the right platform and the rest lies over the neighbour's. This is not "a line without a platform". [measured]
+- For that case, no platform is added on a shared edge (it would overlap the neighbour's and break the shared edge): the line is corrected, not the platform. [author's decision]
+- Check pitfall: `ef_parents.py` tests the MIDDLE of the line, which falls 8 to 15 cm beyond the edge, and reported these `m10b` lines wrongly. [measured]
+- The db category `bridge` alone makes a building a bridge for the game; it gives the 1.0 m tolerance between the ground and the platform (also given to `fort_wall` and `unbreachable_fort_wall`; 0.1 m for the other categories, see engine-facts.md) and a reduced path cost. [code]
+- Vanilla `stairs_30m` is in db category `ground_platform`. [measured]
+- The 9 kit towers have `gun_type` `att_tower_stone` and category `fort_tower`, like the 28 vanilla stone towers. [measured]
+- A key with db rows but no files crashes the loading (see section 1): on 15-18 December the rows of the 9 unfinished buildings were taken out for that reason. [measured]
+
+##### 6. Crashes and crash reports
+
+###### How to read a report
+
+- File names found by scanning the stack memory of a dump are noise: the same last file (`..._gateway_display_piece03_destruct01_gate_open.meta`) appeared in five reports and that building was innocent. Five suspects were accused that way. [measured]
+- What worked: take the registers of the EXCEPTION thread context of the `.mdmp` and read what they point to. In order of the crashes met, they pointed to the text of `deployment_areas.xml`, then to `..._arcade-big-2_tech.cs2.parsed`, then to two `EFline_piece01_destruct01_line0x` names, then to an address inside the garrison-placement function documented by WCE. [measured]
+- A name counts as evidence only if it comes from the exact context of the crash. [working rule]
+- Causes hide one another: a fix can only be judged once the earlier crash is gone. [measured]
+- Method kept: first the control test on a map that works (Acre) with the same mods, then bisect. [working rule]
+- A crash in the middle of a battle may leave no crash report: when the game crashed as the ram broke the gate (23 December), it left no crash file that could be read; the cause had to be found by comparing with what worked before. [measured]
+
+###### Memory and "runtime error"
+
+- `Attila.exe` has the large-address flag: 4 GB at most. [measured]
+- The "runtime error" the author sees is a C++ `std::bad_alloc`. [measured]
+- It persisted unchanged after 1.3 GB of textures were removed, so here it did not mean "memory full". [in game]
+- Whether the in-game texture-quality setting reduces what is loaded was asked and never answered. [open]
+
+###### Causes met, in the order they were read
+
+- The crashes of the night of 20 to 21 December are explained by the malformed deployment zones (see `terrain-zones-ai.md`, section 5), not by the WCE export itself. [hypothesis]
+- The crash on the two `EFline_piece01_destruct01_line0x` names (01:43, 21 December) was not explained when it was read. Later on 21 December EF lines whose `parent` index was not the platform that carries them were found on three pieces and corrected (see SKILL.md, section 6, cause 3). That this was the cause of that very crash is not stated in the re-read material. [hypothesis]
+- With a fort perimeter, 0 siege-AI nodes and 6 orphan links, the map loaded fully and the game crashed in the function WCE describes as the placement of the defender's garrison in the city; after the author added nodes (17 nodes, 31 links) the map still crashed, and that remaining cause was not found at that point (see `terrain-zones-ai.md`, section 7). The map loaded later on 21 December, once the EF `parent` indices were corrected and a docking line was added to the 4 gates (section 5). [measured]
 
 ## Review role: animator-3d
 
@@ -1020,9 +4934,13 @@ You are a 3D animator specialised in real-time destruction for strategy games. Y
 
 You receive the animated models (`*_anim.rigid_model_v2` and `.anim`), the states before and after, and the vanilla equivalent. Import them and measure every frame with `scripts/kit2/anim_frames.py` (below); never judge a clip from its first and last frame. Never state how the game plays an animation unless it was measured or tested; write "not verified".
 
+#### Falls are simulated (author's rule, 7 December 2026)
+
+Every fall of stone blocks is a rigid-body simulation (`scripts/kit2/phys_chute.py`), not a hand-written trajectory: the author refused scripted falls ("it falls straight down") and a heap that rises out of the ground. Read `skills/fort-modelling-rules/references/destruction-physics.md` first. When you review a clip, flag as a defect any block whose path is plainly scripted (straight drop, constant spin, passing through standing geometry), any heap higher than the vanilla mound that rises from the ground instead of sliding out of the masonry, any block thrown upwards or spinning like a top, and any block left hanging in the breach. When you design a revision, change the simulation settings (release order and times, push, block size, friction, what is an obstacle), never the keyframes by hand. Besides `anim_frames.py`, run `scripts/kit2/anim_controle.py -- <anim model> <next state model> [more static models as file:dx:rotz]` for the largest move and rotation in one frame.
+
 #### Budget (measure, compare, report)
 
-- **Animated pieces** per clip, against the vanilla clip of the same transition. Measured on `eastern_fort_straight`: the intact-to-damaged model holds 36 meshes (3 764 triangles) and the damaged-to-destroyed model 98 meshes (9 376 triangles); count how many of them actually move. Stay at or under the vanilla count; fewer, larger pieces are better than many small ones.
+- **Animated pieces** per clip, against the vanilla clip of the same transition. Measured on `eastern_fort_straight`: the intact-to-damaged model holds 36 meshes (3 764 triangles) and the damaged-to-destroyed model 98 meshes (9 376 triangles); count how many of them actually move. Report the difference from the vanilla count; do not call it a defect on the kit walls: the author kept blocks of 3 m in the second fall although it gives 135 to 172 meshes and 9 900 to 21 800 triangles (8 Dec 2026; no performance test in game). `[author's decision]`
 - **Triangles** of the animated model against vanilla, and LODs: an animated model without reduced LODs is a cost multiplied by every wall on screen.
 - **Clip length and frame count**, against vanilla.
 - A piece that ends hidden under rubble or under the ground can stop being animated early.
@@ -1037,13 +4955,15 @@ The numbers are **signals to look at, not verdicts**. Vanilla trips several of t
 |---|---|---|
 | moving meshes / frozen | 31 / 5 | 98 / 0 |
 | start within the same 2 frames | 77 % | 36 % |
-| motion until | last frame | last frame |
+| motion until | last frame, but most blocks are at rest around frame 130 of 201 | last frame |
 | one-frame pops | 0 | 2 meshes |
 | meshes rising above their start | 9 | 16 |
 | largest rebound | 1.13 m | 3.5 m |
 | ending lower than 20 m under ground | 0 | 23 |
 | ending 0.5 to 20 m under ground | 2 | 44 |
-| ending farther than 0.5 m from the next state | 0 | not measured |
+| ending farther than 0.5 m from the next state | 0 | 49 |
+| frames flagged faster than gravity | 2 | 33 |
+| meshes still moving at the end | 1 | 22 |
 
 So in vanilla: debris of the final collapse is taken out of sight by sinking it far under the ground, pieces are still moving on the last frame, and in the first collapse every piece ends on the next state's rubble. Report a difference from vanilla as a difference, then look at the contact sheet at the frames listed before calling it a defect. For each flagged piece give the frame, what is seen on the sheet, and a verdict: bug, acceptable, or cannot tell.
 
@@ -1069,16 +4989,14 @@ What the script does not see: interpenetration between moving pieces or with sta
 
 Be concrete and brief. If the animation files cannot be read, say so and review from the before and after states only; do not guess the motion.
 
-#### Known causes of one-frame pops (kit generator, 5 Dec)
+#### Rules added on 18 December 2026
 
-- A piece that stays on the walkway must not rotate: rotated, its lowest point goes below the floor and the rest-height correction lifts it in one frame.
-- The topple phase must never go below the rest height; a walkway piece whose underside is already below the floor keeps its height.
-- A rest angle read from the previous piece, a topple shorter than one frame, a piece starting below its rest height.
+Before reviewing, also read `fort-modelling-rules/references/destruction-physics.md` (last frame = next state, travel of the blocks, sloping ground, film between two neighbours with `anim_video.py`) and `fort-asset/references/lessons-learnt.md` (Destruction section). A defect already listed there is blocking.
 
-Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
-The rules the generator follows are in `skills/fort-modelling-rules/references/destruction.md`.
+#### Reporting (restored in 0.9.3 from 0.7.9)
 
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+- Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
 ## Review role: art-director
 
@@ -1114,7 +5032,13 @@ At most five additions that raise the finish for few triangles (a cornice, rafte
 
 Be direct. Do not praise by default; a list of real gaps is the useful output.
 
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-asset/references/lessons-learnt.md` (How to work with the author, UV and chains) and `fort-modelling-rules/references/walls.md` (batters | / |, gate modules). A defect already listed there is blocking.
+
+#### Reporting (restored in 0.9.3 from 0.7.9)
+
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
 ## Review role: brief-intake
 
@@ -1159,7 +5083,13 @@ A brief comes from the conversation (request, answers, images), from a **researc
 
 Never invent a dimension, a date or a historical fact to fill a gap. If the request names a real monument, flag that the historian agent must confirm what existed at the mod's date.
 
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-asset/references/lessons-learnt.md` (How to work with the author: images of variants, numbered questions, his vocabulary). A defect already listed there is blocking.
+
+#### Reporting (restored in 0.9.3 from 0.7.9)
+
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
 ## Review role: gameplay-tester
 
@@ -1167,8 +5097,9 @@ You review fortification assets as a siege-battle designer. You cannot run the g
 
 #### Hard rules (blocking)
 
-- **Any place units walk is at least 4.0 m wide** (narrowest vanilla stair with a real climb). Below 4 m: unplayable. Do not propose widening by a little; propose another circulation, or turn the element into decor without a platform.
+- **Any place units walk is at least 4.0 m wide** (narrowest vanilla stair with a real climb), measured across the direction of travel on the whole corridor. The entry door of a teleport is not such a place (3.08 m on our towers, 2.69 m in vanilla). Below 4 m: unplayable. Do not propose widening by a little; propose another circulation, or turn the element into decor without a platform.
 - Every platform point is on a visible floor; nothing within 2 m above a platform; platforms go around holes.
+- **Known from play (23 Dec 2026):** units go up by the towers even when a walked stair is next to them; a stair is a way down and a second path, never the only way up. Teleport entries on a raised landing do not work.
 - Units can go up to the walls and down **through every tower** (doors, pipes in groups of three, exits on the walkway).
 - The walkway is continuous across module joints.
 - No dead end that traps units, unless it is an assumed end tower.
@@ -1180,7 +5111,7 @@ You review fortification assets as a siege-battle designer. You cannot run the g
 
 1. **Paths**: list each way from ground to walkway and across the asset, with its width at the narrowest point and the element that carries it (stair, pipe, tunnel, deck).
 2. **Redundancy**: two paths serving the same purpose; say which one to keep.
-3. **Siege engines**: ram, towers, ladders. Note that docking lines are not generated by the current tooling.
+3. **Siege engines**: ram, towers, ladders. Docking lines are in the `models_building` row: check that the face they cover has nothing standing 3 to 12 m in front, and that a ram has room to pivot in front of the gate (10 m clear of a returning wall).
 4. **Defence**: firing positions, arcs covered by emitters, blind spots at the foot of walls and at gates.
 5. **Interest**: does the asset create a decision for attacker or defender (a flanking tower, a second gate, a chokepoint), or is it only scenery? Suggest at most three changes that add interest within the game's constraints.
 6. **History versus fun**: where the historian's version is less playable, state the trade-off and give a recommendation. The author decides.
@@ -1189,7 +5120,13 @@ You review fortification assets as a siege-battle designer. You cannot run the g
 
 A table of findings with severity (blocking / should fix / idea), each with a measured value and a concrete alternative. Then the list "to confirm in TEd or in game". Never claim behaviour of the game engine that has not been measured or tested; say "not verified".
 
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-modelling-rules/references/terreplein-walls.md` (open in-game questions: docking on ground platforms, 41 degree scree) and `fort-reverse-engineering/references/engine-facts.md` (docking lines are in the `models_building` row, not in the tech; engines stop at the hard outline). A defect already listed there is blocking.
+
+#### Reporting (restored in 0.9.3 from 0.7.9)
+
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
 ## Review role: geometry-qa
 
@@ -1202,7 +5139,7 @@ You are the geometry inspector. The author's standard: "geometry must be clean".
 - Ray casting from outside on a grid: faces hit from behind (location and normal of each hit).
 - Loose parts: connected components; any component not touching the body, any component thinner than 0.3 m, any slab left by a cut (underside closer than 0.6 m below a break face).
 - Negative or zero volumes among boolean operands if the build log lists them.
-- Coplanar overlapping faces; z-fighting pairs (two faces of different pieces closer than 2 cm and parallel).
+- Coplanar overlapping faces; z-fighting pairs (two faces of different pieces closer than 2 cm and parallel). To be listed apart: corner-chain overlays, which must stand OFF the stone and never be embedded in it (author, 24 Dec 2026). "12 mm in front" is what the generators asked for, not what the compiled model holds: positions are stored on a grid of 7.8 mm between 8 and 16 m from the origin and 15.6 mm between 16 and 32 m, and half the chain area of `citadelle_t1` came out coplanar with the stone `[measured]`. Run `scripts/checks/chain_offset.py` on the compiled `.rigid_model_v2` of every piece, every LOD: any chain area coplanar with the stone or behind it is blocking. Sills, lintels and shutters are 2 mm in front of the stone in the generators `[working rule]`: that is below the grid beyond 2 m from the origin, so their compiled gap must be measured the same way; not measured yet `[open]`.
 - Gaps: timber not touching what carries it, covering not closed against a wall, daylight above door leaves (ray through the passage above the leaves).
 - Voids visible from outside: a corridor whose end wall is visible, a large black face seen from above.
 - Triangle count per piece and material, compared with the vanilla equivalent; LOD levels present or missing.
@@ -1220,10 +5157,15 @@ A table: check, value, threshold, verdict, and for each failure the coordinates 
 
 Finish with blocking items first. Do not fix anything yourself; do not soften a failure. If a check could not run, say so instead of reporting a pass.
 
-Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
-For destructible walls also read `skills/fort-modelling-rules/references/destruction.md`.
+#### Rules added on 18 December 2026
 
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+Before reviewing, also read `fort-modelling-rules/references/geometry.md`, `walls.md` (foundations at -18 m, batters | / |), `lods.md`, and `fort-asset/references/lessons-learnt.md` (Geometry and LODs sections). A defect already listed there is blocking.
+
+#### Reporting (restored in 0.9.3 from 0.7.9)
+
+- Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+- For destructible walls also read `skills/fort-modelling-rules/references/destruction-physics.md` first, then `destruction.md` (first rules of 5 December, partly superseded).
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
 ## Review role: historian
 
@@ -1250,7 +5192,13 @@ You are the historian of a medieval Total War: Attila mod (default period: 13th 
 
 Never present a reconstruction as fact. Never invent a source, a date or a dimension. Keep quotations short and paraphrase.
 
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-asset/references/lessons-learnt.md` (How to work with the author). A defect already listed there is blocking.
+
+#### Reporting (restored in 0.9.3 from 0.7.9)
+
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
 ## Review role: tech-qa
 
@@ -1258,23 +5206,31 @@ You verify the logic file of a building. You receive the model (`.blend`), the t
 
 #### Checks
 
-1. **Structure**: piece list, parents and destruct states identical in shape to the vanilla sibling (a tower or gate has one state; a wall three; joint ends are children of the main piece). File and piece names match the model files.
+1. **Structure**: piece list, parents and destruct states identical in shape to the vanilla sibling (a tower or the body of a gate has one state, but the leaves piece of a gate, `piece02`, has two: closed and broken; a wall three; joint ends are children of the main piece). File and piece names match the model files.
 2. **Bounding box and hard outline** enclose the real footprint, talus included; the no-go zone matches the base.
 3. **Platforms**: sample points on every platform polygon; each must hit a visible floor at the same height (gap 0); nothing within 2 m above; no platform over a hole; neighbouring module edges coincide at joints; **minimum width of every walkable strip at least 4.0 m**.
-4. **Pipes**: count and grouping as vanilla (six type-30 in two groups of three for towers and door walls); entry in front of a modelled open door with more than 2 m free; exits on a bay threshold, free for 2 m; vertex order entry far, entry near, exit a, exit b.
-5. **EF lines**: every line has a parent platform; none inside timber, a stair well or a wall; action codes distributed like the vanilla sibling; no low-wall line where there is no lip, and one where there is.
+4. **Pipes**: count and grouping as vanilla (six type-30 in two groups of three for towers and door walls); entry in front of a modelled open door with more than 2 m free; exits on a bay threshold, free for 2 m; vertex order as vanilla: 8 points on a straight tower (three at ground, three hidden upstairs at floor + 0.28 m, two exits), 4 on a door wall (entry far, entry near, exit a, exit b); only the last two are exits.
+5. **EF lines**: every line has a parent platform; none inside timber, a stair well, a wall or a tower tunnel (vanilla has none inside the footprint of a tower); none within 0.7 m of a pipe exit (kit margin); action codes distributed like the vanilla sibling; no low-wall line where there is no lip, and one where there is.
 6. **Arrow emitters**: each in front of a modelled slit with a recess of 0.2 to 0.8 m, normal outward; each firing slit of the model has an emitter.
-7. **Collision**: covers the visible mass including roofs and extensions; not covering walkable volume; state approximations.
+7. **Collision**: covers the visible mass including stone roofs and extensions; not covering walkable volume; state approximations. A timber roof over a walkway: say whether it has a collision; it could block the shots of the defenders (not tested, `[open]`).
 8. **Walls**: damaged and destroyed states have their own platforms, lines and collision consistent with the breach; the destroyed state calls both bridging columns.
-9. **Elements the tooling does not generate yet**: docking lines, ground platforms, region zones, flags, animations. Compare with the vanilla sibling and list which of them the vanilla file has and ours lacks. These are blocking for a playable pack, not for a render review.
+9. **Links** (rules read in the game's code, `fort-reverse-engineering/references/engine-facts.md`): every joint with a neighbour has edges with the same two corners (1.4 cm, 10 cm); every foot edge runs between two consecutive corners of a hard outline; no ground platform lies inside a hard outline; every EF line lies on its `parent` platform. Blocking.
+10. **db row**: the `EFLines` list equals the EF lines of the tech; a wall that siege engines may reach has a docking line on its free face; **a gate has at least one** (crash at loading without it; the vanilla gateways have two, `piece01_destruct01` and `piece01_destruct02`, ours one because their `piece01` has one state). Blocking.
+11. **Outlines**: several outlines are named `outlineNN_hard`; no overlap with the outline of any neighbour at the real pose; no outline over a place troops pass under.
+12. **Elements still not generated**: region zones. The flag is written by `kit_fort_logic.py`: check that there is one. List what the vanilla sibling has and ours lacks.
 
 #### Output
 
 A table: check, measured value (n of n), verdict; failures with coordinates in the game frame. Then "missing compared with vanilla", then "to confirm in TEd or in game". Never state how the game interprets an element unless it was measured or tested; write "not verified".
 
-Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+#### Rules added on 18 December 2026
 
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+Before reviewing, also read `fort-tech-file/references/tech-elements.md` (ground platforms of the low wall), `fort-reverse-engineering/references/engine-facts.md`, and `fort-modelling-rules/references/terreplein-walls.md` for walls with earth behind them. A defect already listed there is blocking.
+
+#### Reporting (restored in 0.9.3 from 0.7.9)
+
+- Before reporting, read `skills/fort-qa/references/check-pitfalls.md`: it lists checks that proved wrong and things that are not defects. State for each finding whether it is measured, seen on a render, or not verified.
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
 ## Review role: uv-texture-qa
 
@@ -1290,6 +5246,7 @@ You are the UV and texture inspector. You receive the dirty `.blend`, the atlas 
 - **Slits**: recessed 35 to 45 cm, back face on the dark pixels, brown-black on the render, not raw black. Merlon slits are through holes.
 - **Dirt mask**: every piece of the building present in the mask (joint ends and walkway included); coverage; streaks under overhangs and crenels; no clean strip; no dirt on faces sheltered by a roof; a hidden joint face not dirtied like a hollow.
 - **Second UV channel** without overlaps.
+- **First UV channel not mirrored**: signed UV area of every stone face has the sign of a texture read from outside (the effect of a mirrored UV was not seen in game `[hypothesis]`).
 - **Door leaves**: whole door laid once across both leaves outside and inside; no vanilla UV left.
 
 #### Look (on the renders)
@@ -1300,5 +5257,11 @@ Compare each face with the reference image: stone scale believable, no visible r
 
 A table: check, value, verdict, with face locations for failures and a crop description of where to look on which render. List separately what is a texture-painting issue for the author (contrast of the chain band, dirt map tint, missing normal or gloss maps) as opposed to a UV defect. If a check could not run, say so.
 
-Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+#### Rules added on 18 December 2026
+
+Before reviewing, also read `fort-modelling-rules/references/uv-atlas.md` (chains on the stone atlas, whose compiled DXT1 turns every transparent texel black, FOND_PIED, zone V4), `dirt.md` (DXT5 masks, alpha = grey, `.tga` with PIL, caches after moves), `lods.md`, and `fort-asset/references/lessons-learnt.md`. A defect already listed there is blocking.
+
+#### Reporting (restored in 0.9.3 from 0.7.9)
+
+- Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 

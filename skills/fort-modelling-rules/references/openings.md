@@ -21,7 +21,7 @@ Each firing slit matches one arrow emitter of the tech file and the reverse. Whe
 
 - Slits of towers, gatehouses, brattices and niches are **recessed 35 to 45 cm and darkened**. The tone is brown-black, not raw black, to suggest the inside of the tower.
 - Small slits of rampart merlons are **real through holes**, not darkened.
-- Do not add a black patch to the atlas. The back face of the recess has its UV folded onto transparent pixels of the chain band (their colour is black and the stone material ignores alpha); the dirt mask adds about 60 percent dirt, which gives the brown. Not verified in game: it holds only if the DDS export keeps that black under the alpha.
+- Do not add a black patch to the atlas. The back faces of the recess have their UV folded onto ONE transparent texel of the chain band, (U 0.4844 ; V 0.9473) in the model file (V counted from the top of the image). Measured on 24 Dec 2026 on the installed files: 142 to 299 such triangles per building (kit tower, corner tower, `t1`, `t3`, Damascus gate), and that texel is black and transparent in the three compiled atlases (pack source, backup of 14 Dec, `working_data`) `[measured]`. The stone material shows the black; the dirt mask adds about 60 percent dirt, which gives the brown. The `.tga` of 18 December that fills those texels with masonry (`Textures/a_traiter/corrige_pour_bob`) was never compiled; compiled the same way it would still give black there, since its alpha is still 0 (`fort-asset/references/findings-december-2026.md`, section 16). If band P9 is ever repainted, keep that texel transparent or black, and re-read it in the compiled `.dds`.
 - A slit never crosses a string course or a cornice.
 
 ## Doors and stairs seen through openings

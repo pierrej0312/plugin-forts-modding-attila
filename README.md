@@ -6,7 +6,9 @@ It packages what was learned while building the MK1212 Jerusalem wall kit: the m
 
 The goal is that another dev of the mod gets the same level of quality on another city (Damascus, Aleppo, Cairo, Krak des Chevaliers) in one or two prompts. Textures and atlases are still painted by hand; the modelling and logic rules live here.
 
-> **Status: v0.1, nothing tested in game yet.** The plugin reliably produces rule-compliant LOD 0 models with UVs, dirt masks and test tech files, judged on Blender renders and scripted checks. LODs, rmv2 export of the rebuilt models, door animations, docking lines and the final pack folder are not done. See `skills/fort-asset/references/status.md`.
+> **Status: v0.9.0 (23 December 2026). The Jerusalem kit and citadel are packed and played in game since 21 December; what works, what failed and what is open is in `skills/fort-asset/references/status.md`, last section.** The paragraph below describes v0.1 and is kept for the record.
+>
+> *v0.1:* The plugin reliably produces rule-compliant LOD 0 models with UVs, dirt masks and test tech files, judged on Blender renders and scripted checks. LODs, rmv2 export of the rebuilt models, door animations, docking lines and the final pack folder are not done. See `skills/fort-asset/references/status.md`.
 
 ## What is inside
 
@@ -21,6 +23,7 @@ The goal is that another dev of the mod gets the same level of quality on anothe
 | `fort-tech-file` | Platforms, pipes, EF lines, arrow emitters, hard outline, collision, destruction states |
 | `fort-reverse-engineering` | How to extract and measure vanilla buildings before designing |
 | `fort-qa` | The quality gate: scripted checks, review agents, delivery report |
+| `fort-siege-map` | Placing the kit on a siege map and making it load and play: TEd coordinates, gates on the grid, wall zones, Lite Building zone, slopes, crashes at loading, checks on the compiled tile |
 
 ### Agents
 
@@ -49,7 +52,7 @@ The reference implementation used for the Jerusalem kit (Blender 4.3 Python).
 | `atlas/` | Layout of the MK1212 stone atlas (zones P1 to P9) |
 | `kit2/archive/` | Earlier versions kept for comparison |
 
-Known debt: these scripts still contain absolute paths of the workstation they were written on and the Jerusalem kit keys. They show how each rule is implemented; they are not yet a parametrised tool. Comments are in French.
+Known debt: these scripts still contain absolute paths of the workstation they were written on and the Jerusalem kit keys. They show how each rule is implemented; they are not yet a parametrised tool. The older scripts have French comments, messages and report keys: the author asked (5 Dec 2026) for them to be translated after the gates and the final renders; identifiers stay (see Languages).
 
 ## Requirements
 
@@ -111,8 +114,8 @@ The `fort-asset` skill then runs the brief gate, the history and gameplay opinio
 
 When a model is corrected after feedback, add the rule to the relevant reference file with the date and the example, and update `status.md`. Keep old script versions in `archive/`.
 
-## Languages
+## Languages (restored in 0.9.3 from 0.7.9)
 
-The plugin is written in English and works in any language the assistant speaks: it answers in the language you write in, and writes documents in the language chosen at setup. The pipeline scripts under `scripts/` still have French comments, messages and report keys (known debt, like the absolute paths); identifiers are never translated.
+The plugin is written in English and works in any language the assistant speaks: it answers in the language you write in, and writes documents in the language chosen at setup (`doc_language`). The older pipeline scripts under `scripts/` still have French comments, messages and report keys (known debt, like the absolute paths); identifiers are never translated.
 
-Author decision of 5 Dec 2026: every `.md` and `.py` file of this plugin is written in English (new scripts from now on; the existing French scripts are translated after the gates and final renders: comments, docstrings, messages and report keys, not identifiers). The author's own rule documents on his PC and in his Project stay in French. With the author, explain and ask in French.
+Author decision of 5 Dec 2026: every `.md` and `.py` file of this plugin is written in English (new scripts from now on; the existing French scripts are translated after the gates and final renders: comments, docstrings, messages and report keys, not identifiers; this translation had not been done on 24 December 2026). The author's own rule documents on his PC and in his Project stay in French. With the author, explain and ask in French.

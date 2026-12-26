@@ -35,9 +35,10 @@ For each tool, test that it runs and record its path and version. If one is miss
 
 | Tool | Needed for | Check |
 |---|---|---|
-| Blender 4.3 | building, baking dirt, rendering | run it headless with `--version`; delivered `.blend` files are 4.3 |
+| Blender 4.3 | building, baking dirt, rendering | run it headless with `--version`; delivered `.blend` files are 4.3: a file saved by Blender 5 crashes 4.3. Convert by saving in 4.5 LTS, then in 4.3, engine `BLENDER_EEVEE_NEXT`; the first bytes must read `BLENDER-v403` |
 | Python 3 with numpy and Pillow | scripts outside Blender, render sheets | import test |
-| rmv2 import/export add-on for Blender | reading vanilla models, exporting ours | import test inside Blender's Python; not bundled with the plugin |
+| rmv2 import/export add-on for Blender | reading vanilla models, exporting ours (`.rigid_model_v2`, `.anim`; it writes neither `_tech.cs2.parsed` nor `.cs2`: the tech is written by `scripts/tech/cs2rw.py`) | import test inside Blender's Python; not bundled with the plugin |
+| WCE (read only) | checking platforms and tiles | compiled `wce.exe`, folder copied out of `Program Files`, RPFM schemas installed (Help > Update Manager); its source is not needed |
 | A pack tool able to read Attila packs | extracting vanilla files, building the mod pack | ask which one the user uses and where |
 | An image editor | atlases and textures are painted by the author | nothing to check |
 
@@ -65,6 +66,7 @@ Do not move the user's existing files into this layout without asking. Record th
 ```json
 {
   "mod": "", "key_prefix": "",
+  "doc_language": "",
   "game_dir": "", "data_dir": "", "assembly_kit_dir": "",
   "work_dir": "",
   "research_dir": "", "atlas_dirs": [], "texture_dirs": [],
@@ -81,6 +83,6 @@ Leave a value empty rather than guessing it, and list the empty ones in the repo
 
 State what was found, what was created, what is missing and blocks which step (no Assembly Kit: no TEd test; no pack tool: no vanilla extraction; no atlases: renders without textures). Then offer the next step: start a research dossier for a city, or brief a first asset.
 
-## Language
+## Language (restored in 0.9.3 from 0.7.9)
 
-Ask which language the written deliverables should use (rule documents, audit reports, texture briefs) and record it as `doc_language` in `forts-workspace.json`. Conversation always follows the language the user writes in. Identifiers, file names and script options are never translated. The scripts under `scripts/` have French comments and report keys: explain and translate them in the answer for users who do not read French.
+Ask which language the written deliverables should use (rule documents, audit reports, texture briefs) and record it as `doc_language` in `forts-workspace.json`. Conversation always follows the language the user writes in. Identifiers, file names and script options are never translated. The older scripts under `scripts/` have French comments and report keys: explain and translate them in the answer for users who do not read French.
