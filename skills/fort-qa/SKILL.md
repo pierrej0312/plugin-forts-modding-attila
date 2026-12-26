@@ -36,6 +36,9 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | EF lines on their `parent` platform | all | `ef_parents.py` (control mode) |
 | `models_building` lists against the tech | EF equal; at least one docking line on every gate (vanilla gateways have two, ours one) and one on every wall face meant for siege engines | compare the json list with the tech |
 | Hard outline against the outlines of every neighbour at the real pose | shared corners or a clear gap; 0 m2 of overlap | plan check, body outlines included |
+| Fire emitter lists (`vfx_att`, `vfx2_att`) against the collision mesh of their state | 0 number at or beyond the face count, one list per emitter | `vfxcheck.py` (`all` for the whole pack) |
+| Collision meshes: vertex numbers, edges, neighbour faces | 0 fault | `collcheck.py` |
+| Gates: width between the hard outlines in front of the leaves | at least 10.5 m to the front of the building | tech dump |
 | UVs of the exported file, every LOD, triangle by triangle | 0 collapsed, 0 zero-area, stretch listed | `controle_lods_uv_rmv2.py` |
 | Triangles at LOD 0 | same order as the vanilla equivalent | triangle count |
 | Wall, damaged state: void under joint ends | 0 m | `mesure2.py` |

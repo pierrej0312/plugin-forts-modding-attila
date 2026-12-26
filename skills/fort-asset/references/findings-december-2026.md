@@ -420,3 +420,13 @@ All five are composed from the compiled kit straight, like the corners: a real r
 - The scree added at the bend is smoother than the mound (seen on the city side of the destroyed re-entrant corner).
 - The terre-plein corner (20 Dec) is still on the first method.
 - Films exist for `angled_joiner` and `internal_angled_to_grid_joiner` only; no textured render.
+
+## 21. First battle with the new pieces: crash on fire lists, rams and gate passages, 26 December 2026
+
+- Map regenerated with the kit pieces in place of the vanilla ones (5 `angled_joiner`, 3 `external_grid_to_angled_joiner`, 2 `internal_angled_to_grid_joiner`, 1 `internal_corner`, 6 + 4 stepped bastions, 5 `straight_stairs_door`): same position, rotation and height as the vanilla piece each replaced; walkway edges shared with both neighbours (8.5 m) except at the ends of sections. [measured on the compiled tile]
+- Crash a few seconds after the assault order: see `fort-tech-file/references/tech-elements.md`, "Fire emitters and their face lists". Three tech files corrected, installed in `final_mod` and both packs; no crash since. [in game]
+- Rams not moving towards `gatehouse` and `gate_damascus`: see the same file, "Passage in front of the gate leaves". Corrected; every gate destroyed by rams. [in game]
+- Checked and found sound that day: db rows of the 223 kit keys of the map, files of every replaced piece in the pack, docking lines (equal to the roman vanilla rows), 796 collision meshes.
+- `gate_damascus` is 56 m long on its diagonal. On the 10 m grid, an `angled_joiner` at TEd (780 ; 1480) and an `external_grid_to_angled_joiner` at (860 ; 1540) end 24.14 m from its centre: each overlaps the gate by 3.86 m, and the gate shares no walkway edge with anything (before them: a 4.43 m hole to the straight at 780 ; 1480). Not corrected; shortened variants proposed, not built.
+- The author reported crashes as attacker before these pieces were on the map; no dump of those exists, their cause is not known.
+- Not reported yet: siege towers on the 45 degree pieces, corners and bastions; destruction of the new pieces.

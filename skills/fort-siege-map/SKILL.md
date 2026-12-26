@@ -75,6 +75,7 @@ Run them on `working_data/.../battlefield/` after each regeneration and give the
 | Outlines crossing a bridge axis or a gate passage | 0 |
 | Terrain at each stair foot and gate passage against the platform | within the category tolerance |
 | Every building key of the map | db rows AND files in a loaded pack |
+| Fire lists of every tech of the map (`vfxcheck.py`) | 0 number beyond the collision mesh: one such building on the map crashes every assault |
 | WCE, Problems > Check platforms | **count the blue joints: one per pair of walkways that must meet.** "No orange" proves nothing: WCE reports a gap only between 3 cm and 0.75 m, so two aligned edges at 0 cm with different corners get neither colour and are not linked (the gatehouse). It checks only categories containing fort, wall, gate or tower, and it also checks hidden layers set to "Export" (63 of 70 problems came from a hidden helper layer). WCE re-reads the packs only when it starts |
 | Compiled `deployment_areas.xml` | each alliance has at least one additive polygon; no zone holds only subtractive polygons (two TEd groups with the same name look like one, BOB makes one zone per group) |
 | Other packs of `data` | no db table at the same path as ours |

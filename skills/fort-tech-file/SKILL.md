@@ -29,6 +29,8 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 16. **Several outlines** in one piece: `outline01_hard`, `outline02_hard`. No `ground_ad` across an open passage through a wall-category block.
 17. **Neighbours**: the hard outline of a custom piece is checked against the outlines of every neighbour at its real pose: shared corners or a clear gap, 0 m2 of overlap.
 18. **A place under which troops pass** (a sabat, a market dome, an awning) has no hard outline and no no-go ring over the passage.
+19. **Fire emitters**: every number of `vfx_att` / `vfx2_att` is a face of the collision mesh of its state. Rebuild the lists whenever the collision mesh changes; a number beyond the face count crashes the game when the building burns (`scripts/checks/vfxcheck.py all` must report 0). [in game, 26 Dec]
+20. **Gates**: at least 10.5 m between the two hard outlines in front of the leaves, as far as the front of the building; with 9 m the ram does not move. [in game, 26 Dec]
 
 ## Tools
 

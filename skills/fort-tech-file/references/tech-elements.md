@@ -132,3 +132,19 @@ Shared helpers: `scripts/kit2/tech_common.py`.
 - **Smoke anchors and torches on every main piece**, every collision face attached to the nearest anchor (`smoke`, `attach`, `torch`); joint pieces copied from the 20 m wall need their anchor moved to the real joint (`cap_vfx`).
 - **Pipes**: first point 1 m outside the hard outline, second 1 m inside (vanilla); ours were 0.5 m outside and on the edge.
 - **Standing lines (action 3) where there is no lip**: low-wall actions (18 to 21) in front of a crenel that goes down to the floor face nothing.
+
+## Fire emitters and their face lists (26 Dec 2026: crash in battle, fixed, confirmed in game)
+
+- Each destruct state has fire emitters (`vfx`, and `vfx2` on gates) and, for each emitter, a list of numbers (`vfx_att`, `vfx2_att`). **Each number is a face of the collision mesh of that state.** On `roman_fort_gateway_e` the lists of a state share out its faces (piece04: 32 faces, two lists of 19 and 13). On a gate piece the lists point into the gate collisions (closed, ajar). [measured]
+- A number at or beyond the face count crashes the game when the building catches fire: access violation in `Empire.Retail.dll` + 0x1829491 (game 1.6.0), in the function that switches burning faces on and off and sums their area. It does not check the number before reading the face. The crash came a few seconds after the assault order, with no crash report. [measured on the dump] [in game]
+- Cause on our side: the two stepped bastions kept the vanilla lists (numbers up to 292) on a collision mesh of 188 faces; `citadelle_m6b` state 3 had numbers up to 35 for 8 faces.
+- **Rule: whenever a collision mesh is rebuilt, rebuild the face lists of its emitters.** `scripts/checks/vfxfix.py` gives each face to the emitter nearest to its centre. `scripts/checks/vfxcheck.py` (argument `all` for the whole pack) must report 0 before any pack is built.
+- Collision face on disk, 81 bytes: u32 number, u8 0, 3 x u32 vertices, then 3 edges of 5 x u32 (vertex a, vertex b, own face, edge rank 0 to 2, neighbour face or 0xFFFFFFFF), then u32 0. In memory a face takes 88 bytes. `scripts/checks/collcheck.py` checks numbers, edges and neighbours. [measured]
+
+## Passage in front of the gate leaves (26 Dec 2026, confirmed in game)
+
+- The ram goes to the docking line of the gate (0.25 m wide, 1 m in front of the leaves) between the two hard outlines of the building.
+- Measured: vanilla gateways leave 10.2 m between the hard outlines at 1.5 m in front of the line and are open beyond 3 m; our `gateway` leaves 10.54 m (x = +-5.27) from 0.6 m to 3.6 m in front of the line. The ram reached it (23 Dec).
+- `gatehouse` (9 m wide over 7.1 m) and `gate_damascus` (9 m over 3.5 m, then a funnel): the ram did not move. With the hard outlines and their no-go polygons opened to x = +-5.27 up to z = -0.1 (`scripts/kit2/oneoff/couloir_portes.py`), the rams destroyed every gate. [in game]
+- **Rule: at least 10.5 m between the hard outlines from the front of the building to 0.6 m before the leaves.** The outline may enter the visible masonry (0.77 m each side here). The smallest width the game accepts is not known: 9 m fails, 10.54 m works.
+- A changed hard outline needs the packs rebuilt and the map regenerated. The kit pieces are not in `assembly_kit/working_data`: TEd and BOB read them from the packs.

@@ -32,7 +32,7 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.9.11. The first battles on the Jerusalem map took place on 19 to 23 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+Version 0.9.12. The first battles on the Jerusalem map took place on 19 to 23 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
 #### Language (restored in 0.9.3 from 0.7.9)
 
@@ -1471,6 +1471,16 @@ All five are composed from the compiled kit straight, like the corners: a real r
 - The terre-plein corner (20 Dec) is still on the first method.
 - Films exist for `angled_joiner` and `internal_angled_to_grid_joiner` only; no textured render.
 
+##### 21. First battle with the new pieces: crash on fire lists, rams and gate passages, 26 December 2026
+
+- Map regenerated with the kit pieces in place of the vanilla ones (5 `angled_joiner`, 3 `external_grid_to_angled_joiner`, 2 `internal_angled_to_grid_joiner`, 1 `internal_corner`, 6 + 4 stepped bastions, 5 `straight_stairs_door`): same position, rotation and height as the vanilla piece each replaced; walkway edges shared with both neighbours (8.5 m) except at the ends of sections. [measured on the compiled tile]
+- Crash a few seconds after the assault order: see `fort-tech-file/references/tech-elements.md`, "Fire emitters and their face lists". Three tech files corrected, installed in `final_mod` and both packs; no crash since. [in game]
+- Rams not moving towards `gatehouse` and `gate_damascus`: see the same file, "Passage in front of the gate leaves". Corrected; every gate destroyed by rams. [in game]
+- Checked and found sound that day: db rows of the 223 kit keys of the map, files of every replaced piece in the pack, docking lines (equal to the roman vanilla rows), 796 collision meshes.
+- `gate_damascus` is 56 m long on its diagonal. On the 10 m grid, an `angled_joiner` at TEd (780 ; 1480) and an `external_grid_to_angled_joiner` at (860 ; 1540) end 24.14 m from its centre: each overlaps the gate by 3.86 m, and the gate shares no walkway edge with anything (before them: a 4.43 m hole to the straight at 780 ; 1480). Not corrected; shortened variants proposed, not built.
+- The author reported crashes as attacker before these pieces were on the map; no dump of those exists, their cause is not known.
+- Not reported yet: siege towers on the 45 degree pieces, corners and bastions; destruction of the new pieces.
+
 ### Reference: fort-asset/lessons-learnt.md
 
 #### Lessons learnt on the MK1212 Jerusalem kit (3 to 23 December 2026)
@@ -1598,6 +1608,10 @@ Each entry: what was first done or believed → what had to be done, and the rul
 | The second falls of the first corners had 132 and 150 bones; nobody had counted the vanilla ones (24 Dec) | Vanilla: 30 on `angled_joiner`, 53 on the straight, 63 to 74 on the joiners, 100 at most | Count meshes, bones and triangles against the vanilla file of the same piece before delivering a fall (the rule was already in destruction-physics.md) |
 | A new check of the falls gave 10 % of differing cells on a composed piece; it looked like a defect of the composition (24 Dec) | Run on the kit straight itself, the same check gave 10.1 %: its own second fall starts without the walkway floor on 17 of 20 m | Run a new check on the reference object first; a figure means something only beside the reference's |
 | The fallen blocks of a damaged state were first taken from the straight's static model and cut again on the mitre; the fall's own blocks were cut at their start pose: the two did not match at the change of state | Baking the fall's blocks at its last frame gives the damaged state its blocks: 0.2 to 0.6 % of cells differ instead of 5 % | What a state shows after a fall is taken from the last frame of that fall, not rebuilt another way |
+| The stepped bastions kept the fire lists (`vfx_att`) of the vanilla tech while their collision mesh was rebuilt smaller (24 Dec); the game crashed a few seconds into every assault once they stood on the map (26 Dec) | A list number is a face of the collision mesh; beyond the face count the game reads outside the mesh | Run `vfxcheck.py all` before every pack; rebuild the lists with the collision mesh |
+| The crash left no report and the first static checks found nothing (26 Dec) | The Windows event gave module and offset; ProcDump (`procdump -e -w attila.exe <folder>`) gave a dump; the disassembly at the offset showed 88-byte faces and lists of u16, which pointed to `vfx_att` | When the game leaves no trace: Event Viewer for the offset, ProcDump for the dump, `scripts/pack_map/mdmp.py` to read registers and stack, objdump on the dll |
+| I gave a `procdump.exe` command as if the tool were on the PC (26 Dec) | It is not part of Windows | Give the download and the full path with any tool that is not installed |
+| Two gates had a 9 m passage between hard outlines, 3.5 and 7.1 m deep; rams did not move (26 Dec) | Vanilla and our working gateway leave 10.2 to 10.5 m | Compare the hard outline in front of the leaves with a gate where the ram works before delivering a gate |
 
 ### Reference: fort-asset/open-questions-22-nov-15-dec-2026.md
 
@@ -2052,6 +2066,8 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 **0.9.10 (24 Dec):** the two 90 degree corners of the kit (`external_corner`, `internal_corner`) are finished with three states, as vanilla, and installed in `final_mod` and in the two crusader packs on the author's yes; not seen in TEd, not tested in game. Vanilla angled walls read (3 states, `roman_` columns, `ground_ad`). New scripts: `kit2/coin_etats.py`, `tech_coin.py`, `refait_biais.sh`. The terre-plein corner installed on 20 Dec very probably has two of the defects corrected here (groups crossing the diagonal, corner stumps vanishing at the end of the second fall): not checked, not redone. Next: the five 45 degree pieces. See `findings-december-2026.md`, section 19.
 
 **0.9.11 (25 Dec):** the five 45 degree pieces (`angled_joiner` and the four joiners) are finished with three states and installed in `final_mod` and in the two crusader packs on the author's yes; the two 90 degree corners were redone the same way and replaced on his yes. Not seen in TEd, not tested in game. New general composer `scripts/kit2/b45/` (arms of the compiled straight, clipped and capped blocks, blended rubble, bones merged to 88) and checks without Blender (`cmp45.py`, `plat45.py`), each run first on the kit straight as a reference. Vanilla read: docking lines of two-pan pieces are one 0.25 m segment per pan (in the `models_building` row), second falls have 30 to 100 bones, columns only at the free ends. Correction: the docking lines given to the first corners were a working rule of ours, not vanilla. Found on the installed kit straight: walkway floor missing at the start of its second fall. See `findings-december-2026.md`, section 20.
+
+**0.9.12 (26 Dec):** first battle on the map with the kit pieces replacing the vanilla ones. A crash at every assault came from fire lists pointing outside the collision mesh (stepped bastions, `citadelle_m6b` state 3): corrected, checked on the 446 tech files of the pack, no crash since. Rams did not move towards `gatehouse` and `gate_damascus`: passage between hard outlines widened from 9 to 10.54 m, every gate destroyed by rams. Five tech files installed in `final_mod` and both packs. Open: the two pieces overlapping `gate_damascus` by 3.86 m; siege towers on the new pieces and their destruction not reported yet.
 
 ### Reference: fort-asset/working-models-layout.md
 
@@ -3259,6 +3275,8 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 16. **Several outlines** in one piece: `outline01_hard`, `outline02_hard`. No `ground_ad` across an open passage through a wall-category block.
 17. **Neighbours**: the hard outline of a custom piece is checked against the outlines of every neighbour at its real pose: shared corners or a clear gap, 0 m2 of overlap.
 18. **A place under which troops pass** (a sabat, a market dome, an awning) has no hard outline and no no-go ring over the passage.
+19. **Fire emitters**: every number of `vfx_att` / `vfx2_att` is a face of the collision mesh of its state. Rebuild the lists whenever the collision mesh changes; a number beyond the face count crashes the game when the building burns (`scripts/checks/vfxcheck.py all` must report 0). [in game, 26 Dec]
+20. **Gates**: at least 10.5 m between the two hard outlines in front of the leaves, as far as the front of the building; with 9 m the ram does not move. [in game, 26 Dec]
 
 #### Tools
 
@@ -3410,6 +3428,22 @@ Shared helpers: `scripts/kit2/tech_common.py`.
 - **Smoke anchors and torches on every main piece**, every collision face attached to the nearest anchor (`smoke`, `attach`, `torch`); joint pieces copied from the 20 m wall need their anchor moved to the real joint (`cap_vfx`).
 - **Pipes**: first point 1 m outside the hard outline, second 1 m inside (vanilla); ours were 0.5 m outside and on the edge.
 - **Standing lines (action 3) where there is no lip**: low-wall actions (18 to 21) in front of a crenel that goes down to the floor face nothing.
+
+##### Fire emitters and their face lists (26 Dec 2026: crash in battle, fixed, confirmed in game)
+
+- Each destruct state has fire emitters (`vfx`, and `vfx2` on gates) and, for each emitter, a list of numbers (`vfx_att`, `vfx2_att`). **Each number is a face of the collision mesh of that state.** On `roman_fort_gateway_e` the lists of a state share out its faces (piece04: 32 faces, two lists of 19 and 13). On a gate piece the lists point into the gate collisions (closed, ajar). [measured]
+- A number at or beyond the face count crashes the game when the building catches fire: access violation in `Empire.Retail.dll` + 0x1829491 (game 1.6.0), in the function that switches burning faces on and off and sums their area. It does not check the number before reading the face. The crash came a few seconds after the assault order, with no crash report. [measured on the dump] [in game]
+- Cause on our side: the two stepped bastions kept the vanilla lists (numbers up to 292) on a collision mesh of 188 faces; `citadelle_m6b` state 3 had numbers up to 35 for 8 faces.
+- **Rule: whenever a collision mesh is rebuilt, rebuild the face lists of its emitters.** `scripts/checks/vfxfix.py` gives each face to the emitter nearest to its centre. `scripts/checks/vfxcheck.py` (argument `all` for the whole pack) must report 0 before any pack is built.
+- Collision face on disk, 81 bytes: u32 number, u8 0, 3 x u32 vertices, then 3 edges of 5 x u32 (vertex a, vertex b, own face, edge rank 0 to 2, neighbour face or 0xFFFFFFFF), then u32 0. In memory a face takes 88 bytes. `scripts/checks/collcheck.py` checks numbers, edges and neighbours. [measured]
+
+##### Passage in front of the gate leaves (26 Dec 2026, confirmed in game)
+
+- The ram goes to the docking line of the gate (0.25 m wide, 1 m in front of the leaves) between the two hard outlines of the building.
+- Measured: vanilla gateways leave 10.2 m between the hard outlines at 1.5 m in front of the line and are open beyond 3 m; our `gateway` leaves 10.54 m (x = +-5.27) from 0.6 m to 3.6 m in front of the line. The ram reached it (23 Dec).
+- `gatehouse` (9 m wide over 7.1 m) and `gate_damascus` (9 m over 3.5 m, then a funnel): the ram did not move. With the hard outlines and their no-go polygons opened to x = +-5.27 up to z = -0.1 (`scripts/kit2/oneoff/couloir_portes.py`), the rams destroyed every gate. [in game]
+- **Rule: at least 10.5 m between the hard outlines from the front of the building to 0.6 m before the leaves.** The outline may enter the visible masonry (0.77 m each side here). The smallest width the game accepts is not known: 9 m fails, 10.54 m works.
+- A changed hard outline needs the packs rebuilt and the map regenerated. The kit pieces are not in `assembly_kit/working_data`: TEd and BOB read them from the packs.
 
 ## Skill: fort-reverse-engineering
 
@@ -3594,6 +3628,9 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | EF lines on their `parent` platform | all | `ef_parents.py` (control mode) |
 | `models_building` lists against the tech | EF equal; at least one docking line on every gate (vanilla gateways have two, ours one) and one on every wall face meant for siege engines | compare the json list with the tech |
 | Hard outline against the outlines of every neighbour at the real pose | shared corners or a clear gap; 0 m2 of overlap | plan check, body outlines included |
+| Fire emitter lists (`vfx_att`, `vfx2_att`) against the collision mesh of their state | 0 number at or beyond the face count, one list per emitter | `vfxcheck.py` (`all` for the whole pack) |
+| Collision meshes: vertex numbers, edges, neighbour faces | 0 fault | `collcheck.py` |
+| Gates: width between the hard outlines in front of the leaves | at least 10.5 m to the front of the building | tech dump |
 | UVs of the exported file, every LOD, triangle by triangle | 0 collapsed, 0 zero-area, stretch listed | `controle_lods_uv_rmv2.py` |
 | Triangles at LOD 0 | same order as the vanilla equivalent | triangle count |
 | Wall, damaged state: void under joint ends | 0 m | `mesure2.py` |
@@ -4161,6 +4198,7 @@ Run them on `working_data/.../battlefield/` after each regeneration and give the
 | Outlines crossing a bridge axis or a gate passage | 0 |
 | Terrain at each stair foot and gate passage against the platform | within the category tolerance |
 | Every building key of the map | db rows AND files in a loaded pack |
+| Fire lists of every tech of the map (`vfxcheck.py`) | 0 number beyond the collision mesh: one such building on the map crashes every assault |
 | WCE, Problems > Check platforms | **count the blue joints: one per pair of walkways that must meet.** "No orange" proves nothing: WCE reports a gap only between 3 cm and 0.75 m, so two aligned edges at 0 cm with different corners get neither colour and are not linked (the gatehouse). It checks only categories containing fort, wall, gate or tower, and it also checks hidden layers set to "Export" (63 of 70 problems came from a hidden helper layer). WCE re-reads the packs only when it starts |
 | Compiled `deployment_areas.xml` | each alliance has at least one additive polygon; no zone holds only subtractive polygons (two TEd groups with the same name look like one, BOB makes one zone per group) |
 | Other packs of `data` | no db table at the same path as ours |

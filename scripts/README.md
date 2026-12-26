@@ -162,3 +162,12 @@ Folder `kit2/b45/`. The intact models come from `kit2/refait_biais.sh biais_<nam
 - `plat45.py <name|straight> [tolerance]`: platform points on a floor at the three states (`SANS_COLONNES=1` leaves the columns and broken ends out of the destroyed state).
 - `vues45.sh <name> <cx> <cz> <azimuth> <distance>`: clay sheet of the three states (uses `kit2/vue_rmv2.py`). `video45.py -- <name> <out> <azimuth> <elevation> <distance> [width]`: film of the two falls (workbench); about 7 to 14 minutes per piece on two cores.
 - On the PC, `cmp_fm_pack.py <pack>` (in the home of the device shell, not in this folder): every file of `final_mod` against the pack entry of the same name.
+
+## 0.9.12 (26 December 2026): crash on fire lists, gate passages
+
+- `checks/vfxcheck.py [all]`: every number of `vfx_att` / `vfx2_att` against the face count of the collision mesh of its state, on the tech files of the map (or of the whole crusader pack). Run on the PC shell (needs `packidx.py`, `cs2rw.py`, `collcheck.py`, the pickle of the compiled building list).
+- `checks/vfxfix.py <key> ...`: rebuilds the lists (nearest emitter per face) from `final_mod` into a test folder.
+- `checks/collcheck.py`: structure of the collision meshes (vertex numbers, edges, neighbour faces).
+- `pack_map/mdmp.py <dump>`: exception, registers, modules and the stack words pointing into the game code, from a minidump.
+- `pack_map/ramcheck.py`: hard outlines and no-go polygons met on the axis of each gate, 60 m outside and inside, with the terrain height.
+- `kit2/oneoff/couloir_portes.py`: the widening of the passage of `gatehouse` and `gate_damascus`.
