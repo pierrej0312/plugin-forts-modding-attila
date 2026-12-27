@@ -171,3 +171,13 @@ Folder `kit2/b45/`. The intact models come from `kit2/refait_biais.sh biais_<nam
 - `pack_map/mdmp.py <dump>`: exception, registers, modules and the stack words pointing into the game code, from a minidump.
 - `pack_map/ramcheck.py`: hard outlines and no-go polygons met on the axis of each gate, 60 m outside and inside, with the terrain height.
 - `kit2/oneoff/couloir_portes.py`: the widening of the passage of `gatehouse` and `gate_damascus`.
+
+## 0.9.13 (27 December 2026): fort perimeter, walked stairs, solid bastion, cloths
+
+- `checks/aihints.py <ai_hint_polyline_marker.markers>`: AI hint polygons of a compiled tile by type; exit code 1 without a fort perimeter (a siege map without it crashes at deployment when the player defends).
+- `pack_map/mdmp2.py`: reader of a FULL dump (`procdump -ma`) with mmap: exception, registers, modules, any address of the process (`Dump.read`, `u32`, `cstr`). `pack_map/treelist.py`: reader of a compiled `tree_list.bin`. `pack_map/stairscan.py`: stairs of other mods in the packs of `data` (width, slope, polygons).
+- Kit stair walls with the 4 m stair (cfg `esc4`): `kit2/straight2.py` (block `E4`), `kit2/kit2_bois.py` (`escalier4`, `abri(palier=...)`), `kit2/refait_esc4.sh <kit>` (intact models), `kit2/chaine_esc4.sh <kit>` (destruction, columns, ends), `kit2/assemble_esc4.sh <kit>` (final lot of 24 + 7 + 7 files), `kit2/tech_esc4.py` (tech of the three states from the installed straight tech), `kit2/col_esc4.py` (landing-side column), `kit2/hprobe.py` (top height of a rigid model at a point), `kit2/etats_esc4.py` (clay sheet of the three states). The chain needs on the machine: the vanilla eastern bridging column files (`/root/w/vanilla_bc`) and the installed folders of the straight walls (`esc4_27/ref`).
+- Stair test pieces: `kit2/kit_essai_esc.py`, `tech_essai_esc.py`, `refait_essai_esc*.sh` (width in cfg `esc_w`).
+- Solid square bastion: `kit2/kit_plein.py`, `plein_destr.py`, `tech_plein.py`, `refait_plein.sh`, `assemble_plein.sh`.
+- `kit2/envers_rmv2.py -- <in> <out>`: underside for single-sided cloth meshes (reversed copy of each face, 1 cm against its normal).
+- Not kept as a file: the one-off that made the door test piece (old door wall renamed, stair platforms made normal, outline closed); its recipe is in `findings-december-2026.md`, section 22.

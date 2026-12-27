@@ -103,7 +103,7 @@ class Bois:
         for e in bm.edges: e.smooth = not (len(e.link_faces) == 2 and e.link_faces[0].normal.angle(e.link_faces[1].normal, 0.0) > math.radians(30))
         cg.mark_seams(bm, [s.uv]); return bm
 
-def abri(L=10.0, WY=15.0, LIPZ=15.2):
+def abri(L=10.0, WY=15.0, LIPZ=15.2, palier=None):
     """abri en charpente du chemin de ronde (memes cotes que walk_roof() du generateur, sauf : rangee cote ville posee sur le rebord
     (Y -9,15 au lieu de -9,05), pieces jointives (plus de vide de 5 cm entre pannes, poutres et couverture))."""
     B = Bois(); zo, zi = 0.85, 9.15; yo, yi = 19.2, 18.4
@@ -112,10 +112,12 @@ def abri(L=10.0, WY=15.0, LIPZ=15.2):
     bas = lambda f: f.normal.z < -0.9; haut = lambda f: f.normal.z > 0.9
     for x in (-8.0, -4.0, 0.0, 4.0, 8.0):
         for z, base in ((zo, WY), (zi, LIPZ)):                                   # poteaux 0,24 x 0,24 : pied et tete caches -> supprimes
+            if palier and z == zi and palier[0] - 0.01 <= x <= palier[1] + 0.01: continue          # 27 Dec: no post between the landing of the stair and the walkway
             B.membre('poteau', [(-(z - 0.12), base), (-(z + 0.12), base), (-(z + 0.12), yr(z + 0.12) - 0.45), (-(z - 0.12), yr(z - 0.12) - 0.45)], x - 0.12, x + 0.12, (0, 0, 1), 0, sans=(bas, haut))
         za, zb = zo - 0.2, zi + 0.2                                              # arbaletrier 0,24 x 0,25 pose sur les poteaux
         B.membre('arbaletrier', [(-za, yr(za) - 0.45), (-zb, yr(zb) - 0.45), (-zb, yr(zb) - 0.2), (-za, yr(za) - 0.2)], x - 0.12, x + 0.12, sl, 1)
         for z0, z1 in ((zo + 0.12, zo + 1.2), (zi - 0.12, zi - 1.2)):            # contrefiches 0,12 x 0,20 : du nu du poteau au dessous de l'arbaletrier
+            if palier and z0 > zo + 1 and palier[0] - 0.01 <= x <= palier[1] + 0.01: continue          # no post there, so no brace
             p = [(-z0, yr(z0) - 1.4), (-z0, yr(z0) - 1.2), (-z1, yr(z1) - 0.45), (-z1, yr(z1) - 0.65)]
             ax = Vector((0, -(z1 - z0), (yr(z1) - 0.45) - (yr(z0) - 1.2)))
             B.membre('contrefiche', p, x - 0.06, x + 0.06, ax, 2, sans=(lambda f, y=-z0: abs(f.normal.y) > 0.9 and abs(f.calc_center_median().y - y) < 1e-3,))
@@ -123,8 +125,14 @@ def abri(L=10.0, WY=15.0, LIPZ=15.2):
         B.membre('panne', [(-(z - 0.1), yr(z - 0.1) - 0.2), (-(z + 0.1), yr(z + 0.1) - 0.2), (-(z + 0.1), yr(z + 0.1)), (-(z - 0.1), yr(z - 0.1))], -L, L, (1, 0, 0), 3)
     za, zb = zo - 0.45, zi + 0.45
     B.couverture(-L, L, (-zb, yr(zb)), (-za, yr(za)), 0.08)
+    cot = dict(poteaux_z=(zo, zi), toit_y=(yr(za), yr(zb)), dessous_min=yr(zb + 0.0) - 0.45)
+    if palier:                                                                   # 27 Dec (author: no roof over the top of the stair): only the shelter of the walkway; the city post of x -8 would stand
+        X0, X1, zp, top = palier                                                 # between the landing and the walkway, so two posts carry the purlin at the two sides of the opening instead
+        for x, base in ((X1 + 0.12, LIPZ), (X0 + 0.15, top)):
+            B.membre('poteau', [(-(zi - 0.12), base), (-(zi + 0.12), base), (-(zi + 0.12), yr(zi + 0.12) - 0.2), (-(zi - 0.12), yr(zi - 0.12) - 0.2)], x - 0.12, x + 0.12, (0, 0, 1), 0, sans=(bas, haut))
+        cot.update(passage_palier=(X0 + 0.27, X1), poteaux_palier=(X0 + 0.15, X1 + 0.12))
     from collections import Counter
-    return B.finir(), dict(Counter(B.rep)), dict(poteaux_z=(zo, zi), toit_y=(yr(za), yr(zb)), dessous_min=yr(zb + 0.0) - 0.45)
+    return B.finir(), dict(Counter(B.rep)), cot
 
 def hourds(L=10.0, OZ=0.1):
     """hourds exterieurs (cotes de hoardings() du generateur) : poutres sortant du mur, contrefiches, plancher, bardage a ouvertures de tir
@@ -285,3 +293,78 @@ def escalier(ST, CI):
     rampe_y(xd - 0.08, ym, yw, s['y_top'])                                       # palier haut, bout
     from collections import Counter
     return B.finir(), dict(Counter(B.rep)), dict(marches=(nA, nB), paliers=(s['y_mid'], s['y_top']), poteaux_rambarde=len(PR))
+
+def escalier4(E4, CI, WY=15.0):
+    """27 Dec 2026 (author: stairs_wood all in timber). ONE timber flight along the wall, same cotes as the stone stair of 4 m: foot at X = +10 (game x -10),
+    top at X = -5, landing X -10 .. -5 at 15 m; treads from the wall to the outer string (game z 9.3 .. 14.5), the lane of the tech file is z 10.5 .. 14.5.
+    Frame: bents every 3 m (two posts + cross beam sealed in the wall), wall braces, knee braces, rails and diagonals on the outer row; landing on three beams.
+    Railing on the outer side of the flight and of the landing, and at the end of the landing. Blender: X = -x game, Y = -z game."""
+    B = Bois(); yw = CI; XF, XT, ZL, N = E4['XF'], E4['XT'], E4['ZL'], E4['NST']; L = 10.0
+    yo = ZL - 0.12                                         # outer string: Y yo .. ZL (outside the lane); wall string against the wall
+    YB = yo + 0.11; YM = (yo + yw) / 2                     # outer row of posts, middle row
+    bas = lambda f: f.normal.z < -0.9; boutsy = lambda f: abs(f.normal.y) > 0.9
+    mur = lambda f: abs(f.normal.y) > 0.9 and abs(f.calc_center_median().y - yw) < 1e-3
+    hf = lambda X: (XF - X) / (XF - XT) * WY               # height of the walking line at X
+    def poteau(X, Y, z1, c=0.24, z0=-0.3, nom='poteau'): B.membre(nom, [(Y - c / 2, z0), (Y + c / 2, z0), (Y + c / 2, z1), (Y - c / 2, z1)], X - c / 2, X + c / 2, (0, 0, 1), 0, sans=(bas,))
+    def poutre_y(X, y0, y1, top, h=0.22, c=0.22, nom='traverse'): B.membre(nom, [(y0, top - h), (y1, top - h), (y1, top), (y0, top)], X - c / 2, X + c / 2, (0, 1, 0), 3, sans=(mur,))
+    def poutre_x(x0, x1, Y, top, h=0.16, c=0.12, nom='lisse'): B.membre(nom, [(Y - c / 2, top - h), (Y + c / 2, top - h), (Y + c / 2, top), (Y - c / 2, top)], x0, x1, (1, 0, 0), 1)
+    def diag_yz(X, p0, p1, w=0.14, t=0.10, nom='contrefiche'):
+        d = Vector((p1[0] - p0[0], p1[1] - p0[1])).normalized(); n = Vector((-d.y, d.x)) * (w / 2)
+        B.membre(nom, [(p0[0] - n.x, p0[1] - n.y), (p1[0] - n.x, p1[1] - n.y), (p1[0] + n.x, p1[1] + n.y), (p0[0] + n.x, p0[1] + n.y)], X - t / 2, X + t / 2, (0, d.x, d.y), 2)
+    def diag_xz(Y, p0, p1, w=0.14, t=0.10, nom='contreventement'):
+        d = Vector((p1[0] - p0[0], p1[1] - p0[1])).normalized(); n = Vector((-d.y, d.x)) * (w / 2)
+        B.membre_y(nom, [(p0[0] - n.x, p0[1] - n.y), (p1[0] - n.x, p1[1] - n.y), (p1[0] + n.x, p1[1] + n.y), (p0[0] + n.x, p0[1] + n.y)], Y - t / 2, Y + t / 2, (d.x, 0, d.y), 2)
+    # ---------------- flight: three strings (outer, middle under the treads, wall), 60 treads of 7 cm
+    a = (XT - XF, 0, WY)
+    for u, v, dh in ((yo, ZL, 0.12), (yw - 0.12, yw, 0.12)): B.membre_y('limon', [(XF, -0.40), (XT, WY - 0.40), (XT, WY + dh), (XF, dh)], u, v, a, 1)
+    B.membre_y('limon', [(XF, -0.47), (XT, WY - 0.47), (XT, WY - 0.07), (XF, -0.07)], YM - 0.06, YM + 0.06, a, 1)
+    for i in range(N):
+        xa, xb = sorted((XF + (XT - XF) * i / N, XF + (XT - XF) * (i + 1) / N)); top = WY * (i + 0.5) / N
+        B.membre('marche', [(ZL, top - 0.07), (yw - 0.12, top - 0.07), (yw - 0.12, top), (ZL, top)], xa, xb, (0, 1, 0), 2, sans=(boutsy,))
+    G = (3.7, 7.4, 11.1); pb = []
+    for X in (7.0, 4.0, 1.0, -2.0):                        # bents under the flight (heights 3, 6, 9, 12 m)
+        top = hf(X) - 0.47; poutre_y(X, yo, yw, top)
+        for Y in (YB, YM): poteau(X, Y, top - 0.22)
+        diag_yz(X, (yw - 0.02, top - 2.4), (yw - 2.1, top - 0.22), nom='jambe_de_force'); diag_yz(X, (YB + 0.12, top - 1.7), (YB + 1.5, top - 0.22), nom='aisselier')
+        for g in G:
+            if top - 0.22 > g + 1.0: poutre_y(X, yo, yw, g + 0.08, h=0.16, c=0.14, nom='entrait')
+        pb.append((X, top - 0.22))
+    # ---------------- landing X -10 .. -5 at WY: planks on three beams sealed in the wall, two posts per beam
+    xa, xb = -L + 0.3, XT; top = WY; pt = []
+    B.couverture(-L, XT, (ZL, top - 0.08), (yw, top - 0.08), 0.08)
+    for X in (xa, (xa + xb) / 2, xb - 0.2):
+        poutre_y(X, yo, yw, top - 0.08, nom='poutre')
+        for Y in (YB, YM): poteau(X, Y, top - 0.30)
+        diag_yz(X, (yw - 0.02, top - 2.6), (yw - 2.2, top - 0.30), nom='jambe_de_force'); diag_yz(X, (YB + 0.12, top - 1.8), (YB + 1.5, top - 0.30), nom='aisselier')
+        for g in G: poutre_y(X, yo, yw, g + 0.08, h=0.16, c=0.14, nom='entrait')
+        pt.append((X, top - 0.30))
+    # ---------------- outer row: rails at each level, one diagonal per bay and per storey
+    F = sorted(pb + pt)
+    for g in G:
+        Xs = [X for X, t in F if t > g + 1.0]
+        if len(Xs) > 1: poutre_x(min(Xs), max(Xs), YB, g + 0.08)
+    for k, ((X0, t0), (X1, t1)) in enumerate(zip(F[:-1], F[1:])):
+        niv = [0.25] + [g for g in G if min(t0, t1) > g + 1.0] + [min(t0, t1) - 0.3]
+        for j, (za, zb) in enumerate(zip(niv[:-1], niv[1:])):
+            if zb - za < 1.5: continue
+            lo, hi = za + (0.2 if j else 0.0), zb - 0.2
+            diag_xz(YB, (X0 + 0.15, lo), (X1 - 0.15, hi)) if (k + j) % 2 == 0 else diag_xz(YB, (X0 + 0.15, hi), (X1 - 0.15, lo))
+    # ---------------- railing: posts of 10 cm every 1.5 m at most, hand rail at 1 m, mid rail
+    PR = []
+    def potelet(X, Y, h):
+        if any(abs(X - a_) < 0.2 and abs(Y - b_) < 0.2 and abs(h - c_) < 0.3 for a_, b_, c_ in PR): return
+        PR.append((X, Y, h)); poteau(X, Y, h + 1.08, c=0.10, z0=h - 0.25, nom='poteau_rambarde')
+    def rampe(X0, h0, X1, h1, y0):
+        ax = (X1 - X0, 0, h1 - h0); n = max(1, int(math.ceil(abs(X1 - X0) / 1.5)))
+        B.membre_y('main_courante', [(X0, h0 + 0.95), (X1, h1 + 0.95), (X1, h1 + 1.05), (X0, h0 + 1.05)], y0, y0 + 0.08, ax, 0)
+        B.membre_y('sous_lisse', [(X0, h0 + 0.46), (X1, h1 + 0.46), (X1, h1 + 0.54), (X0, h0 + 0.54)], y0 + 0.01, y0 + 0.07, ax, 0)
+        for k in range(n + 1):
+            t = k / n; e = 0.05 * (1 if X1 > X0 else -1); potelet(X0 + (X1 - X0) * t + (e if k == 0 else -e if k == n else 0), y0 + 0.04, h0 + (h1 - h0) * t)
+    def rampe_y(X, y0, y1, h):
+        B.membre('main_courante', [(y0, h + 0.95), (y1, h + 0.95), (y1, h + 1.05), (y0, h + 1.05)], X, X + 0.08, (0, 1, 0), 0, sans=(mur,))
+        B.membre('sous_lisse', [(y0, h + 0.46), (y1, h + 0.46), (y1, h + 0.54), (y0, h + 0.54)], X + 0.01, X + 0.07, (0, 1, 0), 0, sans=(mur,))
+        n = max(1, int(math.ceil(abs(y1 - y0) / 1.5)))
+        for k in range(n + 1): potelet(X + 0.04, y0 + (y1 - y0) * k / n + (0.05 if k == 0 else -0.05 if k == n else 0), h)
+    rampe(XF, 0.0, XT, WY, yo + 0.02); rampe(XT, WY, -L, WY, yo + 0.02); rampe_y(-L, yo + 0.02, yw, WY)
+    from collections import Counter
+    return B.finir(), dict(Counter(B.rep)), dict(marches=N, palier=(-L, XT, WY), couloir_z=(-ZL - 4.0, -ZL), poteaux_rambarde=len(PR))

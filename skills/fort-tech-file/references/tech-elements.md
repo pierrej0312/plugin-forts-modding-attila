@@ -148,3 +148,13 @@ Shared helpers: `scripts/kit2/tech_common.py`.
 - `gatehouse` (9 m wide over 7.1 m) and `gate_damascus` (9 m over 3.5 m, then a funnel): the ram did not move. With the hard outlines and their no-go polygons opened to x = +-5.27 up to z = -0.1 (`scripts/kit2/oneoff/couloir_portes.py`), the rams destroyed every gate. [in game]
 - **Rule: at least 10.5 m between the hard outlines from the front of the building to 0.6 m before the leaves.** The outline may enter the visible masonry (0.77 m each side here). The smallest width the game accepts is not known: 9 m fails, 10.54 m works.
 - A changed hard outline needs the packs rebuilt and the map regenerated. The kit pieces are not in `assembly_kit/working_data`: TEd and BOB read them from the packs.
+
+## Stairs that units climb (26 and 27 Dec 2026, confirmed in game)
+
+Climbed: one flight of 15 m at 45 degrees along the city face, five platform polygons with flags `[0,0,0]`, a landing of 4.7 m sharing an edge with the walkway, no pipe, the whole stair inside a closed hard outline whose two corners hold the foot edge; widths 7.5, 5 and 4 m. The lane starts 1.2 m behind the city face (z 10.5) because the hard band of a straight neighbour reaches there.
+
+Never climbed: the same kind of stair with the ground flag `[0,1,0]` on its polygons and an open hard polyline leaving the stair outside (door walls, old stone and wood stair walls). Which of the two differences matters is not isolated: change both.
+
+A stair wall of three states keeps its stair platforms in states 1 and 2 when the damaged model keeps the stair (measure it with `kit2/hprobe.py`); the destroyed state has ground platforms seated on the mound. The column on the landing side keeps a stump of the landing: its hard outline must cover it.
+
+Teleports (type-30 pipes): the 110 of the vanilla `models2.pack` all start at y 0. A pipe entering on a landing is not known to work.

@@ -4,10 +4,10 @@ ALL = {'straight': dict(key='jerusalem_fort_straight', old='jerusalem_wall_strai
        'tower': dict(key='jerusalem_fort_tower', old='jerusalem_wall_tower'),
        'straight_toit': dict(key='jerusalem_fort_straight_toit', old='jerusalem_wall_straight_toit', toit=True),
        'straight_hourds': dict(key='jerusalem_fort_straight_hourds', old='jerusalem_wall_straight_hourds', hourds=True),
-       'straight_stairs_door': dict(key='jerusalem_fort_straight_stairs_door', old='jerusalem_wall_straight_stairs_door', porte=True),
-       'straight_stairs_door_toit': dict(key='jerusalem_fort_straight_stairs_door_toit', old='jerusalem_wall_straight_stairs_door_toit', porte=True, toit=True),
-       'straight_stairs_stone': dict(key='jerusalem_fort_straight_stairs_stone', old='jerusalem_wall_straight_stairs_stone', esc='pierre'),
-       'straight_stairs_wood': dict(key='jerusalem_fort_straight_stairs_wood', old='jerusalem_wall_straight_stairs_wood', esc='bois'),
+       'straight_stairs_door': dict(key='jerusalem_fort_straight_stairs_door', old='jerusalem_wall_straight_stairs_door', esc4='pierre'),      # 27 Dec (author, after the in-game tests): the 4 m stair along the wall replaces the door + ramp (was porte=True)
+       'straight_stairs_door_toit': dict(key='jerusalem_fort_straight_stairs_door_toit', old='jerusalem_wall_straight_stairs_door_toit', esc4='pierre', toit=True),      # was porte=True, toit=True
+       'straight_stairs_stone': dict(key='jerusalem_fort_straight_stairs_stone', old='jerusalem_wall_straight_stairs_stone', esc4='pierre'),      # was esc='pierre' (two flights)
+       'straight_stairs_wood': dict(key='jerusalem_fort_straight_stairs_wood', old='jerusalem_wall_straight_stairs_wood', esc4='bois'),      # was esc='bois' (two flights)
        'tower_end_left': dict(key='jerusalem_fort_tower_end_left', old=None, tour='fin_g'),
        'tower_end_right': dict(key='jerusalem_fort_tower_end_right', old=None, tour='fin_d'),
        'tower_corner': dict(key='jerusalem_fort_tower_b_corner_with_extension', old=None, tour='angle'),
@@ -52,6 +52,12 @@ for _n in ('angled_joiner', 'external_angled_to_grid_joiner', 'external_grid_to_
 # 14 Dec (author: the vanilla stepped bastion suits as a pilot): wall with a square bastion and a stair between a walkway at 15 m and a walkway at 25 m (builder kit_marche.py)
 ALL['marche_up'] = dict(key='jerusalem_fort_straight_stepped_up_10m_square_bastion_a', old=None, half=10.0, cit_m1=True, marche=+1)
 ALL['marche_down'] = dict(key='jerusalem_fort_straight_stepped_down_10m_square_bastion_a', old=None, half=10.0, cit_m1=True, marche=-1)
+# 26 Dec (author: vanilla has bastions for engines, vanilla dimensions): straight wall with a solid square bastion, platform 12 x 8 m at walkway level (builder kit_plein.py)
+ALL['plein'] = dict(key='jerusalem_fort_straight_with_solid_squared_bastion', old=None, half=10.0, cit_m1=True, marche=+1)
+# 26 Dec: TEST piece for circulation: kit wall of 20 m with a WIDE straight stair (7.5 m, 20 m run, 37 degrees) on the city side, one state (builder kit_essai_esc.py)
+ALL['essai_esc'] = dict(key='jerusalem_fort_straight_wide_stairs_test', old=None, half=10.0, cit_m1=True, marche=+1)
+ALL['essai_esc4'] = dict(key='jerusalem_fort_straight_stairs_test_4m', old=None, half=10.0, cit_m1=True, marche=+1, esc_w=4.0)          # 26 Dec: the 7.5 m stair works in game, too wide for the author: narrower variants
+ALL['essai_esc5'] = dict(key='jerusalem_fort_straight_stairs_test_5m', old=None, half=10.0, cit_m1=True, marche=+1, esc_w=5.0)
 ALL['citadel_coin7s'] = dict(key='jerusalem_citadel_fort_coin_m7_sud', old='jerusalem_wall_straight', half=5.0, cit_m1=True)      # 18 Dec: fixed filling block, court side of the south end of m7 (cit_coin.py, doc 32)
 ALL['citadel_coin7n'] = dict(key='jerusalem_citadel_fort_coin_m7_nord', old='jerusalem_wall_straight', half=5.0, cit_m1=True)      # 18 Dec: fixed filling block, court side of the north end of m7 (cit_coin.py, doc 32)
 ALL['terreplein'] = dict(key='jerusalem_fort_straight_terreplein', old='jerusalem_wall_straight', half=10.0, xr=(-10.0, 10.0), dz=0.0, cit_mur=True, arches=False, bloc=True, terre=dict(talus=2.0, z_rampe=9.0, chute=4.0, plateau=4.0, marche=0.3), rampe=dict(z_top=9.3, y_top=15.0, z_block=9.9, deg=40.8, side=50.0, rise=17.0, glisse=8.0, glisse_images=(8, 90), plancher=-6.0, terre=dict(z_rampe=9.0, chute=4.0), mound_zc=1.5, mound_half=19.0), pente=dict(z0=-2.1, pente=0.4, plancher=-6.0), physique=dict(sol=-6.25, pousse=(1.8, 3.2), friction=0.5, friction_sol=1.0, coques=[[(x_, y_, z_) for x_ in (-60.0, 60.0) for (y_, z_) in ((-0.25, 60.0), (-0.25, -2.1), (-6.25, -17.1), (-6.25, -60.0), (-40.0, -60.0), (-40.0, 60.0))]], boites=[(-40.0, 40.0, -20.0, 14.85, 9.3, 40.0)]))      # 18 Dec evening (author): wall as high as the straight, no walkway platform: the ground (TEd terrain texture, terrain_blend) at rampart level on the court side, flat then a ramp down 4 m over 9 m like eastern_fort_small_wall scaled; battered foundation over the whole height up to the cornice, foot 2.0 m forward
@@ -68,6 +74,7 @@ ALL['pont_r15'] = dict(key='jerusalem_fort_bridge_stone_ramp_15', old=None, half
 for _v in ALL.values():
     for _f in ('toit', 'hourds', 'narrow', 'porte', 'arches'): _v.setdefault(_f, False)
     _v.setdefault('half', 10.0)            # half length of a wall (x): 10 m for the kit, longer for the citadel walls
+    _v.setdefault('esc4', None)            # 27 Dec: one flight of 15 m at 45 degrees along the wall, 4 m lane, landing of 4.7 m ('pierre' or 'bois')
     _v.setdefault('esc', None)             # escalier a deux volees cote ville : 'pierre' ou 'bois'
 CFG = ALL[KIT]
 W = '/root/w/geo/kit2'

@@ -189,6 +189,16 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 
 - Questions for the author: roof of `stairs_door_toit` without collision; damaged-state lines of the door walls (20 short lines, no rear-edge lines, vanilla has 3 + 3 long ones); platform front edge 0.1 m inside the parapet on the whole kit; two vanilla lines of the gateway joints that now face nothing. `tech_common.py` has since a function for the parapet (collision face moved from 0.6 to 0.5) and one for the rear lines of the damaged state: check the delivered files before asking again. [open]
 
+### A12. Opened on 26 and 27 December 2026
+
+- Why do rams struggle on the flat kit bridges? The author saw it; the free width measured between outlines is 16.2 m on the deck and at least 10.5 m up to 20 m beyond the ends, against a ram of 4.5 m radius. Candidates not tested: the deck is relief and not ordinary ground, the very slow turn of the ram at the entrance, a go zone narrower than the deck. Settle with a filmed test on a test map: ram alone over a flat bridge; then a kit gate 15 m beyond the bridge; then the gate at the end of the bridge. [open]
+- Can a ram turn 90 degrees in a corridor, and how wide must it be? Not measured. Needed for a gate with leaves behind a bridge or inside a bent entrance (Krak des Chevaliers, Rhodes). [open]
+- Does the game accept a teleport entering on a landing at 7.5 m? No vanilla file does it; test piece `crusader_jerusalem_fort_straight_stairs_door_test` installed, result not reported. [open]
+- Is the EF line of action 22 the place of the defence engine? Read from which vanilla files carry it; kit solid bastion installed; not seen in game. [hypothesis]
+- Is the null battle object of the deployment crash the fort built from `AIH_FORT_PERIMETER`? Deduced (the perimeter was the only AI hint missing, the settlement strength tooltip reads the same pointer); the crash stopped when the perimeter came back. [in game for the cure, deduction for the mechanism]
+- Which of the two differences made the old stairs unusable: ground-flag platforms, or the open hard outline? Not isolated. [open]
+- How does the AI attack a castle without a town, with two enceintes and one narrow way up (Krak)? Never tried. [open]
+
 ## C. Coverage of the re-reading
 
 - The three stretches of 16 to 19 December first left out have been re-read since: door-leaf textures, an evening of commands without prose (floor gloss, door V4), packs, WCE lines and db lists. The first views of the kit in TEd are not in them, and the streak recipe is only listed there as still open.

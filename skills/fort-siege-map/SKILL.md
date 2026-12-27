@@ -75,6 +75,7 @@ Run them on `working_data/.../battlefield/` after each regeneration and give the
 | Outlines crossing a bridge axis or a gate passage | 0 |
 | Terrain at each stair foot and gate passage against the platform | within the category tolerance |
 | Every building key of the map | db rows AND files in a loaded pack |
+| AI hints of the compiled tile (`checks/aihints.py`) | one `AIH_FORT_PERIMETER` polygon: **without it the map crashes at the deployment screen when the player defends** [in game, 26 Dec]; compare the counts by type with the previous compile, a hint deleted by accident leaves no other trace |
 | Fire lists of every tech of the map (`vfxcheck.py`) | 0 number beyond the collision mesh: one such building on the map crashes every assault |
 | WCE, Problems > Check platforms | **count the blue joints: one per pair of walkways that must meet.** "No orange" proves nothing: WCE reports a gap only between 3 cm and 0.75 m, so two aligned edges at 0 cm with different corners get neither colour and are not linked (the gatehouse). It checks only categories containing fort, wall, gate or tower, and it also checks hidden layers set to "Export" (63 of 70 problems came from a hidden helper layer). WCE re-reads the packs only when it starts |
 | Compiled `deployment_areas.xml` | each alliance has at least one additive polygon; no zone holds only subtractive polygons (two TEd groups with the same name look like one, BOB makes one zone per group) |
@@ -92,6 +93,12 @@ Then copy the BOB pack (`assembly_kit/retail/data/<name of the saved battlefield
 - `references/terrain-zones-ai.md` : tile heights, go / no-go / lite zones, wall zones, fort perimeter, deployment, capture points, siege AI and AI deployment, placing gates, room for the ram, what needs a regeneration.
 - `references/open-questions.md` : every open question and untested hypothesis, map side and asset side, with the test that would settle it. **Read it before presenting anything as known.**
 - `fort-qa/references/defects-seen-by-the-author.md` : every defect the author reported in TEd, on a render or in game, with cause, fix, rule and status, and the list of what to look for in TEd. TEd, WCE, the game and the launcher must be closed before a pack is replaced.
+
+## 7 bis. When a map that loaded stops loading
+
+Compare the compiled files of the last good test pack with the bad one, file by file, before naming a cause: buildings added or removed, AI hints by type, tree lists, zones, deployment areas. On 26 Dec this showed in minutes what a day of hypotheses had not (the fort perimeter had gone). Ask for a full dump (`procdump -e -ma -w attila.exe <folder>`) and read it with `pack_map/mdmp2.py`.
+
+**Vegetation outside the city**: paint the ground textures `forest_0` to `forest_3`; BOB then generates the trees, per climate. Hint polygons `AIH_AMBUSH_FOREST` generate none.
 
 ## 8. Reporting a test
 

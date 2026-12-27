@@ -31,6 +31,7 @@ Frames: game is (x, y up, z depth). Blender is X = -x, Y = -z, Z = y. Deliver `.
 18. **Dirt masks: DXT5, grey in RGB and alpha, `.tga` written with PIL**; position caches rebuilt after any move. Read `references/dirt.md`.
 19. **Corner chains read the stone atlas (band P9) and are cut block by block**: the transparent texels of the compiled DXT1 atlas decode as black and the stone material shows them. Read `references/uv-atlas.md`.
 20. **A ground-level wall (earth behind, sloping ground in front)** follows `references/terreplein-walls.md`.
+21. **Cloth, awnings and any thin sheet seen from below are modelled on both sides**: the game draws a face only on the side of its normal (six street cloths invisible from below, 27 Dec). Vanilla tent tops have an underside; `scripts/kit2/envers_rmv2.py` adds one to a compiled model.
 
 ## References
 

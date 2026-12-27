@@ -31,6 +31,8 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 18. **A place under which troops pass** (a sabat, a market dome, an awning) has no hard outline and no no-go ring over the passage.
 19. **Fire emitters**: every number of `vfx_att` / `vfx2_att` is a face of the collision mesh of its state. Rebuild the lists whenever the collision mesh changes; a number beyond the face count crashes the game when the building burns (`scripts/checks/vfxcheck.py all` must report 0). [in game, 26 Dec]
 20. **Gates**: at least 10.5 m between the two hard outlines in front of the leaves, as far as the front of the building; with 9 m the ram does not move. [in game, 26 Dec]
+21. **A stair is made of NORMAL platforms inside a CLOSED hard outline** [in game, 26 Dec 2026]: flags `[0,0,0]` like the walkway (never the ground flag), several polygons per flight sharing their edges, a landing of at least 4 m, the foot edge between two consecutive corners of the outline, lane at least 4.0 m wide; 45 degrees is climbed. Read `references/tech-elements.md`, "Stairs that units climb".
+22. **Teleports start on the ground in every vanilla file**; a pipe entering on a landing is untested. Do not promise it.
 
 ## Tools
 

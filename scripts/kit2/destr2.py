@@ -356,7 +356,7 @@ def prepare(key):
     if KD.PHYS: B['chunk1'] = KD.PHYS.get('bloc1', 2.0); B['chunk2'] = KD.PHYS.get('bloc2', 2.6)      # smaller blocks than the 3 m boxes of the kit
     if key in NEW: B['src'] = NEW[key]
     CLOSE[0] = key in NEW
-    TROU[0] = (3.4, 9.1, 7.0, 9.0) if 'stairs_door' in key else None       # trou des deux tremies (x, z du jeu), voir tech_portes.py
+    TROU[0] = (3.4, 9.1, 7.0, 9.0) if 'stairs_door' in key and not next((v.get('esc4') for v in CF.ALL.values() if v['key'] == key), None) else None       # trou des deux tremies (x, z du jeu), voir tech_portes.py
     return B
 if keys:
     rep = {}
