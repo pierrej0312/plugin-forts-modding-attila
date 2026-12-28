@@ -169,4 +169,19 @@ Ruled out by measure on pieces that work: slope, number of polygons per flight, 
 
 **Link piece between a custom gate and the kit** (`gate_damascus_link_grid`, `gate_damascus_link_short`): one piece, one state, indestructible, built by `kit2/kit_biais.py` with the option `lien` (no siege cuts, solid crenels at the gate end). Its platform carries at the gate end the corners of the gate's end edge (here z 0.5, 2, 3, 7, 9: the joint pieces of the gate keep a vertex at z 2) and at the free end the kit corners (0.5, 3, 9).
 
-**Bridges and engines: not solved.** Ram (capsule radius 4.5 m) and siege tower (3.5 m) refuse the flat kit bridge on a test map and on Jerusalem; infantry crosses. Not the cause, each tested in game: go zone width, attack order against plain move order (so not docking), `collision_3d` true or false in the db row. Measured free width 16.8 m on the test map, 11 to 30 m on Jerusalem.
+**Bridges and engines (solved the same evening, see the last section of this file).** Ram (capsule radius 4.5 m) and siege tower (3.5 m) refuse the flat kit bridge on a test map and on Jerusalem; infantry crosses. Not the cause, each tested in game: go zone width, attack order against plain move order (so not docking), `collision_3d` true or false in the db row. Measured free width 16.8 m on the test map, 11 to 30 m on Jerusalem.
+
+## Siege engines look at the relief only (28 Dec 2026, four tests in game, no bridge building on the map)
+
+A ram ordered across a trench on a flat strip of ground, same gate behind it each time:
+
+| Flat ground | Between the steep-terrain outlines | Go zone | Between the no-go zones | Ram |
+|---|---|---|---|---|
+| 16 m | 10 m | 17 m | 17 m | goes round |
+| 28 to 30 m | 20 m | 27 m | 26 m | crosses |
+| 28 to 30 m | 20 m | 27 m | 19 m | crosses |
+| 28 to 30 m | 20 m | 17 m | 16 m | crosses |
+
+Only the relief column follows the result. A go zone does not open a passage for an engine where the compiled `terrain_outlines.xml` leaves it too little room; no-go zones 16 m apart do not stop it. The steep outline forms 3 to 5 m inside each edge of the flat. Threshold: between 10 and 20 m from outline to outline (16 to 30 m of flat), not bracketed yet. Infantry crossed in every case.
+
+Consequence for bridges: a deck of 16.2 m on its relief leaves 8 to 10 m between the terrain outlines (8 m measured on the test map with the bridge), which is the refused case. Widen the relief under the deck, and the deck with it. Not yet verified with a bridge building standing on the widened relief.

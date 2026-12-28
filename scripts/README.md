@@ -191,3 +191,7 @@ Folder `kit2/b45/`. The intact models come from `kit2/refait_biais.sh biais_<nam
 - `tech/fixes_28dec/`: `coude_pied.py` (cure of the elbow stair), `damas_passage.py` (cure of the gate end), `damas_contour28.py`, and the three elbow edits without effect (`coude_volee.py`, `coude_ground_ad.py`, `coude_couloir.py`). Each reads the installed tech in `final_mod` and writes a `_TEST` folder.
 - `kit2/kit_biais.py` (option `lien`), `kit2/kit2_cfg.py` (entries `damas_ne`, `damas_sw`), `kit2/tech_liens_damas.py`, `kit2/mk_mask.py`: the two link pieces of the Damascus gate.
 - `kit2/normcheck.py`, `kit2/aplat_rmv2.py`: big faces with averaged normals, detection and repair (27 Dec).
+
+## 0.9.15 (28 December 2026, evening)
+
+No new script. The causeway measures were read with `pack_map/chmf.py` (heights) and the three outline files of the compiled tile; a pack copy without leftover files is made by filtering entries as in `pack_map/pack_filtre.py`.

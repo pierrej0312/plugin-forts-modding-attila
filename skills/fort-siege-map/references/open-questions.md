@@ -201,7 +201,7 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 
 ### A14. State on 28 December 2026
 
-- Rams and siege towers on the flat kit bridge: still refused. Closed as causes [in game]: go zone width, docking (a plain move order is refused too), `collision_3d` of the db row (left at false on `crusader_jerusalem_fort_bridge_stone`, to restore or not: author's call). Next test agreed: remove the bridge, raise a terrain strip of the same size (TEd X 1042 to 1058, Y 992 to 1028, height 10.2) with the go zone kept; then 30 m wide without go zone. If engines cross the strip, the bridge building is the cause; if not, the site is. [open]
+- (Answered the same evening: engines look at the relief only, see below.) Rams and siege towers on the flat kit bridge: still refused. Closed as causes [in game]: go zone width, docking (a plain move order is refused too), `collision_3d` of the db row (left at false on `crusader_jerusalem_fort_bridge_stone`, to restore or not: author's call). Next test agreed: remove the bridge, raise a terrain strip of the same size (TEd X 1042 to 1058, Y 992 to 1028, height 10.2) with the go zone kept; then 30 m wide without go zone. If engines cross the strip, the bridge building is the cause; if not, the site is. [open]
 - Teleport entering on a landing: not used by units [in game]. Closed.
 - Old stairs, ground flag or open outline: still not isolated, and a third condition is now known (foot on the piece end). [open for the first two]
 - Why did a MAJOR capture point linked to buildings show no zone? Vanilla never does it; mechanism not read. [open]
@@ -212,3 +212,11 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 
 - The three stretches of 16 to 19 December first left out have been re-read since: door-leaf textures, an evening of commands without prose (floor gloss, door V4), packs, WCE lines and db lists. The first views of the kit in TEd are not in them, and the streak recipe is only listed there as still open.
 - Outcomes started on 18 December: the floor gloss without bright blobs was sent as `jerusalem_fort_floor_atlas_gloss_map_sans_taches.tga` in `Textures\a_traiter\` (not said to be compiled); the install of the corrected leaf models (zone V4, flat normals) was run that evening, its result is not shown; the `m10b` mask transfer has no visible outcome. (The gate animations after the cut and the dirt matching are known: nothing had to be re-animated, and the matching was redone on 19 December.) [open]
+
+### A15. After the four causeway tests of 28 December 2026
+
+- Threshold of relief width for a ram between 10 and 20 m outline to outline: next test a flat strip of 22 m (about 14 m between outlines). [open]
+- Does a bridge building on a widened relief let the ram cross? All four tests were without a bridge. [open]
+- Width for a siege tower (radius 3.5 m against 4.5 m): not tested separately on the causeway. [open]
+- The seven Jerusalem bridges: free width to re-measure on the terrain outlines alone (the 11 to 30 m of 28 Dec mixed relief and go zones). [to do]
+- Which width for the kit bridges: author's decision once the threshold is known. [open]

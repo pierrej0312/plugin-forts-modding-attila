@@ -32,7 +32,7 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.9.14. The first battles on the Jerusalem map took place on 19 to 28 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+Version 0.9.15. The first battles on the Jerusalem map took place on 19 to 28 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
 #### Language (restored in 0.9.3 from 0.7.9)
 
@@ -1523,6 +1523,12 @@ All five are composed from the compiled kit straight, like the corners: a real r
 
 **Houses of the Christian quarter** (28 Dec, reading only). The author's Hezekiah models follow one recipe per house: a walls object of 20 to 114 faces, a corner object, a details object carrying about 95 % of the triangles (11 000 to 37 000), foundations down to -14 or -15 m, plant planes, roof; one UV map; exported in place. He is building reusable modules ("tour d'habitation") from his concept boards; nothing built by the plugin yet. `pack_map/blendcols.py` lists the collections of a .blend without opening Blender (needs `blender-asset-tracer`).
 
+##### 24. Rams and relief, evening of 28 December 2026
+
+The author removed the bridge from the test map and ran four compiles (strip of 16 m; strip of 30 m; no-go zones narrowed; go zone and no-go zones narrowed). Result and table: `fort-tech-file/references/tech-elements.md`, "Siege engines look at the relief only". The bridge building, its collision, its db row (`collision_3d`), docking, go zones and no-go zones are all cleared. `collision_3d` is still false on `crusader_jerusalem_fort_bridge_stone` from the morning test.
+
+Side findings: BOB packs every file of the tile's `battlefield` folder, including leftovers of an older compile under the same tile name (the pack of `test_bridge` carried eight tree lists of 26 Dec, 7 296 trees mostly 150 to 250 m up); two tiles saved under near-identical names (`test-bridge`, `test_bridge`) do not share a height scale (ground at 10.0 on one, 10.7 on the other for buildings at 10.0).
+
 ### Reference: fort-asset/lessons-learnt.md
 
 #### Lessons learnt on the MK1212 Jerusalem kit (3 to 23 December 2026)
@@ -1665,6 +1671,7 @@ Each entry: what was first done or believed → what had to be done, and the rul
 | I told the author to regenerate the map after each outline change (28 Dec) | Building outlines are read from the tech at load; the compile was useless | Say "new packs" or "new compile" from section 9 of `fort-siege-map`, not by habit |
 | A pack swap failed with "permission denied" and my journal line already said installed (26 and 28 Dec) | The game or TEd held the packs | Check the size and one changed entry of the live pack after every swap; write "installed" after that check |
 | I read a pack index as (name, offset, size) and the process read gigabytes (28 Dec) | `packidx.entries` returns (name, size, offset) | Unpack as `for n, s, o in entries(...)` |
+| I withdrew "engines ignore go zones" when the author objected that Jerusalem rams refuse where the ground is not steep, and spent the day on the bridge building (28 Dec) | My Jerusalem measure of 11 to 30 m mixed relief and go zones, so it refuted nothing; four causeway tests by the author showed the relief alone decides | Do not drop a hypothesis on a measure that does not isolate it; propose the test that changes ONE thing, as the author did with the causeway |
 
 ### Reference: fort-asset/open-questions-22-nov-15-dec-2026.md
 
@@ -2125,6 +2132,8 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 **0.9.13 (27 Dec):** the map crashed at the deployment screen when the author defended: the fort perimeter hint had disappeared from the TEd project; drawn again, the map loads (check `checks/aihints.py`). Stairs are climbed at last: normal platforms inside a closed outline, seen in game at 4, 5 and 7.5 m; the four kit stair walls are redone with the 4 m stair (three states, columns) and installed, not seen in game yet. Also installed and waiting for the author's report: the solid square bastion (engine place), a test piece for teleports entering on a landing, the six street cloths made double-sided. Vegetation outside the city comes from the `forest_*` ground textures. Open: rams on the flat kit bridges, teleports from a landing, the `gate_damascus` overlap, the Krak and Rhodes gates behind a bridge.
 
 **0.9.14 (28 Dec):** three causes of dead walkways found and cured in game: a piece placed at 89.972 degrees (check `checks/poses.py`), a stair foot 0.3 m inside its piece (elbow), two overlapping platforms at the end of `gate_damascus`. Two indestructible link pieces join that gate to the kit. Teleports from a landing are not used. Capture points follow the vanilla pattern. Tech changes need packs, not a compile. Not solved: rams and siege towers on the flat kit bridge (go zone, docking and `collision_3d` ruled out; terrain-strip test agreed). Waiting: `collision_3d` of the flat bridge still false; root cause of averaged normals; engine on the solid bastion; house modules of the Christian quarter not started.
+
+**0.9.15 (28 Dec, evening):** the ram question is answered in game: engines look at the relief only. 10 m between steep-terrain outlines is refused, 20 m is crossed; go zones and no-go zones do not count; the bridge building was never the cause. Open: the threshold, a test with a bridge on widened relief, the width of the kit bridges, the Jerusalem bridges to re-measure.
 
 ### Reference: fort-asset/working-models-layout.md
 
@@ -3531,7 +3540,22 @@ Ruled out by measure on pieces that work: slope, number of polygons per flight, 
 
 **Link piece between a custom gate and the kit** (`gate_damascus_link_grid`, `gate_damascus_link_short`): one piece, one state, indestructible, built by `kit2/kit_biais.py` with the option `lien` (no siege cuts, solid crenels at the gate end). Its platform carries at the gate end the corners of the gate's end edge (here z 0.5, 2, 3, 7, 9: the joint pieces of the gate keep a vertex at z 2) and at the free end the kit corners (0.5, 3, 9).
 
-**Bridges and engines: not solved.** Ram (capsule radius 4.5 m) and siege tower (3.5 m) refuse the flat kit bridge on a test map and on Jerusalem; infantry crosses. Not the cause, each tested in game: go zone width, attack order against plain move order (so not docking), `collision_3d` true or false in the db row. Measured free width 16.8 m on the test map, 11 to 30 m on Jerusalem.
+**Bridges and engines (solved the same evening, see the last section of this file).** Ram (capsule radius 4.5 m) and siege tower (3.5 m) refuse the flat kit bridge on a test map and on Jerusalem; infantry crosses. Not the cause, each tested in game: go zone width, attack order against plain move order (so not docking), `collision_3d` true or false in the db row. Measured free width 16.8 m on the test map, 11 to 30 m on Jerusalem.
+
+##### Siege engines look at the relief only (28 Dec 2026, four tests in game, no bridge building on the map)
+
+A ram ordered across a trench on a flat strip of ground, same gate behind it each time:
+
+| Flat ground | Between the steep-terrain outlines | Go zone | Between the no-go zones | Ram |
+|---|---|---|---|---|
+| 16 m | 10 m | 17 m | 17 m | goes round |
+| 28 to 30 m | 20 m | 27 m | 26 m | crosses |
+| 28 to 30 m | 20 m | 27 m | 19 m | crosses |
+| 28 to 30 m | 20 m | 17 m | 16 m | crosses |
+
+Only the relief column follows the result. A go zone does not open a passage for an engine where the compiled `terrain_outlines.xml` leaves it too little room; no-go zones 16 m apart do not stop it. The steep outline forms 3 to 5 m inside each edge of the flat. Threshold: between 10 and 20 m from outline to outline (16 to 30 m of flat), not bracketed yet. Infantry crossed in every case.
+
+Consequence for bridges: a deck of 16.2 m on its relief leaves 8 to 10 m between the terrain outlines (8 m measured on the test map with the bridge), which is the refused case. Widen the relief under the deck, and the deck with it. Not yet verified with a bridge building standing on the widened relief.
 
 ## Skill: fort-reverse-engineering
 
@@ -4323,6 +4347,10 @@ Change one thing per test when possible. When several things changed together, w
 - **New compile**: anything changed in TEd (pieces moved, replaced or retyped, zones, hints, capture points, terrain, decals).
 - **Decals shifted after the compile** [seen by the author, 27 Dec]: projected decals inside a grouped instance come out displaced; ungroup the instance in TEd (Ctrl + U) before compiling. Reader of the compiled `prop_marker.markers`: `pack_map/propmarkers.py`.
 
+#### 10. Room for siege engines: measure the relief, not the go zone (28 Dec 2026, in game)
+
+For a ram, a siege tower or any engine, the free width of a passage is the distance between the outlines of the compiled `terrain_outlines.xml`. Go zones and no-go zones do not change it. 10 m: the ram goes round; 20 m: it crosses; in between not measured. On a causeway or under a bridge deck, give at least 30 m of flat relief until the threshold is known, and report the outline-to-outline width of every crossing after each compile. Table of the four tests: `fort-tech-file/references/tech-elements.md`, last section.
+
 ### Reference: fort-siege-map/campaign-tile.md
 
 #### From a custom tile to a campaign siege map
@@ -4631,7 +4659,7 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 
 ###### A14. State on 28 December 2026
 
-- Rams and siege towers on the flat kit bridge: still refused. Closed as causes [in game]: go zone width, docking (a plain move order is refused too), `collision_3d` of the db row (left at false on `crusader_jerusalem_fort_bridge_stone`, to restore or not: author's call). Next test agreed: remove the bridge, raise a terrain strip of the same size (TEd X 1042 to 1058, Y 992 to 1028, height 10.2) with the go zone kept; then 30 m wide without go zone. If engines cross the strip, the bridge building is the cause; if not, the site is. [open]
+- (Answered the same evening: engines look at the relief only, see below.) Rams and siege towers on the flat kit bridge: still refused. Closed as causes [in game]: go zone width, docking (a plain move order is refused too), `collision_3d` of the db row (left at false on `crusader_jerusalem_fort_bridge_stone`, to restore or not: author's call). Next test agreed: remove the bridge, raise a terrain strip of the same size (TEd X 1042 to 1058, Y 992 to 1028, height 10.2) with the go zone kept; then 30 m wide without go zone. If engines cross the strip, the bridge building is the cause; if not, the site is. [open]
 - Teleport entering on a landing: not used by units [in game]. Closed.
 - Old stairs, ground flag or open outline: still not isolated, and a third condition is now known (foot on the piece end). [open for the first two]
 - Why did a MAJOR capture point linked to buildings show no zone? Vanilla never does it; mechanism not read. [open]
@@ -4642,6 +4670,14 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 
 - The three stretches of 16 to 19 December first left out have been re-read since: door-leaf textures, an evening of commands without prose (floor gloss, door V4), packs, WCE lines and db lists. The first views of the kit in TEd are not in them, and the streak recipe is only listed there as still open.
 - Outcomes started on 18 December: the floor gloss without bright blobs was sent as `jerusalem_fort_floor_atlas_gloss_map_sans_taches.tga` in `Textures\a_traiter\` (not said to be compiled); the install of the corrected leaf models (zone V4, flat normals) was run that evening, its result is not shown; the `m10b` mask transfer has no visible outcome. (The gate animations after the cut and the dirt matching are known: nothing had to be re-animated, and the matching was redone on 19 December.) [open]
+
+###### A15. After the four causeway tests of 28 December 2026
+
+- Threshold of relief width for a ram between 10 and 20 m outline to outline: next test a flat strip of 22 m (about 14 m between outlines). [open]
+- Does a bridge building on a widened relief let the ram cross? All four tests were without a bridge. [open]
+- Width for a siege tower (radius 3.5 m against 4.5 m): not tested separately on the causeway. [open]
+- The seven Jerusalem bridges: free width to re-measure on the terrain outlines alone (the 11 to 30 m of 28 Dec mixed relief and go zones). [to do]
+- Which width for the kit bridges: author's decision once the threshold is known. [open]
 
 ### Reference: fort-siege-map/terrain-zones-ai.md
 

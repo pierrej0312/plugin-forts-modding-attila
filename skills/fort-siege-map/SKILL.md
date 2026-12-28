@@ -111,3 +111,7 @@ Change one thing per test when possible. When several things changed together, w
 - **New packs only** (close game, launcher, TEd and WCE first, or Windows refuses the swap): any change of a tech file (platforms, hard outlines, no-go, pipes, EF, collision), of a model, of a db row.
 - **New compile**: anything changed in TEd (pieces moved, replaced or retyped, zones, hints, capture points, terrain, decals).
 - **Decals shifted after the compile** [seen by the author, 27 Dec]: projected decals inside a grouped instance come out displaced; ungroup the instance in TEd (Ctrl + U) before compiling. Reader of the compiled `prop_marker.markers`: `pack_map/propmarkers.py`.
+
+## 10. Room for siege engines: measure the relief, not the go zone (28 Dec 2026, in game)
+
+For a ram, a siege tower or any engine, the free width of a passage is the distance between the outlines of the compiled `terrain_outlines.xml`. Go zones and no-go zones do not change it. 10 m: the ram goes round; 20 m: it crosses; in between not measured. On a causeway or under a bridge deck, give at least 30 m of flat relief until the threshold is known, and report the outline-to-outline width of every crossing after each compile. Table of the four tests: `fort-tech-file/references/tech-elements.md`, last section.
