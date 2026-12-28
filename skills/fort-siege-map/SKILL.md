@@ -46,6 +46,7 @@ The map belongs to the author: he edits it in TEd and compiles it with "save as 
 
 - BOB marks every slope above 30 degrees as no-go (`terrain_outlines.xml`) [WCE doc on BOB]. It traces only the outer contour of a no-go area, so a city ringed by slopes counts as no-go as a whole [reading of the WCE doc, not tested]. A go zone erases these contours inside itself only; it does NOT lift the hard outline of a building. The go zone covers the whole walkable area, up to the edges of the map (vanilla walls stand inside go regions: median 90 % over 37 fortified cities [measured]). On the failing map 24 % of the playable tile was above 30 degrees, units could only walk in the valley and the defender, whose deployment zone lay entirely on no-go terrain, spawned elsewhere [in game].
 - Bridges: see `fort-modelling-rules/references/bridges.md` (relief recipe, go zone on the deck).
+- **A go zone opens a passage for infantry, not for siege engines** [in game, 28 Dec]: the terrain outlines stay in the compiled file inside a go zone (measured), and a ram obeys them. See section 10.
 - The terrain under a ground platform's foot must be within the tolerance of the category (1.0 m for `fort_wall`, `unbreachable_fort_wall`, `bridge`; 0.1 m otherwise). [code]
 
 ## 6. When the map crashes at loading

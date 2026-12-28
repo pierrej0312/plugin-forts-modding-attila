@@ -2345,6 +2345,10 @@ Model: flat deck (no hump), piers down to -36 m (the author wants tall arches, a
 
 Scripts: `kit_pont.py`, `tech_pont.py`, `refait_pont.sh`, `pont_relief_cs2.py`, `cas2py.py`.
 
+##### Width for siege engines (28 Dec 2026, in game)
+
+A ram does not cross a relief whose steep-terrain outlines are 10 m apart (16 m of flat), go zone or not; it crosses at 20 m (28 to 30 m of flat). The deck of 16.2 m of the kit bridges on its relief is in the refused case. Wider bridges, or a wider relief under the deck, are needed for any gate behind a bridge (Krak, Rhodes); width to decide once the threshold is measured. See `fort-tech-file/references/tech-elements.md`, last section.
+
 ### Reference: fort-modelling-rules/destruction-physics.md
 
 #### Wall falls: rigid-body simulation
@@ -4281,6 +4285,7 @@ The map belongs to the author: he edits it in TEd and compiles it with "save as 
 
 - BOB marks every slope above 30 degrees as no-go (`terrain_outlines.xml`) [WCE doc on BOB]. It traces only the outer contour of a no-go area, so a city ringed by slopes counts as no-go as a whole [reading of the WCE doc, not tested]. A go zone erases these contours inside itself only; it does NOT lift the hard outline of a building. The go zone covers the whole walkable area, up to the edges of the map (vanilla walls stand inside go regions: median 90 % over 37 fortified cities [measured]). On the failing map 24 % of the playable tile was above 30 degrees, units could only walk in the valley and the defender, whose deployment zone lay entirely on no-go terrain, spawned elsewhere [in game].
 - Bridges: see `fort-modelling-rules/references/bridges.md` (relief recipe, go zone on the deck).
+- **A go zone opens a passage for infantry, not for siege engines** [in game, 28 Dec]: the terrain outlines stay in the compiled file inside a go zone (measured), and a ram obeys them. See section 10.
 - The terrain under a ground platform's foot must be within the tolerance of the category (1.0 m for `fort_wall`, `unbreachable_fort_wall`, `bridge`; 0.1 m otherwise). [code]
 
 #### 6. When the map crashes at loading

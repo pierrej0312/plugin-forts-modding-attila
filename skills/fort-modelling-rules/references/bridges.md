@@ -44,3 +44,7 @@ Passage 16.2 m. Low foot at local z = -half length, 14.55 m above the origin; hi
 Model: flat deck (no hump), piers down to -36 m (the author wants tall arches, after the bridge of the Aleppo citadel), tower stone on the whole height. Because `kit2_lib` treats everything under z = 0 as buried foundation, the model is built 40.32 m higher and lowered afterwards. One state, 5 LODs, not destructible. Author's choice: modules to assemble, not one custom bridge.
 
 Scripts: `kit_pont.py`, `tech_pont.py`, `refait_pont.sh`, `pont_relief_cs2.py`, `cas2py.py`.
+
+## Width for siege engines (28 Dec 2026, in game)
+
+A ram does not cross a relief whose steep-terrain outlines are 10 m apart (16 m of flat), go zone or not; it crosses at 20 m (28 to 30 m of flat). The deck of 16.2 m of the kit bridges on its relief is in the refused case. Wider bridges, or a wider relief under the deck, are needed for any gate behind a bridge (Krak, Rhodes); width to decide once the threshold is measured. See `fort-tech-file/references/tech-elements.md`, last section.
