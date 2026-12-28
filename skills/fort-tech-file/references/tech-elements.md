@@ -158,3 +158,15 @@ Never climbed: the same kind of stair with the ground flag `[0,1,0]` on its poly
 A stair wall of three states keeps its stair platforms in states 1 and 2 when the damaged model keeps the stair (measure it with `kit2/hprobe.py`); the destroyed state has ground platforms seated on the mound. The column on the landing side keeps a stump of the landing: its hard outline must cover it.
 
 Teleports (type-30 pipes): the 110 of the vanilla `models2.pack` all start at y 0. A pipe entering on a landing is not known to work.
+
+## Stair foot and gate ends (28 Dec 2026, confirmed in game)
+
+**Elbow piece `gate_elbow`** (one piece, one state, `unbreachable_fort_wall`, stair 4.1 to 5 m wide at 38.9 degrees). Never climbed, always descended, while the kit stair walls (45 degrees) and citadel stairs e1 and e2 (36 to 39 degrees, ONE platform polygon from 0 to 15 m, no `ground_ad`, no EF line) were climbed. Three edits changed nothing in game: the flight cut in six polygons, a `ground_ad` line added, the lane narrowed to 4.1 m to clear the neighbour's band. The fourth cured it: the foot edge moved from x -9.7 to x -10, the end of the piece, and the outline redrawn without its 0.3 m notch, with vertices at both ends of the foot edge `(-10;10.5)` and `(-10;14.6)`. No compile of the map was needed.
+
+Ruled out by measure on pieces that work: slope, number of polygons per flight, `ground_ad`, building category, winding of the hard outline, terrain at the foot (flat within 0.5 m), neighbours' outlines.
+
+**Gate `gate_damascus` and its two links.** Units stopped at the end of the gate walkway and never stepped on the links, although the tile check counted 4 shared edges per side. Three edits changed nothing: link outline stopping 0.6 m before the gate, link outline to the piece end, gate outline moved from +-28.6 to +-28.0 (the walkway end). The cure: on the gate, the passage platforms of piece01 covered z 2 to 7 and the joint pieces piece03 / piece04 z 0.5 to 3, so z 2 to 3 was covered twice and one stretch of the end edge had two owners. Passage reduced to z 3 to 7. The kit gateway, gatehouse and tower have joint z 0.5 to 3 and walkway from z 3, no overlap.
+
+**Link piece between a custom gate and the kit** (`gate_damascus_link_grid`, `gate_damascus_link_short`): one piece, one state, indestructible, built by `kit2/kit_biais.py` with the option `lien` (no siege cuts, solid crenels at the gate end). Its platform carries at the gate end the corners of the gate's end edge (here z 0.5, 2, 3, 7, 9: the joint pieces of the gate keep a vertex at z 2) and at the free end the kit corners (0.5, 3, 9).
+
+**Bridges and engines: not solved.** Ram (capsule radius 4.5 m) and siege tower (3.5 m) refuse the flat kit bridge on a test map and on Jerusalem; infantry crosses. Not the cause, each tested in game: go zone width, attack order against plain move order (so not docking), `collision_3d` true or false in the db row. Measured free width 16.8 m on the test map, 11 to 30 m on Jerusalem.

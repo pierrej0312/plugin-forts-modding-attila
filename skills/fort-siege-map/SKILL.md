@@ -76,6 +76,8 @@ Run them on `working_data/.../battlefield/` after each regeneration and give the
 | Terrain at each stair foot and gate passage against the platform | within the category tolerance |
 | Every building key of the map | db rows AND files in a loaded pack |
 | AI hints of the compiled tile (`checks/aihints.py`) | one `AIH_FORT_PERIMETER` polygon: **without it the map crashes at the deployment screen when the player defends** [in game, 26 Dec]; compare the counts by type with the previous compile, a hint deleted by accident leaves no other trace |
+| Poses of the fort pieces (`checks/poses.py <building_list.xml> <prefix> <skips>`) | TEd position in whole numbers and rotation an exact multiple of 45 degrees for every kit piece: **a rotation of 89.972 degrees cut a walkway (no unit placement on two walls) [in game, 28 Dec]**; a piece 4 cm off does the same. Tell the author which piece to retype in TEd |
+| Capture points (`capture_location_list.xml`) | at most one MAJOR, a circle with no linked building (the 75 vanilla maps read with `pack_map/capvan.py` have 0 or 1, always so); towers and citadel as MINOR with their buildings. A MAJOR linked to buildings showed no capture zone in game [28 Dec] |
 | Fire lists of every tech of the map (`vfxcheck.py`) | 0 number beyond the collision mesh: one such building on the map crashes every assault |
 | WCE, Problems > Check platforms | **count the blue joints: one per pair of walkways that must meet.** "No orange" proves nothing: WCE reports a gap only between 3 cm and 0.75 m, so two aligned edges at 0 cm with different corners get neither colour and are not linked (the gatehouse). It checks only categories containing fort, wall, gate or tower, and it also checks hidden layers set to "Export" (63 of 70 problems came from a hidden helper layer). WCE re-reads the packs only when it starts |
 | Compiled `deployment_areas.xml` | each alliance has at least one additive polygon; no zone holds only subtractive polygons (two TEd groups with the same name look like one, BOB makes one zone per group) |
@@ -103,3 +105,9 @@ Compare the compiled files of the last good test pack with the bad one, file by 
 ## 8. Reporting a test
 
 Change one thing per test when possible. When several things changed together, write that the cause is not isolated. Keep a table: what the author saw, what changed, result.
+
+## 9. What needs a new compile of the map, what does not (28 Dec 2026)
+
+- **New packs only** (close game, launcher, TEd and WCE first, or Windows refuses the swap): any change of a tech file (platforms, hard outlines, no-go, pipes, EF, collision), of a model, of a db row.
+- **New compile**: anything changed in TEd (pieces moved, replaced or retyped, zones, hints, capture points, terrain, decals).
+- **Decals shifted after the compile** [seen by the author, 27 Dec]: projected decals inside a grouped instance come out displaced; ungroup the instance in TEd (Ctrl + U) before compiling. Reader of the compiled `prop_marker.markers`: `pack_map/propmarkers.py`.

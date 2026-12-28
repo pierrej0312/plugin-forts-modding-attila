@@ -32,7 +32,7 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.9.13. The first battles on the Jerusalem map took place on 19 to 27 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+Version 0.9.14. The first battles on the Jerusalem map took place on 19 to 28 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
 #### Language (restored in 0.9.3 from 0.7.9)
 
@@ -1503,6 +1503,26 @@ All five are composed from the compiled kit straight, like the corners: a real r
 
 **Decisions of the author on other cities** (27 Dec): Aleppo = walled city whose gates have leaves, citadel without leaves like Jerusalem; Krak des Chevaliers and Rhodes = he wants a ram to cross a bridge and attack a gate with leaves, which needs the bridge question answered first; the Krak comes after Jerusalem.
 
+##### 23. Stair foot, gate ends, exact poses, capture points, 27 and 28 December 2026
+
+**Exact poses** [in game]. Stair wall at TEd (1000;1570) and the internal joiner beside it: red placement, no firing line. Measured on the compiled tile: the external joiner next to them stood at yaw 89.972 degrees, so its walkway corners were 2 to 3 cm from the neighbours' (tolerance 1.4 cm). Retyped at 90 by the author: both walls take units. A stair wall at X 1190.0391 (3.9 cm off) had two joints not joined in the same way. Check: `scripts/checks/poses.py`.
+
+**Elbow stair** [in game, cured], **Damascus gate and its two links** [in game, cured]: see `fort-tech-file/references/tech-elements.md`, "Stair foot and gate ends". Scripts in `scripts/tech/fixes_28dec/`. The two links replace `external_grid_to_angled_joiner` at (860;1540) and `angled_joiner` at (780;1480), rotation 90; pans 3.858 m and 4.426 m shorter than the vanilla-sized pieces; 96 and 15 EF lines, one docking line on the grid link.
+
+**Door test piece** [in game]: stair climbed, landing teleports not used; removed from the map by the author.
+
+**Capture points.** A MAJOR point linked to the citadel towers showed no zone twice. The 75 maps of `tiles.pack` and `tiles4.pack` (`pack_map/capvan.py`): 0 or 1 MAJOR per map, each a circle (`radius`) with no `building_list`; tower points are MINOR with buildings; the exe knows only MAJOR and MINOR. In `capture_location_list.xml`, for radius types `capture_point_list` is the centre and `position` the flag. Author's final setup: MAJOR `victory_point_temple` as a circle, citadel as MINOR `capture_point_towers` with 7 buildings.
+
+**Outlines at runtime.** The elbow cure changed a hard outline and worked on a map compiled before it; the compiled `non_terrain_outlines.xml` holds only drawn no-go zones.
+
+**Bridge** [in game, not solved]: see the same reference and `open-questions.md` A14. Bridge collision as built: deck top 0.05 m above the terrain, parapets at x +-8.1 to 8.7; db category `bridge`, `height_map_mesh` 1.
+
+**Decals** (27 Dec): compiled `prop_marker.markers` = header, at byte 124 a u32 9 and a u32 count, records of 96 bytes from 132 (16 floats, translation in tile coordinates), then the key table. 7 505 decals in `tile.ted`, 7 214 compiled; those placed directly are at their stored position; those inside grouped instances are displaced. Ungroup with Ctrl + U.
+
+**Averaged normals** (27 Dec, installed, seen by the author as an X on the bastion front before the fix): big faces of the damaged states carried vertex normals 45 degrees off the face normal on every LOD (solid bastion 19 faces / 293 m2 in state 1; the four stair walls; the two stepped bastions). `kit2/aplat_rmv2.py` sets the corner normals of faces above 0.5 m2 deviating more than 20 degrees to the face normal; 8 files replaced. Also applied to `link_grid` LODs 3 and 4 (15 faces).
+
+**Houses of the Christian quarter** (28 Dec, reading only). The author's Hezekiah models follow one recipe per house: a walls object of 20 to 114 faces, a corner object, a details object carrying about 95 % of the triangles (11 000 to 37 000), foundations down to -14 or -15 m, plant planes, roof; one UV map; exported in place. He is building reusable modules ("tour d'habitation") from his concept boards; nothing built by the plugin yet. `pack_map/blendcols.py` lists the collections of a .blend without opening Blender (needs `blender-asset-tracer`).
+
 ### Reference: fort-asset/lessons-learnt.md
 
 #### Lessons learnt on the MK1212 Jerusalem kit (3 to 23 December 2026)
@@ -1639,6 +1659,12 @@ Each entry: what was first done or believed → what had to be done, and the rul
 | Kit stairs were not climbed for a week (door walls, stone and wood stair walls, elbow piece) while width and slope were blamed | The stair platforms carried the GROUND flag and the hard outline was an open line that left the stair outside; a stair with NORMAL platforms inside a closed outline is climbed at 4 m and 45 degrees | Stairs: normal platforms, closed outline, several polygons per flight, foot edge between two consecutive outline corners |
 | I asked "where does the roof go" and offered a canopy over the landing; the roof of `stairs_door_toit` was the shelter of the whole walkway (27 Dec) | I had not read what the existing roof was before asking | Read the existing asset before asking a question about it |
 | I told the author rams have room on our bridges (16.2 m against 10.5 m); he had seen them struggle on the flat ones (27 Dec) | A width measured between outlines is not a behaviour seen in game | Give a measure as a measure; what the author saw in game outranks it until the cause is found |
+| The elbow stair was not climbed; I cut the flight in slices, added `ground_ad`, narrowed the lane, then proposed 45 degrees (28 Dec) | The author pointed at citadel stairs e1 and e2, which work at 36 to 39 degrees with one polygon: the only difference left was the foot 0.3 m inside the piece behind a notch of the outline | Before proposing a cause, compare with the piece that WORKS, element by element, and keep only the differences; ask the author which pieces work |
+| Units stopped at the end of `gate_damascus`; three outline edits in a row changed nothing (28 Dec) | Two platforms of the gate itself overlapped over 1 m at the end edge | When neighbours are "joined" by count and units still stop, look for overlapping platforms inside each building before touching outlines |
+| I blamed go zones for the bridge, then `collision_3d` (28 Dec) | The author had seen the same refusal on Jerusalem where neither applied | One hypothesis, one test, and check it against everything the author already saw before proposing it |
+| I told the author to regenerate the map after each outline change (28 Dec) | Building outlines are read from the tech at load; the compile was useless | Say "new packs" or "new compile" from section 9 of `fort-siege-map`, not by habit |
+| A pack swap failed with "permission denied" and my journal line already said installed (26 and 28 Dec) | The game or TEd held the packs | Check the size and one changed entry of the live pack after every swap; write "installed" after that check |
+| I read a pack index as (name, offset, size) and the process read gigabytes (28 Dec) | `packidx.entries` returns (name, size, offset) | Unpack as `for n, s, o in entries(...)` |
 
 ### Reference: fort-asset/open-questions-22-nov-15-dec-2026.md
 
@@ -2097,6 +2123,8 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 **0.9.12 (26 Dec):** first battle on the map with the kit pieces replacing the vanilla ones. A crash at every assault came from fire lists pointing outside the collision mesh (stepped bastions, `citadelle_m6b` state 3): corrected, checked on the 446 tech files of the pack, no crash since. Rams did not move towards `gatehouse` and `gate_damascus`: passage between hard outlines widened from 9 to 10.54 m, every gate destroyed by rams. Five tech files installed in `final_mod` and both packs. Open: the two pieces overlapping `gate_damascus` by 3.86 m; siege towers on the new pieces and their destruction not reported yet.
 
 **0.9.13 (27 Dec):** the map crashed at the deployment screen when the author defended: the fort perimeter hint had disappeared from the TEd project; drawn again, the map loads (check `checks/aihints.py`). Stairs are climbed at last: normal platforms inside a closed outline, seen in game at 4, 5 and 7.5 m; the four kit stair walls are redone with the 4 m stair (three states, columns) and installed, not seen in game yet. Also installed and waiting for the author's report: the solid square bastion (engine place), a test piece for teleports entering on a landing, the six street cloths made double-sided. Vegetation outside the city comes from the `forest_*` ground textures. Open: rams on the flat kit bridges, teleports from a landing, the `gate_damascus` overlap, the Krak and Rhodes gates behind a bridge.
+
+**0.9.14 (28 Dec):** three causes of dead walkways found and cured in game: a piece placed at 89.972 degrees (check `checks/poses.py`), a stair foot 0.3 m inside its piece (elbow), two overlapping platforms at the end of `gate_damascus`. Two indestructible link pieces join that gate to the kit. Teleports from a landing are not used. Capture points follow the vanilla pattern. Tech changes need packs, not a compile. Not solved: rams and siege towers on the flat kit bridge (go zone, docking and `collision_3d` ruled out; terrain-strip test agreed). Waiting: `collision_3d` of the flat bridge still false; root cause of averaged normals; engine on the solid bastion; house modules of the Christian quarter not started.
 
 ### Reference: fort-asset/working-models-layout.md
 
@@ -3309,10 +3337,16 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 20. **Gates**: at least 10.5 m between the two hard outlines in front of the leaves, as far as the front of the building; with 9 m the ram does not move. [in game, 26 Dec]
 21. **A stair is made of NORMAL platforms inside a CLOSED hard outline** [in game, 26 Dec 2026]: flags `[0,0,0]` like the walkway (never the ground flag), several polygons per flight sharing their edges, a landing of at least 4 m, the foot edge between two consecutive corners of the outline, lane at least 4.0 m wide; 45 degrees is climbed. Read `references/tech-elements.md`, "Stairs that units climb".
 22. **Teleports start on the ground in every vanilla file**; a pipe entering on a landing is untested. Do not promise it.
+23. **The foot edge of a stair lies exactly on the end of the piece** [in game, 28 Dec 2026]: the hard outline has no notch there and has a vertex at each end of the foot edge, one of them shared with the outline corner of the neighbour. A foot set 0.3 m inside the piece, behind a notch of the outline, is descended but never climbed (elbow piece). Slope (36 to 45 degrees), one polygon or several per flight, `ground_ad` and the winding of the outline do not matter: read `references/tech-elements.md`, "Stair foot and gate ends".
+24. **Platforms of one building never overlap** [in game, 28 Dec 2026]. At the end of a gate the joint piece owns z 0.5 to 3 and the main walkway starts at z 3: every stretch of the end edge has ONE owner polygon. An overlap of 1 m (passage z 2 to 7 over joint z 0.5 to 3 on `gate_damascus`) stopped every unit at the end of the gate; the WCE count of joined edges was right all along.
+25. **A teleport entering on a landing is not used** [in game, 28 Dec 2026, door test piece]: units went to the towers. Entries on the ground only.
+26. **Hard outlines and no-go zones of a building are read from its tech when the battle loads**: a tech change needs new packs, not a new compile of the map. The compiled `non_terrain_outlines.xml` holds only the zones drawn in TEd.
 
 #### Tools
 
 - `scripts/tech/cs2rw.py` : read and write `.cs2.parsed`.
+- `scripts/tech/fixes_28dec/` : the small edits of 28 Dec as worked examples of changing one thing in an installed tech (`coude_pied.py` stair foot to the piece end, `damas_passage.py` overlap removed, `damas_contour28.py` outline end moved; `coude_volee.py`, `coude_ground_ad.py`, `coude_couloir.py` are the three edits that changed nothing in game).
+- `scripts/kit2/tech_liens_damas.py` : tech of a one-piece indestructible link between a gate and a kit wall (platform corners of BOTH neighbours on its two ends).
 - `scripts/checks/platform_normals.py <tech>` : compares the normal stored in each platform polygon with its geometry (vanilla: equal within 0.004 degree); `--fix <folder>` writes a corrected copy. Run it on every generated tech: a generator that resizes a platform must rewrite its normal. Whether the game reads that normal is not known.
 - `scripts/tech/kit_fort_logic.py` : generator (`build(key, B)` from platform rings, hard outline, collision boxes and polygons, pipes, emitters).
 - `scripts/kit2/tech_tours3.py`, `tech_gateway2.py`, `tech_damascus3.py`, `tech_gatehouse3.py`, `tech_escalier.py` : worked examples (`tech_tours2.py`, `tech_damas2.py`, `tech_tour.py` are older versions with 4-point pipes). Shared helpers: `tech_common.py`.
@@ -3486,6 +3520,18 @@ Never climbed: the same kind of stair with the ground flag `[0,1,0]` on its poly
 A stair wall of three states keeps its stair platforms in states 1 and 2 when the damaged model keeps the stair (measure it with `kit2/hprobe.py`); the destroyed state has ground platforms seated on the mound. The column on the landing side keeps a stump of the landing: its hard outline must cover it.
 
 Teleports (type-30 pipes): the 110 of the vanilla `models2.pack` all start at y 0. A pipe entering on a landing is not known to work.
+
+##### Stair foot and gate ends (28 Dec 2026, confirmed in game)
+
+**Elbow piece `gate_elbow`** (one piece, one state, `unbreachable_fort_wall`, stair 4.1 to 5 m wide at 38.9 degrees). Never climbed, always descended, while the kit stair walls (45 degrees) and citadel stairs e1 and e2 (36 to 39 degrees, ONE platform polygon from 0 to 15 m, no `ground_ad`, no EF line) were climbed. Three edits changed nothing in game: the flight cut in six polygons, a `ground_ad` line added, the lane narrowed to 4.1 m to clear the neighbour's band. The fourth cured it: the foot edge moved from x -9.7 to x -10, the end of the piece, and the outline redrawn without its 0.3 m notch, with vertices at both ends of the foot edge `(-10;10.5)` and `(-10;14.6)`. No compile of the map was needed.
+
+Ruled out by measure on pieces that work: slope, number of polygons per flight, `ground_ad`, building category, winding of the hard outline, terrain at the foot (flat within 0.5 m), neighbours' outlines.
+
+**Gate `gate_damascus` and its two links.** Units stopped at the end of the gate walkway and never stepped on the links, although the tile check counted 4 shared edges per side. Three edits changed nothing: link outline stopping 0.6 m before the gate, link outline to the piece end, gate outline moved from +-28.6 to +-28.0 (the walkway end). The cure: on the gate, the passage platforms of piece01 covered z 2 to 7 and the joint pieces piece03 / piece04 z 0.5 to 3, so z 2 to 3 was covered twice and one stretch of the end edge had two owners. Passage reduced to z 3 to 7. The kit gateway, gatehouse and tower have joint z 0.5 to 3 and walkway from z 3, no overlap.
+
+**Link piece between a custom gate and the kit** (`gate_damascus_link_grid`, `gate_damascus_link_short`): one piece, one state, indestructible, built by `kit2/kit_biais.py` with the option `lien` (no siege cuts, solid crenels at the gate end). Its platform carries at the gate end the corners of the gate's end edge (here z 0.5, 2, 3, 7, 9: the joint pieces of the gate keep a vertex at z 2) and at the free end the kit corners (0.5, 3, 9).
+
+**Bridges and engines: not solved.** Ram (capsule radius 4.5 m) and siege tower (3.5 m) refuse the flat kit bridge on a test map and on Jerusalem; infantry crosses. Not the cause, each tested in game: go zone width, attack order against plain move order (so not docking), `collision_3d` true or false in the db row. Measured free width 16.8 m on the test map, 11 to 30 m on Jerusalem.
 
 ## Skill: fort-reverse-engineering
 
@@ -4241,6 +4287,8 @@ Run them on `working_data/.../battlefield/` after each regeneration and give the
 | Terrain at each stair foot and gate passage against the platform | within the category tolerance |
 | Every building key of the map | db rows AND files in a loaded pack |
 | AI hints of the compiled tile (`checks/aihints.py`) | one `AIH_FORT_PERIMETER` polygon: **without it the map crashes at the deployment screen when the player defends** [in game, 26 Dec]; compare the counts by type with the previous compile, a hint deleted by accident leaves no other trace |
+| Poses of the fort pieces (`checks/poses.py <building_list.xml> <prefix> <skips>`) | TEd position in whole numbers and rotation an exact multiple of 45 degrees for every kit piece: **a rotation of 89.972 degrees cut a walkway (no unit placement on two walls) [in game, 28 Dec]**; a piece 4 cm off does the same. Tell the author which piece to retype in TEd |
+| Capture points (`capture_location_list.xml`) | at most one MAJOR, a circle with no linked building (the 75 vanilla maps read with `pack_map/capvan.py` have 0 or 1, always so); towers and citadel as MINOR with their buildings. A MAJOR linked to buildings showed no capture zone in game [28 Dec] |
 | Fire lists of every tech of the map (`vfxcheck.py`) | 0 number beyond the collision mesh: one such building on the map crashes every assault |
 | WCE, Problems > Check platforms | **count the blue joints: one per pair of walkways that must meet.** "No orange" proves nothing: WCE reports a gap only between 3 cm and 0.75 m, so two aligned edges at 0 cm with different corners get neither colour and are not linked (the gatehouse). It checks only categories containing fort, wall, gate or tower, and it also checks hidden layers set to "Export" (63 of 70 problems came from a hidden helper layer). WCE re-reads the packs only when it starts |
 | Compiled `deployment_areas.xml` | each alliance has at least one additive polygon; no zone holds only subtractive polygons (two TEd groups with the same name look like one, BOB makes one zone per group) |
@@ -4268,6 +4316,12 @@ Compare the compiled files of the last good test pack with the bad one, file by 
 #### 8. Reporting a test
 
 Change one thing per test when possible. When several things changed together, write that the cause is not isolated. Keep a table: what the author saw, what changed, result.
+
+#### 9. What needs a new compile of the map, what does not (28 Dec 2026)
+
+- **New packs only** (close game, launcher, TEd and WCE first, or Windows refuses the swap): any change of a tech file (platforms, hard outlines, no-go, pipes, EF, collision), of a model, of a db row.
+- **New compile**: anything changed in TEd (pieces moved, replaced or retyped, zones, hints, capture points, terrain, decals).
+- **Decals shifted after the compile** [seen by the author, 27 Dec]: projected decals inside a grouped instance come out displaced; ungroup the instance in TEd (Ctrl + U) before compiling. Reader of the compiled `prop_marker.markers`: `pack_map/propmarkers.py`.
 
 ### Reference: fort-siege-map/campaign-tile.md
 
@@ -4574,6 +4628,15 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 - Is the null battle object of the deployment crash the fort built from `AIH_FORT_PERIMETER`? Deduced (the perimeter was the only AI hint missing, the settlement strength tooltip reads the same pointer); the crash stopped when the perimeter came back. [in game for the cure, deduction for the mechanism]
 - Which of the two differences made the old stairs unusable: ground-flag platforms, or the open hard outline? Not isolated. [open]
 - How does the AI attack a castle without a town, with two enceintes and one narrow way up (Krak)? Never tried. [open]
+
+###### A14. State on 28 December 2026
+
+- Rams and siege towers on the flat kit bridge: still refused. Closed as causes [in game]: go zone width, docking (a plain move order is refused too), `collision_3d` of the db row (left at false on `crusader_jerusalem_fort_bridge_stone`, to restore or not: author's call). Next test agreed: remove the bridge, raise a terrain strip of the same size (TEd X 1042 to 1058, Y 992 to 1028, height 10.2) with the go zone kept; then 30 m wide without go zone. If engines cross the strip, the bridge building is the cause; if not, the site is. [open]
+- Teleport entering on a landing: not used by units [in game]. Closed.
+- Old stairs, ground flag or open outline: still not isolated, and a third condition is now known (foot on the piece end). [open for the first two]
+- Why did a MAJOR capture point linked to buildings show no zone? Vanilla never does it; mechanism not read. [open]
+- Are the three sub-millimetre offsets left on Jerusalem (0.0001 to 0.0012 in TEd units) harmless? Their joints are counted as joined and worked in game on 28 Dec. [in game for these three]
+- Root cause of the averaged normals on big faces of destroyed states (`kit_plein`, `destr2` outputs): not found; `kit2/normcheck.py` detects, `kit2/aplat_rmv2.py` repairs. [open]
 
 ##### C. Coverage of the re-reading
 

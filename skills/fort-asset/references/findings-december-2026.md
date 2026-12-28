@@ -452,3 +452,23 @@ All five are composed from the compiled kit straight, like the corners: a real r
 **Single-sided cloth.** The six street cloths of the author (`cloth_large`, `cloth_tiny`, `urb_velum_01` to `_04`, one LOD each) had no face looking down for 96 to 100 % of their faces and were invisible from below; vanilla `tent_top_01` models both sides (40 triangles up, 32 down, no coincident pairs). `kit2/envers_rmv2.py` adds a reversed copy of each face 1 cm against its normal (triangles doubled: `urb_velum_01` 13 109 -> 25 766). Installed on the author's yes, not seen in game.
 
 **Decisions of the author on other cities** (27 Dec): Aleppo = walled city whose gates have leaves, citadel without leaves like Jerusalem; Krak des Chevaliers and Rhodes = he wants a ram to cross a bridge and attack a gate with leaves, which needs the bridge question answered first; the Krak comes after Jerusalem.
+
+## 23. Stair foot, gate ends, exact poses, capture points, 27 and 28 December 2026
+
+**Exact poses** [in game]. Stair wall at TEd (1000;1570) and the internal joiner beside it: red placement, no firing line. Measured on the compiled tile: the external joiner next to them stood at yaw 89.972 degrees, so its walkway corners were 2 to 3 cm from the neighbours' (tolerance 1.4 cm). Retyped at 90 by the author: both walls take units. A stair wall at X 1190.0391 (3.9 cm off) had two joints not joined in the same way. Check: `scripts/checks/poses.py`.
+
+**Elbow stair** [in game, cured], **Damascus gate and its two links** [in game, cured]: see `fort-tech-file/references/tech-elements.md`, "Stair foot and gate ends". Scripts in `scripts/tech/fixes_28dec/`. The two links replace `external_grid_to_angled_joiner` at (860;1540) and `angled_joiner` at (780;1480), rotation 90; pans 3.858 m and 4.426 m shorter than the vanilla-sized pieces; 96 and 15 EF lines, one docking line on the grid link.
+
+**Door test piece** [in game]: stair climbed, landing teleports not used; removed from the map by the author.
+
+**Capture points.** A MAJOR point linked to the citadel towers showed no zone twice. The 75 maps of `tiles.pack` and `tiles4.pack` (`pack_map/capvan.py`): 0 or 1 MAJOR per map, each a circle (`radius`) with no `building_list`; tower points are MINOR with buildings; the exe knows only MAJOR and MINOR. In `capture_location_list.xml`, for radius types `capture_point_list` is the centre and `position` the flag. Author's final setup: MAJOR `victory_point_temple` as a circle, citadel as MINOR `capture_point_towers` with 7 buildings.
+
+**Outlines at runtime.** The elbow cure changed a hard outline and worked on a map compiled before it; the compiled `non_terrain_outlines.xml` holds only drawn no-go zones.
+
+**Bridge** [in game, not solved]: see the same reference and `open-questions.md` A14. Bridge collision as built: deck top 0.05 m above the terrain, parapets at x +-8.1 to 8.7; db category `bridge`, `height_map_mesh` 1.
+
+**Decals** (27 Dec): compiled `prop_marker.markers` = header, at byte 124 a u32 9 and a u32 count, records of 96 bytes from 132 (16 floats, translation in tile coordinates), then the key table. 7 505 decals in `tile.ted`, 7 214 compiled; those placed directly are at their stored position; those inside grouped instances are displaced. Ungroup with Ctrl + U.
+
+**Averaged normals** (27 Dec, installed, seen by the author as an X on the bastion front before the fix): big faces of the damaged states carried vertex normals 45 degrees off the face normal on every LOD (solid bastion 19 faces / 293 m2 in state 1; the four stair walls; the two stepped bastions). `kit2/aplat_rmv2.py` sets the corner normals of faces above 0.5 m2 deviating more than 20 degrees to the face normal; 8 files replaced. Also applied to `link_grid` LODs 3 and 4 (15 faces).
+
+**Houses of the Christian quarter** (28 Dec, reading only). The author's Hezekiah models follow one recipe per house: a walls object of 20 to 114 faces, a corner object, a details object carrying about 95 % of the triangles (11 000 to 37 000), foundations down to -14 or -15 m, plant planes, roof; one UV map; exported in place. He is building reusable modules ("tour d'habitation") from his concept boards; nothing built by the plugin yet. `pack_map/blendcols.py` lists the collections of a .blend without opening Blender (needs `blender-asset-tracer`).

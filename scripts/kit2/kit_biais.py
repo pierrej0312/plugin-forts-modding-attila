@@ -24,6 +24,8 @@ EB = 2.0                                  # length of an end piece
 VAN = json.load(open('/tmp/van_angles.json'))[CF.CFG['biais']]
 P01 = next(p for p in VAN['pieces'] if p['name'] == 'piece01')
 GA = next([Vector((p[0], p[1])) for p in v] for n, t, v in P01['states'][0]['lines'] if 'ground' in str(n))
+LIEN = CF.CFG.get('lien')          # 28 Dec: one indestructible piece on a given axis (the two links of the Damascus gate)
+if LIEN: GA = [Vector(p) for p in LIEN['axe']]; PORTE = Vector(LIEN['axe'][LIEN['porte']])
 def snap(d):
     a = round(math.degrees(math.atan2(d.y, d.x)) / 45.0) * 45.0; return Vector((math.cos(math.radians(a)), math.sin(math.radians(a))))
 def cross(a, b): return a.x * b.y - a.y * b.x
@@ -37,6 +39,7 @@ def pc(nm):
 C2, C3 = pc('piece02'), pc('piece03')
 near0 = C2 if (C2 - GP[0]).length < (C3 - GP[0]).length else C3
 if cross(d0, near0 - GP[0]) < 0: GP = GP[::-1]          # outside must be on the LEFT of the travel direction
+GATE_END = None if not LIEN else (0 if (GP[0] - PORTE).length < (GP[-1] - PORTE).length else 1)          # 0: the gate is at the start of pan 0, 1: at the end of the last pan
 END0 = 'piece02' if (C2 - GP[0]).length < (C3 - GP[0]).length else 'piece03'; END1 = 'piece03' if END0 == 'piece02' else 'piece02'
 DIR = [(GP[i + 1] - GP[i]).normalized() for i in range(len(GP) - 1)]; LEFT = [Vector((-d.y, d.x)) for d in DIR]
 # face line: the axis moved 5 m to the left; in Blender (X = -x game, Y = -z game: a half turn, left stays left)
@@ -59,9 +62,16 @@ def centres(i):
 def cuts_of(i):
     # 24 Dec: the broken states of angled_joiner are two windows of the compiled kit straight (its x -10 .. -5.858 and 5.858 .. 10, biais_etats.py): a crenel astride each joint
     # and the two cut crenels (straight x -6 and 6) side by side in the middle, 1.284 m. The pilot takes the same layout, so the first fall starts from the intact shape.
+    if LIEN:          # a crenel astride the joint with the kit wall, then every 4 m; solid against the gate tower
+        cs = [4 * k for k in range(0, 40)] if (i == 0 and GATE_END != 0) else [LEN[i] - 4 * k for k in range(0, 40)]
+        if NP == 1 and GATE_END == 1: cs = [4 * k for k in range(0, 40)]
+        out = sorted((c - 0.5, c + 0.5) for c in cs)
+        if i == 0 and GATE_END == 0: out = [q for q in out if q[0] > 1.0]
+        if i == NP - 1 and GATE_END == 1: out = [q for q in out if q[1] < LEN[i] - 1.0]
+        return out
     if NP == 1: h = LEN[0] / 2; return [(-0.5, 0.5), (h - 0.642, h + 0.642), (LEN[0] - 0.5, LEN[0] + 0.5)]
     return sorted((c - 0.5, c + 0.5) for c in centres(i))
-json.dump(dict(poly=POLY, pans=[dict(m=[list(r) for r in MAT[i]], len=LEN[i]) for i in range(NP)], turn=TH, end0=END0, end1=END1, axe=[(p.x, p.y) for p in GP]), open(f'{CF.W}/{CF.KIT}_geo.json', 'w'))
+json.dump(dict(gate_end=GATE_END, poly=POLY, pans=[dict(m=[list(r) for r in MAT[i]], len=LEN[i]) for i in range(NP)], turn=TH, end0=END0, end1=END1, axe=[(p.x, p.y) for p in GP]), open(f'{CF.W}/{CF.KIT}_geo.json', 'w'))
 bpy.ops.wm.open_mainfile(filepath=BASE); sc = bpy.context.scene
 MP = bpy.data.materials['pierre']; MC_ = bpy.data.materials['chemin']
 for c in list(sc.collection.children): sc.collection.children.unlink(c)
@@ -126,10 +136,10 @@ def b01(i):
     def b(tmp, ADD, CUT):
         c0, c1 = i > 0, i < NP - 1; a = -MRG if c0 else 0.0; e = LEN[i] + MRG if c1 else LEN[i]
         body = prism(tmp, 'mur', 'X', WALL, a, e, ['fond', 'fond', 'courtine', 'walk', 'courtine', 'x'], cap='x')
-        merlons(ADD, CUT, i, a if c0 else EB, e if c1 else LEN[i] - EB, c0, c1)
+        merlons(ADD, CUT, i, a if c0 else (0.0 if LIEN else EB), e if c1 else (LEN[i] if LIEN else LEN[i] - EB), c0, c1)
         box(ADD, 'rebord', a, e, CI, LIP, WY - 0.05, 15.2, 'parapet')
-        if not c0: box(CUT, 'siege0', -0.5, EB, -3.0, OZ + 3.0, 11.0, 18.0, 'dessus')
-        if not c1: box(CUT, 'siege1', LEN[i] - EB, LEN[i] + 0.5, -3.0, OZ + 3.0, 11.0, 18.0, 'dessus')
+        if not c0 and not LIEN: box(CUT, 'siege0', -0.5, EB, -3.0, OZ + 3.0, 11.0, 18.0, 'dessus')
+        if not c1 and not LIEN: box(CUT, 'siege1', LEN[i] - EB, LEN[i] + 0.5, -3.0, OZ + 3.0, 11.0, 18.0, 'dessus')
         mitre_cut(CUT, i)
         def decor(bm):
             f0 = lambda ya, yb: min(xs(i, ya), xs(i, yb)); f1 = lambda ya, yb: max(xe(i, ya), xe(i, yb))
@@ -150,7 +160,7 @@ def bout(i, x0, x1):
         return body, (lambda bm: [])
     return b
 P1 = join('piece01', [part('piece01', i, b01(i)) for i in range(NP)])
-PA = join(END0, [part(END0, 0, bout(0, 0.0, EB))]); PB = join(END1, [part(END1, NP - 1, bout(NP - 1, LEN[-1] - EB, LEN[-1]))])
+if not LIEN: PA = join(END0, [part(END0, 0, bout(0, 0.0, EB))]); PB = join(END1, [part(END1, NP - 1, bout(NP - 1, LEN[-1] - EB, LEN[-1]))])
 for m in list(bpy.data.materials):
     if m.name.startswith('role_'): bpy.data.materials.remove(m)
 for o in list(bpy.data.objects):

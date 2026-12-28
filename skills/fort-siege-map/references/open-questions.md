@@ -199,6 +199,15 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 - Which of the two differences made the old stairs unusable: ground-flag platforms, or the open hard outline? Not isolated. [open]
 - How does the AI attack a castle without a town, with two enceintes and one narrow way up (Krak)? Never tried. [open]
 
+### A14. State on 28 December 2026
+
+- Rams and siege towers on the flat kit bridge: still refused. Closed as causes [in game]: go zone width, docking (a plain move order is refused too), `collision_3d` of the db row (left at false on `crusader_jerusalem_fort_bridge_stone`, to restore or not: author's call). Next test agreed: remove the bridge, raise a terrain strip of the same size (TEd X 1042 to 1058, Y 992 to 1028, height 10.2) with the go zone kept; then 30 m wide without go zone. If engines cross the strip, the bridge building is the cause; if not, the site is. [open]
+- Teleport entering on a landing: not used by units [in game]. Closed.
+- Old stairs, ground flag or open outline: still not isolated, and a third condition is now known (foot on the piece end). [open for the first two]
+- Why did a MAJOR capture point linked to buildings show no zone? Vanilla never does it; mechanism not read. [open]
+- Are the three sub-millimetre offsets left on Jerusalem (0.0001 to 0.0012 in TEd units) harmless? Their joints are counted as joined and worked in game on 28 Dec. [in game for these three]
+- Root cause of the averaged normals on big faces of destroyed states (`kit_plein`, `destr2` outputs): not found; `kit2/normcheck.py` detects, `kit2/aplat_rmv2.py` repairs. [open]
+
 ## C. Coverage of the re-reading
 
 - The three stretches of 16 to 19 December first left out have been re-read since: door-leaf textures, an evening of commands without prose (floor gloss, door V4), packs, WCE lines and db lists. The first views of the kit in TEd are not in them, and the streak recipe is only listed there as still open.

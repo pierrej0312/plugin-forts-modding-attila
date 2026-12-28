@@ -181,3 +181,13 @@ Folder `kit2/b45/`. The intact models come from `kit2/refait_biais.sh biais_<nam
 - Solid square bastion: `kit2/kit_plein.py`, `plein_destr.py`, `tech_plein.py`, `refait_plein.sh`, `assemble_plein.sh`.
 - `kit2/envers_rmv2.py -- <in> <out>`: underside for single-sided cloth meshes (reversed copy of each face, 1 cm against its normal).
 - Not kept as a file: the one-off that made the door test piece (old door wall renamed, stair platforms made normal, outline closed); its recipe is in `findings-december-2026.md`, section 22.
+
+## 0.9.14 (28 December 2026): exact poses, stair foot, gate ends, capture points
+
+- `checks/poses.py <building_list.xml> [prefix] [skips]`: fort pieces whose TEd position is not a whole number or whose rotation is not a multiple of 45 degrees (run on the Jerusalem compile of 28 Dec: 90 pieces, the 3 known sub-millimetre offsets and one citadel piece listed).
+- `pack_map/mapcheck1_24.py` then `pack_map/geo24.py`: the tile check as run on the author's PC for compile 24 (pack against compiled files, buildings and lite, keys without tech, deployment, then geometry helpers: poses of platforms and outlines in tile space, terrain under a point). They carry the PC paths and the compile number; `mapcheck1_N` writes `geoN.py` from `geo7.py`. The count of joined walkway pairs was run by hand with these helpers and is not kept as a file.
+- `pack_map/packbuild5.py`: `packbuild4.py` plus `SET="key:field=value"` on one `battlefield_buildings` row. `packidx.entries` returns (name, size, offset). The mod and movie packs differ at byte 5: build each from its own source.
+- `pack_map/capvan.py`: capture points of the vanilla maps by type. `pack_map/propmarkers.py`: reader of a compiled `prop_marker.markers`. `pack_map/blendcols.py`: collections of a .blend.
+- `tech/fixes_28dec/`: `coude_pied.py` (cure of the elbow stair), `damas_passage.py` (cure of the gate end), `damas_contour28.py`, and the three elbow edits without effect (`coude_volee.py`, `coude_ground_ad.py`, `coude_couloir.py`). Each reads the installed tech in `final_mod` and writes a `_TEST` folder.
+- `kit2/kit_biais.py` (option `lien`), `kit2/kit2_cfg.py` (entries `damas_ne`, `damas_sw`), `kit2/tech_liens_damas.py`, `kit2/mk_mask.py`: the two link pieces of the Damascus gate.
+- `kit2/normcheck.py`, `kit2/aplat_rmv2.py`: big faces with averaged normals, detection and repair (27 Dec).

@@ -71,6 +71,16 @@ ALL['pont_demi_r12'] = dict(key='jerusalem_fort_bridge_stone_half_ramp_12', old=
 ALL['pont_demi_r15'] = dict(key='jerusalem_fort_bridge_stone_half_ramp_15', old=None, half=15.0, cit_m1=True, pont=dict(deg=15.0, hl=7.365, arches=1))
 ALL['pont_r12'] = dict(key='jerusalem_fort_bridge_stone_ramp_12', old=None, half=15.0, cit_m1=True, pont=dict(deg=12.0))
 ALL['pont_r15'] = dict(key='jerusalem_fort_bridge_stone_ramp_15', old=None, half=15.0, cit_m1=True, pont=dict(deg=15.0))
+# 28 Dec (author: "pour damascus gate 2 petites pieces indestructibles"): the two links of the Damascus gate, kit section, ONE piece, one state (builder kit_biais.py with 'lien').
+# The gate ends at x +-28 of its own frame; the kit pieces left it 48.28 m. NE: external_grid_to_angled_joiner with its angled pan 3.858 m shorter; SW: 4.426 m of wall
+# at 45 degrees in place of angled_joiner (8.284 m). Same origin and rotation as the piece each one replaces. axe = axis of the wall (game x, z); porte = the axis end at the gate.
+import math as _m
+_d = (28.0 - (10.0 + 10.0 * _m.sqrt(2))) / _m.sqrt(2)
+ALL['damas_ne'] = dict(key='jerusalem_fort_gate_damascus_link_grid', old=None, half=20.0, cit_m1=True, biais='eastern_fort_external_grid_to_angled_joiner',
+                       lien=dict(axe=[(5.0, 0.0), (5.0, -17.928932188134524), (20 - 2.5 * _m.sqrt(2) - _d, -(40 - 7.5 * _m.sqrt(2)) + _d)], porte=-1, dock=[6.562, -10.877, 6.562, -10.625, -1.0, 0.0]))          # dock: the vanilla segment of the grid pan (biais_cfg.VAN_DOCK)
+_l = (30.0 * _m.sqrt(2) - 10.0 - 28.0) / _m.sqrt(2)
+ALL['damas_sw'] = dict(key='jerusalem_fort_gate_damascus_link_short', old=None, half=20.0, cit_m1=True, biais='eastern_fort_angled_joiner',
+                       lien=dict(axe=[(-2.5 * _m.sqrt(2), 7.5 * _m.sqrt(2)), (-2.5 * _m.sqrt(2) - _l, 7.5 * _m.sqrt(2) + _l)], porte=-1))
 for _v in ALL.values():
     for _f in ('toit', 'hourds', 'narrow', 'porte', 'arches'): _v.setdefault(_f, False)
     _v.setdefault('half', 10.0)            # half length of a wall (x): 10 m for the kit, longer for the citadel walls
