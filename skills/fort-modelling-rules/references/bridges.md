@@ -48,3 +48,17 @@ Scripts: `kit_pont.py`, `tech_pont.py`, `refait_pont.sh`, `pont_relief_cs2.py`, 
 ## Width for siege engines (28 Dec 2026, in game)
 
 A ram does not cross a relief whose steep-terrain outlines are 10 m apart (16 m of flat), go zone or not; it crosses at 14 m (22 m of flat) and at 20 m. The deck of 16.2 m of the kit bridges on its relief is in the refused case. Wider bridges, or a wider relief under the deck, are needed for any gate behind a bridge (Krak, Rhodes); the relief must be 22 m wide; deck of 22 m or deck of 16 m on that relief: author's decision, and a test with the bridge building standing on a 22 m relief is still to do. See `fort-tech-file/references/tech-elements.md`, last section.
+
+## The wide flat bridge `crusader_jerusalem_fort_bridge_stone_wide` (29 Dec 2026, crossed by a ram in game)
+
+- **The only wide module** (author's decision, 29 Dec): a flat bridge of 24 m of passage (x +-12), everything else as the flat bridge of 16 m (29.46 m long, deck at 14.55, two arches, masonry to -36 m). No wide half bridge, no wide ramp: a gate meant to be attacked by a ram stands level with the far bank. The six bridges of 16 m stay for infantry and for climbs.
+- **Relief**: `.cs2` of 24 m (`pont_relief_cs2.py <template> <out> <half length> <rise> 12.0`). The relief grid is 2 m: placed at X 1048.01 the bridge printed only 22 m (the cell on the edge fell 1 cm outside), which left 12 m between the terrain outlines, and the ram crossed. Type whole even numbers for X when you can; the margin of one cell is what the 24 m are for.
+- **Tech**: collision only, the installed tech of the 16 m bridge with every |x| moved out by 3.9 m (`tech_pont_large.py`). `collision_3d` true as vanilla.
+- **Details asked by the author** (cfg `pont_large`: `claveaux`, `ressaut`, `details`; builder `kit_pont.py`):
+  - voussoirs in relief along each arch edge: 36 per arch and per face, one stone of the corner-chain zone P9 per voussoir, 1.05 and 0.75 m deep alternately, radial joints, **3 cm proud** (10 cm was "too much"), none higher than the string course (they ran in front of the parapet);
+  - recessed face arches: over 1.5 m at each face the arch keeps its size, the vault between them is 0.45 m wider and higher;
+  - the soffit of each face arch in corner-chain stone **without its transparent zones**: the opaque rectangle of each stone stretched over the depth, 1 cm in front of the vault;
+  - string course under the parapet, four stone spouts per face, a projecting course under the cap of the cutwater, kerbs of 12 cm (visual only: not in the collision nor in the relief).
+- 2 190 / 2 172 / 2 172 / 1 046 / 1 046 triangles (the 16 m bridge: 728).
+- Not possible with the present textures: a roadway cut in bands (the deck is one tiling texture), dirt streaks under the spouts (the dirt mask is computed, not painted).
+- A decor made of separate quads must be returned under a name starting with `fixe_`: `kit2_lib.finish` otherwise recalculates the facing and flips some (49 of 96 voussoir fronts were black in the dirt mask on the first run).

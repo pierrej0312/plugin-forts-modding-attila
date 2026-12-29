@@ -171,7 +171,7 @@ Ruled out by measure on pieces that work: slope, number of polygons per flight, 
 
 **Bridges and engines (solved the same evening, see the last section of this file).** Ram (capsule radius 4.5 m) and siege tower (3.5 m) refuse the flat kit bridge on a test map and on Jerusalem; infantry crosses. Not the cause, each tested in game: go zone width, attack order against plain move order (so not docking), `collision_3d` true or false in the db row. Measured free width 16.8 m on the test map, 11 to 30 m on Jerusalem.
 
-## Siege engines look at the relief only (28 and 29 Dec 2026, five tests in game, no bridge building on the map)
+## Siege engines look at the relief only (28 and 29 Dec 2026, six tests in game)
 
 A ram ordered across a trench on a flat strip of ground, same gate behind it each time:
 
@@ -182,7 +182,8 @@ A ram ordered across a trench on a flat strip of ground, same gate behind it eac
 | 28 to 30 m | 20 m | 27 m | 19 m | crosses |
 | 28 to 30 m | 20 m | 17 m | 16 m | crosses |
 | 22 m | 14 m | 17 m | 16 m | crosses |
+| 22 m printed by the wide bridge (deck of 24 m) | 12 m | 17 m | 16 m | crosses, on the bridge building |
 
-Only the relief column follows the result. A go zone does not open a passage for an engine where the compiled `terrain_outlines.xml` leaves it too little room; no-go zones 16 m apart do not stop it. The steep outline forms 3 to 5 m inside each edge of the flat, on a grid of 2 m (a compile with 20 m of flat gave 10 m, not tested in game). Threshold: between 10 and 14 m from outline to outline (16 to 22 m of flat). **Working rule: at least 22 m of flat relief, 14 m between the terrain outlines.** Infantry crossed in every case.
+Only the relief column follows the result. A go zone does not open a passage for an engine where the compiled `terrain_outlines.xml` leaves it too little room; no-go zones 16 m apart do not stop it. The steep outline forms 3 to 5 m inside each edge of the flat, on a grid of 2 m (a compile with 20 m of flat gave 10 m, not tested in game). Threshold: between 10 and 12 m from outline to outline. The first five tests had no bridge building; the sixth is the wide kit bridge. **Working rule: at least 22 m of flat relief, 14 m between the terrain outlines.** Infantry crossed in every case.
 
-Consequence for bridges: a deck of 16.2 m on its relief leaves 8 to 10 m between the terrain outlines (8 m measured on the test map with the bridge), which is the refused case. Widen the relief under the deck to 22 m; whether the deck follows (bridges of 22 m) or stays at 16 m on a wider relief is the author's choice. Not yet verified with a bridge building standing on the widened relief.
+Consequence for bridges: a deck of 16.2 m on its relief leaves 8 to 10 m between the terrain outlines (8 m measured on the test map with the bridge), which is the refused case. Widen the relief under the deck to 22 m; whether the deck follows (bridges of 22 m) or stays at 16 m on a wider relief is the author's choice. Verified on 29 Dec with `crusader_jerusalem_fort_bridge_stone_wide` (see `fort-modelling-rules/references/bridges.md`).

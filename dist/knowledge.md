@@ -32,7 +32,7 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.9.16. The first battles on the Jerusalem map took place on 19 to 29 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+Version 0.9.17. The first battles on the Jerusalem map took place on 19 to 29 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
 #### Language (restored in 0.9.3 from 0.7.9)
 
@@ -1531,6 +1531,10 @@ Side findings: BOB packs every file of the tile's `battlefield` folder, includin
 
 **29 Dec, fifth causeway test** [in game]: flat 22 m (TEd X 1038 to 1060), terrain outlines 14 m apart, go zone 17 m, no-go zones 16 m apart: the ram crosses. An intermediate compile with 20 m of flat gave outlines 10 m apart and was not played.
 
+##### 25. Wide flat bridge, 29 December 2026
+
+Built, detailed with the author over five rounds (voussoirs, less proud and under the parapet, details, recessed face arches, soffit in chain stone), installed at 09:10 (`final_mod`, both packs at 2 811 entries, Assembly Kit `.cs2` and one row in each raw db file), placed by the author on `test-bridge` at TEd (1048.01; 1008.16), height -4.549, rotation 0. Compile of 13:26: relief printed at 9.95 on 22 m, terrain outlines 12 m apart at both ends of the deck, wider at mid span. **In game (15:42): the ram crosses.** Author's decision (15:44): no other wide module. `collision_3d` set back to true on the 16 m flat bridge (15:55); the seven bridge rows are true. Recipe and rules: `fort-modelling-rules/references/bridges.md`. Not tested: siege tower on the wide bridge; the wide bridge on Jerusalem.
+
 ### Reference: fort-asset/lessons-learnt.md
 
 #### Lessons learnt on the MK1212 Jerusalem kit (3 to 23 December 2026)
@@ -1674,6 +1678,8 @@ Each entry: what was first done or believed → what had to be done, and the rul
 | A pack swap failed with "permission denied" and my journal line already said installed (26 and 28 Dec) | The game or TEd held the packs | Check the size and one changed entry of the live pack after every swap; write "installed" after that check |
 | I read a pack index as (name, offset, size) and the process read gigabytes (28 Dec) | `packidx.entries` returns (name, size, offset) | Unpack as `for n, s, o in entries(...)` |
 | I withdrew "engines ignore go zones" when the author objected that Jerusalem rams refuse where the ground is not steep, and spent the day on the bridge building (28 Dec) | My Jerusalem measure of 11 to 30 m mixed relief and go zones, so it refuted nothing; four causeway tests by the author showed the relief alone decides | Do not drop a hypothesis on a measure that does not isolate it; propose the test that changes ONE thing, as the author did with the causeway |
+| I announced "about 14 m between outlines" for 22 m of flat, then "14 to 18 m" for the 24 m bridge; the compiles gave 10 m (for 20 m of flat) and 12 m (29 Dec) | The steep outline sits 4 to 5 m inside each edge, on a 2 m grid, and a relief edge 1 cm off a grid line loses a whole cell | Give a predicted width as a guess, measure every compile before the author plays it, and tell him the measured value |
+| The author's "Parfait" came after a message ending with an install question (29 Dec) | It answered the render | An approval of the look is not an approval to install: ask again, one action |
 
 ### Reference: fort-asset/open-questions-22-nov-15-dec-2026.md
 
@@ -2139,6 +2145,8 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 
 **0.9.16 (29 Dec):** ram threshold bracketed in game: 14 m between terrain outlines (22 m of flat relief) is crossed, 10 m is not. Rule: 22 m of flat relief on any crossing meant for engines. Open: the same test with the bridge building on the relief, siege tower, width of the kit bridges, Jerusalem bridges to re-measure.
 
+**0.9.17 (29 Dec):** the wide flat bridge `crusader_jerusalem_fort_bridge_stone_wide` (24 m) is installed and a ram crosses it in game; it is the only wide module (author's decision). Ram threshold between 10 and 12 m of terrain outline gap. `collision_3d` true again on the seven bridges. Open: siege tower on the wide bridge, replacing the Jerusalem bridges where engines must pass (author, in TEd).
+
 ### Reference: fort-asset/working-models-layout.md
 
 #### The `working_models` folder (author's layout, 14 December 2026)
@@ -2352,6 +2360,20 @@ Scripts: `kit_pont.py`, `tech_pont.py`, `refait_pont.sh`, `pont_relief_cs2.py`, 
 ##### Width for siege engines (28 Dec 2026, in game)
 
 A ram does not cross a relief whose steep-terrain outlines are 10 m apart (16 m of flat), go zone or not; it crosses at 14 m (22 m of flat) and at 20 m. The deck of 16.2 m of the kit bridges on its relief is in the refused case. Wider bridges, or a wider relief under the deck, are needed for any gate behind a bridge (Krak, Rhodes); the relief must be 22 m wide; deck of 22 m or deck of 16 m on that relief: author's decision, and a test with the bridge building standing on a 22 m relief is still to do. See `fort-tech-file/references/tech-elements.md`, last section.
+
+##### The wide flat bridge `crusader_jerusalem_fort_bridge_stone_wide` (29 Dec 2026, crossed by a ram in game)
+
+- **The only wide module** (author's decision, 29 Dec): a flat bridge of 24 m of passage (x +-12), everything else as the flat bridge of 16 m (29.46 m long, deck at 14.55, two arches, masonry to -36 m). No wide half bridge, no wide ramp: a gate meant to be attacked by a ram stands level with the far bank. The six bridges of 16 m stay for infantry and for climbs.
+- **Relief**: `.cs2` of 24 m (`pont_relief_cs2.py <template> <out> <half length> <rise> 12.0`). The relief grid is 2 m: placed at X 1048.01 the bridge printed only 22 m (the cell on the edge fell 1 cm outside), which left 12 m between the terrain outlines, and the ram crossed. Type whole even numbers for X when you can; the margin of one cell is what the 24 m are for.
+- **Tech**: collision only, the installed tech of the 16 m bridge with every |x| moved out by 3.9 m (`tech_pont_large.py`). `collision_3d` true as vanilla.
+- **Details asked by the author** (cfg `pont_large`: `claveaux`, `ressaut`, `details`; builder `kit_pont.py`):
+  - voussoirs in relief along each arch edge: 36 per arch and per face, one stone of the corner-chain zone P9 per voussoir, 1.05 and 0.75 m deep alternately, radial joints, **3 cm proud** (10 cm was "too much"), none higher than the string course (they ran in front of the parapet);
+  - recessed face arches: over 1.5 m at each face the arch keeps its size, the vault between them is 0.45 m wider and higher;
+  - the soffit of each face arch in corner-chain stone **without its transparent zones**: the opaque rectangle of each stone stretched over the depth, 1 cm in front of the vault;
+  - string course under the parapet, four stone spouts per face, a projecting course under the cap of the cutwater, kerbs of 12 cm (visual only: not in the collision nor in the relief).
+- 2 190 / 2 172 / 2 172 / 1 046 / 1 046 triangles (the 16 m bridge: 728).
+- Not possible with the present textures: a roadway cut in bands (the deck is one tiling texture), dirt streaks under the spouts (the dirt mask is computed, not painted).
+- A decor made of separate quads must be returned under a name starting with `fixe_`: `kit2_lib.finish` otherwise recalculates the facing and flips some (49 of 96 voussoir fronts were black in the dirt mask on the first run).
 
 ### Reference: fort-modelling-rules/destruction-physics.md
 
@@ -3550,7 +3572,7 @@ Ruled out by measure on pieces that work: slope, number of polygons per flight, 
 
 **Bridges and engines (solved the same evening, see the last section of this file).** Ram (capsule radius 4.5 m) and siege tower (3.5 m) refuse the flat kit bridge on a test map and on Jerusalem; infantry crosses. Not the cause, each tested in game: go zone width, attack order against plain move order (so not docking), `collision_3d` true or false in the db row. Measured free width 16.8 m on the test map, 11 to 30 m on Jerusalem.
 
-##### Siege engines look at the relief only (28 and 29 Dec 2026, five tests in game, no bridge building on the map)
+##### Siege engines look at the relief only (28 and 29 Dec 2026, six tests in game)
 
 A ram ordered across a trench on a flat strip of ground, same gate behind it each time:
 
@@ -3561,10 +3583,11 @@ A ram ordered across a trench on a flat strip of ground, same gate behind it eac
 | 28 to 30 m | 20 m | 27 m | 19 m | crosses |
 | 28 to 30 m | 20 m | 17 m | 16 m | crosses |
 | 22 m | 14 m | 17 m | 16 m | crosses |
+| 22 m printed by the wide bridge (deck of 24 m) | 12 m | 17 m | 16 m | crosses, on the bridge building |
 
-Only the relief column follows the result. A go zone does not open a passage for an engine where the compiled `terrain_outlines.xml` leaves it too little room; no-go zones 16 m apart do not stop it. The steep outline forms 3 to 5 m inside each edge of the flat, on a grid of 2 m (a compile with 20 m of flat gave 10 m, not tested in game). Threshold: between 10 and 14 m from outline to outline (16 to 22 m of flat). **Working rule: at least 22 m of flat relief, 14 m between the terrain outlines.** Infantry crossed in every case.
+Only the relief column follows the result. A go zone does not open a passage for an engine where the compiled `terrain_outlines.xml` leaves it too little room; no-go zones 16 m apart do not stop it. The steep outline forms 3 to 5 m inside each edge of the flat, on a grid of 2 m (a compile with 20 m of flat gave 10 m, not tested in game). Threshold: between 10 and 12 m from outline to outline. The first five tests had no bridge building; the sixth is the wide kit bridge. **Working rule: at least 22 m of flat relief, 14 m between the terrain outlines.** Infantry crossed in every case.
 
-Consequence for bridges: a deck of 16.2 m on its relief leaves 8 to 10 m between the terrain outlines (8 m measured on the test map with the bridge), which is the refused case. Widen the relief under the deck to 22 m; whether the deck follows (bridges of 22 m) or stays at 16 m on a wider relief is the author's choice. Not yet verified with a bridge building standing on the widened relief.
+Consequence for bridges: a deck of 16.2 m on its relief leaves 8 to 10 m between the terrain outlines (8 m measured on the test map with the bridge), which is the refused case. Widen the relief under the deck to 22 m; whether the deck follows (bridges of 22 m) or stays at 16 m on a wider relief is the author's choice. Verified on 29 Dec with `crusader_jerusalem_fort_bridge_stone_wide` (see `fort-modelling-rules/references/bridges.md`).
 
 ## Skill: fort-reverse-engineering
 
@@ -4359,7 +4382,7 @@ Change one thing per test when possible. When several things changed together, w
 
 #### 10. Room for siege engines: measure the relief, not the go zone (28 Dec 2026, in game)
 
-For a ram, a siege tower or any engine, the free width of a passage is the distance between the outlines of the compiled `terrain_outlines.xml`. Go zones and no-go zones do not change it. 10 m: the ram goes round; 14 m and 20 m: it crosses. On a causeway or under a bridge deck, give at least 22 m of flat relief (14 m between outlines), and report the outline-to-outline width of every crossing after each compile. Table of the four tests: `fort-tech-file/references/tech-elements.md`, last section.
+For a ram, a siege tower or any engine, the free width of a passage is the distance between the outlines of the compiled `terrain_outlines.xml`. Go zones and no-go zones do not change it. 10 m: the ram goes round; 12 m (on the wide kit bridge), 14 m and 20 m: it crosses. On a causeway or under a bridge deck, give at least 22 m of flat relief (14 m between outlines), and report the outline-to-outline width of every crossing after each compile. Table of the four tests: `fort-tech-file/references/tech-elements.md`, last section.
 
 ### Reference: fort-siege-map/campaign-tile.md
 
@@ -4684,10 +4707,10 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 ###### A15. After the four causeway tests of 28 December 2026
 
 - Threshold of relief width for a ram: bracketed on 29 Dec between 10 m (refused) and 14 m (crossed) outline to outline; rule 22 m of flat. [in game]
-- Does a bridge building on a widened relief let the ram cross? All four tests were without a bridge. [open]
+- Does a bridge building on a widened relief let the ram cross? Yes: wide flat bridge, 29 Dec. [in game]
 - Width for a siege tower (radius 3.5 m against 4.5 m): not tested separately on the causeway. [open]
 - The seven Jerusalem bridges: free width to re-measure on the terrain outlines alone (the 11 to 30 m of 28 Dec mixed relief and go zones). [to do]
-- Which width for the kit bridges: author's decision once the threshold is known. [open]
+- Width of the kit bridges: decided on 29 Dec, one wide flat bridge of 24 m, nothing else wide. [closed]
 
 ### Reference: fort-siege-map/terrain-zones-ai.md
 

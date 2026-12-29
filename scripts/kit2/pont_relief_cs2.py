@@ -10,7 +10,7 @@ import cas2py
 SRC, DST = sys.argv[1:3]
 raw = open(SRC, 'rb').read(); d = cas2py.parse(raw)
 assert cas2py.build(d) == raw, 'round trip'
-HW, HL, D, AD, AL, E = 8.1, (float(sys.argv[3]) if len(sys.argv) > 3 else 14.73), 14.55, 1.25, 2.5, 0.05          # 3rd argument: half length of the deck (7.365 for the half modules)
+HW, HL, D, AD, AL, E = (float(sys.argv[5]) if len(sys.argv) > 5 else 8.1), (float(sys.argv[3]) if len(sys.argv) > 3 else 14.73), 14.55, 1.25, 2.5, 0.05          # 3rd argument: half length of the deck (7.365 for the half modules)
 RISE = float(sys.argv[4]) if len(sys.argv) > 4 else 0.0          # 4th argument: rise of the deck from the low foot (z = -HL) to the high foot (z = +HL); the CS2 frame is the logic file's (checked on ruin_floor_1: 39 of 39 collision corners equal)
 yL, yH = D - E, D - E + RISE
 Q = [[(HW, yH, HL), (HW, yL, -HL), (-HW, yL, -HL), (-HW, yH, HL)],

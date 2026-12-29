@@ -195,3 +195,9 @@ Folder `kit2/b45/`. The intact models come from `kit2/refait_biais.sh biais_<nam
 ## 0.9.15 (28 December 2026, evening)
 
 No new script. The causeway measures were read with `pack_map/chmf.py` (heights) and the three outline files of the compiled tile; a pack copy without leftover files is made by filtering entries as in `pack_map/pack_filtre.py`.
+
+## 0.9.17 (29 December 2026): wide flat bridge
+
+- `kit2/kit_pont.py`: cfg `pont` now reads `hw` (half passage), `claveaux` (voussoirs in relief, function `claveaux`, needs `kit2/p9_rows.json` = opaque rows of the 36 chain stones of the stone atlas), `ressaut` (depth of the face arches, step), `details` (string course, spouts, kerbs, course under the cutwater cap). Without these keys the six bridges of 16 m build as before.
+- `kit2/kit2_cfg.py`: entry `pont_large`. `kit2/pont_relief_cs2.py`: fifth argument = half width of the relief (default 8.1; the script reproduces the installed 16 m `.cs2` byte for byte).
+- `kit2/tech_pont_large.py <installed 16 m flat tech> <out>`: tech of the wide bridge. The tech step of `refait_pont.sh` (platform version of 21 Dec) is not the recipe in use since 22 Dec.

@@ -71,6 +71,8 @@ ALL['pont_demi_r12'] = dict(key='jerusalem_fort_bridge_stone_half_ramp_12', old=
 ALL['pont_demi_r15'] = dict(key='jerusalem_fort_bridge_stone_half_ramp_15', old=None, half=15.0, cit_m1=True, pont=dict(deg=15.0, hl=7.365, arches=1))
 ALL['pont_r12'] = dict(key='jerusalem_fort_bridge_stone_ramp_12', old=None, half=15.0, cit_m1=True, pont=dict(deg=12.0))
 ALL['pont_r15'] = dict(key='jerusalem_fort_bridge_stone_ramp_15', old=None, half=15.0, cit_m1=True, pont=dict(deg=15.0))
+# 29 Dec (author: 'on peut creer des ponts (larges) ne pas remplacer ceux qui existent deja'): passage of 24 m for siege engines (in game: a ram needs 22 m of flat relief; one relief cell of margin)
+ALL['pont_large'] = dict(key='jerusalem_fort_bridge_stone_wide', old=None, half=15.0, cit_m1=True, pont=dict(deg=0.0, hw=12.0, claveaux=True, details=True, ressaut=(1.5, 0.45)))
 # 28 Dec (author: "pour damascus gate 2 petites pieces indestructibles"): the two links of the Damascus gate, kit section, ONE piece, one state (builder kit_biais.py with 'lien').
 # The gate ends at x +-28 of its own frame; the kit pieces left it 48.28 m. NE: external_grid_to_angled_joiner with its angled pan 3.858 m shorter; SW: 4.426 m of wall
 # at 45 degrees in place of angled_joiner (8.284 m). Same origin and rotation as the piece each one replaces. axe = axis of the wall (game x, z); porte = the axis end at the gate.
