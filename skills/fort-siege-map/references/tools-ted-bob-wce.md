@@ -184,3 +184,10 @@ This file describes how the three tools behave on the author's PC (what each rea
 - The crashes of the night of 20 to 21 December are explained by the malformed deployment zones (see `terrain-zones-ai.md`, section 5), not by the WCE export itself. [hypothesis]
 - The crash on the two `EFline_piece01_destruct01_line0x` names (01:43, 21 December) was not explained when it was read. Later on 21 December EF lines whose `parent` index was not the platform that carries them were found on three pieces and corrected (see SKILL.md, section 6, cause 3). That this was the cause of that very crash is not stated in the re-read material. [hypothesis]
 - With a fort perimeter, 0 siege-AI nodes and 6 orphan links, the map loaded fully and the game crashed in the function WCE describes as the placement of the defender's garrison in the city; after the author added nodes (17 nodes, 31 links) the map still crashed, and that remaining cause was not found at that point (see `terrain-zones-ai.md`, section 7). The map loaded later on 21 December, once the EF `parent` indices were corrected and a docking line was added to the 4 gates (section 5). [measured]
+
+### How much can a map hold (29 Dec 2026)
+
+- No count limit of BOB is known: its only refusals met came from a missing height-map `.cs2`. Beyond the vanilla maxima nothing is verified. [measured on the 1 291 vanilla tiles of `tiles*.pack`: at most 31 997 prop markers, 1.93 MB of building list, 6.0 MB of tree lists, 52.6 MB per tile folder]
+- The known limit of the game is memory (4 GB process). What costs is each DIFFERENT model with its own textures; copies of a model already on the map, cliffs, rocks, decals and vegetation cost almost nothing. Reusable house modules on shared atlases are the cheap way to fill quarters.
+- Frame rate was never measured.
+- `checks/map_budget.py` reads only textures it finds by name in the packs of `data`; a texture referenced under another path is not counted.

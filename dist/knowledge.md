@@ -32,7 +32,7 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.9.17. The first battles on the Jerusalem map took place on 19 to 29 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+Version 0.9.18. The first battles on the Jerusalem map took place on 19 to 29 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
 #### Language (restored in 0.9.3 from 0.7.9)
 
@@ -1535,6 +1535,8 @@ Side findings: BOB packs every file of the tile's `battlefield` folder, includin
 
 Built, detailed with the author over five rounds (voussoirs, less proud and under the parapet, details, recessed face arches, soffit in chain stone), installed at 09:10 (`final_mod`, both packs at 2 811 entries, Assembly Kit `.cs2` and one row in each raw db file), placed by the author on `test-bridge` at TEd (1048.01; 1008.16), height -4.549, rotation 0. Compile of 13:26: relief printed at 9.95 on 22 m, terrain outlines 12 m apart at both ends of the deck, wider at mid span. **In game (15:42): the ram crosses.** Author's decision (15:44): no other wide module. `collision_3d` set back to true on the 16 m flat bridge (15:55); the seven bridge rows are true. Recipe and rules: `fort-modelling-rules/references/bridges.md`. Not tested: siege tower on the wide bridge; the wide bridge on Jerusalem.
 
+**29 Dec, 18:31** [in game]: wide bridge glued to the gateway on the test map, the ram crosses and breaks the gate. Pose and rule in `bridges.md`. Same evening on Jerusalem (compile of 17:55, not played): four bridges replaced by the wide one by the author; `checks/bridge_widths.py` gives 20 to 25 m of relief and 32 m or more between terrain outlines on them, 12 to 14 m on the 16 m bridges left. First load report of the map with `checks/map_budget.py` (figures in `fort-siege-map/SKILL.md`); heaviest key by its own textures: `new_dome_of_the_rock`, 84 MB.
+
 ### Reference: fort-asset/lessons-learnt.md
 
 #### Lessons learnt on the MK1212 Jerusalem kit (3 to 23 December 2026)
@@ -2147,6 +2149,8 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 
 **0.9.17 (29 Dec):** the wide flat bridge `crusader_jerusalem_fort_bridge_stone_wide` (24 m) is installed and a ram crosses it in game; it is the only wide module (author's decision). Ram threshold between 10 and 12 m of terrain outline gap. `collision_3d` true again on the seven bridges. Open: siege tower on the wide bridge, replacing the Jerusalem bridges where engines must pass (author, in TEd).
 
+**0.9.18 (29 Dec, evening):** the whole chain works in game: wide bridge, ram, gate glued to the end of the bridge. Pose rule written. Two new checks to run at each compile: bridge widths and load of the map. Open: siege tower, the wide bridges of Jerusalem in game.
+
 ### Reference: fort-asset/working-models-layout.md
 
 #### The `working_models` folder (author's layout, 14 December 2026)
@@ -2374,6 +2378,15 @@ A ram does not cross a relief whose steep-terrain outlines are 10 m apart (16 m 
 - 2 190 / 2 172 / 2 172 / 1 046 / 1 046 triangles (the 16 m bridge: 728).
 - Not possible with the present textures: a roadway cut in bands (the deck is one tiling texture), dirt streaks under the spouts (the dirt mask is computed, not painted).
 - A decor made of separate quads must be returned under a name starting with `fixe_`: `kit2_lib.finish` otherwise recalculates the facing and flips some (49 of 96 voussoir fronts were black in the dirt mask on the first run).
+
+##### Wide bridge against a gate (29 Dec 2026, in game: the ram crossed and broke the gate)
+
+- Pose validated on the test map: gateway at TEd (1048.24; 987.41) rotation 180, wide bridge at (1048.01; 1008.16), height -4.549, rotation 0. The end of the approach ramp is 0.4 m from the front face of the gate; the bridge does not enter the gate piers (9 m of passage between them, 24 m of bridge).
+- Rule: centre of the bridge 20.75 m from the centre of the gateway, on its axis = 3.1 m (front half of the gate footprint) + 0.4 m of play + 2.5 m of approach ramp + 14.73 m of half deck. For another gate, read the front of its hard outline in its tech.
+- Height: deck level with the ground in front of the gate (origin of the bridge 14.55 m below the deck).
+- The docking of the gate works with the deck in front of it. 12 m between the terrain outlines at both ends of the deck were enough for the approach.
+- Minimum for a ram: a bridge of 24 m. A bridge of 22 m would work only placed exactly on the 2 m relief grid; 16 m is refused. No width between 16 and 24 m was built.
+- Not tested: a siege tower; the wide bridges of Jerusalem (rotated 68 and 116 degrees, relief 20 to 25 m, terrain outlines 32 m apart or more).
 
 ### Reference: fort-modelling-rules/destruction-physics.md
 
@@ -4346,6 +4359,8 @@ Run them on `working_data/.../battlefield/` after each regeneration and give the
 | AI hints of the compiled tile (`checks/aihints.py`) | one `AIH_FORT_PERIMETER` polygon: **without it the map crashes at the deployment screen when the player defends** [in game, 26 Dec]; compare the counts by type with the previous compile, a hint deleted by accident leaves no other trace |
 | Poses of the fort pieces (`checks/poses.py <building_list.xml> <prefix> <skips>`) | TEd position in whole numbers and rotation an exact multiple of 45 degrees for every kit piece: **a rotation of 89.972 degrees cut a walkway (no unit placement on two walls) [in game, 28 Dec]**; a piece 4 cm off does the same. Tell the author which piece to retype in TEd |
 | Capture points (`capture_location_list.xml`) | at most one MAJOR, a circle with no linked building (the 75 vanilla maps read with `pack_map/capvan.py` have 0 or 1, always so); towers and citadel as MINOR with their buildings. A MAJOR linked to buildings showed no capture zone in game [28 Dec] |
+| Bridges (`checks/bridge_widths.py <battlefield folder>`) | per bridge, at five stations across the deck: width of flat relief at deck level and gap between the terrain outlines. For engines: 12 m of gap or more (10 m refused in game); a 24 m bridge prints 20 to 25 m of relief depending on its pose on the 2 m grid |
+| Load of the map (`checks/map_budget.py <battlefield folder>`) | buildings, distinct keys, prop markers (largest vanilla map: 31 997), building list (vanilla max 1.93 MB), tree lists (vanilla max 6.0 MB), model files and textures the map makes the game load, heaviest keys. Give it to the author at each compile. Jerusalem on 29 Dec: 8 533 buildings, 391 keys, 9 940 prop markers, 798 MB of textures |
 | Fire lists of every tech of the map (`vfxcheck.py`) | 0 number beyond the collision mesh: one such building on the map crashes every assault |
 | WCE, Problems > Check platforms | **count the blue joints: one per pair of walkways that must meet.** "No orange" proves nothing: WCE reports a gap only between 3 cm and 0.75 m, so two aligned edges at 0 cm with different corners get neither colour and are not linked (the gatehouse). It checks only categories containing fort, wall, gate or tower, and it also checks hidden layers set to "Export" (63 of 70 problems came from a hidden helper layer). WCE re-reads the packs only when it starts |
 | Compiled `deployment_areas.xml` | each alliance has at least one additive polygon; no zone holds only subtractive polygons (two TEd groups with the same name look like one, BOB makes one zone per group) |
@@ -4708,7 +4723,9 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 
 - Threshold of relief width for a ram: bracketed on 29 Dec between 10 m (refused) and 14 m (crossed) outline to outline; rule 22 m of flat. [in game]
 - Does a bridge building on a widened relief let the ram cross? Yes: wide flat bridge, 29 Dec. [in game]
-- Width for a siege tower (radius 3.5 m against 4.5 m): not tested separately on the causeway. [open]
+- Width for a siege tower (radius 3.5 m against 4.5 m): not tested, neither on the causeway nor on the wide bridge. [open]
+- Ram on the wide bridge glued to a gate: crosses and breaks the gate, 29 Dec. [in game]
+- Ram on the wide bridges of Jerusalem (rotated, higher): not tested. On the 16 m bridges left there the gap is 12 to 14 m, at the threshold: unknown. [open]
 - The seven Jerusalem bridges: free width to re-measure on the terrain outlines alone (the 11 to 30 m of 28 Dec mixed relief and go zones). [to do]
 - Width of the kit bridges: decided on 29 Dec, one wide flat bridge of 24 m, nothing else wide. [closed]
 
@@ -5118,6 +5135,13 @@ This file describes how the three tools behave on the author's PC (what each rea
 - The crashes of the night of 20 to 21 December are explained by the malformed deployment zones (see `terrain-zones-ai.md`, section 5), not by the WCE export itself. [hypothesis]
 - The crash on the two `EFline_piece01_destruct01_line0x` names (01:43, 21 December) was not explained when it was read. Later on 21 December EF lines whose `parent` index was not the platform that carries them were found on three pieces and corrected (see SKILL.md, section 6, cause 3). That this was the cause of that very crash is not stated in the re-read material. [hypothesis]
 - With a fort perimeter, 0 siege-AI nodes and 6 orphan links, the map loaded fully and the game crashed in the function WCE describes as the placement of the defender's garrison in the city; after the author added nodes (17 nodes, 31 links) the map still crashed, and that remaining cause was not found at that point (see `terrain-zones-ai.md`, section 7). The map loaded later on 21 December, once the EF `parent` indices were corrected and a docking line was added to the 4 gates (section 5). [measured]
+
+###### How much can a map hold (29 Dec 2026)
+
+- No count limit of BOB is known: its only refusals met came from a missing height-map `.cs2`. Beyond the vanilla maxima nothing is verified. [measured on the 1 291 vanilla tiles of `tiles*.pack`: at most 31 997 prop markers, 1.93 MB of building list, 6.0 MB of tree lists, 52.6 MB per tile folder]
+- The known limit of the game is memory (4 GB process). What costs is each DIFFERENT model with its own textures; copies of a model already on the map, cliffs, rocks, decals and vegetation cost almost nothing. Reusable house modules on shared atlases are the cheap way to fill quarters.
+- Frame rate was never measured.
+- `checks/map_budget.py` reads only textures it finds by name in the packs of `data`; a texture referenced under another path is not counted.
 
 ## Review role: animator-3d
 

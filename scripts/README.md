@@ -201,3 +201,8 @@ No new script. The causeway measures were read with `pack_map/chmf.py` (heights)
 - `kit2/kit_pont.py`: cfg `pont` now reads `hw` (half passage), `claveaux` (voussoirs in relief, function `claveaux`, needs `kit2/p9_rows.json` = opaque rows of the 36 chain stones of the stone atlas), `ressaut` (depth of the face arches, step), `details` (string course, spouts, kerbs, course under the cutwater cap). Without these keys the six bridges of 16 m build as before.
 - `kit2/kit2_cfg.py`: entry `pont_large`. `kit2/pont_relief_cs2.py`: fifth argument = half width of the relief (default 8.1; the script reproduces the installed 16 m `.cs2` byte for byte).
 - `kit2/tech_pont_large.py <installed 16 m flat tech> <out>`: tech of the wide bridge. The tech step of `refait_pont.sh` (platform version of 21 Dec) is not the recipe in use since 22 Dec.
+
+## 0.9.18 (29 December 2026, evening)
+
+- `checks/bridge_widths.py <battlefield folder> [key substring]`: per bridge of a compiled tile, flat relief width and terrain-outline gap across the deck at five stations, go zone on the axis. Finds the sign of the rotation by itself (the one that puts the deck on the relief).
+- `checks/map_budget.py <battlefield folder>`: load report of a map (counts against the vanilla maxima, model files, textures found in the packs of `data`, heaviest keys). Reads the packs read only; caches their index in `~/budget_idx.pkl`. Carries the author's PC paths.

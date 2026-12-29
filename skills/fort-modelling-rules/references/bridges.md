@@ -62,3 +62,12 @@ A ram does not cross a relief whose steep-terrain outlines are 10 m apart (16 m 
 - 2 190 / 2 172 / 2 172 / 1 046 / 1 046 triangles (the 16 m bridge: 728).
 - Not possible with the present textures: a roadway cut in bands (the deck is one tiling texture), dirt streaks under the spouts (the dirt mask is computed, not painted).
 - A decor made of separate quads must be returned under a name starting with `fixe_`: `kit2_lib.finish` otherwise recalculates the facing and flips some (49 of 96 voussoir fronts were black in the dirt mask on the first run).
+
+## Wide bridge against a gate (29 Dec 2026, in game: the ram crossed and broke the gate)
+
+- Pose validated on the test map: gateway at TEd (1048.24; 987.41) rotation 180, wide bridge at (1048.01; 1008.16), height -4.549, rotation 0. The end of the approach ramp is 0.4 m from the front face of the gate; the bridge does not enter the gate piers (9 m of passage between them, 24 m of bridge).
+- Rule: centre of the bridge 20.75 m from the centre of the gateway, on its axis = 3.1 m (front half of the gate footprint) + 0.4 m of play + 2.5 m of approach ramp + 14.73 m of half deck. For another gate, read the front of its hard outline in its tech.
+- Height: deck level with the ground in front of the gate (origin of the bridge 14.55 m below the deck).
+- The docking of the gate works with the deck in front of it. 12 m between the terrain outlines at both ends of the deck were enough for the approach.
+- Minimum for a ram: a bridge of 24 m. A bridge of 22 m would work only placed exactly on the 2 m relief grid; 16 m is refused. No width between 16 and 24 m was built.
+- Not tested: a siege tower; the wide bridges of Jerusalem (rotated 68 and 116 degrees, relief 20 to 25 m, terrain outlines 32 m apart or more).
