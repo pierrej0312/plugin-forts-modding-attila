@@ -47,4 +47,4 @@ Scripts: `kit_pont.py`, `tech_pont.py`, `refait_pont.sh`, `pont_relief_cs2.py`, 
 
 ## Width for siege engines (28 Dec 2026, in game)
 
-A ram does not cross a relief whose steep-terrain outlines are 10 m apart (16 m of flat), go zone or not; it crosses at 20 m (28 to 30 m of flat). The deck of 16.2 m of the kit bridges on its relief is in the refused case. Wider bridges, or a wider relief under the deck, are needed for any gate behind a bridge (Krak, Rhodes); width to decide once the threshold is measured. See `fort-tech-file/references/tech-elements.md`, last section.
+A ram does not cross a relief whose steep-terrain outlines are 10 m apart (16 m of flat), go zone or not; it crosses at 14 m (22 m of flat) and at 20 m. The deck of 16.2 m of the kit bridges on its relief is in the refused case. Wider bridges, or a wider relief under the deck, are needed for any gate behind a bridge (Krak, Rhodes); the relief must be 22 m wide; deck of 22 m or deck of 16 m on that relief: author's decision, and a test with the bridge building standing on a 22 m relief is still to do. See `fort-tech-file/references/tech-elements.md`, last section.

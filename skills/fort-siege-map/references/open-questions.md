@@ -215,7 +215,7 @@ The questions of the first weeks of the work (22 November to 15 December 2026, a
 
 ### A15. After the four causeway tests of 28 December 2026
 
-- Threshold of relief width for a ram between 10 and 20 m outline to outline: next test a flat strip of 22 m (about 14 m between outlines). [open]
+- Threshold of relief width for a ram: bracketed on 29 Dec between 10 m (refused) and 14 m (crossed) outline to outline; rule 22 m of flat. [in game]
 - Does a bridge building on a widened relief let the ram cross? All four tests were without a bridge. [open]
 - Width for a siege tower (radius 3.5 m against 4.5 m): not tested separately on the causeway. [open]
 - The seven Jerusalem bridges: free width to re-measure on the terrain outlines alone (the 11 to 30 m of 28 Dec mixed relief and go zones). [to do]
