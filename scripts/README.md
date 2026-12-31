@@ -206,3 +206,11 @@ No new script. The causeway measures were read with `pack_map/chmf.py` (heights)
 
 - `checks/bridge_widths.py <battlefield folder> [key substring]`: per bridge of a compiled tile, flat relief width and terrain-outline gap across the deck at five stations, go zone on the axis. Finds the sign of the rotation by itself (the one that puts the deck on the relief).
 - `checks/map_budget.py <battlefield folder>`: load report of a map (counts against the vanilla maxima, model files, textures found in the packs of `data`, heaviest keys). Reads the packs read only; caches their index in `~/budget_idx.pkl`. Carries the author's PC paths.
+
+## 0.9.19 (31 December 2026): db rows already in the pack
+
+- `pack_map/packbuild6_db.py`: `SETS="key:field=value;..." python3 packbuild6_db.py <source pack> <out>` (twice: header, then write). Changes fields of existing rows of our `battlefield_buildings` table (`DBN=` for another table path) and copies every other byte of the pack. `packbuild4.py` and `packbuild5.py` only add missing rows.
+- `pack_map/packverif_db.py <source pack> <new pack>`: 0 different block outside the table, then the changed rows field by field and the count of rows per category.
+- `checks/platform_winding.py <tech> [...]` / `--fix <out_dir> <tech>`: platform polygons whose vertex order contradicts the stored normal; the fix reverses their vertex order and proves the rest of the file unchanged. `platform_normals.py` does not see them (it compares slopes).
+- `pack_map/packbuild7_files.py`: `FILES="<entry in pack>=<file>;..." python3 packbuild7_files.py <source pack> <out>` (twice): replaces only the named entries, copies every other byte. `pack_map/packverif_files.py <source> <new>` lists the entries that differ. Unlike `packbuild4.py REPLACE=1`, nothing else of `final_mod` is taken.
+- `kit2/tech_terreplein.py`: `ramp()` now lists its corners so that the polygons wind upwards.

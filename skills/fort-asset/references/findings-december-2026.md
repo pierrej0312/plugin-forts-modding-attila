@@ -486,3 +486,18 @@ Side findings: BOB packs every file of the tile's `battlefield` folder, includin
 Built, detailed with the author over five rounds (voussoirs, less proud and under the parapet, details, recessed face arches, soffit in chain stone), installed at 09:10 (`final_mod`, both packs at 2 811 entries, Assembly Kit `.cs2` and one row in each raw db file), placed by the author on `test-bridge` at TEd (1048.01; 1008.16), height -4.549, rotation 0. Compile of 13:26: relief printed at 9.95 on 22 m, terrain outlines 12 m apart at both ends of the deck, wider at mid span. **In game (15:42): the ram crosses.** Author's decision (15:44): no other wide module. `collision_3d` set back to true on the 16 m flat bridge (15:55); the seven bridge rows are true. Recipe and rules: `fort-modelling-rules/references/bridges.md`. Not tested: siege tower on the wide bridge; the wide bridge on Jerusalem.
 
 **29 Dec, 18:31** [in game]: wide bridge glued to the gateway on the test map, the ram crosses and breaks the gate. Pose and rule in `bridges.md`. Same evening on Jerusalem (compile of 17:55, not played): four bridges replaced by the wide one by the author; `checks/bridge_widths.py` gives 20 to 25 m of relief and 32 m or more between terrain outlines on them, 12 to 14 m on the 16 m bridges left. First load report of the map with `checks/map_budget.py` (figures in `fort-siege-map/SKILL.md`); heaviest key by its own textures: `new_dome_of_the_rock`, 84 MB.
+
+## 26. Captured towers and hit points, 31 December 2026
+
+- Seen by the author on compile 26: every tower turns to his colour when captured and keeps shooting at his units only (checked with an enemy unit in range).
+- Measured: all towers and gates linked to one of the 17 capture points; our tower row equal to a vanilla stone tower but for the model; vanilla tower tech 2 states (8 emitters, then 0), ours 1 state (13 or 14 emitters).
+- Tycherious (Discord, 1 Dec): destruction removed from gates and towers, attackers take them and they fire at the defenders. In their pack: the 30 vanilla towers in category `gate`, 30 000 hit points.
+- Done: 9 rows, `category` `fort_tower` to `gate`, `hit_points` 1250 to 30000; both packs rebuilt with `packbuild6_db.py` (2 811 entries, 0 different block outside the table, 9 rows changed). Author, 03:11: the towers fire at the other side. The map was not recompiled.
+- Then 78 rows, `hit_points` only: 65 to 6 500, 7 to 3 750, 4 to 10 000, 2 to 12 000 (walls felt weak at 1 250). Towers and the 7 bridges unchanged. Table of correspondence: `final_mod/db/battlefield_buildings_tables/proposition_points_de_vie_31dec.csv`.
+- Old packs moved to `Total War Attila/_to_delete` (`*_avant_tours_gate_31dec.pack`, `*_avant_points_de_vie_31dec.pack`).
+
+## 27. Terre-plein ramp wound upside down, 31 December 2026
+
+- Video of the author: soldiers in the falling pose on the ramp of the terre-plein.
+- 109 techs of `final_mod` read, 1 600 platform polygons: 56 wound against their stored normal on the two terre-plein pieces (ramp, states 0 and 1), 48 more on 6 corners and joiners (destroyed state, and a few normal platforms at 0 degree). Vanilla towers, gates, walls and the small wall: 0.
+- Fixed on the two terre-plein techs only (`_TEST_terreplein_rampe_sens_31dec`, then `final_mod` and both packs; old techs in `working_models/_to_delete/remplaces_31dec_terreplein_rampe_sens`, old packs `*_avant_terreplein_sens_31dec.pack`). Not yet seen in game.

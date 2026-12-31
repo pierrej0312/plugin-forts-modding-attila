@@ -32,7 +32,7 @@ The skills were written with Claude's tool names. Map them to your own: "questio
 
 #### Status
 
-Version 0.9.18. The first battles on the Jerusalem map took place on 19 to 29 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
+Version 0.9.19. The first battles on the Jerusalem map took place on 19 to 31 December 2026: what the author saw in a battle is tagged `[in game]` in the reference files; everything else is not tested in game. See `skills/fort-asset/references/status.md` for the state of the kit and what is still open, `skills/fort-asset/references/lessons-learnt.md` for the mistakes already made, and `skills/fort-reverse-engineering/references/engine-facts.md` for what was measured in the game files.
 
 #### Language (restored in 0.9.3 from 0.7.9)
 
@@ -1537,6 +1537,21 @@ Built, detailed with the author over five rounds (voussoirs, less proud and unde
 
 **29 Dec, 18:31** [in game]: wide bridge glued to the gateway on the test map, the ram crosses and breaks the gate. Pose and rule in `bridges.md`. Same evening on Jerusalem (compile of 17:55, not played): four bridges replaced by the wide one by the author; `checks/bridge_widths.py` gives 20 to 25 m of relief and 32 m or more between terrain outlines on them, 12 to 14 m on the 16 m bridges left. First load report of the map with `checks/map_budget.py` (figures in `fort-siege-map/SKILL.md`); heaviest key by its own textures: `new_dome_of_the_rock`, 84 MB.
 
+##### 26. Captured towers and hit points, 31 December 2026
+
+- Seen by the author on compile 26: every tower turns to his colour when captured and keeps shooting at his units only (checked with an enemy unit in range).
+- Measured: all towers and gates linked to one of the 17 capture points; our tower row equal to a vanilla stone tower but for the model; vanilla tower tech 2 states (8 emitters, then 0), ours 1 state (13 or 14 emitters).
+- Tycherious (Discord, 1 Dec): destruction removed from gates and towers, attackers take them and they fire at the defenders. In their pack: the 30 vanilla towers in category `gate`, 30 000 hit points.
+- Done: 9 rows, `category` `fort_tower` to `gate`, `hit_points` 1250 to 30000; both packs rebuilt with `packbuild6_db.py` (2 811 entries, 0 different block outside the table, 9 rows changed). Author, 03:11: the towers fire at the other side. The map was not recompiled.
+- Then 78 rows, `hit_points` only: 65 to 6 500, 7 to 3 750, 4 to 10 000, 2 to 12 000 (walls felt weak at 1 250). Towers and the 7 bridges unchanged. Table of correspondence: `final_mod/db/battlefield_buildings_tables/proposition_points_de_vie_31dec.csv`.
+- Old packs moved to `Total War Attila/_to_delete` (`*_avant_tours_gate_31dec.pack`, `*_avant_points_de_vie_31dec.pack`).
+
+##### 27. Terre-plein ramp wound upside down, 31 December 2026
+
+- Video of the author: soldiers in the falling pose on the ramp of the terre-plein.
+- 109 techs of `final_mod` read, 1 600 platform polygons: 56 wound against their stored normal on the two terre-plein pieces (ramp, states 0 and 1), 48 more on 6 corners and joiners (destroyed state, and a few normal platforms at 0 degree). Vanilla towers, gates, walls and the small wall: 0.
+- Fixed on the two terre-plein techs only (`_TEST_terreplein_rampe_sens_31dec`, then `final_mod` and both packs; old techs in `working_models/_to_delete/remplaces_31dec_terreplein_rampe_sens`, old packs `*_avant_terreplein_sens_31dec.pack`). Not yet seen in game.
+
 ### Reference: fort-asset/lessons-learnt.md
 
 #### Lessons learnt on the MK1212 Jerusalem kit (3 to 23 December 2026)
@@ -1682,6 +1697,9 @@ Each entry: what was first done or believed → what had to be done, and the rul
 | I withdrew "engines ignore go zones" when the author objected that Jerusalem rams refuse where the ground is not steep, and spent the day on the bridge building (28 Dec) | My Jerusalem measure of 11 to 30 m mixed relief and go zones, so it refuted nothing; four causeway tests by the author showed the relief alone decides | Do not drop a hypothesis on a measure that does not isolate it; propose the test that changes ONE thing, as the author did with the causeway |
 | I announced "about 14 m between outlines" for 22 m of flat, then "14 to 18 m" for the 24 m bridge; the compiles gave 10 m (for 20 m of flat) and 12 m (29 Dec) | The steep outline sits 4 to 5 m inside each edge, on a 2 m grid, and a relief edge 1 cm off a grid line loses a whole cell | Give a predicted width as a guess, measure every compile before the author plays it, and tell him the measured value |
 | The author's "Parfait" came after a message ending with an install question (29 Dec) | It answered the render | An approval of the look is not an approval to install: ask again, one action |
+| Captured towers kept shooting at the author; I listed capture points, db fields, script functions, concluded "no mod can do it" and offered a tower that goes silent or manned towers (31 Dec) | The other devs had announced the behaviour on Discord; their own pack on the author's disk held the method (towers in category `gate`) | When the team says a behaviour exists, ask for their exact message and open their pack before concluding it cannot be done |
+| I edited the `.tsv` of `final_mod` and was about to rebuild the packs with the usual builder (31 Dec) | The builder only adds missing rows; the 9 changed rows would have stayed as they were, silently | After a db change, read the changed rows back from the new pack (`packverif_db.py`), not from the `.tsv` |
+| Units fell on the terre-plein ramp in game (31 Dec); the ramp had passed every check since 19 Dec | My generator listed the ramp corners clockwise seen from above; the only normal check compared slopes with the sign dropped | Check the winding of every platform polygon (`platform_winding.py`); when a check is added, write what it cannot see |
 
 ### Reference: fort-asset/open-questions-22-nov-15-dec-2026.md
 
@@ -1950,6 +1968,8 @@ Record the answers here once measured.
 - The questions of the section above are answered: in-pack paths as measured on the author's pack; two db tables per key, **with a table file name of our own** (a second pack with the same db path hides ours); both a mod pack (type 3) and a movie pack (type 4) are built, identical but for byte 5.
 - The `models_building` row carries the EF and docking lists (see `fort-reverse-engineering/references/engine-facts.md`). They are kept in one json (`db_listes_*.json`) and written at pack time.
 - Pack procedure, only when the author asks: `LISTES=<json> REPLACE=1 DB=1 python3 packbuild4.py <current pack> <out>` (twice: header, then write), `packverif.py <current> <out>` must report 0 error, then the current pack is renamed `.bak_<date>_<what>` and the new one takes its place. Editors, game and launcher closed. `packbuild` only adds or replaces: a removed building must be removed from the pack and from the db by name.
+- **The pack builders never update a row that is already in the pack** (31 Dec): `packbuild4.py` and `packbuild5.py` add the rows of the `.tsv` whose key is missing, nothing else. To change fields of existing rows: edit the `.tsv` (it stays the reference), then `SETS="key:field=value;key:field=value" python3 packbuild6_db.py <current pack> <out>` (twice), and `packverif_db.py <current> <out>` must show 0 different block outside the table and only the rows and fields meant to change. Both packs, each from its own source.
+- **db values of a new piece** (31 Dec): an armed tower is `category` `gate`, `hit_points` 30000, never `fort_tower` (see `engine-facts.md`, validated in game). Hit points of a wall or a gate are those of its MK1212 equivalent (6 500 for a straight wall, 12 000 external corner, 10 000 wall with teleport doors, 3 750 gates and square bastions); a piece without equivalent takes the straight wall's value. The wall values are installed, not yet judged in game.
 - Bridges also need a relief `.cs2` and two rows in the Assembly Kit (see `fort-modelling-rules/references/bridges.md`).
 - A building taken out of the packs is also deleted from the TEd scene: when the two corner blocks of `m7` were withdrawn (6 files and 2 rows in each db table), the author was told to delete their instances. What TEd or the game does with an instance whose model is gone is not known. `[hypothesis]`
 
@@ -2150,6 +2170,9 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 **0.9.17 (29 Dec):** the wide flat bridge `crusader_jerusalem_fort_bridge_stone_wide` (24 m) is installed and a ram crosses it in game; it is the only wide module (author's decision). Ram threshold between 10 and 12 m of terrain outline gap. `collision_3d` true again on the seven bridges. Open: siege tower on the wide bridge, replacing the Jerusalem bridges where engines must pass (author, in TEd).
 
 **0.9.18 (29 Dec, evening):** the whole chain works in game: wide bridge, ram, gate glued to the end of the bridge. Pose rule written. Two new checks to run at each compile: bridge widths and load of the map. Open: siege tower, the wide bridges of Jerusalem in game.
+
+**0.9.19 (31 Dec):** captured towers fire for the side that holds them [in game]: the 9 armed towers (4 of the kit, 5 of the citadel) are in category `gate` with 30 000 hit points, as the MK1212 base pack does for the vanilla towers. Hit points of 78 walls, columns and gates raised to the MK1212 values (installed, not judged in game). New tools `packbuild6_db.py` and `packverif_db.py`: the older builders do not update a row already in the pack. Not observed yet: AI ram against a tower, capture time (gate 20 s, tower 30 s in `_kv_key_buildings`), the citadel towers under their single capture point.
+**0.9.19, later on 31 Dec:** terre-plein ramp: platform polygons wound upside down found and reversed on the straight wall and the corner, installed, not yet seen in game after the fix. New check `platform_winding.py` (rule 26 of `fort-tech-file`). 48 polygons of the same kind remain on 6 corners and joiners, untouched.
 
 ### Reference: fort-asset/working-models-layout.md
 
@@ -2960,6 +2983,22 @@ Reference: `scripts/kit2/refait_terreplein.sh`, key `terreplein` in `kit2_cfg.py
 - **Corner (`external_corner_terreplein`, 20 December):** footprint of vanilla `eastern_fort_external_corner`, ends at (0 ; 0) and (-20 ; 20); mitred court ramps; corner chain on the salient edge; three states composed from the compiled files of the straight wall (branch 2 = the straight turned a quarter turn, both cut on the diagonal), scree mitred in the outer quadrant. 211 EF lines, two docking lines. Project doc 41.
 - The bridging columns appear only at the destroyed state: never place them by hand in TEd.
 
+##### Corrections and points of attention (31 December 2026)
+
+**Seen in game by the author (video of 31 Dec, compile 26):** on the terre-plein, soldiers reaching the ramp stay in the falling pose, arms spread, for seconds, as if the ground were missing. The ground mesh is drawn and the tech has platforms over the whole ramp.
+
+**Measured:** every ramp polygon was wound downwards (vertex order giving a Newell normal with y < 0) while its stored normal pointed up: 6 at 14.6 degrees and 6 at 32.2 degrees on the straight wall, 16 on the corner, same in the damaged state. The plateau, the 0.3 m step (36.9 degrees) and the ground at 14.7 m were wound upwards. Vanilla `eastern_fort_small_wall_straight`: slopes of 17 to 36 degrees, 0 polygon wound downwards. Origin: `ramp()` of `tech_terreplein.py` (rounded ramp of 19 Dec) listed its four corners in the wrong order; the corner tech is composed from the straight one and inherited it.
+
+**Done:** vertex order of those polygons reversed in the two installed techs (24 and 32 polygons, states 0 and 1; nothing else changed), packs rebuilt with `packbuild7_files.py` (2 entries differ, 2 811 read). `ramp()` corrected in the generator. Not yet seen in game after the fix.
+
+**Points of attention for any terre-plein or ground-platform piece:**
+- Run `checks/platform_winding.py` on the tech of every state, and again after any mirror or rotation (the corner is composed by transforms: a mirror flips the winding).
+- A ramp is judged on three things, in this order: winding, slope against vanilla (36 degrees at most over a short run, 29 over 3 m), then terrain under it.
+- The ramp is a surface with nothing under it: TEd terrain must be raised under it to about 10.7 m at its end; lower, the court face of the wall shows.
+- Units "falling" on a drawn ground point at the tech, not at the model: read the platforms before touching the mesh.
+- Still open from 19 Dec: ladders and siege towers on a 15 m wall in ground platforms, the 41 degree scree of the destroyed state, collision not redone for the scree.
+- Also wound downwards, not corrected, no symptom reported: 3 to 8 polygons of the destroyed state of 6 corners and joiners (`external_corner`, `internal_corner`, the four angled joiners), and 3 or 4 normal platforms `[0,0,0]` at 0 degree in states 0 and 1 of `internal_corner` and the two internal joiners.
+
 ### Reference: fort-modelling-rules/towers-and-gates.md
 
 #### Towers and gates
@@ -3392,6 +3431,7 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 23. **The foot edge of a stair lies exactly on the end of the piece** [in game, 28 Dec 2026]: the hard outline has no notch there and has a vertex at each end of the foot edge, one of them shared with the outline corner of the neighbour. A foot set 0.3 m inside the piece, behind a notch of the outline, is descended but never climbed (elbow piece). Slope (36 to 45 degrees), one polygon or several per flight, `ground_ad` and the winding of the outline do not matter: read `references/tech-elements.md`, "Stair foot and gate ends".
 24. **Platforms of one building never overlap** [in game, 28 Dec 2026]. At the end of a gate the joint piece owns z 0.5 to 3 and the main walkway starts at z 3: every stretch of the end edge has ONE owner polygon. An overlap of 1 m (passage z 2 to 7 over joint z 0.5 to 3 on `gate_damascus`) stopped every unit at the end of the gate; the WCE count of joined edges was right all along.
 25. **A teleport entering on a landing is not used** [in game, 28 Dec 2026, door test piece]: units went to the towers. Entries on the ground only.
+26. **Every platform polygon is wound upwards** [in game, 31 Dec 2026]: the normal given by its vertex order (Newell) has y > 0 and agrees with the stored normal. On the terre-plein ramp the 12 polygons of the straight wall and the 16 of the corner were wound downwards with an upward stored normal: the ground was drawn, the polygons were in the tech, and units stayed in the falling pose on the ramp. Slope was not the cause (vanilla small wall: 17 to 36 degrees). Run `scripts/checks/platform_winding.py` on every generated tech; `platform_normals.py` compares slopes only and does not see a reversed polygon.
 26. **Hard outlines and no-go zones of a building are read from its tech when the battle loads**: a tech change needs new packs, not a new compile of the map. The compiled `non_terrain_outlines.xml` holds only the zones drawn in TEd.
 
 #### Tools
@@ -3399,6 +3439,7 @@ Read `references/tech-elements.md` for the full list of elements and what our ge
 - `scripts/tech/cs2rw.py` : read and write `.cs2.parsed`.
 - `scripts/tech/fixes_28dec/` : the small edits of 28 Dec as worked examples of changing one thing in an installed tech (`coude_pied.py` stair foot to the piece end, `damas_passage.py` overlap removed, `damas_contour28.py` outline end moved; `coude_volee.py`, `coude_ground_ad.py`, `coude_couloir.py` are the three edits that changed nothing in game).
 - `scripts/kit2/tech_liens_damas.py` : tech of a one-piece indestructible link between a gate and a kit wall (platform corners of BOTH neighbours on its two ends).
+- `scripts/checks/platform_winding.py <tech>` : platform polygons whose vertex order contradicts their stored normal; `--fix <folder>` writes a copy with those polygons reversed, nothing else changed. Vanilla files read: 0.
 - `scripts/checks/platform_normals.py <tech>` : compares the normal stored in each platform polygon with its geometry (vanilla: equal within 0.004 degree); `--fix <folder>` writes a corrected copy. Run it on every generated tech: a generator that resizes a platform must rewrite its normal. Whether the game reads that normal is not known.
 - `scripts/tech/kit_fort_logic.py` : generator (`build(key, B)` from platform rings, hard outline, collision boxes and polygons, pipes, emitters).
 - `scripts/kit2/tech_tours3.py`, `tech_gateway2.py`, `tech_damascus3.py`, `tech_gatehouse3.py`, `tech_escalier.py` : worked examples (`tech_tours2.py`, `tech_damas2.py`, `tech_tour.py` are older versions with 4-point pipes). Shared helpers: `tech_common.py`.
@@ -3739,6 +3780,8 @@ Everything here was read in game or Assembly Kit files, or in the game's code as
 ##### db tables and packs
 
 - **A db table of a mod has a file name of its own.** Two packs with the same db path: only one table is read (in WCE the first mod listed wins). A map pack that carried an old copy of our tables hid all 69 keys of the kit.
+- **Category of a tower decides what a capture does.** Attila destroys a `fort_tower` whose capture point is taken (official manual; vanilla towers have two states, 8 arrow emitters in the first, 0 in the second). A tower with one state only cannot collapse: it changes owner and keeps firing at its first enemy [in game, 31 Dec]. The MK1212 base pack (`1212compbuild_v2.pack`, 20 Dec 2026) moves the 30 vanilla towers from `fort_tower` to `gate` with 30 000 hit points and the same `gun_type`; our 9 armed towers set the same way fire for whoever holds them [in game, 31 Dec]. Not found anywhere else: no field for the firing side in `_kv_key_buildings`, in `capture_point_types` (key, name, icon), in the compiled capture locations (10 attributes), nor in the battle script interface (a building exposes `alliance_owner_id` read only; names read in `empire.retail.dll`).
+- **Hit points in the MK1212 base pack** (vanilla 1 250 for nearly all): straight wall, internal corner, joiners and bridging columns 6 500; external corner 12 000; external grid-to-angled joiner and wall with doors 10 000; small walls and gates 3 750; square bastions 3 750 (eastern) or 6 500 (other families); towers 30 000; bridges unchanged. `ignition_threshold` and `destruct_thresholds` unchanged. Other mods rewrite the vanilla rows again (Bran AI, Realistic missile overhaul), never ours.
 - A map pack holds the map only (`terrain\...`). Buildings and their rows live in the models pack.
 - A key with db rows but no files in any loaded pack crashes the loading.
 - Attila is a 32-bit process: a map that loads 1.6 GB of building textures is close to the limit. Textures above 2048 px were halved by dropping the top mip (no recompression). It was not the cause of the crashes met.
@@ -3928,6 +3971,7 @@ Read this before writing or trusting a check. Each line cost at least one wasted
 - A fix prepared in a source file (`.tga` of 18 December) was recorded as done. No compiled file held it. A fix is done when the installed file shows it.
 - Platform normals: compare the normal stored in each platform polygon with the normal of its geometry. 54 polygons of the kit differ by more than 1 degree, none in the vanilla files read. Effect in game not known.
 - A slope quoted for "the kit stairs" was the slope of other stairs. Give the building key with every measured figure.
+- **`platform_normals.py` compares the slope of the stored normal with the slope of the geometry, sign dropped**: a polygon wound upside down passes it. That is how the terre-plein ramp went through every check from 19 to 31 Dec. The winding has its own check, `platform_winding.py`. A check written for one defect does not cover its neighbour: say what a check does not see when adding it to a gate.
 
 ### Reference: fort-qa/defects-seen-by-the-author-22-nov-14-dec.md
 
@@ -4278,6 +4322,7 @@ Each line comes from the rows named in brackets.
 - Ladders and stairs, to watch in a battle because they are not settled: ladders on a ground-level wall, the rubble ramp of m6b, the door walls, the walked stair against the towers, firing lines of ground-level walls during deployment (27, 30, 31, 37, 39).
 - Dirt masks: each building wears its own mask, not that of a neighbour nor one baked before its present UVs (seen on `t1`, `t2`, `p1`, 15 Dec 2026). Kerbs on the court side: continuous, meeting in an L, no stub that sticks out, no hole (`massif` / `m10`, `p1` / `m12`, 15 Dec 2026).
 - Corner chains: from close and from far (LOD 3 starts around 400 m), on every face of the tower. A chain that flickers, looks sunk in the wall or vanishes on one face only is a plate in the plane of the stone or behind it; the faces farthest from the centre of the building are the ones at risk.
+- Terre-plein ramp (31 Dec, video): soldiers frozen in the falling pose on the earth ramp behind the wall; watch every ramp or slope made of ground platforms, in each state, after a new tech (`fort-modelling-rules/references/terreplein-walls.md`, end).
 
 ## Skill: fort-siege-map
 
@@ -4319,6 +4364,7 @@ The map belongs to the author: he edits it in TEd and compiles it with "save as 
 - **Fort perimeter** (`AIH_FORT_PERIMETER`): regenerate it after any wall or gate moves; only the first one is read [code]. It was changed together with the zones above, so its own effect is not isolated.
 - **Lite Building zone: no wall, tower, gate, stair or bridge inside it.** A building whose position falls in the zone is exported "lite" and loses its logic: walls did not block, could not be manned, stairs were ignored. On the failing map 201 of 201 fort pieces were lite. [in game]
 - **Capture points**: in the 75 vanilla maps every tower-only capture point is linked to a building (341 of 341). Towers without a linked capture point did not fire. [measured; hypothesis, not retested]
+- **A captured tower that keeps shooting at the side that took it: read its `category` in `battlefield_buildings` before looking at the capture points.** With `fort_tower` and no destroyed state, our towers turned to the capturer's colour and went on firing at him only; with `gate` (30 000 hit points) they fire at the other side. The category is read from the pack: no new compile was needed. [in game, 31 Dec]
 - **Deployment zones**: the defender needs an additive polygon, and a subtractive polygon stays in the same group as its additive one. Malformed zones crashed the loading. [in game]
 - **Siege AI**: street / plaza area nodes and their links are needed for the garrison placement. [the map crashed there before they existed; not isolated]
 
@@ -4358,6 +4404,7 @@ Run them on `working_data/.../battlefield/` after each regeneration and give the
 | Every building key of the map | db rows AND files in a loaded pack |
 | AI hints of the compiled tile (`checks/aihints.py`) | one `AIH_FORT_PERIMETER` polygon: **without it the map crashes at the deployment screen when the player defends** [in game, 26 Dec]; compare the counts by type with the previous compile, a hint deleted by accident leaves no other trace |
 | Poses of the fort pieces (`checks/poses.py <building_list.xml> <prefix> <skips>`) | TEd position in whole numbers and rotation an exact multiple of 45 degrees for every kit piece: **a rotation of 89.972 degrees cut a walkway (no unit placement on two walls) [in game, 28 Dec]**; a piece 4 cm off does the same. Tell the author which piece to retype in TEd |
+| Armed towers of the map (rows with a `gun_type` in our `battlefield_buildings` table) | category `gate`, none left in `fort_tower` |
 | Capture points (`capture_location_list.xml`) | at most one MAJOR, a circle with no linked building (the 75 vanilla maps read with `pack_map/capvan.py` have 0 or 1, always so); towers and citadel as MINOR with their buildings. A MAJOR linked to buildings showed no capture zone in game [28 Dec] |
 | Bridges (`checks/bridge_widths.py <battlefield folder>`) | per bridge, at five stations across the deck: width of flat relief at deck level and gap between the terrain outlines. For engines: 12 m of gap or more (10 m refused in game); a 24 m bridge prints 20 to 25 m of relief depending on its pose on the 2 m grid |
 | Load of the map (`checks/map_budget.py <battlefield folder>`) | buildings, distinct keys, prop markers (largest vanilla map: 31 997), building list (vanilla max 1.93 MB), tree lists (vanilla max 6.0 MB), model files and textures the map makes the game load, heaviest keys. Give it to the author at each compile. Jerusalem on 29 Dec: 8 533 buildings, 391 keys, 9 940 prop markers, 798 MB of textures |

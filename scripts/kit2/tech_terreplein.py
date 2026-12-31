@@ -28,7 +28,8 @@ def ramp(x0, x1):          # 19 Dec evening: rounded ramp, 4 bands following s(t
     for xa, xb in x0:
         for i in range(NR):
             t0, t1 = i / NR, (i + 1) / NR; z0, z1 = 9.3 + 9.0 * t0, 9.3 + 9.0 * t1; y0, y1 = 15.0 - 4.0 * s_(t0), 15.0 - 4.0 * s_(t1)
-            a = [[xa, y0, z0], [xb, y0, z0], [xb, y1, z1], [xa, y1, z1]]; dz, dy = z1 - z0, y0 - y1; l = math.hypot(dz, dy)
+            a = [[xa, y1, z1], [xb, y1, z1], [xb, y0, z0], [xa, y0, z0]]   # 31 Dec: this order winds UP (Newell normal y > 0); the first order wound down and units fell on the ramp in game
+            dz, dy = z1 - z0, y0 - y1; l = math.hypot(dz, dy)
             out.append(dict(normal=[0.0, dz / l, dy / l], verts=a, flags=[0, 1, 0]))
     return out
 

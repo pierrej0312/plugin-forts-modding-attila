@@ -61,3 +61,19 @@ Reference: `scripts/kit2/refait_terreplein.sh`, key `terreplein` in `kit2_cfg.py
 - **EF lines (22 December):** HighWall + Overflow recipe of `eastern_fort_small_wall_straight`; see `fort-tech-file/references/tech-elements.md`.
 - **Corner (`external_corner_terreplein`, 20 December):** footprint of vanilla `eastern_fort_external_corner`, ends at (0 ; 0) and (-20 ; 20); mitred court ramps; corner chain on the salient edge; three states composed from the compiled files of the straight wall (branch 2 = the straight turned a quarter turn, both cut on the diagonal), scree mitred in the outer quadrant. 211 EF lines, two docking lines. Project doc 41.
 - The bridging columns appear only at the destroyed state: never place them by hand in TEd.
+
+## Corrections and points of attention (31 December 2026)
+
+**Seen in game by the author (video of 31 Dec, compile 26):** on the terre-plein, soldiers reaching the ramp stay in the falling pose, arms spread, for seconds, as if the ground were missing. The ground mesh is drawn and the tech has platforms over the whole ramp.
+
+**Measured:** every ramp polygon was wound downwards (vertex order giving a Newell normal with y < 0) while its stored normal pointed up: 6 at 14.6 degrees and 6 at 32.2 degrees on the straight wall, 16 on the corner, same in the damaged state. The plateau, the 0.3 m step (36.9 degrees) and the ground at 14.7 m were wound upwards. Vanilla `eastern_fort_small_wall_straight`: slopes of 17 to 36 degrees, 0 polygon wound downwards. Origin: `ramp()` of `tech_terreplein.py` (rounded ramp of 19 Dec) listed its four corners in the wrong order; the corner tech is composed from the straight one and inherited it.
+
+**Done:** vertex order of those polygons reversed in the two installed techs (24 and 32 polygons, states 0 and 1; nothing else changed), packs rebuilt with `packbuild7_files.py` (2 entries differ, 2 811 read). `ramp()` corrected in the generator. Not yet seen in game after the fix.
+
+**Points of attention for any terre-plein or ground-platform piece:**
+- Run `checks/platform_winding.py` on the tech of every state, and again after any mirror or rotation (the corner is composed by transforms: a mirror flips the winding).
+- A ramp is judged on three things, in this order: winding, slope against vanilla (36 degrees at most over a short run, 29 over 3 m), then terrain under it.
+- The ramp is a surface with nothing under it: TEd terrain must be raised under it to about 10.7 m at its end; lower, the court face of the wall shows.
+- Units "falling" on a drawn ground point at the tech, not at the model: read the platforms before touching the mesh.
+- Still open from 19 Dec: ladders and siege towers on a 15 m wall in ground platforms, the 41 degree scree of the destroyed state, collision not redone for the scree.
+- Also wound downwards, not corrected, no symptom reported: 3 to 8 polygons of the destroyed state of 6 corners and joiners (`external_corner`, `internal_corner`, the four angled joiners), and 3 or 4 normal platforms `[0,0,0]` at 0 degree in states 0 and 1 of `internal_corner` and the two internal joiners.

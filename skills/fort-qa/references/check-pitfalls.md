@@ -87,4 +87,4 @@ Read this before writing or trusting a check. Each line cost at least one wasted
 - A fix prepared in a source file (`.tga` of 18 December) was recorded as done. No compiled file held it. A fix is done when the installed file shows it.
 - Platform normals: compare the normal stored in each platform polygon with the normal of its geometry. 54 polygons of the kit differ by more than 1 degree, none in the vanilla files read. Effect in game not known.
 - A slope quoted for "the kit stairs" was the slope of other stairs. Give the building key with every measured figure.
-
+- **`platform_normals.py` compares the slope of the stored normal with the slope of the geometry, sign dropped**: a polygon wound upside down passes it. That is how the terre-plein ramp went through every check from 19 to 31 Dec. The winding has its own check, `platform_winding.py`. A check written for one defect does not cover its neighbour: say what a check does not see when adding it to a gate.
