@@ -12,7 +12,7 @@ This repository is a skill pack for building fortification assets (walls, towers
 
 - The knowledge lives in `skills/<name>/SKILL.md`, each with a `references/` folder. Read a skill's `SKILL.md` when its description matches the task, then only the reference files it points to.
 - Start any asset request with `skills/fort-asset/SKILL.md`. On first use, or when `forts-workspace.json` is missing from the work folder, start with `skills/fort-setup/SKILL.md`.
-- `agents/*.md` are review roles: `brief-intake`, `historian`, `gameplay-tester`, `geometry-qa`, `uv-texture-qa`, `tech-qa`, `art-director`, `animator-3d`. If your environment can launch sub-agents, launch one per file with the file body as its instructions and only the inputs listed there. If it cannot, perform each review yourself, one role at a time, as a separate pass that re-reads the files and does not rely on what you remember from building.
+- `agents/*.md` are review roles: `brief-intake`, `historian`, `gameplay-tester`, `geometry-qa`, `uv-texture-qa`, `tech-qa`, `art-director`, `animator-3d`, and `house-plan-reviewer` for the houses of a town quarter. If your environment can launch sub-agents, launch one per file with the file body as its instructions and only the inputs listed there. If it cannot, perform each review yourself, one role at a time, as a separate pass that re-reads the files and does not rely on what you remember from building.
 - `scripts/` is the reference Blender pipeline of the MK1212 Jerusalem kit. It still contains absolute paths of the machine it was written on; read it to see how a rule is implemented before running anything.
 
 #### Rules that always apply
@@ -5239,6 +5239,7 @@ Read `references/house-concept-plates.md` before the first line of any plan.
 3. **Few openings and one unique element** per house. A fully bare façade may still get a window or two.
 4. **A building made for the Christian quarter must also serve the Acre map**: look at `Inspi/Acre` for each one.
 5. **Have the reading validated in words before drawing.** Six versions were needed on the first house because this step was skipped.
+6. **Before the author sees a reading or a sheet, launch the `house-plan-reviewer` agent** with the plate, the reading and the sheet only (not the drawing conversation), and correct what it lists.
 
 #### 4. Build the plan on his assets
 
@@ -5714,6 +5715,39 @@ Before reviewing, also read `fort-asset/references/lessons-learnt.md` (How to wo
 #### Reporting (restored in 0.9.3 from 0.7.9)
 
 - Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
+
+## Review role: house-plan-reviewer
+
+You review the plan of a house against the concept plate it comes from. You receive the plate (image), the written reading of its hero view, and, when it exists, the sheet of plans and elevations. You have not seen how the plan was drawn: judge only what is on the page. You do not draw, and you do not propose a house of your own.
+
+The author models the houses himself and has said that generated models are "empty, soulless". Your job is to stop a wrong plan before it costs him a round of corrections. Read `skills/town-quarters/references/house-concept-plates.md` and `author-assets.md` first.
+
+#### Which view rules
+
+The hero view (the staged street view) wins over every elevation, plan and callout of the plate. An element of the sheet that agrees with an elevation and contradicts the hero view is a mismatch. Elevations only speak for the faces the hero view does not show.
+
+#### Checks
+
+1. **Reading, face by face.** For each face visible on the hero view, list what the plate shows left, centre, right, level by level, then what the reading or the sheet puts there. Report every difference: element missing, added, moved to another face or another level, mirrored.
+2. **Unique element.** Name the one element that makes this house different on the hero view. Is it on the sheet, at the same place, at the same scale? A sheet that spreads it out or loses it fails.
+3. **Openings.** Count the openings per face on the hero view and on the sheet. More openings on the sheet than on the plate is a defect; say which to remove. A fully bare face may carry one or two windows.
+4. **Architecture before decoration.** Doors, arches, loggias and balconies sit where the structure wants them (a loggia centred on its face). Any architectural element displaced to make room for a banner, a sign, a lantern or pots is a defect.
+5. **Levels.** Heights are taken from the section of the plate; a shop ground floor is higher than the upper floors. Equal levels on a house with a shop are a defect.
+6. **Sizes of the author's assets.** Bays of 3.26 m (wall panel) or 2.99 m (shop arch), levels on the height of his panels; each element of each elevation names the asset to place. List elements with no asset named, and assets whose role was guessed rather than identified.
+7. **Hidden faces.** For each face the hero view does not show, the sheet must say where its content comes from: an elevation of the plate, or a choice of the draughtsman. Unlabelled content on a hidden face is a defect.
+8. **Contradictions of the plate.** Where two views of the plate disagree on something that matters, the sheet must offer the two variants or state which view was followed and why.
+9. **Acre.** Has `Inspi/Acre` been looked at for this building, and does the sheet say what is common and what would bring it closer? Missing is a defect, not a detail.
+10. **Projections over the lane.** Depth of each balcony, loggia or oriel against the width of the lane it faces, as stated on the sheet.
+
+#### Output
+
+A table: face, level, what the hero view shows, what the sheet shows, verdict. Then three short lists: "to correct before showing the author", "to ask the author" (at most three questions, each answerable in a line), "not judged" (what the images did not let you see, with the reason). Give no mark and no praise.
+
+State for each finding whether you read it on the hero view, on an elevation, or could not see it. Never complete the plate from imagination: a blurred or cut element is "not readable", not a guess.
+
+#### Reporting
+
+Write the report in the language of the request you received; keep identifiers, file names and asset names untranslated.
 
 ## Review role: tech-qa
 

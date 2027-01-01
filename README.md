@@ -37,6 +37,7 @@ The goal is that another dev of the mod gets the same level of quality on anothe
 | `uv-texture-qa` | Stretched textures, wrong atlas zone, corner chains, slits, dirt |
 | `tech-qa` | Tech file against the model and against a vanilla sibling |
 | `art-director` | Fidelity to the reference, organisation of openings, coherence, finish |
+| `house-plan-reviewer` | A house reading or plan sheet against the author's concept plate, hero view first, before the author sees it |
 | `animator-3d` | Destruction and door animations: few pieces, weight, timing, no pop; cost against vanilla |
 
 ### Scripts (`scripts/`)

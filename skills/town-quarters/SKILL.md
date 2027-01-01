@@ -40,6 +40,7 @@ Read `references/house-concept-plates.md` before the first line of any plan.
 3. **Few openings and one unique element** per house. A fully bare façade may still get a window or two.
 4. **A building made for the Christian quarter must also serve the Acre map**: look at `Inspi/Acre` for each one.
 5. **Have the reading validated in words before drawing.** Six versions were needed on the first house because this step was skipped.
+6. **Before the author sees a reading or a sheet, launch the `house-plan-reviewer` agent** with the plate, the reading and the sheet only (not the drawing conversation), and correct what it lists.
 
 ## 4. Build the plan on his assets
 
