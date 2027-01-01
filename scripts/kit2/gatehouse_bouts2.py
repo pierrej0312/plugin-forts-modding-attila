@@ -9,7 +9,8 @@ import gh2_build as G, kit2_lib as K
 from gh2_build import box, RI
 from mathutils import Vector
 BASE, OUT = sys.argv[sys.argv.index('--') + 1:][:2]
-L, E = 20.0, 18.0; OZ, CI, PI_, WY = 0.1, -9.3, -0.6, 15.0; SILL, MTOP, CAPH, CAPO = 16.0, 16.8, 0.14, 0.04
+L = float(os.environ.get('GH_HALF', '10.0')); E = L - 2.0          # 18 Dec (author, doc 32): module of 20 m, ends = last 2 m of the walkway tunnel, without merlons (was L, E = 20, 18)
+OZ, CI, PI_, WY = 0.1, -9.3, -0.6, 15.0; SILL, MTOP, CAPH, CAPO = 16.0, 16.8, 0.14, 0.04
 TX, YF, YB = 11.0, 6.0, -15.2
 bpy.ops.wm.open_mainfile(filepath=BASE); sc = bpy.context.scene
 MP = bpy.data.materials['pierre']; MC = bpy.data.materials['chemin']; MA = bpy.data.materials['pierre_a']
@@ -41,7 +42,8 @@ def piece(name, build, **kw):
 def bout(s):
     def b(tmp, ADD, CUT):
         x0, x1 = (E, L) if s > 0 else (-L, -E)
-        body = box(tmp, 'bout', x0, x1, -3.0, OZ, 11.0, WY, 'courtine', top='walk'); merlons(ADD, CUT, x0, x1)
+        body = box(tmp, 'bout', x0, x1, -3.0, OZ, 11.0, WY, 'courtine', top='walk')
+        if E > 11.0: merlons(ADD, CUT, x0, x1)
         return body, (lambda bm: [('corniche', G.open_box(bm, x0, x1, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False))])      # review v7: the band stopped at x 18 with an open end
     return b
 piece('piece04', bout(+1)); piece('piece03', bout(-1))

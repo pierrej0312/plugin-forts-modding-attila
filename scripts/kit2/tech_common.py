@@ -110,8 +110,9 @@ def batter(boxes):
 def tris_of(c): return [[list(c['verts'][i]) for i in f] for f in faces_of(c)]
 def recode(c, tris):
     """collision rebuilt from a triangle list (same name, node and u2)"""
-    import sys; sys.path.insert(0, '/root/w'); import kit_fort_logic as KL      # (citadel_logic must not be imported: it runs its generator on import)
-    h = KL.Hull(); h.tris = [[list(p) for p in t] for t in tris]; n, _ = h.encode(c['name'], c['node_index']); n['u2'] = c['u2']; return n
+    import sys, math, struct, json, copy; ns = dict(math=math, struct=struct, json=json, copy=copy, sys=sys)          # 23 Dec: Hull read straight from the geometry helpers (kit_fort_logic needs draft files that are gone)
+    exec(open('/root/w/cit/citadel_fort_geom.py').read(), ns)
+    h = ns['Hull'](); h.tris = [[list(p) for p in t] for t in tris]; n, _ = h.encode(c['name'], c['node_index']); n['u2'] = c['u2']; return n
 def box_tris(pts8):
     """12 triangles of a convex 8-point solid, wound like the faces of `ref` collisions: outward"""
     import itertools

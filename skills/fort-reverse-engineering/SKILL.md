@@ -32,6 +32,11 @@ Triangle counts, LOD 0 then lower LODs:
 |---|---|
 | `eastern_fort_tower_b_corner_with_extension` piece01 | 5 872 / 2 371 / 731 / 130 |
 | `eastern_fort_tower_c_straight_with_extension` piece01 | 4 039 / 2 991 / 1 703 / 542 / 96 |
+| `eastern_fort_tower_end_left`, `eastern_fort_tower_end_right` | 4 337 each (LOD 0) |
+| `eastern_fort_gateway_e` main piece | 1 667 (LOD 0) |
+| `eastern_fort_straight` piece01, intact | 1 107 (LOD 0) |
+| `eastern_fort_straight` piece01, damaged | 4 173 / 2 949 / 1 430 / 372 / 47 |
+| `eastern_fort_straight` piece01, destroyed | 3 430 (LOD 0) |
 
 Ours at LOD 0: current tower 3 710, corner tower v5 4 685, Damascus gate 7 104, straight wall 402.
 
@@ -40,3 +45,5 @@ Ours at LOD 0: current tower 3 710, corner tower v5 4 685, Damascus gate 7 104, 
 A reference photo shows the building as it is today. Use the `historian` agent to establish the state at the mod's date before copying the photo.
 
 For alpha overlays (corner chains) and the files BOB writes next to a building, read `references/alpha-overlays-and-bob-files.md`.
+
+Facts already measured in game files (frames, pivots, rmv2 format, texture slots, DXT1 / DXT5, tech elements, TEd rotation, columns, pipes) are in `references/engine-facts.md`. Use them before measuring again, and re-measure if a file disagrees.

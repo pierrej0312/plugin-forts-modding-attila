@@ -11,7 +11,9 @@ import gh2_build as G, kit2_lib as K
 from gh2_build import prism, box, open_box, drop_arch, arch_points, RI
 from mathutils import Vector, Matrix
 BASE, OUT = sys.argv[sys.argv.index('--') + 1:][:2]
-KEY = 'jerusalem_fort_gateway'; COLL = KEY + '_reconstruction'
+KEY = os.environ.get('GWKEY', 'jerusalem_fort_gateway'); COLL = KEY + '_reconstruction'
+FD = float(os.environ.get('FOUND', -2.0))          # bottom of the masonry: -2 m for the kit; -18 m for the citadel gates p1 / p2 (author, 6 Dec), GWKEY=jerusalem_citadel_fort_p1 NOLEAVES=1
+GEX, GEW, GES, GESP, GEL, GELW, GELS = 6.55, 1.15, 8.8, 10.4, 0.55, 0.75, 10.0      # 6 Dec (author): walled-up twin windows on the rear wall, one each side of the passage: axis |x|, half width, sill, springing; lights: offset, width, springing
 L, E = 10.0, 8.0; OZ, CI, PI_, LIP, WY = 0.1, -9.3, -0.6, -9.0, 15.0
 SILL, MTOP, CAPH, CAPO = 16.0, 16.8, 0.14, 0.04
 PX, PH = 4.5, 8.5                                   # passage : demi-largeur, hauteur sous linteau (vantaux)
@@ -56,24 +58,24 @@ def piece(name, build, **kw):
     return o1, o2
 PA = drop_arch(-AX0, AX0, PSP, SEG, 0.6); V = drop_arch(-PX, PX, PH, SEG, 0.6); NX = (AX0 + AX1) / 2
 def b01(tmp, ADD, CUT):
-    wall = [(2.0, -2.0), (2.0, 0.0), (OZ, 2.5), (OZ, WY), (CI, WY), (CI, -2.0)]; low = [(2.0, -2.0), (2.0, 0.0), (OZ, 2.5), (OZ, 11.0), (CI, 11.0), (CI, -2.0)]
+    wall = [(2.0, FD), (2.0, 0.0), (OZ, 2.5), (OZ, WY), (CI, WY), (CI, FD)]; low = [(2.0, FD), (2.0, 0.0), (OZ, 2.5), (OZ, 11.0), (CI, 11.0), (CI, FD)]
     body = prism(tmp, 'courtine', 'X', wall, -E, E, ['fond', 'fond', 'courtine', 'walk', 'courtine', 'x'], cap='courtine')
     for s in (False, True):
         prism(ADD, 'bout_bas', 'X', low, E - 0.05, L, ['fond', 'fond', 'courtine', 'dessus', 'courtine', 'x'], cap='courtine', mirror_x=s)
         box(ADD, 'bout_haut', E - 0.05, L, CI, -3.0, 10.95, WY, 'courtine', top='walk', mirror_x=s)
         # talus du devant des avancees
-        prism(ADD, 'talus_avancee', 'X', [(AY - 0.1, -2.0), (AY + 0.6, -2.0), (AY + 0.6, 0.0), (AY, 2.5), (AY - 0.1, 2.5)], AX0, AX1, ['x', 'fond', 'fond', 'x', 'x'], cap='fond', mirror_x=s)
+        prism(ADD, 'talus_avancee', 'X', [(AY - 0.1, FD), (AY + 0.6, FD), (AY + 0.6, 0.0), (AY, 2.5), (AY - 0.1, 2.5)], AX0, AX1, ['x', 'fond', 'fond', 'x', 'x'], cap='fond', mirror_x=s)
     box(ADD, 'rebord', -L, L, CI, LIP, WY - 0.05, 15.2, 'parapet')
     merlons(ADD, CUT, -E, E)
     # bloc avance (deux avancees + massif au-dessus du porche), dessus a 16 m, creneaux sur le front (place de la breteche au milieu)
     # 05/12 (decision de l'auteur) : la terrasse va jusqu'au mur du bloc avance. Le dessus du bloc descend au niveau du chemin de ronde (15,0) et devient
     # praticable ; parapet crenele sur le front et retours sur les deux cotes (creneaux en L) ; le parapet du mur est supprime derriere le bloc.
-    box(ADD, 'bloc', -AX1, AX1, OZ - 0.05, AY, -2.0, WY, 'bossage', top='walk')
+    box(ADD, 'bloc', -AX1, AX1, OZ - 0.05, AY, FD, WY, 'bossage', top='walk')
     box(ADD, 'bahut_bloc', -AX1, AX1, AY - 0.6, AY, WY - 0.05, ATOP, 'parapet')
     for s_ in (False, True):
         box(ADD, 'bahut_cote', AX1 - 0.6, AX1, OZ - 0.05, AY - 0.55, WY - 0.05, ATOP, 'parapet', mirror_x=s_)
         box(ADD, 'merlon_cote', AX1 - 0.6, AX1, OZ + 0.35, OZ + 1.25, ATOP - 0.05, ATOP + 0.8, 'parapet', mirror_x=s_)
-    box(CUT, 'parapet_retire', -(AX1 - 0.6), AX1 - 0.6, PI_ - 0.02, OZ + 0.02, WY, MTOP + 1.0, 'walk')
+    box(CUT, 'parapet_retire', -(AX1 - 0.6), AX1 - 0.6, PI_ - CAPO - 0.02, OZ + CAPO + 0.02, WY, MTOP + 1.0, 'walk')      # 14 Dec: wider than the chaperons (CAPO each side). Before, PI_ - 0.02 .. OZ + 0.02: the cut left the two 0.02 m lips of every chaperon floating over the terrace (author's screenshot of p2)
     k = 0
     while True:
         a = -AX1 + k * 1.6; k += 1
@@ -96,8 +98,17 @@ def b01(tmp, ADD, CUT):
         for z0 in (7.5, 13.2): box(CUT, 'meurtriere', xm - 0.07, xm + 0.07, AY - 0.35, AY + 0.1, z0, z0 + 1.3, 'noir')
         # oculus of the old model (measured on jerusalem_wall_gateway piece01: blind octagonal recess, centre |x| 7.31, y 10.6, radius 0.45, 0.15 deep)
         prism(CUT, 'oculus', 'Y', [(xm + OCR * math.cos(math.radians(22.5 + 45 * k)), OCY + OCR * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)], AY - 0.15, AY + 0.1, ['courtine'] * 8, cap='noir')
+    for sg in (1, -1):          # walled-up twin windows of the rear wall (as on the Damascus gate): relieving arch 0.12 m deep, two lights 0.3 m deep
+        a_, b_ = sg * GEX - GEW, sg * GEX + GEW; G.arch_cut(CUT, 'baie_geminee', a_, b_, GESP, GES, CI - 0.1, CI + 0.12, drop_arch(a_, b_, GESP, 10, 0.6), 'courtine', 'courtine')
+        for o_ in (-GEL, GEL):
+            a_, b_ = sg * GEX + o_ - GELW / 2, sg * GEX + o_ + GELW / 2; G.arch_cut(CUT, 'jour_emmure', a_, b_, GELS, GES, CI - 0.1, CI + 0.3, drop_arch(a_, b_, GELS, 8, 0.6), 'courtine', 'courtine')
     def decor(bm):
         Dc = []; fw = 0.45
+        for sg in (1, -1):
+            a, b = sg * GEX - GEW, sg * GEX + GEW; f = 0.2
+            inn = [(a, GES)] + drop_arch(a, b, GESP, 10, 0.6) + [(b, GES)]; out = [(a - f, GES)] + drop_arch(a - f, b + f, GESP, 10, 0.6) + [(b + f, GES)]
+            Dc.append(('archivolte_fenetre', K.anneau(bm, inn, out, lambda p, d: (p[0], d, p[1]), CI, CI - 0.1)))
+            Dc.append(('appui', open_box(bm, a - f, b + f, CI - 0.14, CI, GES - 0.25, GES, 'cordon', back='y1')))
         ro = drop_arch(-AX0 - fw, AX0 + fw, PSP, SEG, 0.6)
         inn = [(-AX0, 2.8)] + PA + [(AX0, 2.8)]; out = [(-AX0 - fw, 2.8)] + ro + [(AX0 + fw, 2.8)]
         Dc.append(('archivolte', K.anneau(bm, inn[::-1], out[::-1], lambda p, d: (p[0], d, p[1]), AY, AY + 0.2)))                     # porche
@@ -128,14 +139,15 @@ def bout(s):
         x0, x1 = (E, L) if s > 0 else (-L, -E)
         body = box(tmp, 'bout', x0, x1, -3.0, OZ, 11.0, WY, 'courtine', top='walk'); merlons(ADD, CUT, x0, x1)
         sg_ = 1 if s > 0 else -1; xa, xb = sorted((sg_ * E, sg_ * (AX1 - 0.6)))
-        box(CUT, 'parapet_retire', xa - 0.02, xb + 0.02, PI_ - 0.02, OZ + 0.02, WY, MTOP + 1.0, 'walk')      # 05/12 : pas de parapet du mur derriere le bloc avance (terrasse continue)
+        ya_, yb_ = PI_ - CAPO - 0.02, OZ + CAPO + 0.02; ro = ['walk', 'parapet', 'walk', 'walk'] if s > 0 else ['walk', 'walk', 'walk', 'parapet']      # 14 Dec: the face of the cut that becomes the end of the remaining merlon is parapet stone, not 'courtine' whose UV is clamped above 15.2 m ('walk' there gave a striped face, 1.24 m2, seen from the terrace)
+        prism(CUT, 'parapet_retire', 'Z', [(xa - 0.02, ya_), (xb + 0.02, ya_), (xb + 0.02, yb_), (xa - 0.02, yb_)], WY, MTOP + 1.0, ro, cap='walk')      # 05/12 : pas de parapet du mur derriere le bloc avance (terrasse continue)
         return body, (lambda bm: [])
     return b
 def b05(tmp, ADD, CUT):
     """breteche au-dessus du porche (piece05, a la place du coffre a huile vanilla) : corps, toit, 3 consoles, 3 meurtrieres noircies"""
     w = 3.0; x0, x1 = -w / 2, w / 2; yo = AY + BPR
     body = box(tmp, 'breteche', x0, x1, AY - 0.02, yo, BZ0, BZ1, 'bossage')
-    prism(ADD, 'toit_breteche', 'X', [(yo + 0.12, BZ1 - 0.02), (yo + 0.12, BZ1 + 0.2), (AY - 0.02, BZ1 + 0.7), (AY - 0.02, BZ1 - 0.02)], x0 - 0.12, x1 + 0.12, ['corniche', 'dessus', 'x', 'dessus'], cap='corniche')
+    prism(ADD, 'toit_breteche', 'X', [(yo + 0.12, BZ1 - 0.02), (yo + 0.12, BZ1 + 0.2), (AY - 0.02, BZ1 + 0.7), (AY - 0.02, BZ1 - 0.02)], x0 - 0.12, x1 + 0.12, ['corniche', 'dessus', 'corniche', 'dessus'], cap='corniche')      # 14 Dec: the back of the roof was declared hidden ('x', UV collapsed): it stands 0.7 m above the terrace and is seen from the walkway, as stripes
     for k in range(3):
         xk = x0 + 0.2 + (w - 0.4) * k / 2
         prism(ADD, 'console_b', 'X', [(AY - 0.02, BZ0 - 1.0), (yo - 0.05, BZ0 - 0.18), (yo - 0.05, BZ0 + 0.02), (AY - 0.02, BZ0 + 0.02)], xk - 0.16, xk + 0.16, 'corniche')
@@ -144,13 +156,14 @@ def b05(tmp, ADD, CUT):
     return body, (lambda bm: [])
 P1 = piece('piece01', b01, z_parapet_refs=(15.0, 16.0)); P4 = piece('piece04', bout(+1)); P3 = piece('piece03', bout(-1)); P5 = piece('piece05', b05)
 # ---- vantaux (piece02) : ceux de la tour-porte, valides par l'auteur (doc 21, 6) ; meme passage de 9 x 8,5 m, memes cotes (z jeu 1,5..2)
-with bpy.data.libraries.load('/root/w/geo/kit2/vantaux_ref.blend') as (src, dst): dst.objects = [n for n in src.objects if n == 'vantaux_ref']     # extrait par vantaux_ref.py
-o2 = dst.objects[0]; o2.name = 'piece02_vantaux'; mv = o2.data; c2 = bpy.data.collections.new('piece02'); ROOT.children.link(c2); c2.objects.link(o2)
-used = {ge.group for v in mv.vertices for ge in v.groups}
-for g in [g for g in o2.vertex_groups if g.index not in used]: o2.vertex_groups.remove(g)
-for g in o2.vertex_groups: g.name = g.name.split('.')[0]
-xs = [v.co.x for v in mv.vertices]; ys = [v.co.y for v in mv.vertices]; zs = [v.co.z for v in mv.vertices]
-print('vantaux : x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f' % (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)), [m.name for m in mv.materials], [g.name for g in o2.vertex_groups])
+if not os.environ.get('NOLEAVES'):
+    with bpy.data.libraries.load('/root/w/geo/kit2/vantaux_ref.blend') as (src, dst): dst.objects = [n for n in src.objects if n == 'vantaux_ref']     # extrait par vantaux_ref.py
+    o2 = dst.objects[0]; o2.name = 'piece02_vantaux'; mv = o2.data; c2 = bpy.data.collections.new('piece02'); ROOT.children.link(c2); c2.objects.link(o2)
+    used = {ge.group for v in mv.vertices for ge in v.groups}
+    for g in [g for g in o2.vertex_groups if g.index not in used]: o2.vertex_groups.remove(g)
+    for g in o2.vertex_groups: g.name = g.name.split('.')[0]
+    xs = [v.co.x for v in mv.vertices]; ys = [v.co.y for v in mv.vertices]; zs = [v.co.z for v in mv.vertices]
+    print('vantaux : x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f' % (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)), [m.name for m in mv.materials], [g.name for g in o2.vertex_groups])
 # ---- chaines d'angle (calque P9) : les 2 angles exterieurs du bloc avance, du dessus du cordon (2,8) au dessus du bloc (16,0)
 bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); u2 = bm.loops.layers.uv.new('UVMap_1'); EPS = 0.02; WCH = 1.2
 def bande(corner, d_along, n_out, gauche, k_var, zs, zt):

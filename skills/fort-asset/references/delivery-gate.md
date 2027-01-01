@@ -11,11 +11,11 @@
 A final render of every asset, with atlas and dirt:
 - front and back of the intact state;
 - inside of the tunnel (towers, gates);
-- walls: contact sheet of the collapse to the damaged state, and of the collapse to the destroyed state;
-- gates: the broken door leaves (gate bodies and towers have no destruction state).
+- walls: film of the two falls (first, then second, at real speed) besides the contact sheets; a wall with arcades is shown from the court side too (asked by the author on 7 Dec 2026, not worded as a standing rule);
+- gates: the broken door leaves, and the film of the leaves broken by the ram (asked by the author on 8 Dec 2026) (gate bodies and towers have no destruction state).
 
 ## Final folder for the pack
 - one folder per asset with its models, clips and tech file;
 - the `.dds` textures the models point to (check every path exists, including overlay diffuse, normal and gloss map);
 - the two data files per building, as in the author's Assembly Kit: `bob_building_<key>_battlefield_buildings.xml` and `bob_building_<key>_models_building.xml` (to be confirmed by the author);
-- not produced by our direct export: `<key>.agf`, `<key>_tech.agf`, `.model_statistics` (written by BOB). Whether the pack needs them is not verified.
+- not produced by our direct export: `<key>.agf`, `<key>_tech.agf`, `.model_statistics` (written by BOB). The vanilla packs `models`, `models2` and `models3` contain none `[measured]`, so the pack should not need them `[hypothesis]`.

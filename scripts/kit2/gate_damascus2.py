@@ -15,7 +15,8 @@ from gh2_build import prism, box, open_box, drop_arch, pyramid, RI
 from mathutils import Vector
 BASE, OUT = sys.argv[sys.argv.index('--') + 1:][:2]
 KEY = 'jerusalem_fort_gate_damascus'; COLL = KEY + '_reconstruction'
-H, E = 30.0, 28.0; OZ, CI, PI_, LIP, WY = 0.1, -9.3, -0.6, -9.0, 15.0
+H, E = 28.0, 28.0;      # 18 Dec (author, doc 32): the gate stops at the faces of its towers (was H = 30: 2 m of wall at each end); the end tiles piece03/04 are now the last 2 m of the tunnel floor (26..28), without merlons
+OZ, CI, PI_, LIP, WY = 0.1, -9.3, -0.6, -9.0, 15.0
 SILL, MTOP, CAPH, CAPO = 16.0, 16.8, 0.14, 0.04
 CX, TW, YFT, FX, YFC, YBT = 10.0, 28.0, 15.0, 15.0, 2.5, -13.8      # tours : X 10..28, face avant Y 15, angle du flanc X 15, face du bloc central Y 2,5, arriere Y -13,8
 TOPT, TOPC, DECK, BK = 22.5, 19.5, 0.8, -0.6                         # sommets des tours et du bloc central, epaisseur du bandeau, arriere du bloc central (z jeu 0,6)
@@ -186,9 +187,9 @@ def b01(tmp, ADD, CUT):
             for o_ in (-GL, GL):
                 a_, b_ = sorted((s * (gc + o_ - GLW / 2), s * (gc + o_ + GLW / 2))); G.arch_cut(CUT, 'jour_emmure', a_, b_, GLS, GS, YBT - 0.1, YBT + 0.3, drop_arch(a_, b_, GLS, 8, 0.6), 'bossage', 'courtine')
         # bout de mur (raccord au rempart voisin)
-        prism(ADD, 'bout_bas', 'X', low, E - 0.05, H, ['fond', 'fond', 'courtine', 'dessus', 'courtine', 'x'], cap='courtine', mirror_x=(s < 0))
-        box(ADD, 'bout_haut', E - 0.05, H, CI, -3.0, 10.95, WY, 'courtine', top='walk', mirror_x=(s < 0))
-        box(ADD, 'rebord', E - 0.05, H, CI, LIP, WY - 0.05, 15.2, 'parapet', mirror_x=(s < 0))
+        if H > E + 0.01: prism(ADD, 'bout_bas', 'X', low, E - 0.05, H, ['fond', 'fond', 'courtine', 'dessus', 'courtine', 'x'], cap='courtine', mirror_x=(s < 0))
+        if H > E + 0.01: box(ADD, 'bout_haut', E - 0.05, H, CI, -3.0, 10.95, WY, 'courtine', top='walk', mirror_x=(s < 0))
+        if H > E + 0.01: box(ADD, 'rebord', E - 0.05, H, CI, LIP, WY - 0.05, 15.2, 'parapet', mirror_x=(s < 0))
         # ---- logique des tours du mod : tunnel du chemin de ronde, 2 sorties encadrees + cage en quart de tour, 2 portes en contrebas
         prof = [(-PZ0, WY), (-PZ1, WY)] + [(-z, y) for z, y in VA[::-1]]
         a, b = sorted((s * (CX - 1.0), s * (TW + 1.0))); prism(CUT, 'tunnel', 'X', prof, a, b, ['walk', 'bossage'] + ['voute'] * (len(VA) - 1) + ['bossage'], cap='bossage')
@@ -274,8 +275,10 @@ def b01(tmp, ADD, CUT):
                 a, b = sorted((s * (gc - GW - 0.35), s * (gc + GW + 0.35))); Dc.append(('appui', open_box(bm, a, b, YBT - 0.14, YBT, GS - 0.25, GS, 'cordon', back='y1')))
             for gx in (XC - 6.0, XC, XC + 6.0):
                 a, b = sorted((s * (gx - 0.13), s * (gx + 0.13))); Dc.append(('gargouille', open_box(bm, a, b, YBT - 0.6, YBT, TOPT + 0.3, TOPT + 0.5, 'corniche', back='y1')))
-            a, b = sorted((s * (TW + 0.6), s * H)); Dc.append(('cordon', open_box(bm, a, b, OZ, OZ + 0.12, 2.5, 2.8, 'cordon', back='y0', ends=False)))
-            a, b = sorted((s * TW, s * H)); Dc.append(('corniche', open_box(bm, a, b, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False)))
+            a, b = sorted((s * (TW + 0.6), s * H))
+            if H > TW + 0.6: Dc.append(('cordon', open_box(bm, a, b, OZ, OZ + 0.12, 2.5, 2.8, 'cordon', back='y0', ends=False)))
+            a, b = sorted((s * TW, s * H))
+            if H > TW: Dc.append(('corniche', open_box(bm, a, b, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False)))
         # central rear wall, flush now: cornice at walkway level and string course on both sides of the passage
         Dc.append(('corniche', open_box(bm, -CX + 0.15, CX - 0.15, CI - 0.15, CI, 14.75, 15.0, 'corniche', back='y1', ends=False)))
         for s in (1, -1):
@@ -284,8 +287,10 @@ def b01(tmp, ADD, CUT):
     return body, decor
 def bout(s):
     def b(tmp, ADD, CUT):
-        x0, x1 = (E, H) if s > 0 else (-H, -E)
-        body = box(tmp, 'bout', x0, x1, -3.0, OZ, 11.0, WY, 'courtine', top='walk'); merlons(ADD, CUT, x0, x1); return body, (lambda bm: [])
+        x0, x1 = (H - 2.0, H) if s > 0 else (-H, -H + 2.0)
+        body = box(tmp, 'bout', x0, x1, -3.0, OZ, 11.0, WY, 'courtine', top='walk')
+        if H - 2.0 >= TW: merlons(ADD, CUT, x0, x1)
+        return body, (lambda bm: [])
     return b
 P1 = piece('piece01', b01, z_parapet_refs=(15.0, TOPC + DECK, TOPC + DECK + 2.4, TOPT + DECK)); P4 = piece('piece04', bout(+1)); P3 = piece('piece03', bout(-1))
 # ---- vantaux (piece02) : ceux de la tour-porte (doc 21, 6)

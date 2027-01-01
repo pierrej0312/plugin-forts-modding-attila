@@ -10,7 +10,10 @@ from gh2_build import prism, box, open_box
 BASE, OUT = sys.argv[sys.argv.index('--') + 1:][:2]
 L, E = 10.0, 8.0; OZ, CI, PI_, LIP, WY = 0.1, -9.3, -0.6, -9.0, 15.0
 SILL, MTOP, CAPH, CAPO = 16.0, 16.8, 0.14, 0.04
-NARROW, HOURDS, PORTE = CF.CFG['narrow'], CF.CFG['hourds'], CF.CFG['porte']; ESC = CF.CFG['esc']
+NARROW, HOURDS, PORTE = CF.CFG['narrow'], CF.CFG['hourds'], CF.CFG['porte']; ESC = CF.CFG['esc']; ESC4 = CF.CFG['esc4']
+# 27 Dec (author, in game: the 4 m stair of the test piece is climbed): ONE flight along the wall, same cotes as kit_essai_esc.py with esc_w = 4.0.
+# Blender X = -x game: foot at X = +10, top of the flight at X = -5, landing X -10 .. -5; lane game z 10.5 .. 14.5, outer guard wall z 14.5 .. 14.8.
+E4 = dict(XF=10.0, XT=-5.0, ZL=-14.5, NST=60, RT=0.3, RH=1.0, FOUND=-2.0, ARCS=[(3.6, 6.0, 0.6), (7.0, 10.2, 2.6), (11.2, 14.6, 5.6), (15.8, 19.2, 8.0)], ARW=0.35, AIH=0.25)
 ST = dict(xA0=-7.2, xMid=6.5, landing_x1=9.7, xB1=-6.2, xTop0=-9.5, zB1=12.3, zA1=15.3, y_mid=7.5, y_top=15.0, riser=0.25, rail_h=1.0, rail_t=0.3)     # STAIR du generateur (x, z du jeu)
 if CF.CFG['porte']: ST.update(zB1=13.3, xMid=3.6)                 # mur a portes : escalier et palier de 4,0 m de passage libre (z 9,3 .. 13,3), regle des 4 m
 if CF.CFG['esc']: ST.update(zB1=13.67, zA1=17.67, xMid=5.7, xB1=-5.5)      # audit du 04/12 : paliers de 4,0 m (x 5,7 .. 9,7 et -9,5 .. -5,5) au lieu de 3,2 et 3,3 m, regle des 4 m ; volees a 30 et 34 degres
@@ -66,7 +69,24 @@ def b01(tmp, ADD, CUT):
     if NARROW: box(ADD, 'rebord', -E, E, CI, -3.0, WY - 0.05, 15.3, 'parapet')
     elif ESC:                      # le rebord s'interrompt devant le palier haut de l'escalier (x jeu -9,5 .. -6,2)
         box(ADD, 'rebord', -L, -ST['xB1'], CI, LIP, WY - 0.05, 15.2, 'parapet'); box(ADD, 'rebord', -ST['xTop0'], L, CI, LIP, WY - 0.05, 15.2, 'parapet')
+    elif ESC4: box(ADD, 'rebord', E4['XT'], L, CI, LIP, WY - 0.05, 15.2, 'parapet')          # the lip stops at the landing (game x 5 .. 10)
     else: box(ADD, 'rebord', -L, L, CI, LIP, WY - 0.05, 15.2, 'parapet')
+    if ESC4 == 'pierre':
+        e = E4; XF, XT2, ZL, NST2, RT2, RH = e['XF'], e['XT'], e['ZL'], e['NST'], e['RT'], e['RH']
+        dx = (XF - XT2) / NST2; dy = WY / NST2; P = [(XF, e['FOUND'])]; R = []
+        for i in range(NST2):
+            h = (i + 0.5) * dy; P += [(XF - i * dx, h), (XF - (i + 1) * dx, h)]; R += ['courtine', 'walk']
+        P += [(XT2, WY), (-L, WY), (-L, e['FOUND'])]; R += ['courtine', 'walk', 'courtine', 'x']
+        prism(ADD, 'escalier', 'Y', P, ZL, CI + 0.05, R, cap='courtine')
+        rail = [(XF, e['FOUND']), (XF, RH), (XT2, WY + RH), (-L, WY + RH), (-L, e['FOUND'])]
+        prism(ADD, 'garde_corps', 'Y', rail, ZL - RT2, ZL, ['courtine', 'dessus', 'dessus', 'courtine', 'x'], cap='courtine')
+        box(ADD, 'garde_bout', -L, -L + RT2, ZL, CI, WY - 0.05, WY + RH, 'parapet')
+        ch = 0.08; cp = [(XF, RH), (XF, RH + ch), (XT2, WY + RH + ch), (-L - 0.04, WY + RH + ch), (-L - 0.04, WY + RH), (XT2, WY + RH)]
+        prism(ADD, 'chaperon', 'Y', cp, ZL - RT2 - 0.04, ZL + 0.06, 'courtine', cap='courtine')
+        box(ADD, 'chaperon_bout', -L - 0.04, -L + RT2 + 0.06, ZL, CI, WY + RH, WY + RH + ch, 'parapet')
+        YG = ZL - RT2
+        for u0, u1, sp in e['ARCS']:
+            G.arch_cut(CUT, 'niche', XF - u1, XF - u0, sp, -2.1, YG - 0.2, YG + 0.6, G.arch_points(XF - u1, XF - u0, sp, 12), 'courtine', 'courtine')
     if ARCHES:
         for a_, b_ in AB:
             ap = G.arch_points(a_, b_, ASP, 12)
@@ -168,6 +188,12 @@ def b01(tmp, ADD, CUT):
                 ap = G.arch_points(a_, b_, ASP, 12); op = G.arch_points(a_ - ARW, b_ + ARW, ASP, 12)
                 DP.append(('archivolte_arcade', K.anneau(bm, ap, op, lambda p, d: (p[0], d, p[1]), CI, CI - 0.06)))
                 for ia, ib in ((a_ - 0.6, a_), (b_, b_ + 0.6)): DP.append(('imposte', open_box(bm, ia, ib, CI - 0.08, CI, ASP - AIH, ASP, 'cordon', back='y1')))
+        elif ESC4 == 'pierre':
+            DP = []; YG = E4['ZL'] - E4['RT']
+            for u0, u1, sp in E4['ARCS']:
+                a_, b_ = E4['XF'] - u1, E4['XF'] - u0; ap = G.arch_points(a_, b_, sp, 12); op = G.arch_points(a_ - E4['ARW'], b_ + E4['ARW'], sp, 12)
+                DP.append(('archivolte_arcade', K.anneau(bm, ap, op, lambda p, d: (p[0], d, p[1]), YG, YG - 0.06)))
+                for ia, ib in ((a_ - 0.6, a_), (b_, b_ + 0.6)): DP.append(('imposte', open_box(bm, ia, ib, YG - 0.08, YG, sp - E4['AIH'], sp, 'cordon', back='y1')))
         else: DP = []
         return DP + decor0(bm)
     def decor0(bm):
@@ -187,7 +213,14 @@ def bout(s):
         return body, decor
     return b
 P1 = piece('piece01', b01); P2 = piece('piece02', bout(+1)); P3 = piece('piece03', bout(-1))     # piece02 = x jeu -10..-8 = X Blender +8..+10
-if CF.CFG['toit'] or HOURDS or ESC == 'bois':
+if ESC4 and (CF.CFG['toit'] or ESC4 == 'bois'):
+    import kit2_bois as KB
+    MB = MC.copy(); MB.name = 'bois'; ti = next(n for n in MB.node_tree.nodes if n.type == 'TEX_IMAGE')
+    ti.image = bpy.data.images.load('/root/w/atlas/user_v1/jerusalem_citadel_bois_atlas_diffuse.png'); ti.image.pack()
+    # walkway shelter as before, plus a canopy over the landing (answer of the author, 27 Dec): no city-row post in front of the landing, the rafters run on to posts on the guard wall
+    bmb, rep, cot = KB.abri(palier=(-L, E4['XT'], 14.65, WY + E4['RH'] + 0.08)) if CF.CFG['toit'] else KB.escalier4(E4, CI, WY)
+    ob = K.to_object(bmb, 'piece01_bois', bpy.data.collections['piece01'], [MB]); print('bois', rep, cot, K.cg.stats(ob.data))
+elif CF.CFG['toit'] or HOURDS or ESC == 'bois':
     import kit2_bois as KB
     MB = MC.copy(); MB.name = 'bois'; ti = next(n for n in MB.node_tree.nodes if n.type == 'TEX_IMAGE')
     ti.image = bpy.data.images.load('/root/w/atlas/user_v1/jerusalem_citadel_bois_atlas_diffuse.png'); ti.image.pack()

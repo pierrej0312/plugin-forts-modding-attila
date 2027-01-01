@@ -17,6 +17,19 @@ D = bpy.data.collections[COLN]
 OBJS = [x for x in D.all_objects if x.type == 'MESH' and 'chaine' not in x.name]
 OBJS.sort(key=lambda x: x.name)
 print('objets cuits dans le meme masque :', [x.name for x in OBJS])
+# 8 Dec (author: dirt at a junction is baked WITH the neighbour): env VOISINS = json file {KIT: [[blend, 4x4 matrix in the frame of this building], ...]}.
+# The neighbours are linked in the scene for the bakes (they occlude: a corner against a neighbour gets dirty, a foot hidden by a neighbour stays as it is) and for the
+# rays; they are removed before the file is saved.
+NEIGH = []
+if os.environ.get('VOISINS'):
+    import json
+    from mathutils import Matrix
+    for fb, mat in json.load(open(os.environ['VOISINS'])).get(os.environ.get('KIT', ''), []):
+        with bpy.data.libraries.load(fb) as (src_, dst_): dst_.objects = list(src_.objects)
+        for o_ in dst_.objects:
+            if o_ is not None and o_.type == 'MESH' and 'chaine' not in o_.name:
+                sc.collection.objects.link(o_); o_.matrix_world = Matrix(mat) @ o_.matrix_world; o_.name = 'voisin_' + o_.name; NEIGH.append(o_)
+    print('voisins dans la scene :', len(NEIGH), 'objets')
 def img(name, f=False):
     i = bpy.data.images.new(name, W_, H_, alpha=False, float_buffer=f); i.colorspace_settings.name = 'Non-Color'; return i
 # ---- un materiau de cuisson par materiau d'origine (pierre, chemin), partage par toutes les pieces
@@ -71,6 +84,9 @@ bm = bmesh.new()
 for x in D.all_objects:
     if x.type != 'MESH' or 'chaine' in x.name or 'bois' in x.name: continue       # un toit abrite : il ne fait pas de coulures
     b2 = bmesh.new(); b2.from_mesh(x.data); b2.transform(x.matrix_world); bmesh.ops.translate(b2, verts=b2.verts, vec=(-DX, 0, 0)); m2 = bpy.data.meshes.new('t'); b2.to_mesh(m2); bm.from_mesh(m2)
+for x in NEIGH:
+    if 'bois' in x.name: continue
+    b2 = bmesh.new(); b2.from_mesh(x.data); b2.transform(x.matrix_world); m2 = bpy.data.meshes.new('t'); b2.to_mesh(m2); bm.from_mesh(m2)
 bvh = BVHTree.FromBMesh(bm)
 ys, xs = np.where(cover); dirt = np.zeros((H_, W_), np.float32)
 rng = np.random.default_rng(1212)
@@ -79,6 +95,7 @@ def noise1(h, f, seed):
     def r(k): return ((np.sin(k * 127.1 + seed * 311.7) * 43758.5453) % 1.0)
     return r(i) * (1 - fr) + r(i + 1) * fr
 up = Vector((0, 0, 1))
+TALUS = float(os.environ.get('SAL_TALUS', '0')); TALUS_L = float(os.environ.get('SAL_TALUS_L', '5.0'))          # height of a battered face whose run-off goes down to the foot (0: off)
 for y, x in zip(ys, xs):
     p = Vector(P[y, x].tolist()); n = Vector(N[y, x].tolist()); ao = float(AO[y, x]); d = 0.9 * (1 - ao) ** 0.8
     if COL[y, x].mean() < 0.02: dirt[y, x] = 0.6; continue                    # meurtriere : noir de l'atlas + salissure = brun-noir
@@ -88,7 +105,9 @@ for y, x in zip(ys, xs):
         h = p.x * (-n.y) + p.y * n.x
         col = 0.35 + 0.65 * max(0.0, min(1.0, (0.6 * noise1(np.array(h), 2.6, 1.0) + 0.4 * noise1(np.array(h), 0.7, 2.0) - 0.42) * 2.6))
         r = bvh.ray_cast(p + n * 0.07 + up * 0.03, up, 14.0)                   # surplomb au-dessus ?
-        if r[0] is not None: d += 0.85 * math.exp(-r[3] / 3.2) * col
+        if TALUS and 0.03 < n.z < 0.5 and p.z < TALUS:          # 19 Dec (author): on the battered face the streaks from under the parapet run on down, fading from the top
+            d += 0.85 * max(0.0, 1.0 - (TALUS - p.z) / TALUS_L) ** 1.5 * col          # 19 Dec 18:28 (author): fades out completely TALUS_L (5 m) under the parapet          # (the face leans back: a ray straight up misses the cornice below its first metres, so the distance is taken to the top of the batter)
+        elif r[0] is not None: d += 0.85 * math.exp(-r[3] / 3.2) * col
         r2 = bvh.ray_cast(p - n * 0.05, up, 6.0)                               # distance a l'arete haute du mur (delave sous les appuis)
         if r2[0] is not None: d += 0.45 * math.exp(-r2[3] / 1.6) * col
         if p.z < 1.6: d += 0.5 * (1.6 - max(p.z, 0.0)) / 1.6 * (0.4 + 0.6 * float(rng.random()))
@@ -116,5 +135,6 @@ for M in MAT.values():
     for sck in dst: nt.links.new(mix.outputs['Color'], sck)
 for i in list(bpy.data.images):
     if i.name in ('tmp', 'ao', 'pos', 'nor', 'col'): bpy.data.images.remove(i)
+for x in NEIGH: bpy.data.objects.remove(x)
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)
 sys.stdout.flush(); os._exit(0)

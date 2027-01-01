@@ -204,6 +204,11 @@ def BOIS(key, objs, B):
     hourds = 'hourds' in key; r = Bois(); r.objs = [o for o in objs if o not in wood]; groupes = {}
     for o in wood:
         cps = (-6.0, -2.0, 0.0, 2.0, 6.0) if not hourds else (-6.0, 0.0, 6.0)
+        # 8 Dec (author: 'pour le toit en bois tu peux le casser en planches, donc en dizaine de planches'): with the simulation the timber is cut every 2 m
+        # and every 2 m strip is a body of its own (ten strips on a 20 m wall: six in the first fall, four in the second), instead of two 6 m panels.
+        PL = bool(D2.KD.PHYS) and D2.KD.PHYS.get('planches', True)
+        if PL: cps = (-8.0, -6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0)
+        def bande(g, x, court=False): return g if not PL else '%s_p%d' % (g, max(0, min(9, int((x + 10.0) // 2.0))))
         bm = decoupe(o, cps); bm.faces.index_update(); bornes = [-10.5] + list(cps) + [10.5]
         tag = {}; cl = classe_hourds if hourds else classe_toit
         for isl in _ilots(bm):
@@ -216,10 +221,10 @@ def BOIS(key, objs, B):
                     # 5 Dec (review v9): the top face of the plank wall (y 17.3) was classed with the roof and fell with it; bound now 17.32, z -1.7..-1.45
                     if hourds:        # bardage, toit et plancher se touchent (un seul ilot par position) : on les distingue face par face
                         dd = (b_ - a_, 2.2, 0.1) if (-1.7 < fc.z < -1.45 and 14.99 < fc.y < 17.32) else (b_ - a_, 1.2, 2.6) if fc.y >= 17.25 else (b_ - a_, 0.3, 1.5)
-                        tag[f.index] = cl(((a_ + b_) / 2, fc.y, fc.z), dd)
-                    else: tag[f.index] = cl(((a_ + b_) / 2, c[1], c[2]), (b_ - a_, d[1], d[2]))
+                        tag[f.index] = bande(cl(((a_ + b_) / 2, fc.y, fc.z), dd), (a_ + b_) / 2)
+                    else: tag[f.index] = bande(cl(((a_ + b_) / 2, c[1], c[2]), (b_ - a_, d[1], d[2])), (a_ + b_) / 2)
             else:
-                g = cl(c, d)
+                g = bande(cl(c, d), c[0])
                 for f in isl: tag[f.index] = g
         bm.faces.index_update()
         for g in sorted(set(tag.values())):
@@ -231,6 +236,13 @@ def BOIS(key, objs, B):
             n = bpy.data.objects.new('bois_' + g, me); bpy.context.scene.collection.objects.link(n); groupes.setdefault(g, []).append((n, o))
         bm.free()
     def grp(g): return groupes.get(g, [])
+    if D2.KD.PHYS and D2.KD.PHYS.get('planches', True):
+        # simulated: every strip that falls is a group of its own; its trajectory comes from the simulation (the matrices given here are only a placeholder)
+        r.reste = [x for g in sorted(groupes) if g.startswith('reste') for x in groupes[g]]
+        r.cust1 = [(groupes[g], [Matrix.Identity(4)]) for g in sorted(groupes) if not g.startswith('reste')]
+        r.cust2 = [(groupes[g], [Matrix.Identity(4)]) for g in sorted(groupes) if g.startswith('reste')]
+        print('BOIS planks', key, {g: sum(len(o.data.polygons) for o, _ in v) for g, v in groupes.items()}, 'bodies fall 1:', len(r.cust1), 'fall 2:', len(r.cust2))
+        return r
     r.reste = grp('reste_G') + grp('reste_D') + grp('reste_dos'); c1 = []
     def ajoute(g, mats):
         if grp(g): c1.append((grp(g), mats))

@@ -9,7 +9,7 @@ KD = D2.KD
 import bpy
 rep = {}
 for key in keys:
-    B = D2.prepare(key); src = D2.NEW[key].replace('piece01', '%s'); O = f'{D2.OUT}/{key}'
+    B = D2.prepare(key); src = D2.NEW[key].replace('piece01', '%s'); O = f'{D2.OUT}/{key}'; os.makedirs(O, exist_ok=True)
     for pc in ('piece02', 'piece03'):
         bpy.ops.wm.read_factory_settings(use_empty=True); KD.DMG_MAT = bpy.data.materials.new('cassure'); D2.prepare(key)
         vroot, dmg_tm, rub_tm = KD.load_vanilla_props(); troot, objs = KD.import_intact(src % pc)

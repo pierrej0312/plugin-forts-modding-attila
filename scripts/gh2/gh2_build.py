@@ -15,6 +15,7 @@ YC = -4.6                     # plan de symetrie avant / arriere
 OVER = 0.35
 OZ, CI, PI_, LIP = 0.1, -9.3, -0.6, -9.0      # face ext. du mur, face cote ville, interieur du parapet, rebord
 WY = 15.0
+import os as _os; GH_HALF = float(_os.environ.get('GH_HALF', '10.0'))          # 18 Dec: half length of the gatehouse module (was 20: wings 10.9..18 + ends 18..20)
 SEG = 12
 SOL = 0.03          # threshold of the ground doors: 3 cm above the terrain (a floor at exactly 0 lies in the plane of the ground)
 DGW, DGS, DHW = 1.55, 2.4, 1.4        # ground doors of the piers: half-width, springing; half-width of the exits in the walkway tunnel
@@ -90,7 +91,7 @@ def build(scene_col):
     # ---------------- volumes pleins
     body = box(scene_col, 'corps', -TX, TX, YB, YF, -2.0, TOP, 'bossage')
     box(ADD, 'couronne', -TX - OVER, TX + OVER, YB - OVER, YF + OVER, TOP, CROWN, 'corniche', top='walk')
-    for s in (-1, 1):
+    for s in (-1, 1) if GH_HALF > TX + 1.0 else ():          # 18 Dec (author, doc 32): GH_HALF = 10 -> tower alone, no wings (module of 20 m, the tower overlaps each neighbour by 1 m)
         mx = s < 0
         wall = [(2.0, -2.0), (2.0, 0.0), (OZ, 2.5), (OZ, WY), (CI, WY), (CI, -2.0)]
         prism(ADD, 'aile', 'X', wall, 10.9, 18.0, ['fond', 'fond', 'courtine', 'walk', 'courtine', 'x'], cap='courtine', mirror_x=mx)
@@ -275,7 +276,7 @@ def decor(bm):
     va = drop_arch(2.0, 7.0, 18.0, SEG, 0.6); rv = drop_arch(1.55, 7.45, 18.0, SEG, 0.6)
     for s in (-1, 1):
         # rouleau des entrees du passage du chemin de ronde (plan X = +-11) : polylignes (Y, Z)
-        inn = [(-2.0, WY + 0.2)] + [(-z, y) for z, y in va] + [(-7.0, WY + 0.2)]; out = [(-1.55, WY + 0.2)] + [(-z, y) for z, y in rv] + [(-7.45, WY + 0.2)]
+        inn = [(-2.0, WY)] + [(-z, y) for z, y in va] + [(-7.0, WY)]; out = [(-1.55, WY)] + [(-z, y) for z, y in rv] + [(-7.45, WY)]
         xw, xf = s * TX, s * (TX + 0.18); n = len(inn)
         VI0 = [bm.verts.new((xw, y, z)) for y, z in inn]; VI1 = [bm.verts.new((xf, y, z)) for y, z in inn]; VO0 = [bm.verts.new((xw, y, z)) for y, z in out]; VO1 = [bm.verts.new((xf, y, z)) for y, z in out]
         fs = []
@@ -287,7 +288,9 @@ def decor(bm):
             x0, x1 = sorted((s * TX, s * (TX + 0.12)))
             D.append(('bandeau', open_box(bm, x0, x1, a, c, 15.0, 15.3, 'cordon', back='x0' if s > 0 else 'x1')))
         # cordon et corniche des ailes
-        x0, x1 = sorted((s * TX, s * 20.0)); D.append(('cordon', open_box(bm, x0, x1, OZ, OZ + 0.12, 2.5, 2.8, 'cordon', back='y0', ends=False)))
-        x0, x1 = sorted((s * TX, s * 18.0)); D.append(('corniche', open_box(bm, x0, x1, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False)))
+        x0, x1 = sorted((s * TX, s * GH_HALF))
+        if GH_HALF > TX: D.append(('cordon', open_box(bm, x0, x1, OZ, OZ + 0.12, 2.5, 2.8, 'cordon', back='y0', ends=False)))
+        x0, x1 = sorted((s * TX, s * (GH_HALF - 2.0)))
+        if GH_HALF - 2.0 > TX: D.append(('corniche', open_box(bm, x0, x1, OZ, OZ + 0.15, 14.75, 15.0, 'corniche', back='y0', ends=False)))
     if ABOUTS: D.append(('about', [f for f in ABOUTS if f.is_valid])); ABOUTS.clear()
     return D

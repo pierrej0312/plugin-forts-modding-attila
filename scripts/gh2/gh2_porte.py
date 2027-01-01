@@ -30,6 +30,8 @@ def leaf(x0, x1, gi):
 leaf(-W2, -JEU, 0); leaf(JEU, W2, 1)
 # ---- echarpes (diagonales) de la face ville : de vraies planches inclinees, UV tourne avec la planche
 # (une planche droite de l'atlas, zone V3, posee dans le sens de la longueur). Elles recouvrent les diagonales peintes en escalier.
+# 16 dec. 2026 : ce script pose les echarpes dans le meme sens sur les deux battants ; celles du battant gauche descendent du pivot vers le joint (a l'envers).
+# Elles ont ete retournees dans les trois *_sale.blend par kit2/miroir_echarpes.py : le relancer apres toute regeneration des vantaux.
 def zpx(y): return (968.0 - y) / 968.0 * H
 LARG, SAIL = 0.28, 0.05
 def echarpe(gi, xa, xb, yt, yb):

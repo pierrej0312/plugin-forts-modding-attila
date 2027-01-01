@@ -123,7 +123,7 @@ def box_obj(name, x0, x1, y0, y1, z0, z1):
 
 DMG_MAT = bpy.data.materials.new('cassure')
 
-def boolean(o, cut, op):
+def boolean(o, cut, op, solver='EXACT'):
     """copie de o avec le booleen applique ; faces creees par la coupe -> materiau 'cassure' (indice 1)"""
     c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c)
     if len(c.data.materials) == 0: c.data.materials.append(bpy.data.materials.get('pierre') or bpy.data.materials.new('pierre'))
@@ -133,7 +133,7 @@ def boolean(o, cut, op):
     for i in range(di): cut.data.materials.append(None)
     cut.data.materials.append(DMG_MAT)
     for p in cut.data.polygons: p.material_index = di          # faces de coupe -> case 'cassure' de la cible
-    m = c.modifiers.new('b', 'BOOLEAN'); m.object = cut; m.operation = op; m.solver = 'EXACT'
+    m = c.modifiers.new('b', 'BOOLEAN'); m.object = cut; m.operation = op; m.solver = solver
     for a_, v_ in (('use_hole_tolerant', True), ('use_self', True)):
         try: setattr(m, a_, v_)
         except Exception: pass
@@ -143,6 +143,97 @@ def boolean(o, cut, op):
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(c.evaluated_get(dg))
     c.modifiers.clear(); old = c.data; c.data = me; bpy.data.meshes.remove(old)
     return c
+boolean_brut = boolean            # the plain boolean, kept under its own name (destr2 replaces 'boolean' by a version that closes the stone skin first)
+
+def _soude(o, d=1e-5):
+    """welds the vertices of an object left double by a boolean (cut again without this, the closed volume gave an EMPTY result: measured on m10b)"""
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=d); bm.to_mesh(o.data); bm.free(); return o
+def _sans_feuilles(o):
+    """13 Dec (m7): after the first cut the closed volume carried 3 loose open quads about 1 m outside the wall (4 islands, 12 open edges, same volume). The
+    cutter of the columns run crossed them and the exact solver then returned 17 082 m3 out of a volume of 7 852 m3. Islands that are open or enclose nothing
+    are removed from a closed volume before and after every cut."""
+    bm = bmesh.new(); bm.from_mesh(o.data); seen = set(); out = []
+    for f0 in bm.faces:
+        if f0.index in seen: continue
+        isl = [f0]; seen.add(f0.index); pile = [f0]
+        while pile:
+            x = pile.pop()
+            for e in x.edges:
+                for y in e.link_faces:
+                    if y.index not in seen: seen.add(y.index); isl.append(y); pile.append(y)
+        ouvert = any(len(e.link_faces) < 2 for f in isl for e in f.edges); vol = abs(sum(f.calc_center_median().dot(f.normal) * f.calc_area() for f in isl) / 3.0)
+        if (ouvert and len(isl) < 50) or vol < 0.02: out += isl
+    n = len(out)
+    if n:
+        bmesh.ops.delete(bm, geom=out, context='FACES'); bm.to_mesh(o.data); o.data.update(); print('SOLID loose sheets removed: faces', n)
+    bm.free(); return o
+def _coupe_volume(a, cut, op):
+    """boolean of the closed volume, welded, CHECKED: on straight_arches the exact boolean of the second cut returned an empty volume (72 cells, no stone kept:
+    the wall vanished at the first frame of the second fall). An empty result is tried again with the fast solver; if it is still empty the caller gets None
+    and the blocks are cut the old way."""
+    if a is None: return None
+    def vol(o_):
+        bm = bmesh.new(); bm.from_mesh(o_.data); v_ = abs(bm.calc_volume()); bm.free(); return v_
+    _sans_feuilles(a)
+    va = vol(a); autre = 'DIFFERENCE' if op == 'INTERSECT' else 'INTERSECT'; essais = []; loc0 = cut.location.copy(); garde = None
+    # 9 Dec (m7, run of the columns): the exact boolean returned 17 082 m3 for a piece of a wall of 7 852 m3 (a rubble-textured surface covered the wall at the
+    # first frame of the second fall). Check: what is inside the cutter plus what is outside it must give back the whole volume. The fast solver passed the
+    # check at 0.4 % but left two holes near the ends, so the exact solver is first tried again with the cutter moved by a few millimetres.
+    for solver, dec in (('EXACT', (0, 0, 0)), ('EXACT', (0.004, 0.003, 0.002)), ('EXACT', (-0.005, 0.004, -0.003)), ('EXACT', (0.007, -0.006, 0.005)), ('FAST', (0, 0, 0))):
+        cut.location = loc0 + Vector(dec); bpy.context.view_layer.update()
+        r = _sans_feuilles(_soude(boolean_brut(a, cut, op, solver))); v = vol(r)
+        q = boolean_brut(a, cut, autre, solver); vq = vol(_soude(q)) if len(q.data.polygons) else 0.0
+        bpy.data.objects.remove(q)
+        err = abs(v + vq - va) / max(va, 1e-6); print('SOLID cut', op, solver, 'cutter moved', dec, 'volume m3', round(v, 1), 'faces', len(r.data.polygons), 'other side', round(vq, 1), 'whole', round(va, 1), 'error', round(err, 4))
+        if v > 1.0 and err < 0.001:
+            if garde is not None: bpy.data.objects.remove(garde[1])
+            cut.location = loc0; bpy.context.view_layer.update(); return r
+        if v > 1.0 and err < 0.01 and (garde is None or err < garde[0]):
+            if garde is not None: bpy.data.objects.remove(garde[1])
+            garde = (err, r)
+        else: bpy.data.objects.remove(r)
+        essais.append((round(err, 4), solver, dec, round(v, 1)))
+        if err > 0.01 and solver == 'EXACT' and dec == (0, 0, 0) and os.environ.get('COUPE_DEBUG'):
+            def st(o_):
+                bm = bmesh.new(); bm.from_mesh(o_.data); nm = sum(1 for e in bm.edges if not e.is_manifold); vv = bm.calc_volume(signed=True)
+                seen = set(); isl = 0
+                for v0 in bm.verts:
+                    if v0.index in seen: continue
+                    isl += 1; pile = [v0]; seen.add(v0.index)
+                    while pile:
+                        x = pile.pop()
+                        for e in x.link_edges:
+                            y = e.other_vert(x)
+                            if y.index not in seen: seen.add(y.index); pile.append(y)
+                bb_ = [(round(min((o_.matrix_world @ v.co)[i] for v in bm.verts), 2), round(max((o_.matrix_world @ v.co)[i] for v in bm.verts), 2)) for i in range(3)]; n_ = len(bm.faces); bm.free()
+                return dict(faces=n_, non_manifold_edges=nm, signed_volume=round(vv, 1), islands=isl, box=bb_, scale=tuple(round(x, 3) for x in o_.scale))
+            print('SOLID DEBUG target', st(a)); print('SOLID DEBUG cutter', st(cut))
+            bpy.data.libraries.write(os.environ['COUPE_DEBUG'], {a, cut})
+    cut.location = loc0; bpy.context.view_layer.update()
+    if garde is not None: print('SOLID cut', op, 'kept with error', round(garde[0], 4), essais); return garde[1]
+    print('SOLID cut', op, 'REJECTED by every try', essais)
+    return None
+def solide_de(pierres, couvercles, voxel=0.1):
+    """7 Dec. CLOSED VOLUME of the stone, for the falling blocks. The stone of a rebuilt wall is not the skin of one volume: it is open under the ground and under
+    the walkway, and its reliefs (band around an arch, impost, string course) are shells laid on or pushed into the wall face. Cut by a cell, such a skin gives
+    the right pieces of wall face but the faces of the cut itself are kept or dropped at random: on m4 and m10b the blocks of the second fall were open plates
+    and spikes (cells of 12 faces for 141 m2), and the simulation threw 26 blocks out of 75. The break faces of a block are now taken from this volume instead:
+    the stone with its walkway and a bottom, turned into a watertight surface by a voxel remesh (10 cm), flat areas merged again. Material 'peau' on all of it."""
+    bm = bmesh.new()
+    for o in list(pierres) + list(couvercles): bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    xs = [v.co.copy() for v in bm.verts]; lo = [min(c[i] for c in xs) for i in range(3)]; hi = [max(c[i] for c in xs) for i in range(3)]
+    bm.faces.new([bm.verts.new(p) for p in ((lo[0] - 1, lo[1] - 1, lo[2]), (hi[0] + 1, lo[1] - 1, lo[2]), (hi[0] + 1, hi[1] + 1, lo[2]), (lo[0] - 1, hi[1] + 1, lo[2]))])       # bottom
+    me = bpy.data.meshes.new('solide_src'); bm.to_mesh(me); bm.free(); t = bpy.data.objects.new('solide_src', me); bpy.context.scene.collection.objects.link(t)
+    m = t.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = voxel; m.adaptivity = 0.5        # adaptivity: flat areas meshed with large faces (10 cm voxels alone: 672 440 faces on m10b, 28 579 with 0.5; same volume to 9 m3 in 16 494)
+    dg = bpy.context.evaluated_depsgraph_get(); me2 = bpy.data.meshes.new_from_object(t.evaluated_get(dg)); bpy.data.objects.remove(t); bpy.data.meshes.remove(me)
+    bm = bmesh.new(); bm.from_mesh(me2); n0 = len(bm.faces)
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(2.0), verts=bm.verts, edges=bm.edges); bmesh.ops.triangulate(bm, faces=bm.faces)
+    nm = sum(1 for e in bm.edges if not e.is_manifold); vol = bm.calc_volume(); bm.to_mesh(me2); nf = len(bm.faces); bm.free()
+    me2.materials.append(bpy.data.materials.get('peau') or bpy.data.materials.new('peau'))
+    s = bpy.data.objects.new('solide', me2); bpy.context.scene.collection.objects.link(s)
+    print('SOLID voxel faces', n0, 'after merging flat areas', nf, 'non-manifold edges', nm, 'volume m3', round(vol, 1), 'box', [round(c, 2) for c in lo], [round(c, 2) for c in hi])
+    return s
 
 def split_damage(o):
     """separe les faces de materiau 'cassure' dans un objet a part ; UV en projection boite 1 rep. / 2 m"""
@@ -246,7 +337,7 @@ def iles_objets(c):
         b2 = bm.copy(); b2.faces.ensure_lookup_table(); bmesh.ops.delete(b2, geom=[f for f in b2.faces if f.index not in isl], context='FACES')
         o2 = c.copy(); o2.data = c.data.copy(); bpy.context.scene.collection.objects.link(o2); b2.to_mesh(o2.data); b2.free(); out.append(o2)
     bm.free(); bpy.data.objects.remove(c); return out or []
-def chunks_of(objs, H, size=3.0):
+def chunks_of(objs, H, size=3.0, solide=None):
     """decoupe des objets en blocs (booleen INTERSECT avec une grille de boites) ; retourne [(objet_bloc, reglages, genre)].
     v9 (05/12) : la pierre donne la grille ; les objets minces non pierre (sol du chemin de ronde, marches) sont coupes par la MEME grille et
     suivent le bloc de pierre de leur case (genre 'avec') : ils en sont le couvercle. Avant, ils tombaient a part en feuilles de 1 a 2 cm
@@ -260,11 +351,115 @@ def chunks_of(objs, H, size=3.0):
         x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); y0, y1 = min(p[1] for p in pts), max(p[1] for p in pts)
         z0, z1 = min(p[2] for p in pts), max(p[2] for p in pts)
         nx, ny = max(1, round((x1 - x0) / size)), max(1, round((y1 - y0) / size)); nz = 2 if z1 - z0 > 4 else 1
+        if PHYS and PHYS.get('voronoi', True):
+            # 7 Dec (author: 'gros blocs rigides', boxes): irregular blocks. One seed per case of the grid, moved at random inside its case; the cell of a seed
+            # = the points nearer to it than to any other seed (planes half-way between seeds), a convex stone with slanted faces instead of a box.
+            # 7 Dec: number of cells capped. A 36.7 m wall cut at 3 m in its three directions gave 240 cells, far above the 98 animated meshes of vanilla.
+            # At most 'nz_max' layers in the thickness (2 as in the kit grid) and at most 'blocs_max' cells: the cells grow until they fit.
+            sz_ = size
+            while True:
+                nx, ny = max(1, round((x1 - x0) / sz_)), max(1, round((y1 - y0) / sz_)); nz = min(PHYS.get('nz_max', 2), max(1, round((z1 - z0) / sz_)))
+                if nx * ny * nz <= PHYS.get('blocs_max', 80) or sz_ > 3.0 * size: break
+                sz_ *= 1.08
+            sx, sy, sz = (x1 - x0) / nx, (y1 - y0) / ny, (z1 - z0) / nz
+            # second version (the cells nearest-to-a-seed gave cutters the exact boolean often refused: 139 m2 of stone kept out of ~300):
+            # the grid of boxes with its CORNERS moved at random (a third of a case). Neighbouring cells share their corners, so they still fill the wall
+            # without gap or overlap, but every face is slanted. Corners on the outside of the grid only move along the outside.
+            j = PHYS.get('desordre', 0.3); L = {}
+            for i in range(nx + 1):
+                for k in range(ny + 1):
+                    for m in range(nz + 1):
+                        dx = 0.0 if i in (0, nx) else rnd.uniform(-j, j) * sx; dy = 0.0 if k in (0, ny) else rnd.uniform(-j, j) * sy; dz = 0.0 if m in (0, nz) else rnd.uniform(-j, j) * sz
+                        ex = -0.02 if i == 0 else 0.02 if i == nx else 0.0; ey = -0.02 if k == 0 else 0.02 if k == ny else 0.0; ez = -0.02 if m == 0 else 0.02 if m == nz else 0.0
+                        L[(i, k, m)] = Vector(g2b((x0 + i * sx + dx + ex, y0 + k * sy + dy + ey, z0 + m * sz + dz + ez)))
+            cells = []
+            for i in range(nx):
+                for k in range(ny):
+                    for m in range(nz):
+                        ids = [(i + a, k + b, m + c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]; idx = {q: n_ for n_, q in enumerate(ids)}; faces = []
+                        for ax in range(3):
+                            for side in (0, 1):
+                                q4 = [q for q in ids if q[ax] - (i, k, m)[ax] == side]; o1, o2 = [a for a in range(3) if a != ax]
+                                q4.sort(key=lambda q: (q[o1], q[o2])); a_, b_, c_, d_ = q4[0], q4[1], q4[3], q4[2]            # ring; diagonal from the lowest corner: the same for the two cells that share the face
+                                faces += [(idx[a_], idx[b_], idx[c_]), (idx[a_], idx[c_], idx[d_])]
+                        me = bpy.data.meshes.new('cellule'); me.from_pydata([L[q] for q in ids], [], faces); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces)); bm.to_mesh(me); bm.free()
+                        co = bpy.data.objects.new('cellule', me); bpy.context.scene.collection.objects.link(co); cells.append(co)
+            return cells
         xs = coupes(x0, x1, nx, rnd); zs = coupes(z0, z1, nz, rnd)
         return [(xs[i] - 0.01, xs[i + 1] + 0.01, ya - 0.01, yb + 0.01, zs[k] - 0.01, zs[k + 1] + 0.01)
                 for i in range(nx) for k in range(nz) for ya, yb in zip(*(lambda c: (c[:-1], c[1:]))(coupes(y0, y1, ny, rnd)))]
+    def coupe_solide(o, tm, bx):
+        """block of a cell, closed (see solide_de): the pieces of wall face come from the stone skin cut by the cell (faces made by that cut dropped), the break
+        faces from the closed volume cut by the same cell (its own skin dropped). One block per piece of volume in one piece; pieces under 0.5 m are left out."""
+        from mathutils.bvhtree import BVHTree
+        c = boolean_brut(o, bx, 'INTERSECT'); sv = None; pire = []
+        # 9 Dec (m7): for some cells the exact boolean returned the CELL ITSELF instead of the part of the wall inside it; its faces then showed 2 m in front of the
+        # wall, with the break texture, from the first frame of the second fall. Every vertex of the result must lie in or on the closed volume, or the cut is redone.
+        if not hasattr(chunks_of, '_tree') or chunks_of._tree[0] is not solide:
+            vs_ = [v.co.copy() for v in solide.data.vertices]; chunks_of._tree = (solide, BVHTree.FromPolygons(vs_, [list(p.vertices) for p in solide.data.polygons]))
+        tr_ = chunks_of._tree[1]; dr_ = Vector((0.0123, 0.0211, 1.0)).normalized()
+        def dehors(r_):
+            n_ = 0
+            for v in r_.data.vertices:
+                q = tr_.find_nearest(v.co)
+                if q[0] is None or q[3] < 0.06: continue
+                k_ = 0; p_ = v.co.copy()
+                while True:
+                    h = tr_.ray_cast(p_, dr_)
+                    if h[0] is None: break
+                    k_ += 1; p_ = h[0] + dr_ * 1e-4
+                if k_ % 2 == 0: n_ += 1
+            return n_
+        for solver in ('EXACT', 'FAST'):
+            r_ = boolean_brut(solide, bx, 'INTERSECT', solver); nd = dehors(r_)
+            if nd == 0: sv = r_; break
+            pire.append((nd, solver)); print('CELL cut: vertices outside the closed volume', nd, solver, 'object', o.name); bpy.data.objects.remove(r_)
+        if sv is None: bpy.data.objects.remove(c); print('CELL cut REJECTED', pire); return False
+        dc = [i for i, m in enumerate(c.data.materials) if m and m.name == DMG_MAT.name]; ds = [i for i, m in enumerate(sv.data.materials) if m and m.name == DMG_MAT.name]
+        bs = bmesh.new(); bs.from_mesh(sv.data); bmesh.ops.remove_doubles(bs, verts=bs.verts, dist=1e-5); bpy.data.objects.remove(sv); seen = set(); iles = []
+        for f0 in bs.faces:
+            if f0 in seen: continue
+            isl = {f0}; pile = [f0]
+            while pile:
+                f = pile.pop()
+                for e in f.edges:
+                    for g in e.link_faces:
+                        if g not in isl: isl.add(g); pile.append(g)
+            seen |= isl; vs = {v for f in isl for v in f.verts}
+            if max(max(v.co[k] for v in vs) - min(v.co[k] for v in vs) for k in range(3)) >= 0.5: iles.append(isl)
+        bc = bmesh.new(); bc.from_mesh(c.data); bmesh.ops.delete(bc, geom=[f for f in bc.faces if f.material_index in dc], context='FACES')
+        if not iles: bs.free(); bc.free(); bpy.data.objects.remove(c); return False
+        trees = []
+        for isl in iles:
+            vl = list({v for f in isl for v in f.verts}); ix = {v: i for i, v in enumerate(vl)}; trees.append(BVHTree.FromPolygons([v.co.copy() for v in vl], [[ix[v] for v in f.verts] for f in isl]))
+        part = {}
+        for f in bc.faces:
+            p = f.calc_center_median(); d = [(t.find_nearest(p)[3] if t.find_nearest(p)[0] is not None else 1e9) for t in trees]; k = min(range(len(d)), key=lambda i: d[i])
+            if d[k] < 0.5: part.setdefault(k, set()).add(f.index)
+        for k, isl in enumerate(iles):
+            o2 = c.copy(); o2.data = c.data.copy(); bpy.context.scene.collection.objects.link(o2)
+            b2 = bc.copy(); keep = part.get(k, set()); bmesh.ops.delete(b2, geom=[f for f in b2.faces if f.index not in keep], context='FACES'); vm = {}
+            for f in isl:
+                if f.material_index not in ds: continue
+                try: g = b2.faces.new([vm.setdefault(v, b2.verts.new(v.co)) for v in f.verts]); g.material_index = dc[0]
+                except ValueError: pass
+            # break faces: flat areas merged again, points in line removed (the outline of a cut follows every small face of the voxel volume: on m10b the break
+            # faces made 13 812 of the 23 896 triangles of the second fall)
+            bf = [f for f in b2.faces if f.material_index == dc[0]]
+            if bf: bmesh.ops.dissolve_limit(b2, angle_limit=math.radians(PHYS.get('fusion_cassure', 4.0)), verts=list({v for f in bf for v in f.verts}), edges=list({e for f in bf for e in f.edges}))
+            b2.to_mesh(o2.data); b2.free(); d = split_damage(o2)
+            if not len(o2.data.polygons) and not d: bpy.data.objects.remove(o2); continue
+            out.append((o2, tm, 'piece'))
+            if d: out.append((d, None, 'cassure'))
+        bs.free(); bc.free(); bpy.data.objects.remove(c); return True
     def coupe(o, tm, cell, genre):
-        bx = box_obj('cell', *cell); c = boolean(o, bx, 'INTERSECT'); bpy.data.objects.remove(bx)
+        own = not isinstance(cell, bpy.types.Object); bx = box_obj('cell', *cell) if own else cell
+        if solide is not None and genre == 'piece' and est_pierre(tm):
+            ok = coupe_solide(o, tm, bx)
+            if own: bpy.data.objects.remove(bx)
+            return ok
+        c = boolean(o, bx, 'INTERSECT')
+        if own: bpy.data.objects.remove(bx)
         if len(c.data.polygons) < (4 if genre == 'piece' else 1): bpy.data.objects.remove(c); return False
         # un bloc = UN morceau d'un seul tenant (05/12 : deux morceaux separes dans la meme case tombaient ensemble, l'un restait
         # en l'air au repos : 1,45 et 1,95 m de vide sur narrow). Les morceaux de moins de 0,5 m sont abandonnes.
@@ -277,10 +472,12 @@ def chunks_of(objs, H, size=3.0):
         return ok
     for n_, (o, tm) in enumerate(pierres):
         rnd = random.Random(1000 + 7 * n_ + int(size * 10))
-        for cell in grille(o, rnd):
+        _cells = grille(o, rnd); _n0 = len(out); _a0 = sum(q.area for q in o.data.polygons)
+        for cell in _cells:
             ok = coupe(o, tm, cell, 'piece')
             if n_ == 0:
                 for m, tmm in minces: coupe(m, tmm, cell, 'avec' if ok else 'piece')
+        print('CHUNKS', o.name, 'cellules', len(_cells), 'parts', len(out) - _n0, 'aire objet', round(_a0, 1), 'aire pierre gardee', round(sum(q.area for c_, t_, g_ in out[_n0:] if g_ == 'piece' and t_ is tm for q in c_.data.polygons), 1))
     for n_, (o, tm) in enumerate(autres):
         rnd = random.Random(2000 + 7 * n_ + int(size * 10))
         for cell in grille(o, rnd): coupe(o, tm, cell, 'piece')
@@ -361,6 +558,7 @@ def simulate(centres, seed, sink_to=-60.0, sink=True, collapse=False, push=(0.5,
     simulate.hits = sorted(hits); simulate.grounds = used; simulate.back = back
     return tr
 
+PHYS = None          # 7 Dec (author: 'il faut simuler un eboulement avec une vraie physique'): dict of settings -> the blocks are rigid bodies simulated by Bullet (phys_chute.py)
 def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts, seed, specials=(), sink=True, collapse=False, push=(0.5, 2.5), vx_max=0.8, settle=None, customs=(), **kw):
     """modele anime (1 LOD, squelette building) + .anim : un os par bloc qui tombe, un os fixe pour ce qui reste debout"""
     arm_data = bpy.data.armatures.new('building'); arm = bpy.data.objects.new(os.path.basename(path_anim)[:-5], arm_data)
@@ -378,8 +576,22 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
             if len(parts[j][0].data.vertices): objs.append((parts[j][0], dmg_tm if parts[j][2] == 'cassure' else parts[j][1]))
             j += 1
         groups.append((nm, b2g(tuple(cb)), objs))
+    _hors_etat = set()
     cust = []                                   # 05/12 : groupes a trajectoire sur mesure (bois) : (nom d'os, centre Blender, objets, matrices monde par image)
     for objs, mats in customs:
+        if PHYS and PHYS.get('bois', True) and PHYS.get('double_face', True):
+            # 8 Dec: a roof covering is a sheet seen from above only. Simulated, a panel turns over and shows its back: black in the render, INVISIBLE in game
+            # (author: 'morceaux ont des faces invisibles'). Every open mesh of a simulated timber group gets its faces doubled, turned over, 2 mm behind.
+            for o_, _t in objs:
+                bm_ = bmesh.new(); bm_.from_mesh(o_.data); bmesh.ops.remove_doubles(bm_, verts=bm_.verts, dist=1e-4)
+                ouvert = any(e.is_boundary for e in bm_.edges); bm_.free()
+                if not ouvert or o_.get('_double'): continue
+                bm_ = bmesh.new(); bm_.from_mesh(o_.data); uv_ = [bm_.loops.layers.uv[i] for i in range(len(bm_.loops.layers.uv))]; bm_.normal_update()
+                for f in list(bm_.faces):
+                    nn = f.normal.copy(); g = bm_.faces.new([bm_.verts.new(v.co - nn * 0.002) for v in reversed(f.verts)]); g.material_index = f.material_index; g.smooth = f.smooth
+                    for lg, lf in zip(g.loops, reversed(list(f.loops))):
+                        for u_ in uv_: lg[u_].uv = lf[u_].uv
+                bm_.to_mesh(o_.data); bm_.free(); o_['_double'] = 1
         pts = [tuple(v.co) for o, _ in objs for v in o.data.vertices]
         if not pts: continue
         cb = Vector([sum(p[k] for p in pts) / len(pts) for k in range(3)])
@@ -392,6 +604,13 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
         cb = Vector([sum(p[k] for p in pts) / len(pts) for k in range(3)])
         nm = 'building.%03d' % (len(groups) + len(spec)); b = arm_data.edit_bones.new(nm); b.head = cb; b.tail = cb + Vector((0, 0, 0.5))
         spec.append((nm, b2g(tuple(cb)), objs, dys))
+    _phys_on = bool(PHYS) and (PHYS.get('partout', True) or ('_piece01_' in os.path.basename(path_model) and 'bridgingcolumn' not in path_model))
+    if _phys_on and collapse and spec:
+        # 7 Dec: the blocks under the final surface of the heap never fall (phys_chute). They are gathered in a few groups (one bone each, by position along
+        # the wall) and the faces they share, never seen, are removed: essai 4 had 142 bones, 291 meshes and 16 763 triangles for 98 meshes and 9 376 in vanilla.
+        import phys_chute
+        groups, _rm = phys_chute.merge_buried(groups, spec, PHYS.get('groupes_enfouis', 6), dmg_tm)
+        for nm_ in _rm: arm_data.edit_bones.remove(arm_data.edit_bones[nm_])
     if collapse:
         # 05/12 (decision de l'auteur, relecture animation v6b) : seconde chute allegee. Dans chaque groupe (un os), les meshes de meme materiau
         # sont reunis, et un couvercle de chemin de ronde de 24 triangles ou moins passe dans le mesh de cassure du bloc (un mesh de moins par bloc).
@@ -431,11 +650,40 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
     kw['sizes'] = [_taille(objs) for nm, cg, objs in groups if cg is not None]
     tr = simulate([cg for _, cg in moving], seed, sink=sink, collapse=collapse, push=push, vx_max=vx_max, **kw)
     gm = [g for g in groups if g[1] is not None]
+    PM = None
+    if _phys_on and gm:
+        _P = dict(PHYS)             # the boxes of the neighbours are given in the frame of the main piece: the columns (own frame) do not use them; the ends add the body of the wall
+        if 'bridgingcolumn' in path_model: _P['boites'] = []; _P['sans_scriptes'] = True
+        elif '_piece01_' not in os.path.basename(path_model): _P['boites'] = list(PHYS.get('boites', [])) + list(PHYS.get('boites_bouts', []))
+        import phys_chute
+        # 7 Dec (author: 'je parle aussi de simulation toit en bois qui s'ecroule'): the timber follows the same physics as the stone. The groups cut by
+        # bois_anim (roof panels, hoarding, stairs: closed pieces) keep their cutting, but their hand-written trajectories are replaced by rigid bodies
+        # simulated together with the blocks of stone.
+        _gx = gm + ([(nm_, b2g(tuple(cb_)), objs_) for nm_, cb_, objs_, _m in cust] if PHYS.get('bois', True) else [])
+        PM, simulate.hits = phys_chute.run(_gx, [o for o, _ in static_parts], spec, collapse, seed, _P, int(DUR * FPS) + 1, FPS)
+        if len(_gx) > len(gm): cust = [(nm_, cb_, objs_, PM[len(gm) + i_]) for i_, (nm_, cb_, objs_, _m) in enumerate(cust)]; print('PHYS timber groups simulated', len(cust))
+        # 8 Dec (author: 'on ne doit pas encombrer le mur mi-detruit'): first fall, a piece of timber that ends lying on what stays standing (its lowest point
+        # more than 'bois_haut' above the ground) does not stay there: it sinks into the masonry during the last frames and is left out of the damaged state.
+        if len(_gx) > len(gm) and not collapse:
+            n_ = len(cust[0][3]); h_ = PHYS.get('bois_haut', 4.5); nb_ = 0
+            for i_, (nm_, cb_, objs_, mats_) in enumerate(cust):
+                pts_ = [mats_[-1] @ (o_.matrix_world @ v_.co) for o_, _t in objs_ for v_ in o_.data.vertices]
+                if not pts_ or min(p_.z for p_ in pts_) < h_: continue
+                size_ = max(max(p_[k_] for p_ in pts_) - min(p_[k_] for p_ in pts_) for k_ in range(3)); s_ = n_ - 1 - 36; mats_ = list(mats_); Ms_ = mats_[s_]
+                for f_ in range(s_, n_):
+                    u_ = min(1.0, (f_ - s_) / 30.0); mats_[f_] = mathutils.Matrix.Translation((0, 0, -(size_ + 0.5) * u_ * u_ * (3 - 2 * u_))) @ Ms_
+                cust[i_] = (nm_, cb_, objs_, mats_); _hors_etat.add(nm_); nb_ += 1
+            print('PHYS timber left on the standing wall, sunk and kept out of the damaged state', nb_, 'of', len(cust))
     def pose_finale(k):                      # matrice Blender de la derniere image du bloc k (meme transformation que l'os)
         frames, ax = tr[k]; p, ang = frames[-1]; cb = Vector(g2b(gm[k][1])); d = Vector(g2b(p)) - cb
         return Matrix.Translation(cb + d) @ Quaternion(Vector(g2b(tuple(ax))).normalized(), ang).to_matrix().to_4x4() @ Matrix.Translation(-cb)
     export_anim_model.fallen = []
-    if settle is not None and not sink and not collapse:
+    if PM is not None and not collapse:          # physics: the blocks lie where the simulation left them; that pose goes into the next static state
+        for k in range(len(gm)):
+            for o, tm in gm[k][2]:
+                me = o.data.copy(); me.transform(PM[k][-1]); c = bpy.data.objects.new(o.name + '_tombe', me); bpy.context.scene.collection.objects.link(c)
+                export_anim_model.fallen.append((c, tm))
+    if PM is None and settle is not None and not sink and not collapse:
         # Mesure sur eastern_fort_straight (4/12) : chaque bloc de la chute finit EXACTEMENT sur la geometrie de l'etat endommage (31 blocs sur 31, ecart 0,00 m)
         # et son point le plus bas est le plus souvent a -0,4 m. On regle donc la hauteur de repos de chaque bloc pour que son point bas soit a `settle`,
         # puis on rend les blocs dans leur pose finale pour les mettre dans le modele statique de l'etat suivant.
@@ -467,8 +715,17 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
     export_anim_model.hits = simulate.hits
     act = bpy.data.actions.new(arm.name); arm.animation_data_create(); arm.animation_data.action = act
     n = int(DUR * FPS) + 1; bpy.context.scene.render.fps = int(FPS); bpy.context.scene.frame_start = 0; bpy.context.scene.frame_end = n - 1
-    for (nm, cg), (frames, ax) in zip(moving, tr):
+    for k, ((nm, cg), (frames, ax)) in enumerate(zip(moving, tr)):
         pb = arm.pose.bones[nm]; pb.rotation_mode = 'QUATERNION'
+        if PM is not None:
+            Bm = pb.bone.matrix_local.to_3x3(); Bi = Bm.inverted(); cb = Vector(g2b(cg))
+            qp = None
+            for f in range(n):
+                M = PM[k][min(f, len(PM[k]) - 1)]; pb.location = Bi @ ((M @ cb) - cb); q = (Bi @ M.to_3x3() @ Bm).to_quaternion()
+                if qp is not None: q.make_compatible(qp)          # same sign as the previous frame: the game interpolates between frames
+                qp = q.copy(); pb.rotation_quaternion = q
+                pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+            continue
         axb = Vector(g2b(tuple(ax))).normalized()
         for f, (p, ang) in enumerate(frames):
             d = Vector(g2b(p)) - Vector(g2b(cg))
@@ -479,7 +736,7 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
         if callable(dys): dys = dys(simulate.hits)
         pb = arm.pose.bones[nm]; pb.rotation_mode = 'QUATERNION'
         for f in range(n):
-            d = Vector(g2b((0.0, dys[min(f, len(dys) - 1)], 0.0))) - Vector(g2b((0.0, 0.0, 0.0)))
+            dy = dys[min(f, len(dys) - 1)]; d = Vector(g2b(tuple(dy) if isinstance(dy, (tuple, list)) else (0.0, dy, 0.0)))      # 7 Dec: an offset may be a (x, y, z) game vector (scree that slides out)
             pb.location = pb.bone.matrix_local.to_3x3().inverted() @ d
             pb.rotation_quaternion = Quaternion((1, 0, 0, 0))
             pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
@@ -490,6 +747,7 @@ def export_anim_model(path_model, path_anim, parts, troot, dmg_tm, static_parts,
             M = mats[min(f, len(mats) - 1)]; R = M.to_3x3(); d = (M @ cb) - cb
             pb.location = Bi @ d; pb.rotation_quaternion = (Bi @ R @ Bm).to_quaternion()
             pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+        if nm in _hors_etat: continue
         for o, tm in objs:
             me = o.data.copy(); me.transform(mats[-1]); c = bpy.data.objects.new(o.name + '_tombe', me); bpy.context.scene.collection.objects.link(c)
             export_anim_model.fallen_customs.append((c, tm))
@@ -664,6 +922,10 @@ def run(key):
     tms = {o.name: o for o in objs}
     H = B['half']; rep = {}
     cd = cutter('coupe_endommage', H, height_damaged(B), zmin=B.get('zmin_cut', -9.0))
+    S1 = S2 = _R1 = None
+    if PHYS and PHYS.get('solide', True):
+        _P0 = solide_de([o for o in objs if est_pierre(o)], [o for o in objs if not est_pierre(o) and len(o.data.polygons) <= 4], PHYS.get('voxel', 0.1))
+        S1 = _coupe_volume(_P0, cd, 'INTERSECT'); _R1 = _coupe_volume(_P0, cd, 'DIFFERENCE'); bpy.data.objects.remove(_P0)
     # etat endommage : intact - coupe
     dmg_parts, deb1 = [], []
     for o in objs:
@@ -683,7 +945,7 @@ def run(key):
     if B.get('walk_rubble'):
         walkr = walk_rubble_obj('gravats_chemin', B['walk_rubble'], B['seed'])
     extra = ([(heap, rub_tm)] if heap else []) + ([(hblk, dmg_tm)] if hblk else []) + ([(walkr, rub_tm)] if walkr else [])
-    ch1 = chunks_of(deb1, H, size=B.get('chunk1', 3.0))
+    ch1 = chunks_of(deb1, H, size=B.get('chunk1', 3.0), solide=S1)
     print('debris', [(e.name, len(e.data.polygons)) for e, _ in deb1], 'blocs', len(ch1))
     # decision de l'auteur (05/12) : le tas de gravats du pied ne doit plus apparaitre d'un coup au changement d'etat, il MONTE du sol pendant la chute
     # (meme procede que la butte de la seconde chute vanilla). Il part sous le sol et arrive a sa place de l'etat endommage a l'image 115, quand les blocs sont poses.
@@ -726,7 +988,8 @@ def run(key):
         else:
             rb = rubble_obj('gravats', H, B['regions'], B['seed']); rb_low = None
         export_static(f'{O}/{key}_piece01_destruct03.rigid_model_v2', des_parts + [(rb, rub_tm)] + ([(blk, dmg_tm)] if blk else []), troot, 'piece01_destruct03')
-        ch2 = chunks_of(deb2, H, size=B.get('chunk2', 3.0))
+        S2 = _coupe_volume(_R1, cx, 'INTERSECT')
+        ch2 = chunks_of(deb2, H, size=B.get('chunk2', 3.0), solide=S2)
         if rb_low is not None:
             # comme piece01_destruct02_anim vanilla (lu) : butte qui monte du sol a vitesse constante (y -4,5 -> -1, images 0 -> 74) ;
             # base (restes bas + gravats du pied) qui s'enfonce de 9,17 m entre les images 39 et 60 ; blocs du haut : sort vanilla

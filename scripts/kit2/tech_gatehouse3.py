@@ -30,7 +30,13 @@ B['efl_keep'] = lambda a, s_, t_, d_: abs((s_[0] + t_[0]) / 2) > 11.0
 sys.path.insert(0, W); import tech_common as TC
 FZ = KL.GH_FZ; P2 = TC.pointed_steps(4.5, 8.5); P1 = TC.pointed_steps(5.4, 8.0); PV = TC.drop_steps(4.5, 8.5)
 def tower(x0, x1, y_low): return [(x0, x1, FZ, 2.0, y_low, 23.0), (x0, x1, 2.0, 7.0, y_low, WY), (x0, x1, 2.0, 7.0, 21.0, 23.0), (x0, x1, 7.0, BZ, y_low, 23.0)]
-coll = (KL.walls_profile_boxes(-18, -11) + KL.walls_profile_boxes(11, 18) + TC.end_boxes(-20, -18) + TC.end_boxes(18, 20)
+HG = 10.0; EG = HG - 2.0          # 18 Dec (author, doc 32): tower alone, module of 20 m (was 40: wings 11..18, ends 18..20); the ends piece03/04 are the last 2 m of the walkway tunnel
+ring = KL.ring
+B['half'] = HG; B['ground_ad'] = [(-HG, 1.75), (HG, 1.75)]; B['caps'] = {'piece04': (-HG, -EG, 'piece02'), 'piece03': (EG, HG, 'piece03')}
+B['rings'] = [ring((-HG, 2.0), (-EG, 2.0), (-EG, 7.0), (-HG, 7.0)), ring((-EG, 2.0), (EG, 2.0), (EG, 7.0), (-EG, 7.0)), ring((EG, 2.0), (HG, 2.0), (HG, 7.0), (EG, 7.0))]
+B['hard'] = [('outline01_hard', ring((-11.6, KL.GH_FZ - 0.6), (-4.5, KL.GH_FZ - 0.6), (-4.5, KL.GH_BZ + 0.6), (-11.6, KL.GH_BZ + 0.6))),
+             ('outline02_hard', ring((4.5, KL.GH_FZ - 0.6), (11.6, KL.GH_FZ - 0.6), (11.6, KL.GH_BZ + 0.6), (4.5, KL.GH_BZ + 0.6)))]
+coll = (TC.end_boxes(-HG, -EG) + TC.end_boxes(EG, HG)
         + [(-11.6, -4.5, FZ - 0.6, BZ + 0.6, 0.0, 2.5), (4.5, 11.6, FZ - 0.6, BZ + 0.6, 0.0, 2.5)] + tower(-11.0, -4.5, 2.5) + tower(4.5, 11.0, 2.5)
         # above the gate (review v7: the arch was closed by collision from 8.5 m): outer pointed arches of both faces, lintel mass, passage vault; walkway tunnel left free
         + [(-4.5, 4.5, FZ, 2.0, 17.4, 23.0), (-4.5, 4.5, 7.0, BZ, 17.4, 23.0), (-4.5, 4.5, 2.0, 7.0, 21.0, 23.0), (-4.5, 4.5, -0.1, 0.2, 8.5, WY), (-4.5, 4.5, 9.0, 9.3, 8.5, WY)]      # v9 review N4: the model has two thin walls above the leaves (z -0.1..0.2 and 9.0..9.3); the front one was 2.15 m too deep and the rear one had no collision
@@ -49,7 +55,7 @@ de = d['pieces'][0]['destructs'][0]
 TC.smoke(de, [(0.0, 25.0, 4.6), (-7.0, 18.0, -6.0), (7.0, 18.0, -6.0), (-12.0, 12.8, 4.0), (12.0, 12.8, 4.0), (5.9, 1.2, BZ - 0.3), (0.0, 14.5, 4.6)])      # v9 review N10: two anchors were in the open air of the passage
 dn = 'piece01_destruct01'
 de['file_refs'] = [TC.torch(dn, s * 5.9, 0.69, BZ + 0.05, 0, 1, 320 + i) for i, s in enumerate((-1, 1))] + [TC.torch(dn, s * 11.05, 14.85, 1.3, s, 0, 322 + i) for i, s in enumerate((-1, 1))]
-moved_anchors = TC.cap_vfx(d, 20.0); stitched = TC.stitch(d)
+moved_anchors = TC.cap_vfx(d, HG); stitched = TC.stitch(d)
 b = cs2rw.write(d); assert cs2rw.write(cs2rw.read(b)) == b
 o = f'{W}/jeu_test_gatehouse/{key}'; os.makedirs(o, exist_ok=True); open(f'{o}/{key}_tech.cs2.parsed', 'wb').write(b)
 rep = dict(smoke=len(de['vfx']), faces_attached=sum(len(a) for a in de['vfx_att']), torches=len(de['file_refs']), joint_anchors_moved=moved_anchors, platform_vertices_added=stitched, partial_platform_links=TC.partial_links(d), pieces={p['name']: [x['name'] for x in p['destructs']] for p in d['pieces']}, kit_pieces=[p['name'] for p in kit['pieces']], platforms=len(de['platforms']['polys']), pipes=len(de['pipes']),
