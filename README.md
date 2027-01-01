@@ -6,7 +6,7 @@ It packages what was learned while building the MK1212 Jerusalem wall kit: the m
 
 The goal is that another dev of the mod gets the same level of quality on another city (Damascus, Aleppo, Cairo, Krak des Chevaliers) in one or two prompts. Textures and atlases are still painted by hand; the modelling and logic rules live here.
 
-> **Status: v0.9.0 (23 December 2026). The Jerusalem kit and citadel are packed and played in game since 21 December; what works, what failed and what is open is in `skills/fort-asset/references/status.md`, last section.** The paragraph below describes v0.1 and is kept for the record.
+> **Status: v0.9.19 (31 December 2026). The Jerusalem kit and citadel are packed and played in game since 21 December.** Seen working in a battle: walls, towers and gates manned and crossed, stairs climbed, rams over relief bridges and through a gate glued to a wide bridge, captured towers firing for the side that holds them. Installed but not yet seen in game: the terre-plein ramp fix and the wall hit points of 31 December. What works, what failed and what is open is in `skills/fort-asset/references/status.md`, last section; the mistakes already made are in `skills/fort-asset/references/lessons-learnt.md`. The paragraph below describes v0.1 and is kept for the record.
 >
 > *v0.1:* The plugin reliably produces rule-compliant LOD 0 models with UVs, dirt masks and test tech files, judged on Blender renders and scripted checks. LODs, rmv2 export of the rebuilt models, door animations, docking lines and the final pack folder are not done. See `skills/fort-asset/references/status.md`.
 
@@ -50,6 +50,8 @@ The reference implementation used for the Jerusalem kit (Blender 4.3 Python).
 | `clean/` | Cleaning of imported models, visibility proofs, rmv2 round trip |
 | `van/` | Measuring and rendering vanilla buildings |
 | `atlas/` | Layout of the MK1212 stone atlas (zones P1 to P9) |
+| `checks/` | Scripted checks run on tech files, models and compiled map tiles: platform normals and winding, points on floor, fire lists, LODs, poses, AI hints, bridge widths, map load |
+| `pack_map/` | Pure python tools run on the author's PC: pack index, builders (whole pack, db fields only, named files only) and their read-backs, db codecs, compiled tile readers |
 | `kit2/archive/` | Earlier versions kept for comparison |
 
 Known debt: these scripts still contain absolute paths of the workstation they were written on and the Jerusalem kit keys. They show how each rule is implemented; they are not yet a parametrised tool. The older scripts have French comments, messages and report keys: the author asked (5 Dec 2026) for them to be translated after the gates and the final renders; identifiers stay (see Languages).
