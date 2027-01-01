@@ -23,6 +23,7 @@ The goal is that another dev of the mod gets the same level of quality on anothe
 | `fort-tech-file` | Platforms, pipes, EF lines, arrow emitters, hard outline, collision, destruction states |
 | `fort-reverse-engineering` | How to extract and measure vanilla buildings before designing |
 | `fort-qa` | The quality gate: scripted checks, review agents, delivery report |
+| `town-quarters` | Streets, blocks and houses of a quarter inside a siege map: measuring the author's map, layout on relief with stairs and arches, reading his house concept plates, plans built on his own assets. Sketches and plans only; nothing tested in game |
 | `fort-siege-map` | Placing the kit on a siege map and making it load and play: TEd coordinates, gates on the grid, wall zones, Lite Building zone, slopes, crashes at loading, checks on the compiled tile |
 
 ### Agents
@@ -50,6 +51,7 @@ The reference implementation used for the Jerusalem kit (Blender 4.3 Python).
 | `clean/` | Cleaning of imported models, visibility proofs, rmv2 round trip |
 | `van/` | Measuring and rendering vanilla buildings |
 | `atlas/` | Layout of the MK1212 stone atlas (zones P1 to P9) |
+| `town/` | Working scripts of the street layout of the Christian quarter, the asset FBX reader and the first house sheets (29 and 30 December 2026); none runs as is |
 | `checks/` | Scripted checks run on tech files, models and compiled map tiles: platform normals and winding, points on floor, fire lists, LODs, poses, AI hints, bridge widths, map load |
 | `pack_map/` | Pure python tools run on the author's PC: pack index, builders (whole pack, db fields only, named files only) and their read-backs, db codecs, compiled tile readers |
 | `kit2/archive/` | Earlier versions kept for comparison |
