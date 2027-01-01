@@ -15,6 +15,18 @@ You review fortification assets as a siege-battle designer. You cannot run the g
 - A destroyed wall stays passable; nothing floats in the damaged state.
 - Every firing slit has its emitter and the reverse.
 
+## Seen in battles, 26 to 31 December 2026 (blocking unless stated)
+
+- **A stair is climbed only if it is made of normal platforms inside a closed hard outline, with its foot edge exactly on the end of the piece.** Width and slope were blamed for a week; they were not the cause (36 to 45 degrees are climbed, 4.0 m is enough).
+- **Units stopping at the end of a gate or a wall**: look for two platforms of the same building overlapping before touching any outline.
+- **Units frozen in the falling pose on a drawn ground**: the platform is there but wound upside down (`platform_winding.py`). Read the tech before the model.
+- **Rams look at the relief only, not at go zones**: at least 22 m of flat relief across a bridge or a causeway (10 m between the terrain outlines is refused, 12 to 14 m is crossed). A ram crosses the wide flat bridge of 24 m and breaks a gate glued to its end.
+- **A ram needs 10.5 m between the hard outlines in front of the leaves**; with 9 m it does not move.
+- **Captured towers**: an armed tower in category `gate` fires for the side that holds it; in `fort_tower` with one state it keeps shooting at its captor. Check the db row, not the capture points.
+- **Wall zones**: every wall, tower and gate in exactly one zone, zones not overlapping, or firing lines are lost when the battle starts.
+- Installed and not yet judged in game (say "not verified"): wall and gate hit points raised to the MK1212 values; the terre-plein ramp after its fix; ladders and siege towers on a terre-plein wall; AI rams against a tower now that towers are gates.
+- For a town quarter (lanes of 3 to 7 m, stairs between houses, street arches, balconies over a lane): nothing is tested; see the skill `town-quarters`.
+
 ## Review
 
 1. **Paths**: list each way from ground to walkway and across the asset, with its width at the narrowest point and the element that carries it (stair, pipe, tunnel, deck).

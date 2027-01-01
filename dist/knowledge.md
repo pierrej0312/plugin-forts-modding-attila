@@ -3832,6 +3832,12 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Hard outline against the outlines of every neighbour at the real pose | shared corners or a clear gap; 0 m2 of overlap | plan check, body outlines included |
 | Fire emitter lists (`vfx_att`, `vfx2_att`) against the collision mesh of their state | 0 number at or beyond the face count, one list per emitter | `vfxcheck.py` (`all` for the whole pack) |
 | Collision meshes: vertex numbers, edges, neighbour faces | 0 fault | `collcheck.py` |
+| Platform polygons wound against their stored normal, every state (and again after a mirror or a rotation) | 0 | `checks/platform_winding.py` |
+| Platforms of one building overlapping in plan | 0 m2 | tech dump |
+| Stairs meant to be climbed | normal platforms `[0,0,0]` inside a closed hard outline; foot edge on the end of the piece | tech dump, `fort-tech-file` rules 21 and 23 |
+| Teleport entries | on the ground, none on a landing | tech dump |
+| Armed towers in the db table | `category` `gate`, 30 000 hit points, 0 row in `fort_tower` | `pack_map/packverif_db.py` or the `.tsv` |
+| db rows after a change | read back from the NEW pack, not from the `.tsv` | `pack_map/packverif_db.py` |
 | Gates: width between the hard outlines in front of the leaves | at least 10.5 m to the front of the building | tech dump |
 | UVs of the exported file, every LOD, triangle by triangle | 0 collapsed, 0 zero-area, stretch listed | `controle_lods_uv_rmv2.py` |
 | Triangles at LOD 0 | same order as the vanilla equivalent | triangle count |
@@ -5604,6 +5610,18 @@ You review fortification assets as a siege-battle designer. You cannot run the g
 - A destroyed wall stays passable; nothing floats in the damaged state.
 - Every firing slit has its emitter and the reverse.
 
+#### Seen in battles, 26 to 31 December 2026 (blocking unless stated)
+
+- **A stair is climbed only if it is made of normal platforms inside a closed hard outline, with its foot edge exactly on the end of the piece.** Width and slope were blamed for a week; they were not the cause (36 to 45 degrees are climbed, 4.0 m is enough).
+- **Units stopping at the end of a gate or a wall**: look for two platforms of the same building overlapping before touching any outline.
+- **Units frozen in the falling pose on a drawn ground**: the platform is there but wound upside down (`platform_winding.py`). Read the tech before the model.
+- **Rams look at the relief only, not at go zones**: at least 22 m of flat relief across a bridge or a causeway (10 m between the terrain outlines is refused, 12 to 14 m is crossed). A ram crosses the wide flat bridge of 24 m and breaks a gate glued to its end.
+- **A ram needs 10.5 m between the hard outlines in front of the leaves**; with 9 m it does not move.
+- **Captured towers**: an armed tower in category `gate` fires for the side that holds it; in `fort_tower` with one state it keeps shooting at its captor. Check the db row, not the capture points.
+- **Wall zones**: every wall, tower and gate in exactly one zone, zones not overlapping, or firing lines are lost when the battle starts.
+- Installed and not yet judged in game (say "not verified"): wall and gate hit points raised to the MK1212 values; the terre-plein ramp after its fix; ladders and siege towers on a terre-plein wall; AI rams against a tower now that towers are gates.
+- For a town quarter (lanes of 3 to 7 m, stairs between houses, street arches, balconies over a lane): nothing is tested; see the skill `town-quarters`.
+
 #### Review
 
 1. **Paths**: list each way from ground to walkway and across the asset, with its width at the narrowest point and the element that carries it (stair, pipe, tunnel, deck).
@@ -5703,7 +5721,7 @@ You verify the logic file of a building. You receive the model (`.blend`), the t
 
 #### Checks
 
-1. **Structure**: piece list, parents and destruct states identical in shape to the vanilla sibling (a tower or the body of a gate has one state, but the leaves piece of a gate, `piece02`, has two: closed and broken; a wall three; joint ends are children of the main piece). File and piece names match the model files.
+1. **Structure**: piece list, parents and destruct states identical in shape to the vanilla sibling (OUR towers and gate bodies have one state by decision of the author, while vanilla towers have two; compare the other elements with the sibling, not the state count; but the leaves piece of a gate, `piece02`, has two: closed and broken; a wall three; joint ends are children of the main piece). File and piece names match the model files.
 2. **Bounding box and hard outline** enclose the real footprint, talus included; the no-go zone matches the base.
 3. **Platforms**: sample points on every platform polygon; each must hit a visible floor at the same height (gap 0); nothing within 2 m above; no platform over a hole; neighbouring module edges coincide at joints; **minimum width of every walkable strip at least 4.0 m**.
 4. **Pipes**: count and grouping as vanilla (six type-30 in two groups of three for towers and door walls); entry in front of a modelled open door with more than 2 m free; exits on a bay threshold, free for 2 m; vertex order as vanilla: 8 points on a straight tower (three at ground, three hidden upstairs at floor + 0.28 m, two exits), 4 on a door wall (entry far, entry near, exit a, exit b); only the last two are exits.
@@ -5723,6 +5741,22 @@ A table: check, measured value (n of n), verdict; failures with coordinates in t
 #### Rules added on 18 December 2026
 
 Before reviewing, also read `fort-tech-file/references/tech-elements.md` (ground platforms of the low wall), `fort-reverse-engineering/references/engine-facts.md`, and `fort-modelling-rules/references/terreplein-walls.md` for walls with earth behind them. A defect already listed there is blocking.
+
+#### Rules found in game, 26 to 31 December 2026 (all blocking)
+
+Each of these let a defect through to a battle. Check them on every state of every piece, and give the count n of n.
+
+13. **Winding of platforms**: run `scripts/checks/platform_winding.py` on the tech. 0 polygon whose vertex order contradicts its stored normal. `platform_normals.py` compares slopes only and does not see a reversed polygon. Run it again on any tech composed by mirror or rotation. (Terre-plein ramp: units stayed in the falling pose.)
+14. **Stairs that units climb**: NORMAL platforms `[0,0,0]`, never ground platforms, inside a CLOSED hard outline; several polygons per flight sharing their edges; a landing of at least 4 m; lane at least 4.0 m wide. Slopes of 36 to 45 degrees are climbed.
+15. **Stair foot**: the foot edge lies exactly on the end of the piece, between two consecutive corners of the hard outline, with no notch of the outline in front of it. A foot 0.3 m inside the piece is descended and never climbed.
+16. **No overlap between platforms of one building**: every stretch of an end edge has ONE owner polygon. An overlap of 1 m at a gate end stopped every unit while the count of joined edges was right.
+17. **Teleports enter on the ground only**: a pipe entering on a raised landing is not used.
+18. **Gates**: at least 10.5 m between the two hard outlines in front of the leaves, as far as the front of the building. With 9 m the ram does not move.
+19. **Fire lists**: every number of `vfx_att` / `vfx2_att` is a face of the collision mesh of its state (`scripts/checks/vfxcheck.py`); a number beyond the face count crashed the game when the building burnt.
+20. **db row of an armed tower**: `category` `gate`, `hit_points` 30000, never `fort_tower`. A `fort_tower` with one state changes colour when captured and keeps shooting at the side that took it. Our towers have one state by decision of the author; vanilla towers have two (8 emitters, then 0).
+21. **Hit points of a wall or a gate**: those of its MK1212 equivalent (`fort-reverse-engineering/references/engine-facts.md`); installed, not yet judged in game: report as "not verified".
+
+When a rule above and an older line of this file disagree, the rule above wins: it was seen in a battle.
 
 #### Reporting (restored in 0.9.3 from 0.7.9)
 
