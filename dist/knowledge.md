@@ -12,7 +12,7 @@ This repository is a skill pack for building fortification assets (walls, towers
 
 - The knowledge lives in `skills/<name>/SKILL.md`, each with a `references/` folder. Read a skill's `SKILL.md` when its description matches the task, then only the reference files it points to.
 - Start any asset request with `skills/fort-asset/SKILL.md`. On first use, or when `forts-workspace.json` is missing from the work folder, start with `skills/fort-setup/SKILL.md`.
-- `agents/*.md` are review roles: `brief-intake`, `historian`, `gameplay-tester`, `geometry-qa`, `uv-texture-qa`, `tech-qa`, `art-director`, `animator-3d`. If your environment can launch sub-agents, launch one per file with the file body as its instructions and only the inputs listed there. If it cannot, perform each review yourself, one role at a time, as a separate pass that re-reads the files and does not rely on what you remember from building.
+- `agents/*.md` are review roles: `brief-intake`, `historian`, `gameplay-tester`, `geometry-qa`, `uv-texture-qa`, `tech-qa`, `art-director`, `animator-3d`, and `house-plan-reviewer` for the houses of a town quarter. If your environment can launch sub-agents, launch one per file with the file body as its instructions and only the inputs listed there. If it cannot, perform each review yourself, one role at a time, as a separate pass that re-reads the files and does not rely on what you remember from building.
 - `scripts/` is the reference Blender pipeline of the MK1212 Jerusalem kit. It still contains absolute paths of the machine it was written on; read it to see how a rule is implemented before running anything.
 
 #### Rules that always apply
@@ -2174,6 +2174,8 @@ The scripts in `scripts/` were written on one workstation and still contain abso
 **0.9.19 (31 Dec):** captured towers fire for the side that holds them [in game]: the 9 armed towers (4 of the kit, 5 of the citadel) are in category `gate` with 30 000 hit points, as the MK1212 base pack does for the vanilla towers. Hit points of 78 walls, columns and gates raised to the MK1212 values (installed, not judged in game). New tools `packbuild6_db.py` and `packverif_db.py`: the older builders do not update a row already in the pack. Not observed yet: AI ram against a tower, capture time (gate 20 s, tower 30 s in `_kv_key_buildings`), the citadel towers under their single capture point.
 **0.9.19, later on 31 Dec:** terre-plein ramp: platform polygons wound upside down found and reversed on the straight wall and the corner, installed, not yet seen in game after the fix. New check `platform_winding.py` (rule 26 of `fort-tech-file`). 48 polygons of the same kind remain on 6 corners and joiners, untouched.
 
+**1 Jan 2027:** new skill `town-quarters` (street layout of the Christian quarter, rules for reading the house concept plates, catalogue of the author's assets, first house sheet) with its scripts in `scripts/town/`. It records sketches and plans of 29 and 30 December; nothing in it was tested in game and no house is modelled. `cmp_fm_pack.py` added; mentions of scripts that live only on the author's PC corrected.
+
 ### Reference: fort-asset/working-models-layout.md
 
 #### The `working_models` folder (author's layout, 14 December 2026)
@@ -2620,7 +2622,7 @@ Only walls are destructible. Towers and gate bodies keep one state; gate leaves 
 
 ##### Dirt with the neighbours, whole citadel (14 Dec)
 
-`cit_voisins.py` writes the neighbours of every building from the poses of `cit_ensemble`; `salissures_voisins.sh <key> <KIT> <blend stem>` bakes one building with them, runs `chaine_sale.py`, and `cmp_uv.py` compares the new dirty blend with the old one. Measured on 20 buildings: geometry and both UV layers come out identical, so **only the mask changes and no model has to be exported again**. Two exceptions: p2 shares the model of p1 and gets its own mask (`jerusalem_citadel_fort_p2_dirtmask`, written into the lot by `make_lot_citadelle.sh`); m10b, whose dirty blend was patched by hand, does not match and keeps its old dirt.
+`cit_voisins.py` writes the neighbours of every building from the poses of `cit_ensemble`; `salissures_voisins.sh <key> <KIT> <blend stem>` bakes one building with them, runs `chaine_sale.py`, and `cmp_uv.py` compares the new dirty blend with the old one. Measured on 20 buildings: geometry and both UV layers come out identical, so **only the mask changes and no model has to be exported again**. Two exceptions: p2 shares the model of p1 and gets its own mask (`jerusalem_citadel_fort_p2_dirtmask`, written into the lot by `make_lot_citadelle.sh`, a one-off of 14 December that was never kept: not in this plugin nor on the author's PC); m10b, whose dirty blend was patched by hand, does not match and keeps its old dirt.
 
 ##### Dirt must be continuous across neighbours (author, 14 December)
 
@@ -3830,6 +3832,12 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Hard outline against the outlines of every neighbour at the real pose | shared corners or a clear gap; 0 m2 of overlap | plan check, body outlines included |
 | Fire emitter lists (`vfx_att`, `vfx2_att`) against the collision mesh of their state | 0 number at or beyond the face count, one list per emitter | `vfxcheck.py` (`all` for the whole pack) |
 | Collision meshes: vertex numbers, edges, neighbour faces | 0 fault | `collcheck.py` |
+| Platform polygons wound against their stored normal, every state (and again after a mirror or a rotation) | 0 | `checks/platform_winding.py` |
+| Platforms of one building overlapping in plan | 0 m2 | tech dump |
+| Stairs meant to be climbed | normal platforms `[0,0,0]` inside a closed hard outline; foot edge on the end of the piece | tech dump, `fort-tech-file` rules 21 and 23 |
+| Teleport entries | on the ground, none on a landing | tech dump |
+| Armed towers in the db table | `category` `gate`, 30 000 hit points, 0 row in `fort_tower` | `pack_map/packverif_db.py` or the `.tsv` |
+| db rows after a change | read back from the NEW pack, not from the `.tsv` | `pack_map/packverif_db.py` |
 | Gates: width between the hard outlines in front of the leaves | at least 10.5 m to the front of the building | tech dump |
 | UVs of the exported file, every LOD, triangle by triangle | 0 collapsed, 0 zero-area, stretch listed | `controle_lods_uv_rmv2.py` |
 | Triangles at LOD 0 | same order as the vanilla equivalent | triangle count |
@@ -5190,6 +5198,240 @@ This file describes how the three tools behave on the author's PC (what each rea
 - Frame rate was never measured.
 - `checks/map_budget.py` reads only textures it finds by name in the packs of `data`; a texture referenced under another path is not counted.
 
+## Skill: town-quarters
+
+When to use: Method and rules for laying out the streets, blocks and houses of a town quarter inside a Total War Attila siege map, and for turning the author's house concept plates into coherent plans built from his own assets - measuring the painted streets and the placed houses of the map, comparing with a real plan, placing house modules on relief, stairs and street arches, decor against display ramparts, reading a concept plate (hero view first), catalogue of an asset FBX. Use when the user says "lay out the streets", "cut the blocks", "where do the houses go", "compare with the real streets", "start the next house", "read this concept plate", "plans and elevations of this house", "use my assets", or works on the Christian quarter of Jerusalem or on Acre.
+
+### Town quarters: streets, blocks and houses
+
+**Nothing in this skill has been tested in game.** Every figure is a measure on the compiled map of 29 December 2026 or on files of the author; every layout is a sketch generated by rules. Say so in each report.
+
+#### Who does what
+
+The author models the houses himself. He said on 29 December that models generated by Claude are "empty, soulless"; the wall kit was acceptable, houses are not. The role here is: analyse, cut into reusable modules, produce coherent plans and sketches, respect his style and his assets. Never deliver a generated house as a finished model.
+
+#### 1. Measure before proposing
+
+Read `references/street-layout.md` for the formulas and the figures.
+
+1. Painted streets: channel 5 of the raw `blend_map.tif`.
+2. Real footprint of each placed building: collision of its tech file, projected on the ground, posed with the rotation of the building list.
+3. Relief: the compiled height map.
+4. How the author cuts his own blocks (house sizes, overlaps, packs, courts, density): measure it on the whole map and aim at HIS figures, not at a theory.
+5. Real plan: warp it on the map from landmarks, and state how reliable the warp is where it will be used.
+
+#### 2. Rules of the author for a quarter (Jerusalem, Christian quarter)
+
+- Never touch what he has already placed.
+- Streets follow the relief as stone plateaus, stairs and courts, mixed with the real streets; wide streets may move a little.
+- **No two wide streets side by side**: when a wide street is moved, its old painted trace goes back to the blocks.
+- Houses are small: avoid rings of houses around an empty court ("O").
+- **Houses stand on slopes**, with stairs in lanes lined by houses and sometimes a small sabat: "that is precisely a particularity of Jerusalem". Terraced houses with two wall heights (up to 11 m under a module) are accepted. **Houses are placed first along the stairs.**
+- A zone that is decor has no wide playable street; its houses are embedded in the display ramparts, so that the player reads those ramparts as not playable and the joints are hidden. More gardens against the ramparts.
+- Kept free: the arcade passage he placed, access to a kit stair wall. Houses along a gate axis follow the street.
+
+#### 3. Rules of the author for reading a house concept plate
+
+Read `references/house-concept-plates.md` before the first line of any plan.
+
+1. **The hero view (the staged street view) always wins** over the views by façade.
+2. **Architecture first, decoration after**: a banner takes the room that is left; it never pushes a loggia.
+3. **Few openings and one unique element** per house. A fully bare façade may still get a window or two.
+4. **A building made for the Christian quarter must also serve the Acre map**: look at `Inspi/Acre` for each one.
+5. **Have the reading validated in words before drawing.** Six versions were needed on the first house because this step was skipped.
+6. **Before the author sees a reading or a sheet, launch the `house-plan-reviewer` agent** with the plate, the reading and the sheet only (not the drawing conversation), and correct what it lists.
+
+#### 4. Build the plan on his assets
+
+Read `references/author-assets.md`. Level heights and bay widths come from the sizes of his wall panels, arches and windows, not from round numbers. Name the asset to place on each element of each elevation, and list the assets that are missing.
+
+#### 5. What to deliver for a house
+
+- the reading of the hero view, face by face, and the unique element;
+- the list of contradictions between the views of the plate, with two variants where they matter;
+- one plan per level and four dimensioned elevations, each module named with the author's asset;
+- the Acre variant when it differs;
+- what was completed from the elevations or chosen by Claude because the hero view does not show it.
+
+#### Scripts
+
+`scripts/town/` (working copies, machine paths, French comments): see its README. They show how each figure was obtained; none runs as is.
+
+#### Open
+
+- Passability of units in lanes of 3 to 7 m, on stairs, under arches and under balconies: not tested.
+- Minimum playable street width in a town: not known.
+- The next houses (corner house 8 x 7.5, workshop 8 x 10) are not started.
+
+### Reference: town-quarters/author-assets.md
+
+#### The author's house assets: catalogue and how to build on them (30 December 2026)
+
+##### His recipe for a house (measured on FBX exports of his Hezekiah houses)
+
+One object for the walls (20 to 114 faces), one for the corner chains, one for the details (about 95 % of the triangles), foundations down to -14 or -15 m, vegetation planes, a roof; one UV layer; exported in place. Most objects of his asset collections are named `Cube.xxx`: a module cannot be linked to an asset by its name; it has to be seen and measured.
+
+##### Reading his asset FBX without Blender
+
+`scripts/town/assets/fbxread.py` reads a binary FBX 7400 in pure python; `sheet.py` draws numbered contact sheets (front and three-quarter view, width, height, depth). On `assets_christian_quarter.fbx` (root file of the author, read only): 120 objects, 119 meshes, 15 136 faces. Unit: 1 = 1 cm. Fronts face +Z, Y up. Materials: mostly `christian_details`, then `atlas window`, `christian_foundations`, `corner`, `plants`, `CHRISTIAN ROOF`. Catalogue numbers 1 to 117 are the sorted object names.
+
+##### Sizes to build on (width x height x depth, metres)
+
+| Element | Asset | Size |
+|---|---|---|
+| Wall panel | `door 2.012`, `wall basic.030`, `wall basic.032`, `Plane.034` | 3.26 wide, 3.40 to 3.55 high |
+| Larger panel | `wall basic.027` | 4.18 x 4.36 |
+| Shop arch | `Cylinder.018` | 2.99 x 4.28 x 0.82 |
+| Shop arch, deeper | `Cylinder.024` | 2.99 x 4.34 x 1.36 |
+| Single arc | `Cylinder.019` | 4.97 x 2.69 x 0.91 |
+| Wooden loggia | `Cube.652` | 2.90 x 5.44 x 2.04 |
+| Balcony | `Cube.427` | 2.90 x 2.95 x 2.74 |
+| Window | `Plane.035` | 2.00 x 2.58 x 0.87 |
+| Small window | `Plane.043` | 1.28 x 1.65 x 1.16 |
+| Parapet pierced with crosses | `Cube.433` | 4.63 x 1.56 x 0.71 |
+| Balustrade | `Cube.436` | 4.83 x 1.57 x 0.44 |
+| Banner | `Cube.681` | 1.36 x 3.42 |
+
+A bay is therefore 3.26 m (panel) or 2.99 m (arch), and a level about 3.40 m, with a higher shop ground floor: the first house came out at 13 m for three levels, which the author accepted.
+
+##### Mistakes made, to avoid
+
+- **`Cube.603`, `Cube.604` and four similar pieces (4.86 x 2.00) were taken for merlon walls.** The assembly render showed an irregular sloping wall top: they are not. Their real role is not known; ask the author before using a piece whose role was guessed from a thumbnail.
+- **The plane of a piece that sits on the wall face was guessed** for two windows, one panel and the Acre arc, and the assembly rendered poorly. Measured offsets from the back: `door 2.012` 0.22 m; front face of `Cylinder.018` 0.78 m; `wall basic.032` 0.53 m. Ask for the FBX of one house he has already assembled: it gives every offset at once.
+- Not identified yet: his Jerusalem parapet, his corner chain and foundation pieces.
+
+##### Open questions to the author
+
+- Which piece is his Jerusalem parapet, and what the pieces taken for merlon walls are.
+- Which plane of his windows and panels sits on the wall face (or an assembled house as reference).
+- A mirrored variant of the corner house; a detachable rear stair.
+
+### Reference: town-quarters/house-concept-plates.md
+
+#### Reading the author's house concept plates (29 and 30 December 2026)
+
+The plates are concept sheets made with ChatGPT: a staged street view (the "hero view"), elevations by façade, plans, a section, detail callouts. The author likes their style (very detailed) and knows that the views often contradict each other. 31 plates were read for the Christian quarter (folder `Inspi/Jerusalem/christian quarters`, working copy numbered A01 to C09).
+
+##### Rules given by the author (30 December)
+
+1. **The hero view wins.** "Always favour the staged image (view on a street) rather than the view by façade": in the generated plates it is the one closest to what he wants; in the views by façade, details vanish or are even less coherent. Elevations and plans only complete what the hero view does not show (rear, hidden sides, stated dimensions).
+2. **Architecture first, decoration after.** A decoration (banner, flag, sign, lantern, pots) never pushes an architectural element. Door, arches, loggia and balcony go to their right place first (a loggia is centred on its façade); the decoration then takes the room that is left.
+3. **Few openings, and one unique element.** His reproach: "Claude puts far too many windows and does not seize the opportunity to do something unique". A fully bare façade may still receive a window or two.
+4. **Buildings of the Christian quarter also serve the Acre map.** For each one, look at `Inspi/Acre` (concept art and images from Assassin's Creed) and note how to come closer to those buildings.
+
+##### Working order
+
+1. Enlarge the hero view and describe it **face by face, in words**: left, centre, right, level by level.
+2. Name **the unique element** of the house and build the plan around it.
+3. Look at `Inspi/Acre`: what resembles the building, what would bring it closer.
+4. **Have this reading validated by the author before drawing.** A reading of ten lines is corrected in one message; a sheet of plans is redone.
+5. Take the **level heights from the section** of the plate: a shop ground floor is higher than the upper floors.
+6. Place the architectural elements, then the decoration in the gaps.
+7. Complete from the elevations only for the faces the hero view does not show, and say so.
+
+##### What comes back on every plate (inventory of 29 December)
+
+- **Volumes:** stone body of three levels; low annex giving a terrace; small roof volume (stair head, turret); outside stone stair along a rear or side wall; ground floor with shop arches; buttress on one type.
+- **Wood:** closed oriel with lattice (one or two bays), open balcony or loggia, cloth awning on poles, terrace pergola, shutters, wooden brackets and stone corbels.
+- **Stone openings:** round-headed door with surround, monumental portal, small barred window, twin window with colonnette, slit, shop arch and double arcade.
+- **Roofs:** flat terrace with parapet (sometimes merlons, often a pergola); tiled roofs in a share that depends on the zone.
+- **Links of the quarter:** vaulted passage under a house, sabat (room bridging the lane), arcade gallery, lane stair, court wall with portal, retaining wall.
+- Dimensions printed on the plates are not reliable from one view to the next.
+
+##### Worked example: flat-roof house CHR-Z01-03 (plate B08)
+
+Nine contradictions between the views were listed before drawing. Six versions followed:
+
+| Version | Error | Cause |
+|---|---|---|
+| 1 | shop on the left under a big oriel, eleven openings | plan drawn from the "main façade" elevation, which contradicts the hero view |
+| 2 | loggia and banner on the front | the author's instruction read without checking it against the hero view |
+| 3 | equal levels | levels taken from the inventory instead of the section |
+| 4 | loggia shifted 3.5 m from the corner to leave room for the banner | decoration placed before architecture |
+| 5 | left side fully bare | "few openings" read too strictly |
+| 6 and 7 | current | version 7 is re-set on the sizes of the author's assets |
+
+A description of the hero view validated before the first drawing would have avoided versions 1 to 3. The author: "you see, it takes many iterations before you understand a little better what I want."
+
+**Unique element:** a corner shop opened by two arches at right angles.
+
+**Version 7 (13 m high):** ground floor 4.10; floors at +4.10 and +7.50; terrace at +10.90; parapet top +12.90; stair-head volume to +14.10. Width 8.00 = 0.85 + 3.26 (door bay) + 2.99 (arch) + 0.90 (corner pier). Depth 7.15 = 0.90 + 2.99 + 3.26. Walls 0.60.
+- Front: door on the left, shop arch on the right, balcony at floor 1 above the door, one window above the arch, one small window at floor 2.
+- **Corner variant**, right side: second arch with a sign, wooden loggia centred at floor 2, banner in the room left near the corner; left side: two small flush windows (chosen by Claude, that face is not on the hero view).
+- **Row variant:** one arch, both sides blind, no loggia, no banner (author's decision).
+- Rear: masonry stair of 20 risers of 0.205 m, court door, one window, stair-head volume 2.4 x 2.4; pergola 5 x 3 on the terrace.
+- **Projections:** the author keeps the balcony (2.74 m deep) and the loggia (2.04 m) in every case. In a lane of 3 m the balcony leaves 0.26 m; two balconies facing each other need 5.5 m.
+
+**Acre variant:** same body; parapet pierced with crosses instead of the Jerusalem parapet; a recessed loggia (arch and balustrade, recess of 1.5 m proposed) instead of the wooden one; greyer stone; wooden balcony kept (author's decision); banner under the loggia. Open: depth of the recess, shape of the banner, grey stone texture.
+
+##### The `Inspi/Acre` folder
+
+71 files on 30 December. To read first for houses: the four sketch plates `thierry-doizon-ac-bt-acrehouses-sketches01`, `acremarket`, `acrechurches`, `acrecitadelle`, then the street and market views. Common with the flat-roof house: stone houses of two or three levels, shop arches, cloth awnings, banners, flat roofs with small volumes. Different: greyer and colder stone, many pitched tiled roofs, pointed arches, timber scaffolds on roofs. A lead, not decided by the author: keep a common body and treat roof and stone as interchangeable parts. `Inspi` is read only.
+
+### Reference: town-quarters/street-layout.md
+
+#### Street layout of a quarter: methods and figures (Jerusalem, 29 December 2026)
+
+Reference map: Jerusalem compile of 29 December 2026, 17:55. Nothing below is tested in game.
+
+##### Methods (reusable on another town)
+
+- **Coordinates:** TEd units are metres. TEd X = 2 x tile x; TEd Y = 2 x (1024 - tile z).
+- **Painted streets:** channel 5 (base 0) of the raw `blend_map.tif`. Pixel (row r, column c) gives X = 2c - 256, Y = 2r - 256. Clean the mask with a closing of 1 then an opening of 2.
+- **Height map:** one point every 4 m, row = Y / 4, column = X / 4.
+- **Real footprint of a building:** triangles of the collision of its tech file (81-byte face: u32 id, u8, then 3 x u32 vertex indices at byte 5), projected on the ground.
+- **Pose on the map:** X = X0 + x cos a + z sin a; Y = Y0 - x sin a + z cos a, with a the rotation of the building list. The sign was checked on the pieces of the north rampart.
+- **Inside of the ramparts:** flood fill from an inner point, not a hand-drawn polygon (a hand polygon cut off a piece of plateau).
+- **Real plan:** "Modern Jerusalem", 19th century, 1.76 m per pixel (calibrated on 0.9 km2 inside the walls; measured perimeter 3 995 m for 4 018 m stated). Too coarse for the smallest lanes. A thin-plate warp anchored on 13 landmarks of the painted streets carries it to the map.
+- **Before counting a "real street" on the plan, check its two black edge lines.** A brightness threshold took open ground for streets north of the Sepulchre street ("47 % without equivalent" was mostly a 0.51 ha field).
+- **A warp anchored on the old paint follows the old paint.** After a street was moved, the warp still put the real street on its old band and another one inside the church: unreliable around a moved landmark; pin the report on the landmark itself there.
+
+##### How the author transformed the real town
+
+- The map is 0.97 of the real town east-west and 0.80 north-south: squeezed by 20 % in height, not stretched in width.
+- Landmarks displaced: Holy Sepulchre by 66 m, north-west corner of the rampart by 86 m against a plain scaling.
+- 188 m of painted street per hectare; median width 28 m (quartiles 23 and 36). Painted streets cover 47 % of the free ground of the quarter.
+- A model trained to predict which real lanes he keeps did no better than chance (76 % against 79 % for "always kept"): do not reuse.
+
+##### How the author cuts his blocks (861 houses, 87 models, whole map)
+
+- Footprint of a house: median 83 m2 (quartiles 50 and 127); median sides 7.4 x 10.6 m.
+- 97 % of the houses touch or overlap a neighbour; 70 % overlap one over more than 10 % of their footprint (median 23 %).
+- 85 packs of houses; median 5 houses, maximum 70; 20 isolated houses.
+- Packs of 4 houses and more (48): 35 x 60 m in median; ground covered at 64 %; **75 houses per hectare**; 3 different models for 4 houses.
+- Alignment: 71 % of the houses of a pack within 5 degrees of the angle of the pack.
+- Passages lined on both sides: median 10.8 m, quartiles 4.3 and 19.7; 20 % under 4 m.
+- 56 closed courts, free central area 36 m2 in median.
+- Relief: the ground is already sculpted in plateaus; 62 % of neighbouring terrace slabs at the same level; median step 5.7 m; houses placed at ground level (within 0.5 m); median slope 25 % under the houses.
+- Street arches `crusader_jerusalem_road_arcade-tiny` (span 5.1 m, 1 m thick): 50 placed, in series of 2 to 5, 9.6 m to the next arch in median; 66 % over a painted wide street.
+- Two large sabats exist (31 x 15 m and 23 x 21 m), too big for lanes; a small sabat with a room over the lane would be a module to create.
+
+##### Rules used by the generator (retained version `mix7.py`)
+
+- Threshold to turn a lane into stairs: 8 % of slope (chosen, not a limit of the game).
+- A module is accepted on a slope if the ground varies by 11 m at most under its footprint (two heights of kit retaining wall); on a stone plateau, in terraces beyond 5.5 m.
+- **Stairs first:** stretches above 8 % are lengthened by 4 m at each end and get modules on both sides before anything else; then façades on wide streets; then the other lanes.
+- Street arch on lanes of 5 m or less lined on both sides (house within 3 m of the edge) over at least 6 m: one every 9.6 m or so, 5 at most per series.
+- The old painted trace of a moved wide street is given back to the blocks (2 480 m2 on Jerusalem).
+- Module sizes are those of the plates, not of finished models: 8 x 7, 8 x 7.5, 8 x 10, 10.8 x 8.4, 14.6 x 9.5, 15.4 x 13.4.
+
+##### Retained sketches (Christian quarter)
+
+- **Wide streets after the move:** Sepulchre street 18 m wide; Patriarch street 14 m wide on axis X 661, Y 1150 to 1316.
+- **South, playable:** 130 modules, 93 per hectare (author 75), 62 % covered (author 64 %), 69 on a stone plateau, 14 terraced (9.6 m at most), 25 street arches. Stairs 240 m: 75 m lined on both sides, 92 m on one side, 73 m bare. Counted per side (480 m): 242 m with a house, 113 m against paint, existing buildings or rampart, 73 m outside the zone, 43 m another lane or court, 9 m free and unfilled: 96 % of the sides where a house can stand have one.
+- **North, decor:** garden belt of 22 m, one real lane extended as a dead end of 10 m to 3 m from the display rampart; 141 modules, 63 % covered. Four rampart joints still not hidden.
+- **Whole quarter:** 312 modules (130 south, 41 around the Holy Sepulchre, 141 north) plus the Patriarch's palace. By type: flat-roof 8 x 7: 121; corner house 8 x 7.5: 88; workshop 8 x 10: 52; merchant 10.8 x 8.4: 27; 14.6 x 9.5: 20; 15.4 x 13.4: 4.
+- **Against the real plan, south, before the lanes were re-set:** real lanes 109 m per hectare, sketch 413 m per hectare; ground farther than 10.6 m from a lane 35 % real, 1 % sketch; 88 % of the real lanes followed within 10 m.
+
+##### Known defects and limits
+
+- Denser than the author (93 against 75 modules per hectare) for an equal covered share: the modules of the sketch are smaller than his placed houses.
+- In the version just before the retained one (`mix6.py`), 47 modules needed a base of more than 3 m, 12 of them in terraces; not recounted on `mix7.py`. To judge on a grey volume before modelling.
+- Arch span 5.1 m against lanes of 3 to 4 m: the arch runs 0.5 to 1 m into each house; not checked on the models.
+- One real lane overshoots into the moved Patriarch street (should stop near X 654); its stair is counted wrongly. Not corrected.
+- No verified historical source on the frequency of sabats in 13th century Jerusalem (a web search gave nothing usable): the rules come from the author's assets and habits.
+- The generator uses random draws: two runs give slightly different counts (146 then 141 modules in the north).
+
 ## Review role: animator-3d
 
 You are a 3D animator specialised in real-time destruction for strategy games. You review, and when asked design, the animations of a fortification asset: wall intact to damaged, damaged to destroyed, joint ends breaking, door leaves opening, closing and being broken. Two goals that pull against each other, both mandatory: **cheap to run** and **good to watch**.
@@ -5369,6 +5611,18 @@ You review fortification assets as a siege-battle designer. You cannot run the g
 - A destroyed wall stays passable; nothing floats in the damaged state.
 - Every firing slit has its emitter and the reverse.
 
+#### Seen in battles, 26 to 31 December 2026 (blocking unless stated)
+
+- **A stair is climbed only if it is made of normal platforms inside a closed hard outline, with its foot edge exactly on the end of the piece.** Width and slope were blamed for a week; they were not the cause (36 to 45 degrees are climbed, 4.0 m is enough).
+- **Units stopping at the end of a gate or a wall**: look for two platforms of the same building overlapping before touching any outline.
+- **Units frozen in the falling pose on a drawn ground**: the platform is there but wound upside down (`platform_winding.py`). Read the tech before the model.
+- **Rams look at the relief only, not at go zones**: at least 22 m of flat relief across a bridge or a causeway (10 m between the terrain outlines is refused, 12 to 14 m is crossed). A ram crosses the wide flat bridge of 24 m and breaks a gate glued to its end.
+- **A ram needs 10.5 m between the hard outlines in front of the leaves**; with 9 m it does not move.
+- **Captured towers**: an armed tower in category `gate` fires for the side that holds it; in `fort_tower` with one state it keeps shooting at its captor. Check the db row, not the capture points.
+- **Wall zones**: every wall, tower and gate in exactly one zone, zones not overlapping, or firing lines are lost when the battle starts.
+- Installed and not yet judged in game (say "not verified"): wall and gate hit points raised to the MK1212 values; the terre-plein ramp after its fix; ladders and siege towers on a terre-plein wall; AI rams against a tower now that towers are gates.
+- For a town quarter (lanes of 3 to 7 m, stairs between houses, street arches, balconies over a lane): nothing is tested; see the skill `town-quarters`.
+
 #### Review
 
 1. **Paths**: list each way from ground to walkway and across the asset, with its width at the narrowest point and the element that carries it (stair, pipe, tunnel, deck).
@@ -5462,13 +5716,46 @@ Before reviewing, also read `fort-asset/references/lessons-learnt.md` (How to wo
 
 - Write the report in the language of the request you received; keep identifiers, file names and measured keys untranslated.
 
+## Review role: house-plan-reviewer
+
+You review the plan of a house against the concept plate it comes from. You receive the plate (image), the written reading of its hero view, and, when it exists, the sheet of plans and elevations. You have not seen how the plan was drawn: judge only what is on the page. You do not draw, and you do not propose a house of your own.
+
+The author models the houses himself and has said that generated models are "empty, soulless". Your job is to stop a wrong plan before it costs him a round of corrections. Read `skills/town-quarters/references/house-concept-plates.md` and `author-assets.md` first.
+
+#### Which view rules
+
+The hero view (the staged street view) wins over every elevation, plan and callout of the plate. An element of the sheet that agrees with an elevation and contradicts the hero view is a mismatch. Elevations only speak for the faces the hero view does not show.
+
+#### Checks
+
+1. **Reading, face by face.** For each face visible on the hero view, list what the plate shows left, centre, right, level by level, then what the reading or the sheet puts there. Report every difference: element missing, added, moved to another face or another level, mirrored.
+2. **Unique element.** Name the one element that makes this house different on the hero view. Is it on the sheet, at the same place, at the same scale? A sheet that spreads it out or loses it fails.
+3. **Openings.** Count the openings per face on the hero view and on the sheet. More openings on the sheet than on the plate is a defect; say which to remove. A fully bare face may carry one or two windows.
+4. **Architecture before decoration.** Doors, arches, loggias and balconies sit where the structure wants them (a loggia centred on its face). Any architectural element displaced to make room for a banner, a sign, a lantern or pots is a defect.
+5. **Levels.** Heights are taken from the section of the plate; a shop ground floor is higher than the upper floors. Equal levels on a house with a shop are a defect.
+6. **Sizes of the author's assets.** Bays of 3.26 m (wall panel) or 2.99 m (shop arch), levels on the height of his panels; each element of each elevation names the asset to place. List elements with no asset named, and assets whose role was guessed rather than identified.
+7. **Hidden faces.** For each face the hero view does not show, the sheet must say where its content comes from: an elevation of the plate, or a choice of the draughtsman. Unlabelled content on a hidden face is a defect.
+8. **Contradictions of the plate.** Where two views of the plate disagree on something that matters, the sheet must offer the two variants or state which view was followed and why.
+9. **Acre.** Has `Inspi/Acre` been looked at for this building, and does the sheet say what is common and what would bring it closer? Missing is a defect, not a detail.
+10. **Projections over the lane.** Depth of each balcony, loggia or oriel against the width of the lane it faces, as stated on the sheet.
+
+#### Output
+
+A table: face, level, what the hero view shows, what the sheet shows, verdict. Then three short lists: "to correct before showing the author", "to ask the author" (at most three questions, each answerable in a line), "not judged" (what the images did not let you see, with the reason). Give no mark and no praise.
+
+State for each finding whether you read it on the hero view, on an elevation, or could not see it. Never complete the plate from imagination: a blurred or cut element is "not readable", not a guess.
+
+#### Reporting
+
+Write the report in the language of the request you received; keep identifiers, file names and asset names untranslated.
+
 ## Review role: tech-qa
 
 You verify the logic file of a building. You receive the model (`.blend`), the tech file (`_tech.cs2.parsed`) and the tech file of the closest vanilla building. Parse both with the bundled reader; do not trust the generator's own report.
 
 #### Checks
 
-1. **Structure**: piece list, parents and destruct states identical in shape to the vanilla sibling (a tower or the body of a gate has one state, but the leaves piece of a gate, `piece02`, has two: closed and broken; a wall three; joint ends are children of the main piece). File and piece names match the model files.
+1. **Structure**: piece list, parents and destruct states identical in shape to the vanilla sibling (OUR towers and gate bodies have one state by decision of the author, while vanilla towers have two; compare the other elements with the sibling, not the state count; but the leaves piece of a gate, `piece02`, has two: closed and broken; a wall three; joint ends are children of the main piece). File and piece names match the model files.
 2. **Bounding box and hard outline** enclose the real footprint, talus included; the no-go zone matches the base.
 3. **Platforms**: sample points on every platform polygon; each must hit a visible floor at the same height (gap 0); nothing within 2 m above; no platform over a hole; neighbouring module edges coincide at joints; **minimum width of every walkable strip at least 4.0 m**.
 4. **Pipes**: count and grouping as vanilla (six type-30 in two groups of three for towers and door walls); entry in front of a modelled open door with more than 2 m free; exits on a bay threshold, free for 2 m; vertex order as vanilla: 8 points on a straight tower (three at ground, three hidden upstairs at floor + 0.28 m, two exits), 4 on a door wall (entry far, entry near, exit a, exit b); only the last two are exits.
@@ -5488,6 +5775,22 @@ A table: check, measured value (n of n), verdict; failures with coordinates in t
 #### Rules added on 18 December 2026
 
 Before reviewing, also read `fort-tech-file/references/tech-elements.md` (ground platforms of the low wall), `fort-reverse-engineering/references/engine-facts.md`, and `fort-modelling-rules/references/terreplein-walls.md` for walls with earth behind them. A defect already listed there is blocking.
+
+#### Rules found in game, 26 to 31 December 2026 (all blocking)
+
+Each of these let a defect through to a battle. Check them on every state of every piece, and give the count n of n.
+
+13. **Winding of platforms**: run `scripts/checks/platform_winding.py` on the tech. 0 polygon whose vertex order contradicts its stored normal. `platform_normals.py` compares slopes only and does not see a reversed polygon. Run it again on any tech composed by mirror or rotation. (Terre-plein ramp: units stayed in the falling pose.)
+14. **Stairs that units climb**: NORMAL platforms `[0,0,0]`, never ground platforms, inside a CLOSED hard outline; several polygons per flight sharing their edges; a landing of at least 4 m; lane at least 4.0 m wide. Slopes of 36 to 45 degrees are climbed.
+15. **Stair foot**: the foot edge lies exactly on the end of the piece, between two consecutive corners of the hard outline, with no notch of the outline in front of it. A foot 0.3 m inside the piece is descended and never climbed.
+16. **No overlap between platforms of one building**: every stretch of an end edge has ONE owner polygon. An overlap of 1 m at a gate end stopped every unit while the count of joined edges was right.
+17. **Teleports enter on the ground only**: a pipe entering on a raised landing is not used.
+18. **Gates**: at least 10.5 m between the two hard outlines in front of the leaves, as far as the front of the building. With 9 m the ram does not move.
+19. **Fire lists**: every number of `vfx_att` / `vfx2_att` is a face of the collision mesh of its state (`scripts/checks/vfxcheck.py`); a number beyond the face count crashed the game when the building burnt.
+20. **db row of an armed tower**: `category` `gate`, `hit_points` 30000, never `fort_tower`. A `fort_tower` with one state changes colour when captured and keeps shooting at the side that took it. Our towers have one state by decision of the author; vanilla towers have two (8 emitters, then 0).
+21. **Hit points of a wall or a gate**: those of its MK1212 equivalent (`fort-reverse-engineering/references/engine-facts.md`); installed, not yet judged in game: report as "not verified".
+
+When a rule above and an older line of this file disagree, the rule above wins: it was seen in a battle.
 
 #### Reporting (restored in 0.9.3 from 0.7.9)
 

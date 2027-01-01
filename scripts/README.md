@@ -126,7 +126,7 @@ Re-reading the first weeks of the work (22 Nov - 15 Dec) showed that several scr
 | `tech/kit_final_logic.py` | `tech/kit_destr_logic_murs.py` (`solid_under`, `area_xz`) | first-kit version of 29 Nov |
 | `tech/indestructibles.py` | `tech/kit_indestructibles.py` (`traiter`) | on the PC it is named `citadelle_indestructibles.py` (the session file was `cit/destr/indestructibles.py`); copied under the name the caller imports |
 
-The same PC folder holds 152 `.py` files; about 90 file names are not in the plugin. They are the early drafts (plain-volume citadel `citadelle_*.py`, first kit `kit_*.py`, atlas mock-ups, leak checks, vanilla scans `geo/scan_escaliers_vanilla.py`, `atlas/verif_vanilla_convention_normal.py`, `atlas/verif_vanilla_2e_uv_masque.py`). They were not copied: most were replaced by `kit2/`. Look there before rewriting an old check.
+The same PC folder holds 152 `.py` files; about 90 file names are not in the plugin. They are the early drafts (plain-volume citadel `citadelle_*.py`, first kit `kit_*.py`, atlas mock-ups, leak checks, vanilla scans `geo/scan_escaliers_vanilla.py`, `atlas/verif_vanilla_convention_normal.py`, `atlas/verif_vanilla_2e_uv_masque.py`). They were not copied: most were replaced by `kit2/`. They live on the author's PC in `working_models/docs/scripts/` (checked 1 Jan 2027: `citadelle_indestructibles.py`, `geo/scan_escaliers_vanilla.py` and the two `atlas/verif_vanilla_*.py` are there). Look there before rewriting an old check.
 
 `rmv2_format` (imported by `clean/roundtrip.py`, `kit2/etats.py`, `tech/kit_destr_logic.py`) is not a script of ours: it is a module of the Blender add-on `io_scene_rmv2` 1.22.4 (the author keeps the archive as `attila modding/reference/_rmv2_addon.tgz`). Put the add-on's folder on the Python path before running these three. `shapely` (`kit2/cit_coin.py`, `kit2/tech_cit_bloc.py`) and `minidump` (`pack_map/dumpctx.py`) are pip packages.
 
@@ -161,7 +161,7 @@ Folder `kit2/b45/`. The intact models come from `kit2/refait_biais.sh biais_<nam
 - `cmp45.py <frame> <anim model> -- <static>[@deg,tx,tz] ...`: a frame of a fall against static files, without Blender. `controle45.sh <name>` runs it on the six falls of a piece.
 - `plat45.py <name|straight> [tolerance]`: platform points on a floor at the three states (`SANS_COLONNES=1` leaves the columns and broken ends out of the destroyed state).
 - `vues45.sh <name> <cx> <cz> <azimuth> <distance>`: clay sheet of the three states (uses `kit2/vue_rmv2.py`). `video45.py -- <name> <out> <azimuth> <elevation> <distance> [width]`: film of the two falls (workbench); about 7 to 14 minutes per piece on two cores.
-- On the PC, `cmp_fm_pack.py <pack>` (in the home of the device shell, not in this folder): every file of `final_mod` against the pack entry of the same name.
+- `pack_map/cmp_fm_pack.py <pack>` (added to this folder on 1 Jan 2027; it carries the PC path of `final_mod`): every file of `final_mod` against the pack entry of the same name.
 
 ## 0.9.12 (26 December 2026): crash on fire lists, gate passages
 
@@ -214,3 +214,8 @@ No new script. The causeway measures were read with `pack_map/chmf.py` (heights)
 - `checks/platform_winding.py <tech> [...]` / `--fix <out_dir> <tech>`: platform polygons whose vertex order contradicts the stored normal; the fix reverses their vertex order and proves the rest of the file unchanged. `platform_normals.py` does not see them (it compares slopes).
 - `pack_map/packbuild7_files.py`: `FILES="<entry in pack>=<file>;..." python3 packbuild7_files.py <source pack> <out>` (twice): replaces only the named entries, copies every other byte. `pack_map/packverif_files.py <source> <new>` lists the entries that differ. Unlike `packbuild4.py REPLACE=1`, nothing else of `final_mod` is taken.
 - `kit2/tech_terreplein.py`: `ramp()` now lists its corners so that the polygons wind upwards.
+
+## 1 January 2027: town quarters
+
+- `town/` (own README): 26 street scripts, the FBX reader and sheets of the author's assets, the three scripts of the flat-roof house. Working copies of 29 and 30 December with the paths of the cloud workspace; comments in French.
+- `pack_map/cmp_fm_pack.py` added (was only on the author's PC).

@@ -2,7 +2,7 @@
 
 ## Dirt with the neighbours, whole citadel (14 Dec)
 
-`cit_voisins.py` writes the neighbours of every building from the poses of `cit_ensemble`; `salissures_voisins.sh <key> <KIT> <blend stem>` bakes one building with them, runs `chaine_sale.py`, and `cmp_uv.py` compares the new dirty blend with the old one. Measured on 20 buildings: geometry and both UV layers come out identical, so **only the mask changes and no model has to be exported again**. Two exceptions: p2 shares the model of p1 and gets its own mask (`jerusalem_citadel_fort_p2_dirtmask`, written into the lot by `make_lot_citadelle.sh`); m10b, whose dirty blend was patched by hand, does not match and keeps its old dirt.
+`cit_voisins.py` writes the neighbours of every building from the poses of `cit_ensemble`; `salissures_voisins.sh <key> <KIT> <blend stem>` bakes one building with them, runs `chaine_sale.py`, and `cmp_uv.py` compares the new dirty blend with the old one. Measured on 20 buildings: geometry and both UV layers come out identical, so **only the mask changes and no model has to be exported again**. Two exceptions: p2 shares the model of p1 and gets its own mask (`jerusalem_citadel_fort_p2_dirtmask`, written into the lot by `make_lot_citadelle.sh`, a one-off of 14 December that was never kept: not in this plugin nor on the author's PC); m10b, whose dirty blend was patched by hand, does not match and keeps its old dirt.
 
 ## Dirt must be continuous across neighbours (author, 14 December)
 

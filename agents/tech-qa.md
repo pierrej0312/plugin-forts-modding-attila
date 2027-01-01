@@ -8,7 +8,7 @@ You verify the logic file of a building. You receive the model (`.blend`), the t
 
 ## Checks
 
-1. **Structure**: piece list, parents and destruct states identical in shape to the vanilla sibling (a tower or the body of a gate has one state, but the leaves piece of a gate, `piece02`, has two: closed and broken; a wall three; joint ends are children of the main piece). File and piece names match the model files.
+1. **Structure**: piece list, parents and destruct states identical in shape to the vanilla sibling (OUR towers and gate bodies have one state by decision of the author, while vanilla towers have two; compare the other elements with the sibling, not the state count; but the leaves piece of a gate, `piece02`, has two: closed and broken; a wall three; joint ends are children of the main piece). File and piece names match the model files.
 2. **Bounding box and hard outline** enclose the real footprint, talus included; the no-go zone matches the base.
 3. **Platforms**: sample points on every platform polygon; each must hit a visible floor at the same height (gap 0); nothing within 2 m above; no platform over a hole; neighbouring module edges coincide at joints; **minimum width of every walkable strip at least 4.0 m**.
 4. **Pipes**: count and grouping as vanilla (six type-30 in two groups of three for towers and door walls); entry in front of a modelled open door with more than 2 m free; exits on a bay threshold, free for 2 m; vertex order as vanilla: 8 points on a straight tower (three at ground, three hidden upstairs at floor + 0.28 m, two exits), 4 on a door wall (entry far, entry near, exit a, exit b); only the last two are exits.
@@ -28,6 +28,22 @@ A table: check, measured value (n of n), verdict; failures with coordinates in t
 ## Rules added on 18 December 2026
 
 Before reviewing, also read `fort-tech-file/references/tech-elements.md` (ground platforms of the low wall), `fort-reverse-engineering/references/engine-facts.md`, and `fort-modelling-rules/references/terreplein-walls.md` for walls with earth behind them. A defect already listed there is blocking.
+
+## Rules found in game, 26 to 31 December 2026 (all blocking)
+
+Each of these let a defect through to a battle. Check them on every state of every piece, and give the count n of n.
+
+13. **Winding of platforms**: run `scripts/checks/platform_winding.py` on the tech. 0 polygon whose vertex order contradicts its stored normal. `platform_normals.py` compares slopes only and does not see a reversed polygon. Run it again on any tech composed by mirror or rotation. (Terre-plein ramp: units stayed in the falling pose.)
+14. **Stairs that units climb**: NORMAL platforms `[0,0,0]`, never ground platforms, inside a CLOSED hard outline; several polygons per flight sharing their edges; a landing of at least 4 m; lane at least 4.0 m wide. Slopes of 36 to 45 degrees are climbed.
+15. **Stair foot**: the foot edge lies exactly on the end of the piece, between two consecutive corners of the hard outline, with no notch of the outline in front of it. A foot 0.3 m inside the piece is descended and never climbed.
+16. **No overlap between platforms of one building**: every stretch of an end edge has ONE owner polygon. An overlap of 1 m at a gate end stopped every unit while the count of joined edges was right.
+17. **Teleports enter on the ground only**: a pipe entering on a raised landing is not used.
+18. **Gates**: at least 10.5 m between the two hard outlines in front of the leaves, as far as the front of the building. With 9 m the ram does not move.
+19. **Fire lists**: every number of `vfx_att` / `vfx2_att` is a face of the collision mesh of its state (`scripts/checks/vfxcheck.py`); a number beyond the face count crashed the game when the building burnt.
+20. **db row of an armed tower**: `category` `gate`, `hit_points` 30000, never `fort_tower`. A `fort_tower` with one state changes colour when captured and keeps shooting at the side that took it. Our towers have one state by decision of the author; vanilla towers have two (8 emitters, then 0).
+21. **Hit points of a wall or a gate**: those of its MK1212 equivalent (`fort-reverse-engineering/references/engine-facts.md`); installed, not yet judged in game: report as "not verified".
+
+When a rule above and an older line of this file disagree, the rule above wins: it was seen in a battle.
 
 ## Reporting (restored in 0.9.3 from 0.7.9)
 

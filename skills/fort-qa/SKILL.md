@@ -38,6 +38,12 @@ A model is shown only if every blocking item passes. Give the measured number fo
 | Hard outline against the outlines of every neighbour at the real pose | shared corners or a clear gap; 0 m2 of overlap | plan check, body outlines included |
 | Fire emitter lists (`vfx_att`, `vfx2_att`) against the collision mesh of their state | 0 number at or beyond the face count, one list per emitter | `vfxcheck.py` (`all` for the whole pack) |
 | Collision meshes: vertex numbers, edges, neighbour faces | 0 fault | `collcheck.py` |
+| Platform polygons wound against their stored normal, every state (and again after a mirror or a rotation) | 0 | `checks/platform_winding.py` |
+| Platforms of one building overlapping in plan | 0 m2 | tech dump |
+| Stairs meant to be climbed | normal platforms `[0,0,0]` inside a closed hard outline; foot edge on the end of the piece | tech dump, `fort-tech-file` rules 21 and 23 |
+| Teleport entries | on the ground, none on a landing | tech dump |
+| Armed towers in the db table | `category` `gate`, 30 000 hit points, 0 row in `fort_tower` | `pack_map/packverif_db.py` or the `.tsv` |
+| db rows after a change | read back from the NEW pack, not from the `.tsv` | `pack_map/packverif_db.py` |
 | Gates: width between the hard outlines in front of the leaves | at least 10.5 m to the front of the building | tech dump |
 | UVs of the exported file, every LOD, triangle by triangle | 0 collapsed, 0 zero-area, stretch listed | `controle_lods_uv_rmv2.py` |
 | Triangles at LOD 0 | same order as the vanilla equivalent | triangle count |
